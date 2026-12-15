@@ -128,12 +128,11 @@ function renderGenericModuleLayer(mod) {
     circle.setAttribute("data-module-id", mod.id);
     circle.setAttribute("cx", item.cx);
     circle.setAttribute("cy", item.cy);
-    circle.setAttribute("r", "7");
     circle.setAttribute("fill", fillHex);
     circle.setAttribute("stroke", "#FFFFFF");
-    circle.setAttribute("stroke-width", "1.6");
     circle.style.cursor = "pointer";
     circle.classList.add("generic-pin");
+    initZoomScalablePin(circle, 7, 1.6);
     circle.addEventListener("click", (e) => {
       if (dragMoved) return;
       e.stopPropagation();
@@ -554,17 +553,17 @@ function renderStatesLayer(features) {
         line.setAttribute("x2", String(ox));
         line.setAttribute("y2", String(oy - 2));
         line.setAttribute("stroke", isDark ? "rgba(203, 213, 225, 0.65)" : "rgba(51, 65, 85, 0.58)");
-        line.setAttribute("stroke-width", "0.75");
-        line.classList.add("ut-leader-line");
+        line.classList.add("ut-leader-line", "zoom-scale-line");
+        line.setAttribute("data-base-sw", "0.75");
+        applyZoomScaleToElement(line);
         pinG.appendChild(line);
       });
     }
 
     const circle = document.createElementNS("http://www.w3.org/2000/svg", "circle");
-    circle.setAttribute("r", spec ? "3.5" : "6");
     circle.setAttribute("fill", spec ? "rgba(13, 148, 136, 0.35)" : "#0D9488");
     circle.setAttribute("stroke", spec ? "#475569" : "#FFFFFF");
-    circle.setAttribute("stroke-width", "1.1");
+    initZoomScalablePin(circle, spec ? 3.5 : 6, 1.1);
 
     const txt = document.createElementNS("http://www.w3.org/2000/svg", "text");
     const tx = spec ? spec.textOffset[0] : 0;
@@ -690,7 +689,9 @@ function renderOverlayLayers() {
     hitPath.setAttribute("d", lineGen(pts));
     hitPath.setAttribute("fill", "none");
     hitPath.setAttribute("stroke", "transparent");
-    hitPath.setAttribute("stroke-width", "14");
+    hitPath.classList.add("zoom-scale-line");
+    hitPath.setAttribute("data-base-sw", "14");
+    applyZoomScaleToElement(hitPath);
     hitPath.style.cursor = "pointer";
 
     const visPath = document.createElementNS("http://www.w3.org/2000/svg", "path");
@@ -698,8 +699,10 @@ function renderOverlayLayers() {
     visPath.setAttribute("d", lineGen(pts));
     visPath.setAttribute("fill", "none");
     visPath.setAttribute("stroke", "#0284C7");
-    visPath.setAttribute("stroke-width", "2.8");
     visPath.setAttribute("stroke-linecap", "round");
+    visPath.classList.add("zoom-scale-line");
+    visPath.setAttribute("data-base-sw", "2.8");
+    applyZoomScaleToElement(visPath);
     visPath.style.cursor = "pointer";
 
     const onTap = (e) => {
@@ -729,9 +732,11 @@ function renderOverlayLayers() {
       ridge.setAttribute("d", d3.line()(pts));
       ridge.setAttribute("fill", "none");
       ridge.setAttribute("stroke", "#B45309");
-      ridge.setAttribute("stroke-width", "5");
       ridge.setAttribute("stroke-dasharray", "6 4");
       ridge.setAttribute("stroke-linecap", "round");
+      ridge.classList.add("zoom-scale-line");
+      ridge.setAttribute("data-base-sw", "5");
+      applyZoomScaleToElement(ridge);
       ridge.style.cursor = "pointer";
       ridge.addEventListener("click", (e) => {
         if (dragMoved) return;
@@ -743,10 +748,13 @@ function renderOverlayLayers() {
       const tri = document.createElementNS("http://www.w3.org/2000/svg", "polygon");
       const [x, y] = pts[0];
       tri.setAttribute("id", `shape_${mtn.id}`);
-      tri.setAttribute("points", `${x},${y - 9} ${x - 8},${y + 6} ${x + 8},${y + 6}`);
       tri.setAttribute("fill", "#D97706");
       tri.setAttribute("stroke", "#FFFFFF");
-      tri.setAttribute("stroke-width", "1.5");
+      tri.classList.add("zoom-scale-peak");
+      tri.setAttribute("data-px", String(x));
+      tri.setAttribute("data-py", String(y));
+      tri.setAttribute("data-base-sw", "1.5");
+      applyZoomScaleToElement(tri);
       tri.style.cursor = "pointer";
       tri.addEventListener("click", (e) => {
         if (dragMoved) return;
@@ -770,10 +778,9 @@ function renderOverlayLayers() {
     circle.setAttribute("id", `shape_${lk.id}`);
     circle.setAttribute("cx", lk.cx);
     circle.setAttribute("cy", lk.cy);
-    circle.setAttribute("r", "7");
     circle.setAttribute("fill", "#06B6D4");
     circle.setAttribute("stroke", "#FFFFFF");
-    circle.setAttribute("stroke-width", "1.8");
+    initZoomScalablePin(circle, 7, 1.8);
     circle.style.cursor = "pointer";
     circle.addEventListener("click", (e) => {
       if (dragMoved) return;
@@ -796,10 +803,9 @@ function renderOverlayLayers() {
     circle.setAttribute("id", `shape_${res.id}`);
     circle.setAttribute("cx", res.cx);
     circle.setAttribute("cy", res.cy);
-    circle.setAttribute("r", "7.5");
     circle.setAttribute("fill", "#16A34A");
     circle.setAttribute("stroke", "#FFFFFF");
-    circle.setAttribute("stroke-width", "1.8");
+    initZoomScalablePin(circle, 7.5, 1.8);
     circle.style.cursor = "pointer";
     circle.addEventListener("click", (e) => {
       if (dragMoved) return;
@@ -824,11 +830,10 @@ function renderOverlayLayers() {
       circle.setAttribute("data-tribe-id", tr.id);
       circle.setAttribute("cx", tr.cx);
       circle.setAttribute("cy", tr.cy);
-      circle.setAttribute("r", tr.isPVTG ? "7" : "6.5");
       circle.setAttribute("fill", tr.isPVTG ? "#E11D48" : "#D97706");
       circle.setAttribute("stroke", "#FFFFFF");
-      circle.setAttribute("stroke-width", "1.6");
       circle.classList.add("tribe-pin");
+      initZoomScalablePin(circle, tr.isPVTG ? 7 : 6.5, 1.6);
       circle.addEventListener("click", (e) => {
         if (dragMoved) return;
         e.stopPropagation();
@@ -1035,8 +1040,52 @@ function renderStateDistrictsLayer(stateMeta, geojson) {
 }
 
 // --- Pan & Zoom Controls ---
-function updateLabelsForZoom(k) {
+let currentMapZoomK = 1;
+
+function getZoomPinScale(k = currentMapZoomK) {
   const zoomScale = Math.max(0.8, k || 1);
+  return Math.max(0.09, 1 / Math.pow(zoomScale, 0.92));
+}
+
+function getZoomLineScale(k = currentMapZoomK) {
+  const zoomScale = Math.max(0.8, k || 1);
+  return Math.max(0.16, 1 / Math.pow(zoomScale, 0.72));
+}
+
+function applyZoomScaleToElement(el, k = currentMapZoomK) {
+  if (!el) return;
+  if (el.classList.contains("zoom-scale-pin")) {
+    const s = getZoomPinScale(k);
+    const baseR = parseFloat(el.getAttribute("data-active-r") || el.getAttribute("data-base-r")) || 7;
+    const baseSw = parseFloat(el.getAttribute("data-base-sw")) || 1.6;
+    el.setAttribute("r", (baseR * s).toFixed(2));
+    el.setAttribute("stroke-width", (baseSw * s).toFixed(2));
+  } else if (el.classList.contains("zoom-scale-peak")) {
+    const s = getZoomPinScale(k);
+    const px = parseFloat(el.getAttribute("data-px"));
+    const py = parseFloat(el.getAttribute("data-py"));
+    const baseSw = parseFloat(el.getAttribute("data-base-sw")) || 1.5;
+    if (!isNaN(px) && !isNaN(py)) {
+      el.setAttribute("points", `${px},${(py - 9 * s).toFixed(2)} ${(px - 8 * s).toFixed(2)},${(py + 6 * s).toFixed(2)} ${(px + 8 * s).toFixed(2)},${(py + 6 * s).toFixed(2)}`);
+    }
+    el.setAttribute("stroke-width", (baseSw * s).toFixed(2));
+  } else if (el.classList.contains("zoom-scale-line")) {
+    const s = getZoomLineScale(k);
+    const baseSw = parseFloat(el.getAttribute("data-active-sw") || el.getAttribute("data-base-sw")) || 2.8;
+    el.setAttribute("stroke-width", (baseSw * s).toFixed(2));
+  }
+}
+
+function initZoomScalablePin(el, baseR, baseSw) {
+  el.classList.add("zoom-scale-pin");
+  el.setAttribute("data-base-r", String(baseR));
+  el.setAttribute("data-base-sw", String(baseSw));
+  applyZoomScaleToElement(el);
+}
+
+function updateLabelsForZoom(k) {
+  currentMapZoomK = k || 1;
+  const zoomScale = Math.max(0.8, currentMapZoomK);
   const invFactor = 1 / Math.pow(zoomScale, 1.18);
   document.querySelectorAll(".state-name-label, .district-name-label").forEach((lbl) => {
     const cx = parseFloat(lbl.getAttribute("data-cx")) || 0;
@@ -1045,11 +1094,15 @@ function updateLabelsForZoom(k) {
     const finalScale = Math.max(0.12, baseScale * invFactor);
     lbl.setAttribute("transform", `translate(${cx}, ${cy}) scale(${finalScale.toFixed(4)})`);
   });
+  document.querySelectorAll(".zoom-scale-pin, .zoom-scale-peak, .zoom-scale-line").forEach((el) => {
+    applyZoomScaleToElement(el, currentMapZoomK);
+  });
 }
 
 function setupD3Zoom() {
   const svg = d3.select("#indiaSvg");
   const zoomGroup = d3.select("#mapZoomGroup");
+  currentMapZoomK = 1;
 
   d3ZoomBehavior = d3.zoom()
     .scaleExtent([1, 14])
@@ -1100,6 +1153,8 @@ function highlightFeatureOnMap(category, item, hexColor, pulse) {
     const pinCircle = document.querySelector(`#ut_pin_${item.id} circle`);
     if (pinCircle) {
       pinCircle.setAttribute("fill", hexColor);
+      pinCircle.setAttribute("data-active-r", "8.5");
+      applyZoomScaleToElement(pinCircle);
       if (pulse) pinCircle.classList.add("animate-target-pulse");
     }
   } else if (category === "districts") {
@@ -1115,10 +1170,12 @@ function highlightFeatureOnMap(category, item, hexColor, pulse) {
     if (el) {
       if (category === "rivers" || item.type === "range") {
         el.setAttribute("stroke", hexColor);
-        el.setAttribute("stroke-width", "6");
+        el.setAttribute("data-active-sw", "6");
+        applyZoomScaleToElement(el);
       } else {
         el.setAttribute("fill", hexColor);
-        el.setAttribute("r", "10.5");
+        el.setAttribute("data-active-r", "10.5");
+        applyZoomScaleToElement(el);
       }
       if (pulse) el.classList.add("animate-target-pulse");
     }
@@ -1161,7 +1218,9 @@ function resetAllMapHighlights() {
     const pinCircle = document.querySelector(`#ut_pin_${ut.id} circle`);
     if (pinCircle) {
       pinCircle.classList.remove("animate-target-pulse");
+      pinCircle.removeAttribute("data-active-r");
       pinCircle.setAttribute("fill", "#0D9488");
+      applyZoomScaleToElement(pinCircle);
     }
   });
   document.querySelectorAll(".capital-pin-group text").forEach((txt) => {
@@ -1169,31 +1228,50 @@ function resetAllMapHighlights() {
   });
   RIVERS_DATA.forEach((riv) => {
     const el = document.getElementById(`shape_${riv.id}`);
-    if (el) { el.classList.remove("animate-target-pulse"); el.setAttribute("stroke", "#0284C7"); el.setAttribute("stroke-width", "2.8"); }
+    if (el) {
+      el.classList.remove("animate-target-pulse");
+      el.removeAttribute("data-active-sw");
+      el.setAttribute("stroke", "#0284C7");
+      applyZoomScaleToElement(el);
+    }
   });
   MOUNTAINS_DATA.forEach((mtn) => {
     const el = document.getElementById(`shape_${mtn.id}`);
     if (el) {
       el.classList.remove("animate-target-pulse");
-      if (mtn.type === "range") { el.setAttribute("stroke", "#B45309"); el.setAttribute("stroke-width", "5"); }
+      el.removeAttribute("data-active-sw");
+      el.removeAttribute("data-active-r");
+      if (mtn.type === "range") { el.setAttribute("stroke", "#B45309"); }
       else { el.setAttribute("fill", "#D97706"); }
+      applyZoomScaleToElement(el);
     }
   });
   LAKES_DATA.forEach((lk) => {
     const el = document.getElementById(`shape_${lk.id}`);
-    if (el) { el.classList.remove("animate-target-pulse"); el.setAttribute("fill", "#06B6D4"); el.setAttribute("r", "7"); }
+    if (el) {
+      el.classList.remove("animate-target-pulse");
+      el.removeAttribute("data-active-r");
+      el.setAttribute("fill", "#06B6D4");
+      applyZoomScaleToElement(el);
+    }
   });
   RESERVES_DATA.forEach((res) => {
     const el = document.getElementById(`shape_${res.id}`);
-    if (el) { el.classList.remove("animate-target-pulse"); el.setAttribute("fill", "#16A34A"); el.setAttribute("r", "7.5"); }
+    if (el) {
+      el.classList.remove("animate-target-pulse");
+      el.removeAttribute("data-active-r");
+      el.setAttribute("fill", "#16A34A");
+      applyZoomScaleToElement(el);
+    }
   });
   TRIBES_DATA.forEach((tr) => {
     const el = document.getElementById(`shape_${tr.id}`);
     if (el) {
       el.classList.remove("animate-target-pulse");
+      el.removeAttribute("data-active-r");
       el.setAttribute("fill", tr.isPVTG ? "#E11D48" : "#D97706");
-      el.setAttribute("r", tr.isPVTG ? "7" : "6.5");
       el.style.opacity = "1";
+      applyZoomScaleToElement(el);
     }
   });
   if (typeof MODULES_CONFIG !== "undefined") {
@@ -1204,10 +1282,11 @@ function resetAllMapHighlights() {
         const el = document.getElementById(`shape_${item.id}`);
         if (el) {
           el.classList.remove("animate-target-pulse");
+          el.removeAttribute("data-active-r");
           el.setAttribute("fill", baseColor);
-          el.setAttribute("r", "7");
           el.style.opacity = "1";
           el.style.pointerEvents = "auto";
+          applyZoomScaleToElement(el);
         }
       });
     });

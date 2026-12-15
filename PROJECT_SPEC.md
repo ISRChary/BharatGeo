@@ -33,12 +33,12 @@ const DAMS_DATA = [
 ];
 ```
 
-## 3. Curriculum Progress Checklist (9 / 53 Active)
+## 3. Curriculum Progress Checklist (10 / 53 Active)
 - **Political (5/10):** `[x] states` `[x] capitals_quiz` `[x] emblems` `[x] districts` `[x] tribes_pvtg` | `[ ] state_details` `[ ] cities` `[ ] tropic_cancer` `[ ] intl_borders` `[ ] maritime_channels`
 - **Physical (3/12):** `[x] rivers` `[x] mountains` `[x] lakes` | `[ ] river_confluences` `[ ] glaciers` `[ ] physiographic` `[ ] passes` `[ ] plateaus` `[ ] waterfalls` `[ ] coastal_plains` `[ ] soils` `[ ] monsoon_climate`
 - **Ecology (1/9):** `[x] reserves` | `[ ] elephant_reserves` `[ ] national_parks` `[ ] biosphere` `[ ] ramsar (103 in Oct 2026)` `[ ] bird_sanctuaries` `[ ] mangroves` `[ ] coral_reefs` `[ ] species_news`
 - **Resources (0/13):** `[ ] dams` `[ ] nuclear_plants` `[ ] renewable_parks` `[ ] sea_ports` `[ ] waterways` `[ ] airports` `[ ] industrial_corridors` `[ ] critical_minerals` `[ ] coal_mines` `[ ] iron_mines` `[ ] bauxite_mines` `[ ] manganese_mines` `[ ] oil_refineries`
-- **History (0/9):** `[ ] heritage_sites` `[ ] dances` `[ ] gi_tags` `[ ] indus_valley` `[ ] mahajanapadas` `[ ] ashoka_edicts` `[ ] temple_arch` `[ ] stone_age` `[ ] geological`
+- **History (1/9):** `[x] indus_valley` | `[ ] heritage_sites` `[ ] dances` `[ ] gi_tags` `[ ] mahajanapadas` `[ ] ashoka_edicts` `[ ] temple_arch` `[ ] stone_age` `[ ] geological`
 
 ## 4. Prompt Template for Adding Any New Module
 > "Attached is `PROJECT_SPEC.md`. Generate ONLY `js/modules/ramsar.js` matching the standard schema with verified 2026 UPSC facts (all 103 Ramsar sites or curated high-yield set) + 15 Prelims MCQs, and give me the exact 3 lines to register it in `registry.js`, `mapEngine.js`, and `quizEngine.js`."
