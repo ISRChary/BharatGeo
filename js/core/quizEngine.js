@@ -1,0 +1,1104 @@
+// =========================================================================
+// UNIFIED STUDY ATLAS & MULTI-MODE UPSC QUIZ ENGINE
+// =========================================================================
+function hideAllStudyBars() {
+  ["statesStudyFilterBar", "capitalsStudyFilterBar", "tribesStudyFilterBar", "atlasLayerBar", "genericStudyFilterBar"].forEach((id) => {
+    const el = document.getElementById(id);
+    if (el) el.classList.add("hidden");
+  });
+}
+
+function openAtlasExplorer() {
+  if (!mapReady) { showToast("⏳ Please wait for the map to finish loading..."); return; }
+  currentSession.moduleId = "atlas";
+  currentSession.mode = "study";
+  switchView("workspaceView");
+  resetMapTransform();
+  resetAllMapHighlights();
+  configureVisibleLayersForModule("atlas");
+  hideAllStudyBars();
+
+  document.getElementById("headerSubtitle").textContent = "Full Interactive India Atlas";
+  document.getElementById("modeBadge").textContent = "ATLAS EXPLORER";
+  document.getElementById("questionCounter").textContent = "All Layers";
+  document.getElementById("promptLabel").textContent = "Explore India";
+  document.getElementById("promptTarget").textContent = "Tap any State, River, Peak, Lake, Reserve or Tribe";
+  document.getElementById("quizEmblemFrame").classList.add("hidden");
+  document.getElementById("switchDirectoryBtn").classList.add("hidden");
+  document.getElementById("hintText").classList.add("hidden");
+  document.getElementById("skipQuestionBtn").classList.add("hidden");
+  document.getElementById("hintBtn").classList.add("hidden");
+  document.getElementById("mcqOptionsContainer").classList.add("hidden");
+  document.getElementById("atlasLayerBar").classList.remove("hidden");
+}
+
+function toggleAtlasLayer(layerName) {
+  const el = document.getElementById(`${layerName}Layer`);
+  if (el) el.classList.toggle("hidden");
+}
+
+async function startModuleStudy() {
+  if (!mapReady) { showToast("⏳ Please wait for the official map to finish loading..."); return; }
+  closeLaunchModal();
+  currentSession.mode = "study";
+  switchView("workspaceView");
+  resetMapTransform();
+  resetAllMapHighlights();
+  hideAllStudyBars();
+
+  if (currentSession.moduleId === "districts") {
+    try {
+      showToast(`⏳ Loading ${activeDistrictState.name} districts map...`);
+      await loadStateDistrictsMap(activeDistrictState);
+    } catch (err) {
+      showToast(`⚠️ Could not load districts for ${activeDistrictState.name}.`);
+      return;
+    }
+  }
+
+  const mod = MODULES_CONFIG.find((m) => m.id === currentSession.moduleId);
+  const headerTitle = currentSession.moduleId === "districts"
+    ? `${activeDistrictState.name} Districts • Study`
+    : `${mod ? mod.title : "Atlas"} • Study`;
+  const itemCount = currentSession.moduleId === "districts"
+    ? currentDistrictsData.length
+    : (mod ? (mod.count || (isGenericModule(mod) ? getGenericModuleData(mod).length : 0)) : 0);
+
+  document.getElementById("headerSubtitle").textContent = headerTitle;
+  document.getElementById("modeBadge").textContent = "STUDY MODE";
+  document.getElementById("questionCounter").textContent = `${itemCount} Items`;
+  document.getElementById("promptLabel").textContent = currentSession.moduleId === "districts" ? activeDistrictState.name : (mod ? mod.title : "Atlas");
+  document.getElementById("promptTarget").textContent =
+    currentSession.moduleId === "emblems" ? "Tap any State or UT to inspect its official seal"
+    : currentSession.moduleId === "capitals_quiz" ? "Tap any State/UT or toggle UPSC capital overlays"
+    : currentSession.moduleId === "tribes_pvtg" ? "Tap any crimson (PVTG) or amber (ST) community pin"
+    : (mod && isGenericModule(mod)) ? "Tap any highlighted pin to inspect UPSC facts"
+    : "Tap any highlighted feature to inspect UPSC facts";
+
+  document.getElementById("quizEmblemFrame").classList.add("hidden");
+  const dirBtn = document.getElementById("switchDirectoryBtn");
+  const isGenericDir = !!(mod && mod.hasDirectory && isGenericModule(mod));
+  const hasDir = ["emblems", "capitals_quiz", "tribes_pvtg"].includes(currentSession.moduleId) || isGenericDir;
+  dirBtn.classList.toggle("hidden", !hasDir);
+  if (hasDir) {
+    dirBtn.textContent = currentSession.moduleId === "emblems" ? "📋 Emblems List"
+      : currentSession.moduleId === "capitals_quiz" ? "📋 Capitals Directory"
+      : currentSession.moduleId === "tribes_pvtg" ? "📋 Tribes Directory"
+      : `📋 ${mod ? mod.title : "Directory"}`;
+  }
+
+  document.getElementById("hintText").classList.add("hidden");
+  document.getElementById("skipQuestionBtn").classList.add("hidden");
+  document.getElementById("hintBtn").classList.add("hidden");
+  document.getElementById("mcqOptionsContainer").classList.add("hidden");
+
+  if (currentSession.moduleId === "states") document.getElementById("statesStudyFilterBar").classList.remove("hidden");
+  if (currentSession.moduleId === "capitals_quiz") document.getElementById("capitalsStudyFilterBar").classList.remove("hidden");
+  if (currentSession.moduleId === "tribes_pvtg") document.getElementById("tribesStudyFilterBar").classList.remove("hidden");
+  if (mod && isGenericModule(mod) && Array.isArray(mod.studyFilters) && mod.studyFilters.length > 0) {
+    renderGenericStudyFilterBar(mod);
+  }
+
+  configureVisibleLayersForModule(currentSession.moduleId);
+}
+
+// --- Build Scoped Pool & Questions ---
+function getScopedDataset(moduleId, scope) {
+  if (moduleId === "states") {
+    return STATES_META.filter((s) => {
+      if (scope === "State") return s.type === "State";
+      if (scope === "UT") return s.type === "UT";
+      if (scope === "North-Eastern") return s.region === "North-Eastern";
+      if (scope === "coastal") return s.coastal && s.type === "State";
+      if (scope === "tropic_ist") return s.tropic || s.ist;
+      return true;
+    });
+  }
+  if (moduleId === "capitals_quiz") {
+    return CAPITALS_DATA.filter((c) => {
+      if (scope === "State") return c.type === "State";
+      if (scope === "UT") return c.type === "UT";
+      if (scope === "diff_hc") return c.diffJudicial;
+      if (scope === "recent") return c.recentChange;
+      return true;
+    });
+  }
+  if (moduleId === "emblems") {
+    return EMBLEMS_DATA.filter((e) => e.distinctSeal);
+  }
+  if (moduleId === "tribes_pvtg") {
+    return TRIBES_DATA.filter((t) => {
+      if (scope === "pvtg") return t.isPVTG;
+      if (scope === "news") return t.inNews;
+      if (scope === "North-Eastern") return t.region === "North-Eastern";
+      if (scope === "Peninsular") return t.region === "Peninsular" || t.region === "Islands";
+      if (scope === "Central") return t.region === "Central" || t.region === "Eastern";
+      return true;
+    });
+  }
+  if (moduleId === "districts") return currentDistrictsData;
+  if (moduleId === "rivers") return RIVERS_DATA;
+  if (moduleId === "mountains") return MOUNTAINS_DATA;
+  if (moduleId === "lakes") return LAKES_DATA;
+  if (moduleId === "reserves") return RESERVES_DATA;
+
+  const mod = getModuleConfig(moduleId);
+  if (mod && isGenericModule(mod)) {
+    const data = getGenericModuleData(mod);
+    if (!scope || scope === "all") return data;
+    if (scope.startsWith("filter:") && Array.isArray(mod.studyFilters)) {
+      const key = scope.slice("filter:".length);
+      const filterObj = mod.studyFilters.find((f) => f.key === key);
+      if (filterObj) return data.filter((item) => matchesGenericFilter(item, filterObj));
+    }
+    return data.filter((item) => item.region === scope || item.category === scope);
+  }
+  return STATES_META;
+}
+
+function buildOrderQuestions(items, count, isCapital = false) {
+  const qs = [];
+  const valid = items
+    .map((x) => {
+      if (typeof x.lat === "number" && typeof x.lon === "number") return x;
+      const ll = getItemLatLon(x);
+      return ll ? Object.assign({}, x, { lat: ll.lat, lon: ll.lon }) : null;
+    })
+    .filter(Boolean);
+  if (valid.length < 4) return [];
+  const total = Math.min(count, 10);
+  for (let i = 0; i < total; i++) {
+    const axis = i % 2 === 0 ? "NS" : "WE";
+    const picks = [...valid].sort(() => Math.random() - 0.5).slice(0, 4);
+    const sorted = [...picks].sort((a, b) => axis === "NS" ? (b.lat - a.lat) : (a.lon - b.lon));
+    qs.push({
+      id: `ORD_${i}_${sorted.map((p) => p.id).join("_")}`,
+      orderType: axis,
+      isCapital,
+      items: picks,
+      correctOrder: sorted
+    });
+  }
+  return qs;
+}
+
+async function startModuleQuiz() {
+  if (!mapReady) { showToast("⏳ Please wait for the official map to finish loading..."); return; }
+  closeLaunchModal();
+
+  if (currentSession.moduleId === "districts") {
+    try {
+      showToast(`⏳ Loading ${activeDistrictState.name} districts map...`);
+      await loadStateDistrictsMap(activeDistrictState);
+    } catch (err) {
+      showToast(`⚠️ Could not load districts for ${activeDistrictState.name}.`);
+      return;
+    }
+  }
+
+  currentSession.mode = "quiz";
+  currentSession.currentIndex = 0;
+  currentSession.score = 0;
+  currentSession.streak = 0;
+  currentSession.orderSelected = [];
+
+  const modId = currentSession.moduleId;
+  const sub = currentSession.subMode;
+  let questions = [];
+
+  if (modId === "states" && sub === "prelims") {
+    questions = [...STATES_PRELIMS_QS].sort(() => Math.random() - 0.5);
+  } else if (modId === "capitals_quiz" && sub === "cap_prelims") {
+    questions = [...CAPITALS_PRELIMS_QS].sort(() => Math.random() - 0.5);
+  } else if (modId === "tribes_pvtg" && sub === "tribe_prelims") {
+    questions = [...TRIBES_PRELIMS_QS].sort(() => Math.random() - 0.5);
+  } else if (isGenericModule(modId) && sub === "item_prelims") {
+    questions = [...getGenericModulePrelims(modId)].sort(() => Math.random() - 0.5);
+  } else if (modId === "states" && sub === "order") {
+    questions = buildOrderQuestions(getScopedDataset("states", currentSession.scope), currentSession.runLength === 999 ? 10 : currentSession.runLength, false);
+  } else if (modId === "capitals_quiz" && sub === "cap_order") {
+    questions = buildOrderQuestions(getScopedDataset("capitals_quiz", currentSession.scope), currentSession.runLength === 999 ? 10 : currentSession.runLength, true);
+  } else if (isGenericModule(modId) && sub === "item_order") {
+    questions = buildOrderQuestions(getScopedDataset(modId, currentSession.scope), currentSession.runLength === 999 ? 10 : currentSession.runLength, false);
+  } else {
+    let pool = getScopedDataset(modId, currentSession.scope);
+    if (modId === "capitals_quiz" && sub === "courts_dual") {
+      const special = pool.filter((c) => c.diffJudicial || c.dual);
+      if (special.length >= 4) pool = special;
+    }
+    if (currentSession.runLength === -1) {
+      const weakIds = getWeakSpots(modId);
+      const weakPool = pool.filter((item) => weakIds.includes(item.id));
+      if (weakPool.length > 0) pool = weakPool;
+    }
+    const shuffled = [...pool].sort(() => Math.random() - 0.5);
+    const limit = currentSession.runLength === -1 ? shuffled.length : Math.min(currentSession.runLength, shuffled.length);
+    questions = shuffled.slice(0, limit);
+  }
+
+  if (!questions.length) {
+    showToast("⚠️ Not enough items for this filter — try 'All' scope.");
+    return;
+  }
+
+  currentSession.questions = questions;
+  switchView("workspaceView");
+  hideAllStudyBars();
+  if (modId !== "districts") resetMapTransform();
+  resetAllMapHighlights();
+  configureVisibleLayersForModule(modId);
+
+  const mod = MODULES_CONFIG.find((m) => m.id === modId);
+  document.getElementById("headerSubtitle").textContent = modId === "districts" ? `${activeDistrictState.name} Districts` : (mod ? mod.title : "Quiz");
+  document.getElementById("modeBadge").textContent = "QUIZ MODE";
+  document.getElementById("switchDirectoryBtn").classList.add("hidden");
+  document.getElementById("skipQuestionBtn").classList.remove("hidden");
+  document.getElementById("hintBtn").classList.remove("hidden");
+  document.getElementById("streakDisplay").textContent = "0";
+
+  loadQuestion();
+}
+
+function retryCurrentQuiz() {
+  startModuleQuiz();
+}
+
+function loadQuestion() {
+  currentSession.answeredCurrent = false;
+  currentSession.orderSelected = [];
+  resetAllMapHighlights();
+  document.getElementById("hintText").classList.add("hidden");
+  document.getElementById("quizEmblemFrame").classList.add("hidden");
+
+  const q = currentSession.questions[currentSession.currentIndex];
+  const total = currentSession.questions.length;
+  document.getElementById("questionCounter").textContent = `${currentSession.currentIndex + 1} / ${total}`;
+
+  const mcqBox = document.getElementById("mcqOptionsContainer");
+  const modId = currentSession.moduleId;
+  const sub = currentSession.subMode;
+
+  // 1. UPSC PRELIMS CURATED MCQ
+  if (sub === "prelims" || sub === "cap_prelims" || sub === "tribe_prelims" || sub === "item_prelims") {
+    mcqBox.className = "grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1";
+    document.getElementById("promptLabel").textContent = "🎯 UPSC Prelims MCQ";
+    document.getElementById("promptTarget").textContent = q.question;
+    renderPrelimsMcq(q);
+    return;
+  }
+
+  // 2. NORTH-TO-SOUTH / WEST-TO-EAST ORDERING DRILL
+  if (sub === "order" || sub === "cap_order" || sub === "item_order") {
+    mcqBox.className = "grid grid-cols-2 sm:grid-cols-4 gap-2 pt-1";
+    const dirText = q.orderType === "NS" ? "NORTH ➔ SOUTH" : "WEST ➔ EAST";
+    const itemWord = q.isCapital ? "capitals" : (isGenericModule(modId) ? "items" : "states");
+    document.getElementById("promptLabel").textContent = `🧭 UPSC Ordering (${dirText})`;
+    document.getElementById("promptTarget").textContent = `Tap all 4 ${itemWord} in order from ${dirText}`;
+    q.items.forEach((it) => {
+      const st = q.isCapital
+        ? STATES_META.find((s) => s.id === it.stateId)
+        : (isGenericModule(modId) ? resolveItemStateMeta(it) : STATES_META.find((s) => s.id === it.id));
+      if (st) highlightFeatureOnMap("states", st, "#F59E0B", false);
+    });
+    renderOrderDrill(q);
+    return;
+  }
+
+  // 3. EMBLEMS QUIZ MODES
+  if (modId === "emblems") {
+    const stMeta = STATES_META.find((s) => s.id === q.stateId);
+    if (sub === "emblem_to_map") {
+      mcqBox.classList.add("hidden");
+      document.getElementById("quizEmblemFrame").classList.remove("hidden");
+      applyEmblemImage(document.getElementById("quizEmblemImg"), q);
+      document.getElementById("promptLabel").textContent = "Emblem ➔ Locate on Map";
+      document.getElementById("promptTarget").textContent = "Tap the State / UT that uses this official emblem";
+      resetMapTransform();
+    } else {
+      mcqBox.className = "grid grid-cols-2 sm:grid-cols-4 gap-2.5 pt-1";
+      document.getElementById("promptLabel").textContent = "State ➔ Choose Emblem";
+      document.getElementById("promptTarget").textContent = `Select the official emblem of ${q.name}`;
+      if (stMeta) {
+        highlightFeatureOnMap("states", stMeta, "#F59E0B", true);
+        focusRegion(stMeta.cx, stMeta.cy, stMeta.isSmall ? 2.6 : 1.5);
+      }
+      renderEmblemImageMcqChoices(q);
+    }
+    return;
+  }
+
+  // 4. CAPITALS QUIZ MODES
+  if (modId === "capitals_quiz") {
+    const stMeta = STATES_META.find((s) => s.id === q.stateId);
+    if (sub === "cap_to_map") {
+      mcqBox.classList.add("hidden");
+      document.getElementById("promptLabel").textContent = "Capital ➔ Locate on Map";
+      document.getElementById("promptTarget").textContent = `Tap the State / UT whose capital is ${q.capital}`;
+      resetMapTransform();
+    } else if (sub === "courts_dual") {
+      mcqBox.className = "grid grid-cols-2 gap-2 pt-1";
+      document.getElementById("promptLabel").textContent = "⚖️ High Court Principal Seat";
+      document.getElementById("promptTarget").textContent = `Which High Court exercises jurisdiction over ${q.stateName}?`;
+      if (stMeta) { highlightFeatureOnMap("states", stMeta, "#F59E0B", false); focusRegion(stMeta.cx, stMeta.cy, 1.5); }
+      renderFieldMcq(q, "highCourt", CAPITALS_DATA);
+    } else {
+      mcqBox.className = "grid grid-cols-2 gap-2 pt-1";
+      document.getElementById("promptLabel").textContent = "🏛️ State ➔ Capital Match";
+      document.getElementById("promptTarget").textContent = `What is the official capital of ${q.stateName}?`;
+      if (stMeta) { highlightFeatureOnMap("states", stMeta, "#F59E0B", false); focusRegion(stMeta.cx, stMeta.cy, 1.5); }
+      renderFieldMcq(q, "capital", CAPITALS_DATA);
+    }
+    return;
+  }
+
+  // 5. TRIBES & PVTGs QUIZ MODES
+  if (modId === "tribes_pvtg") {
+    if (sub === "tribe_to_map") {
+      mcqBox.classList.add("hidden");
+      document.getElementById("promptLabel").textContent = "🪶 Tribe ➔ Locate State on Map";
+      document.getElementById("promptTarget").textContent = `Tap the primary State / UT of the ${q.name} community`;
+      resetMapTransform();
+    } else if (sub === "pvtg_check") {
+      mcqBox.className = "grid grid-cols-2 gap-2 pt-1";
+      document.getElementById("promptLabel").textContent = "🔴 Official PVTG Trap Check";
+      document.getElementById("promptTarget").textContent = `Is "${q.name}" (${q.state}) one of India's 75 notified PVTGs?`;
+      const stMeta = STATES_META.find((s) => s.id === q.stateId);
+      if (stMeta) { highlightFeatureOnMap("states", stMeta, "#F59E0B", false); focusRegion(stMeta.cx, stMeta.cy, 1.5); }
+      renderPvtgCheckMcq(q);
+    } else {
+      mcqBox.className = "grid grid-cols-2 gap-2 pt-1";
+      document.getElementById("promptLabel").textContent = "🏷️ Identify Tribe's State / UT";
+      document.getElementById("promptTarget").textContent = `Which State / UT is home to the ${q.name} tribe?`;
+      highlightFeatureOnMap("tribes_pvtg", q, "#F59E0B", true);
+      focusRegion(q.cx, q.cy, q.stateId === "AN" ? 2.8 : 1.75);
+      renderFieldMcq(q, "state", TRIBES_DATA);
+    }
+    return;
+  }
+
+  // 5B. GENERIC POINT / DIRECTORY MODULE QUIZ MODES
+  if (isGenericModule(modId)) {
+    const mod = getModuleConfig(modId);
+    if (sub === "item_to_map") {
+      mcqBox.classList.add("hidden");
+      document.getElementById("promptLabel").textContent = `${mod.icon || "📍"} ${mod.title} ➔ Locate State on Map`;
+      document.getElementById("promptTarget").textContent = `Tap the primary State / UT of ${q.name}`;
+      resetMapTransform();
+    } else {
+      mcqBox.className = "grid grid-cols-2 gap-2 pt-1";
+      document.getElementById("promptLabel").textContent = `${mod.icon || "🏷️"} Identify State / UT`;
+      document.getElementById("promptTarget").textContent = `Which State / UT is home to ${q.name}?`;
+      highlightFeatureOnMap(modId, q, "#F59E0B", true);
+      if (q.cx && q.cy) focusRegion(q.cx, q.cy, q.stateId === "AN" ? 2.8 : 1.75);
+      renderGenericStateMcq(q, getGenericModuleData(mod));
+    }
+    return;
+  }
+
+  // 6. STATES BORDER INTEL MODE
+  if (modId === "states" && sub === "borders") {
+    mcqBox.className = "grid grid-cols-2 gap-2 pt-1";
+    highlightFeatureOnMap("states", q, "#F59E0B", true);
+    focusRegion(q.cx, q.cy, 1.5);
+    const hasIntl = q.intlBorders && q.intlBorders.length > 0;
+    document.getElementById("promptLabel").textContent = "🚧 Border Intelligence";
+    if (hasIntl) {
+      document.getElementById("promptTarget").textContent = `Which country does ${q.name} share an international border with?`;
+      renderBorderIntlMcq(q);
+    } else {
+      document.getElementById("promptTarget").textContent = `How many Indian States/UTs share a land border with ${q.name}?`;
+      renderNeighborCountMcq(q);
+    }
+    return;
+  }
+
+  // 7. STANDARD IDENTIFY / CAPITAL / TAP MAP MODES
+  if ((modId === "states" || modId === "districts") && sub === "identify") {
+    mcqBox.className = "grid grid-cols-2 gap-2 pt-1";
+    document.getElementById("promptLabel").textContent = modId === "districts" ? `Identify District in ${activeDistrictState.name}` : "Identify Highlighted Region";
+    document.getElementById("promptTarget").textContent = modId === "districts" ? "Which District is highlighted in amber?" : "Which State or UT is highlighted in amber?";
+    highlightFeatureOnMap(modId, q, "#F59E0B", true);
+    if (modId === "states") focusRegion(q.cx, q.cy, 1.45);
+    renderFieldMcq(q, "name", getScopedDataset(modId, "all"));
+  } else if (modId === "states" && sub === "capital") {
+    mcqBox.className = "grid grid-cols-2 gap-2 pt-1";
+    document.getElementById("promptLabel").textContent = "Capital Match";
+    document.getElementById("promptTarget").textContent = `What is the capital of ${q.name}?`;
+    highlightFeatureOnMap("states", q, "#F59E0B", false);
+    focusRegion(q.cx, q.cy, 1.45);
+    renderFieldMcq(q, "capital", STATES_META);
+  } else {
+    mcqBox.classList.add("hidden");
+    const labelMap = {
+      states: `Locate ${q.type} on Map`,
+      districts: `Locate District in ${activeDistrictState.name}`,
+      rivers: "Locate River Basin",
+      mountains: "Locate Peak / Range",
+      lakes: "Locate Famous Lake",
+      reserves: "Locate Tiger Reserve / Park"
+    };
+    document.getElementById("promptLabel").textContent = labelMap[modId] || "Locate on Map";
+    document.getElementById("promptTarget").textContent = `Tap ${q.name}`;
+  }
+}
+
+// --- Specialized MCQ Renderers ---
+function renderFieldMcq(correctItem, field, sourcePool) {
+  const mcqBox = document.getElementById("mcqOptionsContainer");
+  mcqBox.innerHTML = "";
+  const seen = new Set([correctItem[field]]);
+  const distractors = [];
+  for (const s of [...sourcePool].sort(() => Math.random() - 0.5)) {
+    if (s.id !== correctItem.id && s[field] && !seen.has(s[field])) {
+      seen.add(s[field]);
+      distractors.push(s);
+      if (distractors.length === 3) break;
+    }
+  }
+  const options = [correctItem, ...distractors].sort(() => Math.random() - 0.5);
+  options.forEach((opt) => {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.textContent = opt[field];
+    btn.className = "p-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 text-xs font-extrabold text-left hover:border-teal-500 transition";
+    btn.onclick = () => {
+      if (currentSession.answeredCurrent) return;
+      evaluateAnswer(opt.id === correctItem.id || opt[field] === correctItem[field], correctItem, opt[field], btn, opt);
+    };
+    mcqBox.appendChild(btn);
+  });
+}
+
+function renderGenericStateMcq(correctItem, sourcePool) {
+  const mcqBox = document.getElementById("mcqOptionsContainer");
+  mcqBox.innerHTML = "";
+  const resolvedSt = resolveItemStateMeta(correctItem);
+  const correctState = correctItem.state || (resolvedSt ? resolvedSt.name : "");
+  const seen = new Set([correctState]);
+  const distractors = [];
+
+  for (const s of [...sourcePool].sort(() => Math.random() - 0.5)) {
+    const stName = s.state || (resolveItemStateMeta(s) ? resolveItemStateMeta(s).name : "");
+    if (s.id !== correctItem.id && stName && !seen.has(stName)) {
+      seen.add(stName);
+      distractors.push(stName);
+      if (distractors.length === 3) break;
+    }
+  }
+  if (distractors.length < 3 && typeof STATES_META !== "undefined") {
+    for (const st of [...STATES_META].sort(() => Math.random() - 0.5)) {
+      if (!seen.has(st.name)) {
+        seen.add(st.name);
+        distractors.push(st.name);
+        if (distractors.length === 3) break;
+      }
+    }
+  }
+
+  const options = [correctState, ...distractors].sort(() => Math.random() - 0.5);
+  options.forEach((optLabel) => {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.textContent = optLabel;
+    btn.className = "p-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 text-xs font-extrabold text-left hover:border-teal-500 transition";
+    btn.onclick = () => {
+      if (currentSession.answeredCurrent) return;
+      evaluateAnswer(optLabel === correctState, correctItem, optLabel, btn, null);
+    };
+    mcqBox.appendChild(btn);
+  });
+}
+
+function renderPrelimsMcq(q) {
+  const mcqBox = document.getElementById("mcqOptionsContainer");
+  mcqBox.innerHTML = "";
+  q.options.forEach((optText) => {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.textContent = optText;
+    btn.className = "p-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 text-xs font-extrabold text-left hover:border-teal-500 transition";
+    btn.onclick = () => {
+      if (currentSession.answeredCurrent) return;
+      const isCorrect = optText === q.answer;
+      const hintEl = document.getElementById("hintText");
+      hintEl.textContent = `📘 ${q.explanation}`;
+      hintEl.classList.remove("hidden");
+      evaluateAnswer(isCorrect, { id: q.id, name: q.answer, stateId: q.stateId }, optText, btn);
+    };
+    mcqBox.appendChild(btn);
+  });
+}
+
+function renderGenericStateMcq(correctItem, sourcePool) {
+  const mcqBox = document.getElementById("mcqOptionsContainer");
+  mcqBox.innerHTML = "";
+  const resolvedSt = resolveItemStateMeta(correctItem);
+  const correctState = correctItem.state || (resolvedSt ? resolvedSt.name : "");
+  const seen = new Set([correctState]);
+  const distractors = [];
+
+  for (const s of [...sourcePool].sort(() => Math.random() - 0.5)) {
+    const stName = s.state || (resolveItemStateMeta(s) ? resolveItemStateMeta(s).name : "");
+    if (s.id !== correctItem.id && stName && !seen.has(stName)) {
+      seen.add(stName);
+      distractors.push(stName);
+      if (distractors.length === 3) break;
+    }
+  }
+  if (distractors.length < 3 && typeof STATES_META !== "undefined") {
+    for (const st of [...STATES_META].sort(() => Math.random() - 0.5)) {
+      if (!seen.has(st.name)) {
+        seen.add(st.name);
+        distractors.push(st.name);
+        if (distractors.length === 3) break;
+      }
+    }
+  }
+
+  const options = [correctState, ...distractors].sort(() => Math.random() - 0.5);
+  options.forEach((optLabel) => {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.textContent = optLabel;
+    btn.className = "p-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 text-xs font-extrabold text-left hover:border-teal-500 transition";
+    btn.onclick = () => {
+      if (currentSession.answeredCurrent) return;
+      evaluateAnswer(optLabel === correctState, correctItem, optLabel, btn, null);
+    };
+    mcqBox.appendChild(btn);
+  });
+}
+
+function renderPvtgCheckMcq(tr) {
+  const mcqBox = document.getElementById("mcqOptionsContainer");
+  mcqBox.innerHTML = "";
+  [
+    { label: "🔴 YES — Official PVTG", val: true },
+    { label: "🟡 NO — Non-PVTG Scheduled Tribe", val: false }
+  ].forEach((choice) => {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.textContent = choice.label;
+    btn.className = "p-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 text-xs font-extrabold text-center hover:border-rose-500 transition";
+    btn.onclick = () => {
+      if (currentSession.answeredCurrent) return;
+      const isCorrect = choice.val === tr.isPVTG;
+      const hintEl = document.getElementById("hintText");
+      hintEl.textContent = `📘 ${tr.upscNote}`;
+      hintEl.classList.remove("hidden");
+      evaluateAnswer(isCorrect, tr, choice.label, btn);
+    };
+    mcqBox.appendChild(btn);
+  });
+}
+
+function renderGenericStateMcq(correctItem, sourcePool) {
+  const mcqBox = document.getElementById("mcqOptionsContainer");
+  mcqBox.innerHTML = "";
+  const resolvedSt = resolveItemStateMeta(correctItem);
+  const correctState = correctItem.state || (resolvedSt ? resolvedSt.name : "");
+  const seen = new Set([correctState]);
+  const distractors = [];
+
+  for (const s of [...sourcePool].sort(() => Math.random() - 0.5)) {
+    const stName = s.state || (resolveItemStateMeta(s) ? resolveItemStateMeta(s).name : "");
+    if (s.id !== correctItem.id && stName && !seen.has(stName)) {
+      seen.add(stName);
+      distractors.push(stName);
+      if (distractors.length === 3) break;
+    }
+  }
+  if (distractors.length < 3 && typeof STATES_META !== "undefined") {
+    for (const st of [...STATES_META].sort(() => Math.random() - 0.5)) {
+      if (!seen.has(st.name)) {
+        seen.add(st.name);
+        distractors.push(st.name);
+        if (distractors.length === 3) break;
+      }
+    }
+  }
+
+  const options = [correctState, ...distractors].sort(() => Math.random() - 0.5);
+  options.forEach((optLabel) => {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.textContent = optLabel;
+    btn.className = "p-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 text-xs font-extrabold text-left hover:border-teal-500 transition";
+    btn.onclick = () => {
+      if (currentSession.answeredCurrent) return;
+      evaluateAnswer(optLabel === correctState, correctItem, optLabel, btn, null);
+    };
+    mcqBox.appendChild(btn);
+  });
+}
+
+function renderBorderIntlMcq(st) {
+  const mcqBox = document.getElementById("mcqOptionsContainer");
+  mcqBox.innerHTML = "";
+  const allCountries = ["Pakistan", "China", "Nepal", "Bhutan", "Bangladesh", "Myanmar", "Afghanistan"];
+  const correct = st.intlBorders[Math.floor(Math.random() * st.intlBorders.length)];
+  const distractors = allCountries.filter((c) => !st.intlBorders.includes(c)).sort(() => Math.random() - 0.5).slice(0, 3);
+  [correct, ...distractors].sort(() => Math.random() - 0.5).forEach((cName) => {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.textContent = cName;
+    btn.className = "p-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 text-xs font-extrabold text-left hover:border-teal-500 transition";
+    btn.onclick = () => {
+      if (currentSession.answeredCurrent) return;
+      evaluateAnswer(st.intlBorders.includes(cName), { id: st.id, name: `${st.name} (${st.intlBorders.join(", ")})`, cx: st.cx, cy: st.cy }, cName, btn);
+    };
+    mcqBox.appendChild(btn);
+  });
+}
+
+function renderGenericStateMcq(correctItem, sourcePool) {
+  const mcqBox = document.getElementById("mcqOptionsContainer");
+  mcqBox.innerHTML = "";
+  const resolvedSt = resolveItemStateMeta(correctItem);
+  const correctState = correctItem.state || (resolvedSt ? resolvedSt.name : "");
+  const seen = new Set([correctState]);
+  const distractors = [];
+
+  for (const s of [...sourcePool].sort(() => Math.random() - 0.5)) {
+    const stName = s.state || (resolveItemStateMeta(s) ? resolveItemStateMeta(s).name : "");
+    if (s.id !== correctItem.id && stName && !seen.has(stName)) {
+      seen.add(stName);
+      distractors.push(stName);
+      if (distractors.length === 3) break;
+    }
+  }
+  if (distractors.length < 3 && typeof STATES_META !== "undefined") {
+    for (const st of [...STATES_META].sort(() => Math.random() - 0.5)) {
+      if (!seen.has(st.name)) {
+        seen.add(st.name);
+        distractors.push(st.name);
+        if (distractors.length === 3) break;
+      }
+    }
+  }
+
+  const options = [correctState, ...distractors].sort(() => Math.random() - 0.5);
+  options.forEach((optLabel) => {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.textContent = optLabel;
+    btn.className = "p-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 text-xs font-extrabold text-left hover:border-teal-500 transition";
+    btn.onclick = () => {
+      if (currentSession.answeredCurrent) return;
+      evaluateAnswer(optLabel === correctState, correctItem, optLabel, btn, null);
+    };
+    mcqBox.appendChild(btn);
+  });
+}
+
+function renderNeighborCountMcq(st) {
+  const mcqBox = document.getElementById("mcqOptionsContainer");
+  mcqBox.innerHTML = "";
+  const correctCount = (st.neighbors || []).length;
+  const set = new Set([correctCount]);
+  [correctCount - 2, correctCount - 1, correctCount + 1, correctCount + 2, 0, 3, 5].forEach((n) => {
+    if (n >= 0 && set.size < 4) set.add(n);
+  });
+  [...set].sort((a, b) => a - b).forEach((n) => {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.textContent = `${n} ${n === 1 ? "State/UT" : "States/UTs"}`;
+    btn.className = "p-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 text-xs font-extrabold text-center hover:border-teal-500 transition";
+    btn.onclick = () => {
+      if (currentSession.answeredCurrent) return;
+      const hintEl = document.getElementById("hintText");
+      hintEl.textContent = `Neighbors: ${st.neighbors.length ? st.neighbors.join(", ") : "None (Island UT)"}`;
+      hintEl.classList.remove("hidden");
+      evaluateAnswer(n === correctCount, { id: st.id, name: `${st.name} (${correctCount})`, cx: st.cx, cy: st.cy }, String(n), btn);
+    };
+    mcqBox.appendChild(btn);
+  });
+}
+
+function renderGenericStateMcq(correctItem, sourcePool) {
+  const mcqBox = document.getElementById("mcqOptionsContainer");
+  mcqBox.innerHTML = "";
+  const resolvedSt = resolveItemStateMeta(correctItem);
+  const correctState = correctItem.state || (resolvedSt ? resolvedSt.name : "");
+  const seen = new Set([correctState]);
+  const distractors = [];
+
+  for (const s of [...sourcePool].sort(() => Math.random() - 0.5)) {
+    const stName = s.state || (resolveItemStateMeta(s) ? resolveItemStateMeta(s).name : "");
+    if (s.id !== correctItem.id && stName && !seen.has(stName)) {
+      seen.add(stName);
+      distractors.push(stName);
+      if (distractors.length === 3) break;
+    }
+  }
+  if (distractors.length < 3 && typeof STATES_META !== "undefined") {
+    for (const st of [...STATES_META].sort(() => Math.random() - 0.5)) {
+      if (!seen.has(st.name)) {
+        seen.add(st.name);
+        distractors.push(st.name);
+        if (distractors.length === 3) break;
+      }
+    }
+  }
+
+  const options = [correctState, ...distractors].sort(() => Math.random() - 0.5);
+  options.forEach((optLabel) => {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.textContent = optLabel;
+    btn.className = "p-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 text-xs font-extrabold text-left hover:border-teal-500 transition";
+    btn.onclick = () => {
+      if (currentSession.answeredCurrent) return;
+      evaluateAnswer(optLabel === correctState, correctItem, optLabel, btn, null);
+    };
+    mcqBox.appendChild(btn);
+  });
+}
+
+function renderOrderDrill(q) {
+  const mcqBox = document.getElementById("mcqOptionsContainer");
+  mcqBox.innerHTML = "";
+  q.items.forEach((it) => {
+    const label = q.isCapital ? `${it.capital} (${it.stateId})` : it.name;
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.dataset.ordId = it.id;
+    btn.className = "p-2.5 rounded-xl border-2 border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 text-xs font-extrabold text-center hover:border-teal-500 transition flex items-center justify-center gap-1.5";
+    btn.textContent = label;
+    btn.onclick = () => {
+      if (currentSession.answeredCurrent) return;
+      const idx = currentSession.orderSelected.indexOf(it.id);
+      if (idx !== -1) currentSession.orderSelected.splice(idx, 1);
+      else currentSession.orderSelected.push(it.id);
+
+      mcqBox.querySelectorAll("button").forEach((b) => {
+        const pos = currentSession.orderSelected.indexOf(b.dataset.ordId);
+        const rawItem = q.items.find((x) => x.id === b.dataset.ordId);
+        const rawLbl = q.isCapital ? `${rawItem.capital} (${rawItem.stateId})` : rawItem.name;
+        if (pos !== -1) {
+          b.className = "p-2.5 rounded-xl border-2 border-teal-600 bg-teal-50 dark:bg-teal-950/60 text-xs font-extrabold text-center transition";
+          b.textContent = `${pos + 1}. ${rawLbl}`;
+        } else {
+          b.className = "p-2.5 rounded-xl border-2 border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 text-xs font-extrabold text-center hover:border-teal-500 transition";
+          b.textContent = rawLbl;
+        }
+      });
+
+      if (currentSession.orderSelected.length === 4) {
+        const correctIds = q.correctOrder.map((x) => x.id);
+        const isCorrect = correctIds.every((id, i) => currentSession.orderSelected[i] === id);
+        const orderReadable = q.correctOrder.map((x) => {
+          const nm = q.isCapital ? x.capital : x.name;
+          const coord = q.orderType === "NS" ? `${x.lat.toFixed(1)}°N` : `${x.lon.toFixed(1)}°E`;
+          return `${nm} (${coord})`;
+        }).join(" ➔ ");
+        const hintEl = document.getElementById("hintText");
+        hintEl.textContent = `🧭 Exact Order: ${orderReadable}`;
+        hintEl.classList.remove("hidden");
+        evaluateAnswer(isCorrect, { id: q.id, name: orderReadable }, "Your Order", null);
+      }
+    };
+    mcqBox.appendChild(btn);
+  });
+}
+
+function renderGenericStateMcq(correctItem, sourcePool) {
+  const mcqBox = document.getElementById("mcqOptionsContainer");
+  mcqBox.innerHTML = "";
+  const resolvedSt = resolveItemStateMeta(correctItem);
+  const correctState = correctItem.state || (resolvedSt ? resolvedSt.name : "");
+  const seen = new Set([correctState]);
+  const distractors = [];
+
+  for (const s of [...sourcePool].sort(() => Math.random() - 0.5)) {
+    const stName = s.state || (resolveItemStateMeta(s) ? resolveItemStateMeta(s).name : "");
+    if (s.id !== correctItem.id && stName && !seen.has(stName)) {
+      seen.add(stName);
+      distractors.push(stName);
+      if (distractors.length === 3) break;
+    }
+  }
+  if (distractors.length < 3 && typeof STATES_META !== "undefined") {
+    for (const st of [...STATES_META].sort(() => Math.random() - 0.5)) {
+      if (!seen.has(st.name)) {
+        seen.add(st.name);
+        distractors.push(st.name);
+        if (distractors.length === 3) break;
+      }
+    }
+  }
+
+  const options = [correctState, ...distractors].sort(() => Math.random() - 0.5);
+  options.forEach((optLabel) => {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.textContent = optLabel;
+    btn.className = "p-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 text-xs font-extrabold text-left hover:border-teal-500 transition";
+    btn.onclick = () => {
+      if (currentSession.answeredCurrent) return;
+      evaluateAnswer(optLabel === correctState, correctItem, optLabel, btn, null);
+    };
+    mcqBox.appendChild(btn);
+  });
+}
+
+function renderEmblemImageMcqChoices(correctEmb) {
+  const mcqBox = document.getElementById("mcqOptionsContainer");
+  mcqBox.innerHTML = "";
+  const pool = EMBLEMS_DATA.filter((e) => e.distinctSeal && e.id !== correctEmb.id);
+  const distractors = pool.sort(() => Math.random() - 0.5).slice(0, 3);
+  const options = [correctEmb, ...distractors].sort(() => Math.random() - 0.5);
+
+  options.forEach((opt) => {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "relative p-2 rounded-2xl border-2 border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800/90 hover:border-teal-500 transition flex flex-col items-center justify-center gap-1";
+
+    const inspectBtn = document.createElement("span");
+    inspectBtn.setAttribute("role", "button");
+    inspectBtn.setAttribute("aria-label", "Enlarge emblem");
+    inspectBtn.title = "Inspect emblem full-size";
+    inspectBtn.className = "absolute top-1.5 right-1.5 z-10 w-7 h-7 rounded-full bg-slate-900/75 hover:bg-slate-900 text-white text-xs flex items-center justify-center shadow transition cursor-zoom-in";
+    inspectBtn.textContent = "🔍";
+    inspectBtn.onclick = (e) => { e.stopPropagation(); openEmblemLightbox(opt, true); };
+
+    const imgBox = document.createElement("div");
+    imgBox.className = "w-28 h-28 sm:w-36 sm:h-36 rounded-xl bg-white p-1.5 flex items-center justify-center";
+    const img = document.createElement("img");
+    img.className = "w-full h-full object-contain";
+    applyEmblemImage(img, opt);
+    imgBox.appendChild(img);
+
+    const caption = document.createElement("span");
+    caption.className = "emblem-opt-label hidden text-[10px] font-extrabold text-slate-700 dark:text-slate-200 truncate max-w-full";
+    caption.textContent = opt.name;
+
+    btn.appendChild(inspectBtn);
+    btn.appendChild(imgBox);
+    btn.appendChild(caption);
+
+    btn.onclick = () => {
+      if (currentSession.answeredCurrent) return;
+      mcqBox.querySelectorAll(".emblem-opt-label").forEach((el) => el.classList.remove("hidden"));
+      evaluateAnswer(opt.id === correctEmb.id, correctEmb, opt.name, btn, opt);
+    };
+    mcqBox.appendChild(btn);
+  });
+}
+
+function renderGenericStateMcq(correctItem, sourcePool) {
+  const mcqBox = document.getElementById("mcqOptionsContainer");
+  mcqBox.innerHTML = "";
+  const resolvedSt = resolveItemStateMeta(correctItem);
+  const correctState = correctItem.state || (resolvedSt ? resolvedSt.name : "");
+  const seen = new Set([correctState]);
+  const distractors = [];
+
+  for (const s of [...sourcePool].sort(() => Math.random() - 0.5)) {
+    const stName = s.state || (resolveItemStateMeta(s) ? resolveItemStateMeta(s).name : "");
+    if (s.id !== correctItem.id && stName && !seen.has(stName)) {
+      seen.add(stName);
+      distractors.push(stName);
+      if (distractors.length === 3) break;
+    }
+  }
+  if (distractors.length < 3 && typeof STATES_META !== "undefined") {
+    for (const st of [...STATES_META].sort(() => Math.random() - 0.5)) {
+      if (!seen.has(st.name)) {
+        seen.add(st.name);
+        distractors.push(st.name);
+        if (distractors.length === 3) break;
+      }
+    }
+  }
+
+  const options = [correctState, ...distractors].sort(() => Math.random() - 0.5);
+  options.forEach((optLabel) => {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.textContent = optLabel;
+    btn.className = "p-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 text-xs font-extrabold text-left hover:border-teal-500 transition";
+    btn.onclick = () => {
+      if (currentSession.answeredCurrent) return;
+      evaluateAnswer(optLabel === correctState, correctItem, optLabel, btn, null);
+    };
+    mcqBox.appendChild(btn);
+  });
+}
+
+// --- Map Tap Dispatcher ---
+function handleFeatureTap(layerCategory, item) {
+  if (currentSession.mode === "study") {
+    if (currentSession.moduleId === "emblems" && layerCategory === "states") {
+      const emb = getEmblemByStateId(item.id);
+      if (emb) { resetAllMapHighlights(); highlightFeatureOnMap("states", item, "#F59E0B", false); openBottomSheet("emblems", emb); }
+      return;
+    }
+    if (currentSession.moduleId === "capitals_quiz" && layerCategory === "states") {
+      const cap = getCapitalByStateId(item.id);
+      if (cap) { resetAllMapHighlights(); highlightFeatureOnMap("states", item, "#F59E0B", false); openBottomSheet("capitals_quiz", cap); }
+      return;
+    }
+    resetAllMapHighlights();
+    highlightFeatureOnMap(layerCategory, item, "#F59E0B", false);
+    openBottomSheet(layerCategory, item);
+    return;
+  }
+
+  if (currentSession.answeredCurrent) return;
+
+  const modId = currentSession.moduleId;
+  const sub = currentSession.subMode;
+  const target = currentSession.questions[currentSession.currentIndex];
+
+  if (modId === "emblems" && sub === "emblem_to_map" && layerCategory === "states") {
+    evaluateAnswer(item.id === target.stateId, target, item.name, null, item);
+    return;
+  }
+  if (modId === "capitals_quiz" && sub === "cap_to_map" && layerCategory === "states") {
+    evaluateAnswer(item.id === target.stateId, { id: target.id, name: `${target.capital} (${target.stateName})`, stateId: target.stateId }, item.name, null, item);
+    return;
+  }
+  if (modId === "tribes_pvtg" && sub === "tribe_to_map" && layerCategory === "states") {
+    evaluateAnswer(item.id === target.stateId, target, item.name, null, item);
+    return;
+  }
+  if (isGenericModule(modId) && sub === "item_to_map" && layerCategory === "states") {
+    const expectedSt = resolveItemStateMeta(target);
+    const isMatch = expectedSt
+      ? item.id === expectedSt.id
+      : normalizeName(item.name) === normalizeName(target.state);
+    const evalTarget = expectedSt && !target.stateId
+      ? Object.assign({}, target, { stateId: expectedSt.id })
+      : target;
+    evaluateAnswer(isMatch, evalTarget, item.name, null, item);
+    return;
+  }
+
+  if (layerCategory !== modId) return;
+  if ((modId === "states" || modId === "districts") && sub !== "locate") return;
+
+  evaluateAnswer(item.id === target.id, target, item.name, null, item);
+}
+
+// --- Answer Evaluation, Weak Spots & Summary ---
+function evaluateAnswer(isCorrect, target, userChoiceLabel, clickedBtn = null, tappedItem = null) {
+  currentSession.answeredCurrent = true;
+  const modId = currentSession.moduleId;
+  const mod = MODULES_CONFIG.find((m) => m.id === modId);
+
+  if (target && target.id && !String(target.id).startsWith("ORD_")) {
+    recordWeakSpot(modId, target.id, isCorrect);
+  }
+
+  const stateLinkedModules = ["emblems", "capitals_quiz", "tribes_pvtg"];
+  const isGeneric = isGenericModule(modId);
+  const isStateLinked = stateLinkedModules.includes(modId) || isGeneric;
+  const targetStateMeta = target
+    ? (target.stateId ? STATES_META.find((s) => s.id === target.stateId) : (isGeneric ? resolveItemStateMeta(target) : null))
+    : null;
+
+  if (isCorrect) {
+    currentSession.score += 1;
+    currentSession.streak += 1;
+    userProgress.xp += mod ? mod.xpReward : 15;
+    saveProgress();
+
+    document.getElementById("streakDisplay").textContent = String(currentSession.streak);
+    if (isStateLinked && targetStateMeta) {
+      highlightFeatureOnMap("states", targetStateMeta, "#10B981", true);
+    }
+    if (isGeneric && currentSession.subMode === "item_to_state" && target && target.id) {
+      highlightFeatureOnMap(modId, target, "#10B981", true);
+    } else if (!isStateLinked && target && target.id && !String(target.id).startsWith("ORD_") && !String(target.id).startsWith("STQ_")) {
+      highlightFeatureOnMap(modId, target, "#10B981", true);
+    }
+    if (clickedBtn) clickedBtn.classList.add("bg-emerald-600", "text-white", "border-emerald-600");
+    showToast(`✅ Correct! ${target.name || target.stateName || ""}`);
+  } else {
+    currentSession.streak = 0;
+    document.getElementById("streakDisplay").textContent = "0";
+    if (clickedBtn) clickedBtn.classList.add("bg-rose-600", "text-white", "border-rose-600");
+
+    if (isStateLinked) {
+      if (tappedItem && tappedItem.lon) highlightFeatureOnMap("states", tappedItem, "#EF4444", false);
+      if (targetStateMeta) {
+        highlightFeatureOnMap("states", targetStateMeta, "#10B981", true);
+        focusRegion(targetStateMeta.cx, targetStateMeta.cy, targetStateMeta.isSmall ? 2.8 : 1.65);
+      }
+      if (isGeneric && currentSession.subMode === "item_to_state" && target && target.id) {
+        highlightFeatureOnMap(modId, target, "#10B981", true);
+      }
+    } else {
+      if (tappedItem) highlightFeatureOnMap(modId, tappedItem, "#EF4444", false);
+      if (target && target.id && !String(target.id).startsWith("ORD_") && !String(target.id).startsWith("STQ_")) {
+        highlightFeatureOnMap(modId, target, "#10B981", true);
+        if (modId !== "districts" && target.cx) focusRegion(target.cx, target.cy, 1.65);
+      }
+    }
+    showToast(`❌ ${userChoiceLabel} — Answer: ${target.name || target.stateName || ""}`);
+  }
+
+  setTimeout(() => {
+    currentSession.currentIndex += 1;
+    if (currentSession.currentIndex < currentSession.questions.length) {
+      loadQuestion();
+    } else {
+      finishQuizSession();
+    }
+  }, isCorrect ? 1150 : 2100);
+}
+
+function skipCurrentQuestion() {
+  if (currentSession.answeredCurrent) return;
+  const target = currentSession.questions[currentSession.currentIndex];
+  evaluateAnswer(false, target, "Skipped");
+}
+
+function showQuestionHint() {
+  const q = currentSession.questions[currentSession.currentIndex];
+  if (!q) return;
+  const hintEl = document.getElementById("hintText");
+  if (currentSession.moduleId === "emblems") {
+    hintEl.textContent = `💡 Adopted ${q.year} • Symbols: ${q.keySymbols}`;
+  } else if (currentSession.moduleId === "capitals_quiz") {
+    hintEl.textContent = `💡 ${q.geo || q.explanation || q.upscNote}`;
+  } else if (currentSession.moduleId === "tribes_pvtg") {
+    hintEl.textContent = `💡 ${q.region ? `Region: ${q.region}. ` : ""}${q.fact || q.explanation || ""}`;
+  } else {
+    hintEl.textContent = `💡 ${q.region ? `Region: ${q.region}. ` : ""}${q.upscNote || q.fact || q.explanation || "Check geographic coordinates!"}`;
+  }
+  hintEl.classList.remove("hidden");
+}
+
+function finishQuizSession() {
+  const total = currentSession.questions.length;
+  const acc = Math.round((currentSession.score / Math.max(total, 1)) * 100);
+  const mod = MODULES_CONFIG.find((m) => m.id === currentSession.moduleId);
+  const earned = currentSession.score * (mod ? mod.xpReward : 15);
+
+  if (mod) {
+    userProgress.mastered = userProgress.mastered || {};
+    userProgress.mastered[mod.id] = Math.max(Number(userProgress.mastered[mod.id] || 0), acc);
+    saveProgress();
+  }
+
+  document.getElementById("summarySubtitle").textContent = currentSession.moduleId === "districts"
+    ? `${activeDistrictState.name} Districts`
+    : (mod ? mod.title : "Quiz Complete");
+  document.getElementById("summaryScore").textContent = `${currentSession.score}/${total}`;
+  document.getElementById("summaryAccuracy").textContent = `${acc}%`;
+  document.getElementById("summaryXp").textContent = `+${earned}`;
+
+  const backBtn = document.getElementById("summaryBackBtn");
+  if (backBtn) {
+    backBtn.textContent =
+      currentSession.moduleId === "emblems" ? "All Emblems"
+      : currentSession.moduleId === "capitals_quiz" ? "All Capitals"
+      : currentSession.moduleId === "tribes_pvtg" ? "All Tribes"
+      : (mod && mod.hasDirectory && isGenericModule(mod)) ? `All ${mod.title}`
+      : "All Modules";
+  }
+
+  switchView("summaryView");
+}

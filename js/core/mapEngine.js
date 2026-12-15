@@ -1,0 +1,1291 @@
+// =========================================================================
+// VECTOR MAP ENGINE (D3 v7 + TOPOJSON, LOCAL-FIRST OFFLINE SUPPORT)
+// =========================================================================
+function normalizeName(str) {
+  return String(str || "")
+    .toLowerCase()
+    .replace(/&/g, "and")
+    .replace(/[^a-z0-9]/g, "");
+}
+
+// --- Generic Point / Directory Module Helpers ---
+function getModuleConfig(moduleId) {
+  if (!moduleId || typeof MODULES_CONFIG === "undefined") return null;
+  return MODULES_CONFIG.find((m) => m.id === moduleId) || null;
+}
+
+function isGenericModule(modOrId) {
+  const mod = typeof modOrId === "string" ? getModuleConfig(modOrId) : modOrId;
+  return !!(mod && mod.dataVar && typeof mod.dataVar === "string");
+}
+
+function resolveGlobalArray(varName) {
+  if (!varName || typeof varName !== "string") return [];
+  const clean = varName.trim();
+  if (typeof window !== "undefined" && Array.isArray(window[clean])) return window[clean];
+  if (!/^[A-Za-z_$][A-Za-z0-9_$]*$/.test(clean)) return [];
+  try {
+    const val = new Function(`return typeof ${clean} !== "undefined" ? ${clean} : null;`)();
+    return Array.isArray(val) ? val : [];
+  } catch (e) {
+    return [];
+  }
+}
+
+function getGenericModuleData(modOrId) {
+  const mod = typeof modOrId === "string" ? getModuleConfig(modOrId) : modOrId;
+  if (!mod || !mod.dataVar) return [];
+  return resolveGlobalArray(mod.dataVar);
+}
+
+function getGenericModulePrelims(modOrId) {
+  const mod = typeof modOrId === "string" ? getModuleConfig(modOrId) : modOrId;
+  if (!mod || !mod.prelimsVar) return [];
+  return resolveGlobalArray(mod.prelimsVar);
+}
+
+function getItemCoords(item) {
+  if (!item) return null;
+  if (Array.isArray(item.coords)) {
+    if (item.coords.length >= 2 && typeof item.coords[0] === "number" && typeof item.coords[1] === "number") {
+      return [item.coords[0], item.coords[1]];
+    }
+    if (Array.isArray(item.coords[0]) && item.coords[0].length >= 2 && typeof item.coords[0][0] === "number") {
+      return [item.coords[0][0], item.coords[0][1]];
+    }
+  }
+  if (typeof item.lon === "number" && typeof item.lat === "number") {
+    return [item.lon, item.lat];
+  }
+  return null;
+}
+
+function getItemLatLon(item) {
+  if (!item) return null;
+  if (typeof item.lat === "number" && typeof item.lon === "number") {
+    return { lon: item.lon, lat: item.lat };
+  }
+  const c = getItemCoords(item);
+  return c ? { lon: c[0], lat: c[1] } : null;
+}
+
+function matchesGenericFilter(item, filterObj) {
+  if (!item || !filterObj || !filterObj.field) return true;
+  const val = item[filterObj.field];
+  if (Array.isArray(val)) return val.includes(filterObj.value);
+  if (filterObj.value === undefined) return Boolean(val);
+  return val === filterObj.value;
+}
+
+function resolveItemStateMeta(item) {
+  if (!item || typeof STATES_META === "undefined") return null;
+  if (item.stateId) {
+    const byId = STATES_META.find((s) => s.id === item.stateId);
+    if (byId) return byId;
+  }
+  if (item.state) {
+    const normFull = normalizeName(item.state);
+    const exact = STATES_META.find((s) => normalizeName(s.name) === normFull);
+    if (exact) return exact;
+    const primary = String(item.state).split(/[\/,]/)[0].trim();
+    const normPrimary = normalizeName(primary);
+    return STATES_META.find((s) => normalizeName(s.name) === normPrimary) || null;
+  }
+  return null;
+}
+
+function ensureGenericLayerElement(modId) {
+  const layerId = `${modId}Layer`;
+  let layer = document.getElementById(layerId);
+  if (!layer) {
+    const zoomGroup = document.getElementById("mapZoomGroup");
+    if (!zoomGroup) return null;
+    layer = document.createElementNS("http://www.w3.org/2000/svg", "g");
+    layer.setAttribute("id", layerId);
+    layer.classList.add("hidden");
+    zoomGroup.appendChild(layer);
+  }
+  return layer;
+}
+
+function renderGenericModuleLayer(mod) {
+  if (!mod || !isGenericModule(mod) || !geoProjection) return;
+  const layer = ensureGenericLayerElement(mod.id);
+  if (!layer) return;
+  layer.innerHTML = "";
+  const fillHex = mod.pinColor || "#0D9488";
+  const items = getGenericModuleData(mod);
+  items.forEach((item) => {
+    const coords = getItemCoords(item);
+    if (!coords) return;
+    const pt = geoProjection(coords);
+    if (!pt) return;
+    item.cx = pt[0];
+    item.cy = pt[1];
+
+    const circle = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+    circle.setAttribute("id", `shape_${item.id}`);
+    circle.setAttribute("data-module-id", mod.id);
+    circle.setAttribute("cx", item.cx);
+    circle.setAttribute("cy", item.cy);
+    circle.setAttribute("r", "7");
+    circle.setAttribute("fill", fillHex);
+    circle.setAttribute("stroke", "#FFFFFF");
+    circle.setAttribute("stroke-width", "1.6");
+    circle.style.cursor = "pointer";
+    circle.classList.add("generic-pin");
+    circle.addEventListener("click", (e) => {
+      if (dragMoved) return;
+      e.stopPropagation();
+      handleFeatureTap(mod.id, item);
+    });
+    layer.appendChild(circle);
+  });
+}
+
+function matchStateMeta(props) {
+  if (!props) return null;
+  const candidateKeys = ["ST_NM", "st_nm", "NAME_1", "state", "STATE", "State_Name", "name", "Name"];
+  let rawName = "";
+  for (const k of candidateKeys) {
+    if (props[k]) { rawName = String(props[k]); break; }
+  }
+  const norm = normalizeName(rawName);
+  if (!norm) return null;
+
+  const aliases = {
+    jammuandkashmir: "JK", jammuandkashmirut: "JK",
+    ladakh: "LA",
+    himachalpradesh: "HP",
+    punjab: "PB",
+    chandigarh: "CH",
+    uttarakhand: "UK", uttaranchal: "UK",
+    haryana: "HR",
+    delhi: "DL", nctofdelhi: "DL",
+    rajasthan: "RJ",
+    uttarpradesh: "UP",
+    bihar: "BR",
+    sikkim: "SK",
+    arunachalpradesh: "AR",
+    assam: "AS",
+    nagaland: "NL",
+    manipur: "MN",
+    mizoram: "MZ",
+    tripura: "TR",
+    meghalaya: "ML",
+    westbengal: "WB",
+    jharkhand: "JH",
+    gujarat: "GJ",
+    dadraandnagarhavelianddamananddiu: "DD", dadraandnagarhaveli: "DD", damananddiu: "DD",
+    madhyapradesh: "MP",
+    chhattisgarh: "CG",
+    odisha: "OD", orissa: "OD",
+    maharashtra: "MH",
+    telangana: "TS",
+    andhrapradesh: "AP",
+    goa: "GA",
+    karnataka: "KA",
+    kerala: "KL",
+    tamilnadu: "TN",
+    puducherry: "PY", pondicherry: "PY",
+    lakshadweep: "LD",
+    andamanandnicobarislands: "AN", andamanandnicobar: "AN"
+  };
+
+  if (aliases[norm]) return STATES_META.find((s) => s.id === aliases[norm]);
+  return STATES_META.find((s) => normalizeName(s.name) === norm) || null;
+}
+
+async function initOfficialIndiaMap(forceRefresh = false) {
+  const overlay = document.getElementById("mapLoadingOverlay");
+  const msgEl = document.getElementById("mapLoadingMsg");
+  const retryBtn = document.getElementById("retryMapBtn");
+  const statusDot = document.getElementById("mapStatusDot");
+  const statusText = document.getElementById("mapStatusText");
+
+  overlay.classList.remove("hidden");
+  retryBtn.classList.add("hidden");
+  msgEl.textContent = "Loading Official Survey of India Boundaries...";
+
+  let rawData = null;
+
+  // 1. Try local offline file first (assets/maps/india.json)
+  if (!forceRefresh) {
+    try {
+      const localRes = await fetch("assets/maps/india.json");
+      if (localRes.ok) rawData = await localRes.json();
+    } catch (e) { /* not downloaded locally yet */ }
+  }
+
+  // 2. Try localStorage cache
+  if (!rawData && !forceRefresh) {
+    try {
+      const cached = localStorage.getItem("bharatgeo_india_topo_v1");
+      if (cached) rawData = JSON.parse(cached);
+    } catch (e) { /* ignore */ }
+  }
+
+  // 3. Fallback to verified public mirrors
+  if (!rawData) {
+    const mirrors = [
+      "https://cdn.jsdelivr.net/gh/udit-001/india-maps-data@ef25ebc/topojson/india.json",
+      "https://raw.githubusercontent.com/udit-001/india-maps-data/main/topojson/india.json",
+      "https://cdn.jsdelivr.net/npm/india-topojson@1.0.0/india.json"
+    ];
+    for (const url of mirrors) {
+      try {
+        const res = await fetch(url);
+        if (!res.ok) continue;
+        rawData = await res.json();
+        try { localStorage.setItem("bharatgeo_india_topo_v1", JSON.stringify(rawData)); } catch (e) {}
+        break;
+      } catch (e) { /* try next mirror */ }
+    }
+  }
+
+  if (!rawData) {
+    msgEl.textContent = "Offline & local map not found. Run tools/download_offline_assets.py or upload GeoJSON.";
+    retryBtn.classList.remove("hidden");
+    statusDot.className = "w-2 h-2 rounded-full bg-rose-400";
+    statusText.textContent = "Map Offline — Tap Retry or Upload";
+    return;
+  }
+
+  cachedTopoJsonRaw = rawData;
+  buildVectorMapFromTopology(rawData);
+
+  overlay.classList.add("hidden");
+  mapReady = true;
+  statusDot.className = "w-2 h-2 rounded-full bg-emerald-300";
+  statusText.textContent = "Official Boundaries Ready (28 States & 8 UTs)";
+}
+
+function buildVectorMapFromTopology(rawData) {
+  let features = [];
+
+  if (rawData.type === "Topology" && rawData.objects) {
+    const keys = Object.keys(rawData.objects);
+    const stateKey = keys.find((k) => /state|st_nm|india/i.test(k)) || keys[0];
+    const targetObj = rawData.objects[stateKey];
+
+    if (targetObj && Array.isArray(targetObj.geometries)) {
+      const groupedByState = {};
+      targetObj.geometries.forEach((geom) => {
+        const meta = matchStateMeta(geom.properties);
+        if (meta) {
+          if (!groupedByState[meta.id]) groupedByState[meta.id] = [];
+          groupedByState[meta.id].push(geom);
+        }
+      });
+
+      Object.entries(groupedByState).forEach(([stateId, geoms]) => {
+        const merged = topojson.merge(rawData, geoms);
+        features.push({
+          type: "Feature",
+          properties: { stateId },
+          geometry: merged
+        });
+      });
+    }
+  } else if (rawData.type === "FeatureCollection" && Array.isArray(rawData.features)) {
+    rawData.features.forEach((feat) => {
+      const meta = matchStateMeta(feat.properties);
+      if (meta) {
+        features.push({
+          type: "Feature",
+          properties: { stateId: meta.id },
+          geometry: feat.geometry
+        });
+      }
+    });
+  }
+
+  const featureCollection = { type: "FeatureCollection", features };
+  geoProjection = d3.geoMercator().fitExtent([[28, 24], [772, 896]], featureCollection);
+  geoPathGenerator = d3.geoPath().projection(geoProjection);
+
+  renderGraticuleAndContextLayer();
+  renderStatesLayer(features);
+  renderOverlayLayers();
+  setupD3Zoom();
+}
+
+async function renderGraticuleAndContextLayer() {
+  const gratLayer = document.getElementById("graticuleLayer");
+  const neighborsLayer = document.getElementById("neighborsLayer");
+  const contextLabelsLayer = document.getElementById("geoContextLabelsLayer");
+  if (!gratLayer || !neighborsLayer || !contextLabelsLayer || !geoPathGenerator || !geoProjection) return;
+
+  const isDark = document.documentElement.classList.contains("dark");
+  const oceanRect = document.getElementById("oceanBackdropRect");
+  if (oceanRect) {
+    oceanRect.setAttribute("fill", isDark ? "url(#oceanBathymetryDarkGrad)" : "url(#oceanBathymetryGrad)");
+  }
+
+  gratLayer.innerHTML = "";
+  const graticule = d3.geoGraticule().step([4, 4]).extent([[55, 0], [115, 45]]);
+  const gratPath = document.createElementNS("http://www.w3.org/2000/svg", "path");
+  gratPath.setAttribute("d", geoPathGenerator(graticule()));
+  gratPath.setAttribute("fill", "none");
+  gratPath.setAttribute("stroke", isDark ? "rgba(148, 163, 184, 0.14)" : "rgba(15, 23, 42, 0.14)");
+  gratPath.setAttribute("stroke-width", "0.75");
+  gratLayer.appendChild(gratPath);
+
+  // Tropic of Cancer (23.436° N) — highlightable in Study Mode
+  const tropicLine = { type: "LineString", coordinates: [[60, 23.436], [105, 23.436]] };
+  const tropicPath = document.createElementNS("http://www.w3.org/2000/svg", "path");
+  tropicPath.setAttribute("id", "tropicCancerPath");
+  tropicPath.setAttribute("d", geoPathGenerator(tropicLine));
+  tropicPath.setAttribute("fill", "none");
+  tropicPath.setAttribute("stroke", isDark ? "rgba(148, 163, 184, 0.25)" : "rgba(30, 58, 138, 0.25)");
+  tropicPath.setAttribute("stroke-width", "0.85");
+  tropicPath.setAttribute("stroke-dasharray", "3 3");
+  gratLayer.appendChild(tropicPath);
+
+  // IST 82°30'E Meridian (82.5° E) — highlightable in Study Mode
+  const istLine = { type: "LineString", coordinates: [[82.5, 4], [82.5, 38]] };
+  const istPath = document.createElementNS("http://www.w3.org/2000/svg", "path");
+  istPath.setAttribute("id", "istMeridianPath");
+  istPath.setAttribute("d", geoPathGenerator(istLine));
+  istPath.setAttribute("fill", "none");
+  istPath.setAttribute("stroke", isDark ? "rgba(148, 163, 184, 0.22)" : "rgba(15, 118, 110, 0.22)");
+  istPath.setAttribute("stroke-width", "0.85");
+  istPath.setAttribute("stroke-dasharray", "4 3");
+  gratLayer.appendChild(istPath);
+
+  // Neighbor & Marine Labels
+  contextLabelsLayer.innerHTML = "";
+  const neighborLabels = [
+    { name: "PAKISTAN", lon: 69.2, lat: 29.8 },
+    { name: "CHINA", lon: 85.8, lat: 32.0 },
+    { name: "NEPAL", lon: 84.1, lat: 28.3 },
+    { name: "BHUTAN", lon: 90.4, lat: 27.45 },
+    { name: "BANGLADESH", lon: 90.3, lat: 24.1 },
+    { name: "MYANMAR", lon: 96.2, lat: 21.4 },
+    { name: "SRI LANKA", lon: 80.7, lat: 7.7 }
+  ];
+
+  neighborLabels.forEach((item) => {
+    const pt = geoProjection([item.lon, item.lat]);
+    if (!pt) return;
+    const txt = document.createElementNS("http://www.w3.org/2000/svg", "text");
+    txt.setAttribute("x", "0");
+    txt.setAttribute("y", "0");
+    txt.setAttribute("text-anchor", "middle");
+    txt.setAttribute("data-cx", pt[0]);
+    txt.setAttribute("data-cy", pt[1]);
+    txt.setAttribute("data-base-scale", "0.95");
+    txt.setAttribute("transform", `translate(${pt[0]}, ${pt[1]}) scale(0.95)`);
+    txt.style.fontSize = "8px";
+    txt.style.letterSpacing = "0.6px";
+    txt.className = isDark
+      ? "state-name-label fill-slate-400/75 font-bold"
+      : "state-name-label fill-slate-800/65 font-bold";
+    txt.textContent = item.name;
+    contextLabelsLayer.appendChild(txt);
+  });
+
+  const marineLabels = [
+    { name: "Arabian Sea", lon: 65.8, lat: 16.5 },
+    { name: "Bay of Bengal", lon: 87.8, lat: 15.2 },
+    { name: "Laccadive Sea", lon: 75.5, lat: 6.2 }
+  ];
+
+  marineLabels.forEach((item) => {
+    const pt = geoProjection([item.lon, item.lat]);
+    if (!pt) return;
+    const txt = document.createElementNS("http://www.w3.org/2000/svg", "text");
+    txt.setAttribute("x", "0");
+    txt.setAttribute("y", "0");
+    txt.setAttribute("text-anchor", "middle");
+    txt.setAttribute("data-cx", pt[0]);
+    txt.setAttribute("data-cy", pt[1]);
+    txt.setAttribute("data-base-scale", "1.25");
+    txt.setAttribute("transform", `translate(${pt[0]}, ${pt[1]}) scale(1.25)`);
+    txt.style.fontSize = "9.5px";
+    txt.className = isDark
+      ? "state-name-label fill-sky-300/80 font-semibold"
+      : "state-name-label fill-[#1e3a8a]/85 font-semibold";
+    txt.textContent = item.name;
+    contextLabelsLayer.appendChild(txt);
+  });
+
+  // Load Surrounding Landmasses (local assets/maps/countries-50m.json -> localStorage -> CDN)
+  try {
+    if (!cachedWorldNeighborsRaw) {
+      try {
+        const localWorld = await fetch("assets/maps/countries-50m.json");
+        if (localWorld.ok) cachedWorldNeighborsRaw = await localWorld.json();
+      } catch (e) {}
+    }
+    if (!cachedWorldNeighborsRaw) {
+      const cached = localStorage.getItem("bharatgeo_world_50m_v1");
+      if (cached) {
+        cachedWorldNeighborsRaw = JSON.parse(cached);
+      } else {
+        const res = await fetch("https://cdn.jsdelivr.net/npm/world-atlas@2/countries-50m.json");
+        if (res.ok) {
+          cachedWorldNeighborsRaw = await res.json();
+          try { localStorage.setItem("bharatgeo_world_50m_v1", JSON.stringify(cachedWorldNeighborsRaw)); } catch (e) {}
+        }
+      }
+    }
+
+    if (cachedWorldNeighborsRaw && cachedWorldNeighborsRaw.objects && cachedWorldNeighborsRaw.objects.countries) {
+      const countriesGeo = topojson.feature(cachedWorldNeighborsRaw, cachedWorldNeighborsRaw.objects.countries);
+      const neighborsOnly = countriesGeo.features.filter((f) => String(f.id) !== "356");
+      neighborsLayer.innerHTML = "";
+      neighborsOnly.forEach((feat) => {
+        const d = geoPathGenerator(feat);
+        if (!d) return;
+        const p = document.createElementNS("http://www.w3.org/2000/svg", "path");
+        p.setAttribute("d", d);
+        p.setAttribute("fill", isDark ? "rgba(30, 41, 59, 0.55)" : "rgba(100, 116, 139, 0.34)");
+        p.setAttribute("stroke", isDark ? "rgba(148, 163, 184, 0.25)" : "rgba(51, 65, 85, 0.35)");
+        p.setAttribute("stroke-width", "0.65");
+        p.setAttribute("stroke-linejoin", "round");
+        neighborsLayer.appendChild(p);
+      });
+    }
+  } catch (e) { /* offline degrade */ }
+}
+
+function handleCustomMapUpload(event) {
+  const file = event.target.files && event.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = (e) => {
+    try {
+      const parsed = JSON.parse(e.target.result);
+      cachedTopoJsonRaw = parsed;
+      buildVectorMapFromTopology(parsed);
+      document.getElementById("mapLoadingOverlay").classList.add("hidden");
+      mapReady = true;
+      showToast("✅ Custom India GeoJSON/TopoJSON loaded!");
+    } catch (err) {
+      showToast("⚠️ Invalid JSON map file.");
+    }
+  };
+  reader.readAsText(file);
+}
+
+function renderStatesLayer(features) {
+  const layer = document.getElementById("statesLayer");
+  const labelsLayer = document.getElementById("statesLabelsLayer");
+  layer.innerHTML = "";
+  if (labelsLayer) labelsLayer.innerHTML = "";
+  const isDark = document.documentElement.classList.contains("dark");
+
+  features.forEach((feat) => {
+    const st = STATES_META.find((s) => s.id === feat.properties.stateId);
+    if (!st) return;
+
+    const pathD = geoPathGenerator(feat);
+    if (!pathD) return;
+
+    const [cx, cy] = geoPathGenerator.centroid(feat);
+    const projected = geoProjection([st.lon, st.lat]);
+    st.cx = !isNaN(cx) ? cx : projected[0];
+    st.cy = !isNaN(cy) ? cy : projected[1];
+
+    const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+    path.setAttribute("d", pathD);
+    path.setAttribute("data-state-id", st.id);
+    path.classList.add("state-shape");
+    resetShapeStyle(path, st);
+
+    path.addEventListener("click", (e) => {
+      if (dragMoved) return;
+      e.stopPropagation();
+      handleFeatureTap("states", st);
+    });
+    layer.appendChild(path);
+
+    if (!st.isSmall) {
+      const lbl = document.createElementNS("http://www.w3.org/2000/svg", "text");
+      lbl.setAttribute("id", `label_${st.id}`);
+      lbl.setAttribute("x", "0");
+      lbl.setAttribute("y", "0");
+      lbl.setAttribute("text-anchor", "middle");
+      lbl.setAttribute("dominant-baseline", "middle");
+      lbl.setAttribute("pointer-events", "none");
+      lbl.setAttribute("paint-order", "stroke");
+      lbl.setAttribute("stroke", isDark ? "rgba(15,23,42,0.9)" : "rgba(255,255,255,0.88)");
+      lbl.setAttribute("stroke-width", "1.8");
+      lbl.setAttribute("stroke-linejoin", "round");
+      lbl.setAttribute("data-cx", st.cx);
+      lbl.setAttribute("data-cy", st.cy);
+      lbl.setAttribute("data-base-scale", "1");
+      lbl.setAttribute("transform", `translate(${st.cx}, ${st.cy}) scale(1)`);
+      lbl.style.fontSize = "8px";
+      lbl.className = "state-name-label fill-slate-900 dark:fill-slate-100 font-extrabold";
+      lbl.textContent = st.name;
+      (labelsLayer || layer).appendChild(lbl);
+    }
+  });
+
+  // Small UT Pins + Leader Lines
+  const utLeaderSpecs = {
+    DD: { label: "Dadra & Nagar Haveli & Daman & Diu", textOffset: [-52, 22], anchors: [[72.83, 20.42], [70.98, 20.71]] },
+    PY: { label: "Puducherry", textOffset: [38, -14], anchors: [[79.83, 11.93], [79.84, 10.92], [82.22, 16.73]] },
+    LD: { label: "Lakshadweep", textOffset: [0, 14], anchors: [[72.64, 10.57]] }
+  };
+
+  STATES_META.filter((s) => s.isSmall).forEach((ut) => {
+    const pt = geoProjection([ut.lon, ut.lat]);
+    if (!pt) return;
+    ut.cx = pt[0];
+    ut.cy = pt[1];
+
+    const pinG = document.createElementNS("http://www.w3.org/2000/svg", "g");
+    pinG.setAttribute("id", `ut_pin_${ut.id}`);
+    pinG.setAttribute("transform", `translate(${ut.cx}, ${ut.cy})`);
+    pinG.style.cursor = "pointer";
+
+    const spec = utLeaderSpecs[ut.id];
+    if (spec) {
+      const [ox, oy] = spec.textOffset;
+      spec.anchors.forEach((coord) => {
+        const anchorPt = geoProjection(coord);
+        if (!anchorPt) return;
+        const line = document.createElementNS("http://www.w3.org/2000/svg", "line");
+        line.setAttribute("x1", (anchorPt[0] - ut.cx).toFixed(1));
+        line.setAttribute("y1", (anchorPt[1] - ut.cy).toFixed(1));
+        line.setAttribute("x2", String(ox));
+        line.setAttribute("y2", String(oy - 2));
+        line.setAttribute("stroke", isDark ? "rgba(203, 213, 225, 0.65)" : "rgba(51, 65, 85, 0.58)");
+        line.setAttribute("stroke-width", "0.75");
+        line.classList.add("ut-leader-line");
+        pinG.appendChild(line);
+      });
+    }
+
+    const circle = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+    circle.setAttribute("r", spec ? "3.5" : "6");
+    circle.setAttribute("fill", spec ? "rgba(13, 148, 136, 0.35)" : "#0D9488");
+    circle.setAttribute("stroke", spec ? "#475569" : "#FFFFFF");
+    circle.setAttribute("stroke-width", "1.1");
+
+    const txt = document.createElementNS("http://www.w3.org/2000/svg", "text");
+    const tx = spec ? spec.textOffset[0] : 0;
+    const ty = spec ? spec.textOffset[1] : -9;
+    txt.setAttribute("x", "0");
+    txt.setAttribute("y", "0");
+    txt.setAttribute("text-anchor", "middle");
+    txt.setAttribute("paint-order", "stroke");
+    txt.setAttribute("stroke", isDark ? "rgba(15,23,42,0.88)" : "rgba(255,255,255,0.82)");
+    txt.setAttribute("stroke-width", "1.6");
+    txt.setAttribute("data-cx", String(tx));
+    txt.setAttribute("data-cy", String(ty));
+    txt.setAttribute("data-base-scale", "0.9");
+    txt.setAttribute("transform", `translate(${tx}, ${ty}) scale(0.9)`);
+    txt.style.fontSize = "7.5px";
+    txt.className = "state-name-label fill-slate-900 dark:fill-slate-100 font-extrabold";
+    txt.textContent = spec ? spec.label : ut.name;
+
+    pinG.appendChild(circle);
+    pinG.appendChild(txt);
+    pinG.addEventListener("click", (e) => {
+      if (dragMoved) return;
+      e.stopPropagation();
+      handleFeatureTap("states", ut);
+    });
+    (labelsLayer || layer).appendChild(pinG);
+  });
+
+  // State & UT Capital Dots + Labels
+  const renderedSharedCapitals = new Set();
+  STATES_META.forEach((st) => {
+    if (!st.capLon || !st.capLat || !st.capLabel) return;
+    const coordKey = `${st.capLon.toFixed(2)},${st.capLat.toFixed(2)}`;
+    if (renderedSharedCapitals.has(coordKey)) return;
+    renderedSharedCapitals.add(coordKey);
+
+    const capPt = geoProjection([st.capLon, st.capLat]);
+    if (!capPt) return;
+    const [capX, capY] = capPt;
+
+    const customCapOffsets = {
+      Chandigarh: [18, -3], "New Delhi": [16, 1], Shimla: [14, -2], Dehradun: [16, 2],
+      Mumbai: [-15, 2], Panaji: [-13, 2], Thiruvananthapuram: [-26, 3], Chennai: [15, 1],
+      Amaravati: [17, 1], Kolkata: [15, 2], Gangtok: [14, -2], Dispur: [13, 3],
+      Shillong: [15, 4], Agartala: [-16, 2], Aizawl: [13, 2], Imphal: [14, 1],
+      Kohima: [14, -1], Itanagar: [16, 2], Gandhinagar: [-19, -2], Daman: [-14, -2],
+      Puducherry: [18, 2], Kavaratti: [16, -2], "Sri Vijaya Puram": [17, 1]
+    };
+    const [dx, dy] = customCapOffsets[st.capLabel] || [0, 6.5];
+    const anchor = dx > 4 ? "start" : (dx < -4 ? "end" : "middle");
+
+    const capG = document.createElementNS("http://www.w3.org/2000/svg", "g");
+    capG.setAttribute("id", `cap_${st.id}`);
+    capG.setAttribute("pointer-events", "none");
+    capG.setAttribute("data-cx", capX);
+    capG.setAttribute("data-cy", capY);
+    capG.setAttribute("data-base-scale", "1");
+    capG.setAttribute("transform", `translate(${capX}, ${capY}) scale(1)`);
+    capG.classList.add("state-name-label", "capital-pin-group");
+
+    const isNationalCap = st.id === "DL";
+    const outerRing = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+    outerRing.setAttribute("cx", "0");
+    outerRing.setAttribute("cy", "0");
+    outerRing.setAttribute("r", isNationalCap ? "3.1" : "2.1");
+    outerRing.setAttribute("fill", isNationalCap ? "#DC2626" : "#FFFFFF");
+    outerRing.setAttribute("stroke", isNationalCap ? "#FFFFFF" : "#1E293B");
+    outerRing.setAttribute("stroke-width", "0.85");
+
+    const innerDot = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+    innerDot.setAttribute("cx", "0");
+    innerDot.setAttribute("cy", "0");
+    innerDot.setAttribute("r", isNationalCap ? "1.1" : "0.85");
+    innerDot.setAttribute("fill", isNationalCap ? "#FFFFFF" : "#DC2626");
+
+    const capTxt = document.createElementNS("http://www.w3.org/2000/svg", "text");
+    capTxt.setAttribute("x", String(dx));
+    capTxt.setAttribute("y", String(dy));
+    capTxt.setAttribute("text-anchor", anchor);
+    capTxt.setAttribute("dominant-baseline", "middle");
+    capTxt.setAttribute("paint-order", "stroke");
+    capTxt.setAttribute("stroke", isDark ? "rgba(15,23,42,0.9)" : "rgba(255,255,255,0.88)");
+    capTxt.setAttribute("stroke-width", "1.4");
+    capTxt.setAttribute("stroke-linejoin", "round");
+    capTxt.style.fontSize = "6.2px";
+    capTxt.className = isDark ? "fill-amber-300 font-semibold" : "fill-slate-700 font-semibold";
+    capTxt.textContent = st.capLabel;
+
+    capG.appendChild(outerRing);
+    capG.appendChild(innerDot);
+    if (!(st.isSmall && st.name === st.capLabel)) {
+      capG.appendChild(capTxt);
+    }
+    (labelsLayer || layer).appendChild(capG);
+  });
+}
+
+function resetShapeStyle(pathEl, st) {
+  const isDark = document.documentElement.classList.contains("dark");
+  pathEl.classList.remove("animate-success-glow", "animate-target-pulse");
+  const fill = st.type === "UT"
+    ? (isDark ? "#1E293B" : "#E2E4E8")
+    : (isDark ? "#1E293B" : "#E6E7EA");
+  pathEl.setAttribute("fill", fill);
+  pathEl.setAttribute("stroke", isDark ? "#94A3B8" : "#4B5563");
+  pathEl.setAttribute("stroke-width", "0.95");
+  pathEl.setAttribute("stroke-linejoin", "round");
+}
+
+function renderOverlayLayers() {
+  // Rivers
+  const riversLayer = document.getElementById("riversLayer");
+  riversLayer.innerHTML = "";
+  const lineGen = d3.line().curve(d3.curveCatmullRom.alpha(0.5));
+
+  RIVERS_DATA.forEach((riv) => {
+    const pts = riv.coords.map((c) => geoProjection(c)).filter(Boolean);
+    if (pts.length < 2) return;
+    riv.cx = pts[Math.floor(pts.length / 2)][0];
+    riv.cy = pts[Math.floor(pts.length / 2)][1];
+
+    const hitPath = document.createElementNS("http://www.w3.org/2000/svg", "path");
+    hitPath.setAttribute("d", lineGen(pts));
+    hitPath.setAttribute("fill", "none");
+    hitPath.setAttribute("stroke", "transparent");
+    hitPath.setAttribute("stroke-width", "14");
+    hitPath.style.cursor = "pointer";
+
+    const visPath = document.createElementNS("http://www.w3.org/2000/svg", "path");
+    visPath.setAttribute("id", `shape_${riv.id}`);
+    visPath.setAttribute("d", lineGen(pts));
+    visPath.setAttribute("fill", "none");
+    visPath.setAttribute("stroke", "#0284C7");
+    visPath.setAttribute("stroke-width", "2.8");
+    visPath.setAttribute("stroke-linecap", "round");
+    visPath.style.cursor = "pointer";
+
+    const onTap = (e) => {
+      if (dragMoved) return;
+      e.stopPropagation();
+      handleFeatureTap("rivers", riv);
+    };
+    hitPath.addEventListener("click", onTap);
+    visPath.addEventListener("click", onTap);
+
+    riversLayer.appendChild(visPath);
+    riversLayer.appendChild(hitPath);
+  });
+
+  // Mountains
+  const mtnLayer = document.getElementById("mountainsLayer");
+  mtnLayer.innerHTML = "";
+  MOUNTAINS_DATA.forEach((mtn) => {
+    const pts = mtn.coords.map((c) => geoProjection(c)).filter(Boolean);
+    if (!pts.length) return;
+    mtn.cx = pts[Math.floor(pts.length / 2)][0];
+    mtn.cy = pts[Math.floor(pts.length / 2)][1];
+
+    if (mtn.type === "range" && pts.length > 1) {
+      const ridge = document.createElementNS("http://www.w3.org/2000/svg", "path");
+      ridge.setAttribute("id", `shape_${mtn.id}`);
+      ridge.setAttribute("d", d3.line()(pts));
+      ridge.setAttribute("fill", "none");
+      ridge.setAttribute("stroke", "#B45309");
+      ridge.setAttribute("stroke-width", "5");
+      ridge.setAttribute("stroke-dasharray", "6 4");
+      ridge.setAttribute("stroke-linecap", "round");
+      ridge.style.cursor = "pointer";
+      ridge.addEventListener("click", (e) => {
+        if (dragMoved) return;
+        e.stopPropagation();
+        handleFeatureTap("mountains", mtn);
+      });
+      mtnLayer.appendChild(ridge);
+    } else {
+      const tri = document.createElementNS("http://www.w3.org/2000/svg", "polygon");
+      const [x, y] = pts[0];
+      tri.setAttribute("id", `shape_${mtn.id}`);
+      tri.setAttribute("points", `${x},${y - 9} ${x - 8},${y + 6} ${x + 8},${y + 6}`);
+      tri.setAttribute("fill", "#D97706");
+      tri.setAttribute("stroke", "#FFFFFF");
+      tri.setAttribute("stroke-width", "1.5");
+      tri.style.cursor = "pointer";
+      tri.addEventListener("click", (e) => {
+        if (dragMoved) return;
+        e.stopPropagation();
+        handleFeatureTap("mountains", mtn);
+      });
+      mtnLayer.appendChild(tri);
+    }
+  });
+
+  // Lakes
+  const lakesLayer = document.getElementById("lakesLayer");
+  lakesLayer.innerHTML = "";
+  LAKES_DATA.forEach((lk) => {
+    const pt = geoProjection(lk.coords[0]);
+    if (!pt) return;
+    lk.cx = pt[0];
+    lk.cy = pt[1];
+
+    const circle = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+    circle.setAttribute("id", `shape_${lk.id}`);
+    circle.setAttribute("cx", lk.cx);
+    circle.setAttribute("cy", lk.cy);
+    circle.setAttribute("r", "7");
+    circle.setAttribute("fill", "#06B6D4");
+    circle.setAttribute("stroke", "#FFFFFF");
+    circle.setAttribute("stroke-width", "1.8");
+    circle.style.cursor = "pointer";
+    circle.addEventListener("click", (e) => {
+      if (dragMoved) return;
+      e.stopPropagation();
+      handleFeatureTap("lakes", lk);
+    });
+    lakesLayer.appendChild(circle);
+  });
+
+  // Tiger Reserves
+  const resLayer = document.getElementById("reservesLayer");
+  resLayer.innerHTML = "";
+  RESERVES_DATA.forEach((res) => {
+    const pt = geoProjection(res.coords[0]);
+    if (!pt) return;
+    res.cx = pt[0];
+    res.cy = pt[1];
+
+    const circle = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+    circle.setAttribute("id", `shape_${res.id}`);
+    circle.setAttribute("cx", res.cx);
+    circle.setAttribute("cy", res.cy);
+    circle.setAttribute("r", "7.5");
+    circle.setAttribute("fill", "#16A34A");
+    circle.setAttribute("stroke", "#FFFFFF");
+    circle.setAttribute("stroke-width", "1.8");
+    circle.style.cursor = "pointer";
+    circle.addEventListener("click", (e) => {
+      if (dragMoved) return;
+      e.stopPropagation();
+      handleFeatureTap("reserves", res);
+    });
+    resLayer.appendChild(circle);
+  });
+
+  // Tribes & PVTGs Layer (Crimson for PVTGs, Amber for Non-PVTG STs)
+  const tribesLayer = document.getElementById("tribesLayer");
+  if (tribesLayer) {
+    tribesLayer.innerHTML = "";
+    TRIBES_DATA.forEach((tr) => {
+      const pt = geoProjection(tr.coords);
+      if (!pt) return;
+      tr.cx = pt[0];
+      tr.cy = pt[1];
+
+      const circle = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+      circle.setAttribute("id", `shape_${tr.id}`);
+      circle.setAttribute("data-tribe-id", tr.id);
+      circle.setAttribute("cx", tr.cx);
+      circle.setAttribute("cy", tr.cy);
+      circle.setAttribute("r", tr.isPVTG ? "7" : "6.5");
+      circle.setAttribute("fill", tr.isPVTG ? "#E11D48" : "#D97706");
+      circle.setAttribute("stroke", "#FFFFFF");
+      circle.setAttribute("stroke-width", "1.6");
+      circle.classList.add("tribe-pin");
+      circle.addEventListener("click", (e) => {
+        if (dragMoved) return;
+        e.stopPropagation();
+        handleFeatureTap("tribes_pvtg", tr);
+      });
+      tribesLayer.appendChild(circle);
+    });
+  }
+
+  // Generic Point / Directory Modules (auto-create <g id="<mod.id>Layer"> if missing)
+  if (typeof MODULES_CONFIG !== "undefined") {
+    MODULES_CONFIG.forEach((mod) => {
+      if (mod.active && isGenericModule(mod)) {
+        renderGenericModuleLayer(mod);
+      }
+    });
+  }
+}
+
+// --- State-by-State Districts Loader (Local-First) ---
+async function loadStateDistrictsMap(stateMeta) {
+  const slug = STATE_DISTRICT_SLUGS[stateMeta.id];
+  const storageKey = `bharatgeo_districts_${stateMeta.id}_v1`;
+  let rawTopo = districtsTopoCache[stateMeta.id];
+
+  if (!rawTopo) {
+    try {
+      const localRes = await fetch(`assets/maps/districts/${slug}.json`);
+      if (localRes.ok) {
+        rawTopo = await localRes.json();
+        districtsTopoCache[stateMeta.id] = rawTopo;
+      }
+    } catch (e) {}
+  }
+
+  if (!rawTopo) {
+    try {
+      const cached = localStorage.getItem(storageKey);
+      if (cached) rawTopo = JSON.parse(cached);
+    } catch (e) {}
+  }
+
+  if (!rawTopo) {
+    const urls = [
+      `https://cdn.jsdelivr.net/gh/udit-001/india-maps-data@ef25ebc/topojson/states/${slug}.json`,
+      `https://raw.githubusercontent.com/udit-001/india-maps-data/main/topojson/states/${slug}.json`
+    ];
+    for (const url of urls) {
+      try {
+        const res = await fetch(url);
+        if (!res.ok) continue;
+        rawTopo = await res.json();
+        districtsTopoCache[stateMeta.id] = rawTopo;
+        try { localStorage.setItem(storageKey, JSON.stringify(rawTopo)); } catch (e) {}
+        break;
+      } catch (e) {}
+    }
+  }
+
+  let geojson = null;
+  if (rawTopo && rawTopo.type === "Topology" && rawTopo.objects) {
+    const objKeys = Object.keys(rawTopo.objects);
+    const distKey = objKeys.find((k) => /district|dt_nm/i.test(k)) || objKeys[0];
+    const targetObj = rawTopo.objects[distKey];
+    if (targetObj && Array.isArray(targetObj.geometries)) {
+      geojson = topojson.feature(rawTopo, targetObj);
+    }
+  } else if (rawTopo && rawTopo.type === "FeatureCollection") {
+    geojson = rawTopo;
+  }
+
+  if (!geojson || !Array.isArray(geojson.features) || geojson.features.length === 0) {
+    throw new Error(`District boundaries unavailable for ${stateMeta.name}`);
+  }
+
+  renderStateDistrictsLayer(stateMeta, geojson);
+  return currentDistrictsData;
+}
+
+function renderStateDistrictsLayer(stateMeta, geojson) {
+  const layer = document.getElementById("districtsLayer");
+  const labelsLayer = document.getElementById("districtsLabelsLayer");
+  if (!layer || !geoPathGenerator) return;
+  layer.innerHTML = "";
+  if (labelsLayer) labelsLayer.innerHTML = "";
+  currentDistrictsData = [];
+
+  const isDark = document.documentElement.classList.contains("dark");
+  const nameKeys = ["district", "DISTRICT", "dt_nm", "DT_NM", "NAME_2", "Dist_Name", "name", "Name"];
+  const pastelLight = ["#F6D1C1", "#F5D6E3", "#DCEEC9", "#F4EEB4", "#C6E3D7", "#D2D4EC", "#EFE8DC", "#E2F0CB", "#FDE2E4", "#CDEAC0"];
+  const pastelDark = ["#3B2F37", "#352B3D", "#26382E", "#3A3724", "#223835", "#2A2D45", "#33312E", "#2A3A2B", "#3E2B31", "#27382B"];
+
+  geojson.features.forEach((feat, idx) => {
+    const pathD = geoPathGenerator(feat);
+    if (!pathD) return;
+
+    let distName = "";
+    for (const k of nameKeys) {
+      if (feat.properties && feat.properties[k]) {
+        distName = String(feat.properties[k]).trim();
+        break;
+      }
+    }
+    if (!distName) distName = `${stateMeta.name} District ${idx + 1}`;
+
+    const [cx, cy] = geoPathGenerator.centroid(feat);
+    const defaultFill = isDark ? pastelDark[idx % pastelDark.length] : pastelLight[idx % pastelLight.length];
+
+    const distObj = {
+      id: `DIST_${stateMeta.id}_${idx}`,
+      name: distName,
+      state: stateMeta.name,
+      region: `${stateMeta.name} (${stateMeta.region} India)`,
+      defaultFill,
+      cx: isNaN(cx) ? stateMeta.cx : cx,
+      cy: isNaN(cy) ? stateMeta.cy : cy,
+      fact: `${distName} is an administrative district of ${stateMeta.name} (Capital: ${stateMeta.capital}).`
+    };
+    currentDistrictsData.push(distObj);
+
+    const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+    path.setAttribute("d", pathD);
+    path.setAttribute("id", `shape_${distObj.id}`);
+    path.setAttribute("data-district-id", distObj.id);
+    path.setAttribute("data-default-fill", defaultFill);
+    path.classList.add("state-shape");
+    path.setAttribute("fill", defaultFill);
+    path.setAttribute("stroke", isDark ? "#94A3B8" : "#334155");
+    path.setAttribute("stroke-width", "0.65");
+    path.setAttribute("stroke-linejoin", "round");
+
+    path.addEventListener("click", (e) => {
+      if (dragMoved) return;
+      e.stopPropagation();
+      handleFeatureTap("districts", distObj);
+    });
+    layer.appendChild(path);
+
+    if (!isNaN(cx) && !isNaN(cy) && labelsLayer) {
+      const uniformBaseScale = 1.38;
+      const upperName = distName.toUpperCase();
+      const words = upperName.split(/\s+/);
+      let lines = [upperName];
+      if (words.length >= 2 && upperName.length > 10) {
+        const mid = Math.ceil(words.length / 2);
+        lines = [words.slice(0, mid).join(" "), words.slice(mid).join(" ")];
+      }
+
+      const groupG = document.createElementNS("http://www.w3.org/2000/svg", "g");
+      groupG.setAttribute("id", `label_${distObj.id}`);
+      groupG.setAttribute("pointer-events", "none");
+      groupG.setAttribute("data-cx", cx);
+      groupG.setAttribute("data-cy", cy);
+      groupG.setAttribute("data-base-scale", uniformBaseScale.toFixed(3));
+      groupG.setAttribute("transform", `translate(${cx}, ${cy}) scale(${uniformBaseScale.toFixed(3)})`);
+      groupG.classList.add("district-name-label");
+
+      const outerDot = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+      outerDot.setAttribute("cx", "0"); outerDot.setAttribute("cy", "-4.5"); outerDot.setAttribute("r", "1.8");
+      outerDot.setAttribute("fill", isDark ? "#0F172A" : "#FFFFFF");
+      outerDot.setAttribute("stroke", isDark ? "#F8FAFC" : "#0F172A");
+      outerDot.setAttribute("stroke-width", "0.7");
+
+      const innerDot = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+      innerDot.setAttribute("cx", "0"); innerDot.setAttribute("cy", "-4.5"); innerDot.setAttribute("r", "0.75");
+      innerDot.setAttribute("fill", isDark ? "#F8FAFC" : "#0F172A");
+
+      const lbl = document.createElementNS("http://www.w3.org/2000/svg", "text");
+      lbl.setAttribute("x", "0"); lbl.setAttribute("y", "2"); lbl.setAttribute("text-anchor", "middle");
+      lbl.setAttribute("paint-order", "stroke");
+      lbl.setAttribute("stroke", isDark ? "rgba(15,23,42,0.85)" : "rgba(255,255,255,0.85)");
+      lbl.setAttribute("stroke-width", "1.6"); lbl.setAttribute("stroke-linejoin", "round");
+      lbl.style.fontSize = "7.5px"; lbl.style.letterSpacing = "0.25px";
+      lbl.className = "fill-slate-900 dark:fill-slate-100 font-extrabold";
+
+      lines.forEach((lineStr, lineIdx) => {
+        const tspan = document.createElementNS("http://www.w3.org/2000/svg", "tspan");
+        tspan.setAttribute("x", "0");
+        tspan.setAttribute("dy", lineIdx === 0 ? "0" : "8");
+        tspan.textContent = lineStr;
+        lbl.appendChild(tspan);
+      });
+
+      groupG.appendChild(outerDot);
+      groupG.appendChild(innerDot);
+      groupG.appendChild(lbl);
+      labelsLayer.appendChild(groupG);
+    }
+  });
+
+  const bounds = geoPathGenerator.bounds(geojson);
+  if (bounds && isFinite(bounds[0][0]) && isFinite(bounds[1][0])) {
+    const dx = bounds[1][0] - bounds[0][0];
+    const dy = bounds[1][1] - bounds[0][1];
+    const x = (bounds[0][0] + bounds[1][0]) / 2;
+    const y = (bounds[0][1] + bounds[1][1]) / 2;
+    const scale = Math.max(1.4, Math.min(8.5, 0.82 / Math.max(dx / 800, dy / 920)));
+    focusRegion(x, y, scale);
+    updateLabelsForZoom(scale);
+  } else {
+    focusRegion(stateMeta.cx, stateMeta.cy, 2.6);
+    updateLabelsForZoom(2.6);
+  }
+}
+
+// --- Pan & Zoom Controls ---
+function updateLabelsForZoom(k) {
+  const zoomScale = Math.max(0.8, k || 1);
+  const invFactor = 1 / Math.pow(zoomScale, 1.18);
+  document.querySelectorAll(".state-name-label, .district-name-label").forEach((lbl) => {
+    const cx = parseFloat(lbl.getAttribute("data-cx")) || 0;
+    const cy = parseFloat(lbl.getAttribute("data-cy")) || 0;
+    const baseScale = parseFloat(lbl.getAttribute("data-base-scale")) || 1;
+    const finalScale = Math.max(0.12, baseScale * invFactor);
+    lbl.setAttribute("transform", `translate(${cx}, ${cy}) scale(${finalScale.toFixed(4)})`);
+  });
+}
+
+function setupD3Zoom() {
+  const svg = d3.select("#indiaSvg");
+  const zoomGroup = d3.select("#mapZoomGroup");
+
+  d3ZoomBehavior = d3.zoom()
+    .scaleExtent([1, 14])
+    .on("start", () => { dragMoved = false; })
+    .on("zoom", (event) => {
+      if (event.sourceEvent) dragMoved = true;
+      zoomGroup.attr("transform", event.transform);
+      updateLabelsForZoom(event.transform.k);
+    })
+    .on("end", () => {
+      setTimeout(() => { dragMoved = false; }, 60);
+    });
+
+  svg.call(d3ZoomBehavior);
+}
+
+function zoomMapBy(factor) {
+  if (!d3ZoomBehavior) return;
+  d3.select("#indiaSvg").transition().duration(240).call(d3ZoomBehavior.scaleBy, factor);
+}
+
+function resetMapTransform() {
+  if (!d3ZoomBehavior) return;
+  d3.select("#indiaSvg").transition().duration(300).call(d3ZoomBehavior.transform, d3.zoomIdentity);
+}
+
+function focusRegion(cx, cy, scale = 2.2) {
+  if (!d3ZoomBehavior || isNaN(cx) || isNaN(cy)) return;
+  const tx = 400 - cx * scale;
+  const ty = 460 - cy * scale;
+  const transform = d3.zoomIdentity.translate(tx, ty).scale(scale);
+  d3.select("#indiaSvg").transition().duration(380).call(d3ZoomBehavior.transform, transform);
+}
+
+function quickFocusUT(stateId) {
+  const st = STATES_META.find((s) => s.id === stateId);
+  if (st && st.cx && st.cy) focusRegion(st.cx, st.cy, 3.2);
+}
+
+function highlightFeatureOnMap(category, item, hexColor, pulse) {
+  if (category === "states") {
+    document.querySelectorAll(`[data-state-id="${item.id}"]`).forEach((el) => {
+      el.setAttribute("fill", hexColor);
+      el.setAttribute("stroke", "#FFFFFF");
+      el.setAttribute("stroke-width", "2.8");
+      if (pulse) el.classList.add("animate-success-glow");
+    });
+    const pinCircle = document.querySelector(`#ut_pin_${item.id} circle`);
+    if (pinCircle) {
+      pinCircle.setAttribute("fill", hexColor);
+      if (pulse) pinCircle.classList.add("animate-target-pulse");
+    }
+  } else if (category === "districts") {
+    const el = document.getElementById(`shape_${item.id}`);
+    if (el) {
+      el.setAttribute("fill", hexColor);
+      el.setAttribute("stroke", "#FFFFFF");
+      el.setAttribute("stroke-width", "1.4");
+      if (pulse) el.classList.add("animate-success-glow");
+    }
+  } else {
+    const el = document.getElementById(`shape_${item.id}`);
+    if (el) {
+      if (category === "rivers" || item.type === "range") {
+        el.setAttribute("stroke", hexColor);
+        el.setAttribute("stroke-width", "6");
+      } else {
+        el.setAttribute("fill", hexColor);
+        el.setAttribute("r", "10.5");
+      }
+      if (pulse) el.classList.add("animate-target-pulse");
+    }
+  }
+}
+
+function resetAllMapHighlights() {
+  const isDark = document.documentElement.classList.contains("dark");
+  const oceanRect = document.getElementById("oceanBackdropRect");
+  if (oceanRect) {
+    oceanRect.setAttribute("fill", isDark ? "url(#oceanBathymetryDarkGrad)" : "url(#oceanBathymetryGrad)");
+  }
+
+  const tropicEl = document.getElementById("tropicCancerPath");
+  if (tropicEl) {
+    tropicEl.setAttribute("stroke", isDark ? "rgba(148, 163, 184, 0.25)" : "rgba(30, 58, 138, 0.25)");
+    tropicEl.setAttribute("stroke-width", "0.85");
+  }
+  const istEl = document.getElementById("istMeridianPath");
+  if (istEl) {
+    istEl.setAttribute("stroke", isDark ? "rgba(148, 163, 184, 0.22)" : "rgba(15, 118, 110, 0.22)");
+    istEl.setAttribute("stroke-width", "0.85");
+  }
+
+  document.querySelectorAll(".state-name-label").forEach((lbl) => {
+    lbl.setAttribute("stroke", isDark ? "rgba(15,23,42,0.9)" : "rgba(255,255,255,0.88)");
+  });
+  document.querySelectorAll("[data-state-id]").forEach((pathEl) => {
+    const st = STATES_META.find((s) => s.id === pathEl.getAttribute("data-state-id"));
+    if (st) resetShapeStyle(pathEl, st);
+  });
+  document.querySelectorAll("[data-district-id]").forEach((pathEl) => {
+    pathEl.classList.remove("animate-success-glow", "animate-target-pulse");
+    const savedFill = pathEl.getAttribute("data-default-fill") || (isDark ? "#312E81" : "#E0E7FF");
+    pathEl.setAttribute("fill", savedFill);
+    pathEl.setAttribute("stroke", isDark ? "#94A3B8" : "#334155");
+    pathEl.setAttribute("stroke-width", "0.65");
+  });
+  STATES_META.filter((s) => s.isSmall).forEach((ut) => {
+    const pinCircle = document.querySelector(`#ut_pin_${ut.id} circle`);
+    if (pinCircle) {
+      pinCircle.classList.remove("animate-target-pulse");
+      pinCircle.setAttribute("fill", "#0D9488");
+    }
+  });
+  document.querySelectorAll(".capital-pin-group text").forEach((txt) => {
+    txt.setAttribute("stroke", isDark ? "rgba(15,23,42,0.9)" : "rgba(255,255,255,0.88)");
+  });
+  RIVERS_DATA.forEach((riv) => {
+    const el = document.getElementById(`shape_${riv.id}`);
+    if (el) { el.classList.remove("animate-target-pulse"); el.setAttribute("stroke", "#0284C7"); el.setAttribute("stroke-width", "2.8"); }
+  });
+  MOUNTAINS_DATA.forEach((mtn) => {
+    const el = document.getElementById(`shape_${mtn.id}`);
+    if (el) {
+      el.classList.remove("animate-target-pulse");
+      if (mtn.type === "range") { el.setAttribute("stroke", "#B45309"); el.setAttribute("stroke-width", "5"); }
+      else { el.setAttribute("fill", "#D97706"); }
+    }
+  });
+  LAKES_DATA.forEach((lk) => {
+    const el = document.getElementById(`shape_${lk.id}`);
+    if (el) { el.classList.remove("animate-target-pulse"); el.setAttribute("fill", "#06B6D4"); el.setAttribute("r", "7"); }
+  });
+  RESERVES_DATA.forEach((res) => {
+    const el = document.getElementById(`shape_${res.id}`);
+    if (el) { el.classList.remove("animate-target-pulse"); el.setAttribute("fill", "#16A34A"); el.setAttribute("r", "7.5"); }
+  });
+  TRIBES_DATA.forEach((tr) => {
+    const el = document.getElementById(`shape_${tr.id}`);
+    if (el) {
+      el.classList.remove("animate-target-pulse");
+      el.setAttribute("fill", tr.isPVTG ? "#E11D48" : "#D97706");
+      el.setAttribute("r", tr.isPVTG ? "7" : "6.5");
+      el.style.opacity = "1";
+    }
+  });
+  if (typeof MODULES_CONFIG !== "undefined") {
+    MODULES_CONFIG.forEach((mod) => {
+      if (!mod.active || !isGenericModule(mod)) return;
+      const baseColor = mod.pinColor || "#0D9488";
+      getGenericModuleData(mod).forEach((item) => {
+        const el = document.getElementById(`shape_${item.id}`);
+        if (el) {
+          el.classList.remove("animate-target-pulse");
+          el.setAttribute("fill", baseColor);
+          el.setAttribute("r", "7");
+          el.style.opacity = "1";
+          el.style.pointerEvents = "auto";
+        }
+      });
+    });
+  }
+}
+
+function configureVisibleLayersForModule(moduleId) {
+  const layerMap = {
+    districts: "districtsLayer",
+    rivers: "riversLayer",
+    mountains: "mountainsLayer",
+    lakes: "lakesLayer",
+    reserves: "reservesLayer",
+    tribes_pvtg: "tribesLayer"
+  };
+
+  Object.entries(layerMap).forEach(([key, domId]) => {
+    const el = document.getElementById(domId);
+    if (!el) return;
+    if (moduleId === "atlas") {
+      el.classList.toggle("hidden", key === "districts");
+    } else if (key === "tribes_pvtg") {
+      const showTribes = moduleId === "tribes_pvtg" && (currentSession.mode === "study" || currentSession.subMode === "tribe_to_state");
+      el.classList.toggle("hidden", !showTribes);
+    } else {
+      el.classList.toggle("hidden", moduleId !== key);
+    }
+  });
+
+  const activeMod = getModuleConfig(moduleId);
+  if (activeMod && isGenericModule(activeMod)) {
+    const activeLayer = ensureGenericLayerElement(activeMod.id);
+    if (activeLayer && activeLayer.children.length === 0 && geoProjection) {
+      renderGenericModuleLayer(activeMod);
+    }
+  }
+  if (typeof MODULES_CONFIG !== "undefined") {
+    MODULES_CONFIG.forEach((mod) => {
+      if (!isGenericModule(mod)) return;
+      const el = document.getElementById(`${mod.id}Layer`);
+      if (!el) return;
+      const showGeneric = mod.id === moduleId && (currentSession.mode === "study" || currentSession.subMode === "item_to_state");
+      el.classList.toggle("hidden", !showGeneric);
+    });
+  }
+
+  const distLabelsLayer = document.getElementById("districtsLabelsLayer");
+  if (distLabelsLayer) {
+    distLabelsLayer.classList.toggle("hidden", moduleId !== "districts" || currentSession.mode === "quiz");
+  }
+
+  const stateBaseModules = ["states", "atlas", "emblems", "capitals_quiz", "tribes_pvtg"];
+  const isStateLinkedModule = stateBaseModules.includes(moduleId) || isGenericModule(moduleId);
+  const hideNames = !isStateLinkedModule || currentSession.mode === "quiz";
+
+  const contextLabelsLayer = document.getElementById("geoContextLabelsLayer");
+  if (contextLabelsLayer) contextLabelsLayer.style.opacity = hideNames ? "0" : "1";
+
+  document.querySelectorAll(".capital-pin-group").forEach((capG) => {
+    const showCap = !hideNames && (moduleId === "states" || moduleId === "atlas" || moduleId === "capitals_quiz");
+    capG.style.opacity = showCap ? "1" : "0";
+  });
+
+  STATES_META.forEach((st) => {
+    const lbl = document.getElementById(`label_${st.id}`);
+    if (lbl) lbl.style.opacity = hideNames ? "0" : "1";
+    const pin = document.getElementById(`ut_pin_${st.id}`);
+    if (pin) {
+      pin.style.display = isStateLinkedModule ? "inline" : "none";
+      const pinText = pin.querySelector("text");
+      if (pinText) pinText.style.opacity = hideNames ? "0" : "1";
+      pin.querySelectorAll(".ut-leader-line").forEach((ln) => { ln.style.opacity = hideNames ? "0" : "1"; });
+    }
+  });
+
+  const hideDistrictNames = moduleId === "districts" && currentSession.mode === "quiz";
+  currentDistrictsData.forEach((d) => {
+    const lbl = document.getElementById(`label_${d.id}`);
+    if (lbl) lbl.style.opacity = hideDistrictNames ? "0" : "1";
+  });
+}

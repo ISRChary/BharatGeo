@@ -1,0 +1,15 @@
+# Python cache
+__pycache__/
+*.py[cod]
+
+# OS / Editor
+.DS_Store
+Thumbs.db
+*.log
+
+# Raw drop folder for unoptimized local images
+assets/images/raw_drop/*
+!assets/images/raw_drop/.gitkeep
+
+# Node / Capacitor build outputs (if added later)
+node_modules/

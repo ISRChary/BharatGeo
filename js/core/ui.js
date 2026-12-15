@@ -1,0 +1,1495 @@
+// =========================================================================
+// UI ENGINE: DASHBOARD, DIRECTORIES, LAUNCH MODAL, STUDY SHEET & LIGHTBOX
+// =========================================================================
+let genericDirectoryModuleId = null;
+let genericListFilter = "all";
+let expandedGenericIds = new Set();
+let currentSheetGenericItem = null;
+
+function escapeHtml(str) {
+  return String(str || "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
+// --- Home Dashboard Stats & Division Filter Pills ---
+function updateHomeStats() {
+  const activeMods = MODULES_CONFIG.filter((m) => m.active);
+  const totalItems = MODULES_CONFIG.reduce((acc, m) => acc + (m.count || 0), 0);
+  const avgMastery = activeMods.length
+    ? Math.round(activeMods.reduce((acc, m) => acc + Number(userProgress.mastered?.[m.id] || 0), 0) / activeMods.length)
+    : 0;
+
+  const activeEl = document.getElementById("statActiveModules");
+  const itemsEl = document.getElementById("statTotalItems");
+  const masteryEl = document.getElementById("statAvgMastery");
+  if (activeEl) activeEl.textContent = `${activeMods.length} / ${MODULES_CONFIG.length}`;
+  if (itemsEl) itemsEl.textContent = totalItems.toLocaleString();
+  if (masteryEl) masteryEl.textContent = `${avgMastery}%`;
+}
+
+function setHomeDivisionFilter(filterKey) {
+  homeDivisionFilter = filterKey;
+  renderHomeDivisionFilters();
+  renderModulesGrid();
+}
+
+function renderHomeDivisionFilters() {
+  const bar = document.getElementById("homeDivisionFilters");
+  if (!bar) return;
+  const activeCount = MODULES_CONFIG.filter((m) => m.active).length;
+
+  const pills = [
+    { key: "all", label: `All (${MODULES_CONFIG.length})` },
+    { key: "ready", label: `✅ Ready (${activeCount})` },
+    ...MODULE_DIVISIONS.map((d) => ({ key: d.id, label: `${d.icon} ${d.shortTitle}` }))
+  ];
+
+  bar.innerHTML = "";
+  pills.forEach((p) => {
+    const active = homeDivisionFilter === p.key;
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.onclick = () => setHomeDivisionFilter(p.key);
+    btn.className = active
+      ? "px-3 py-1.5 rounded-full bg-teal-700 text-white text-xs font-extrabold shrink-0 shadow-xs transition"
+      : "px-3 py-1.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 text-xs font-bold shrink-0 hover:bg-slate-200 dark:hover:bg-slate-700 transition";
+    btn.textContent = p.label;
+    bar.appendChild(btn);
+  });
+}
+
+function renderModulesGrid() {
+  const container = document.getElementById("modulesGrid");
+  const headingEl = document.getElementById("totalModulesHeading");
+  if (!container) return;
+
+  updateHomeStats();
+  renderHomeDivisionFilters();
+
+  const query = (document.getElementById("homeModuleSearch")?.value || "").trim().toLowerCase();
+  if (headingEl) {
+    headingEl.textContent = `Curriculum Divisions (${MODULES_CONFIG.length} UPSC CSE Modules)`;
+  }
+  container.innerHTML = "";
+
+  let renderedCount = 0;
+
+  MODULE_DIVISIONS.forEach((div) => {
+    if (homeDivisionFilter !== "all" && homeDivisionFilter !== "ready" && homeDivisionFilter !== div.id) return;
+
+    const divModules = MODULES_CONFIG.filter((m) => {
+      if (m.division !== div.id) return false;
+      if (homeDivisionFilter === "ready" && !m.active) return false;
+      if (query) {
+        const hay = `${m.title} ${m.subtitle} ${div.title}`.toLowerCase();
+        if (!hay.includes(query)) return false;
+      }
+      return true;
+    });
+
+    if (!divModules.length) return;
+    renderedCount += divModules.length;
+
+    const sectionEl = document.createElement("div");
+    sectionEl.className = "space-y-2.5";
+
+    const headerEl = document.createElement("div");
+    headerEl.className = "px-1 space-y-0.5";
+    headerEl.innerHTML = `
+      <div class="flex items-center justify-between gap-2">
+        <h4 class="text-sm sm:text-base font-black text-slate-900 dark:text-white flex items-center gap-2">
+          <span class="text-base">${div.icon}</span>
+          <span>${div.title}</span>
+        </h4>
+        <span class="px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-[10px] font-bold text-slate-500 dark:text-slate-400">
+          ${divModules.length} modules
+        </span>
+      </div>
+      <p class="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400">${div.subtitle}</p>
+    `;
+
+    const cardsGrid = document.createElement("div");
+    cardsGrid.className = "grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3";
+
+    divModules.forEach((mod) => {
+      const isReady = mod.active === true;
+      const itemCount = mod.count || (isGenericModule(mod) ? getGenericModuleData(mod).length : 0);
+      const pct = isReady ? Math.min(100, Number(userProgress.mastered?.[mod.id] || 0)) : 0;
+      const weakCount = isReady ? getWeakSpots(mod.id).length : 0;
+
+      const card = document.createElement("button");
+      card.type = "button";
+      card.onclick = () => {
+        if (!isReady) {
+          showToast(`🔒 "${mod.title}" is locked — copy js/modules/_template_module.js to build it next!`);
+          return;
+        }
+        if (mod.directDirectory === "emblems") openEmblemsListView();
+        else if (mod.directDirectory === "capitals") openCapitalsListView();
+        else if (mod.directDirectory === "tribes") openTribesListView();
+        else if (mod.hasDirectory && isGenericModule(mod)) openGenericListView(mod.id);
+        else openModuleModal(mod.id);
+      };
+
+      card.className = isReady
+        ? "group text-left bg-white dark:bg-slate-900 rounded-3xl border border-slate-200/90 dark:border-slate-800 p-3.5 shadow-sm hover:shadow-md hover:-translate-y-0.5 hover:border-teal-500/60 transition flex flex-col justify-between gap-3"
+        : "group text-left bg-white/70 dark:bg-slate-900/55 rounded-3xl border border-dashed border-slate-300 dark:border-slate-700/80 p-3.5 opacity-75 hover:opacity-95 transition flex flex-col justify-between gap-3";
+
+      card.innerHTML = `
+        <div class="flex items-start justify-between gap-2 w-full">
+          <div class="w-11 h-11 rounded-2xl bg-gradient-to-br ${mod.color} ${isReady ? "" : "grayscale opacity-65"} flex items-center justify-center text-xl text-white shadow-sm shrink-0 group-hover:scale-105 transition">
+            ${isReady ? mod.icon : "🔒"}
+          </div>
+          <span class="px-2 py-0.5 rounded-full text-[10px] font-bold shrink-0 ${
+            isReady
+              ? "bg-teal-50 dark:bg-teal-950/60 text-teal-700 dark:text-teal-300 border border-teal-200/70 dark:border-teal-800/60"
+              : "bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400"
+          }">
+            ${itemCount} items
+          </span>
+        </div>
+        <div class="min-w-0 w-full">
+          <h5 class="text-xs sm:text-sm font-extrabold text-slate-900 dark:text-white leading-snug line-clamp-2">${mod.title}</h5>
+          <p class="text-[11px] text-slate-500 dark:text-slate-400 truncate mt-0.5">${mod.subtitle}</p>
+        </div>
+        <div class="w-full space-y-1">
+          <div class="flex items-center justify-between text-[10px] font-bold">
+            <span class="${isReady ? "text-teal-600 dark:text-teal-400" : "text-slate-400 dark:text-slate-500"}">
+              ${isReady ? `${pct}% • Ready` : "🔒 Coming Soon"}
+            </span>
+            ${weakCount > 0 ? `<span class="text-rose-500">${weakCount} weak</span>` : ""}
+          </div>
+          <div class="w-full h-1.5 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
+            <div class="h-full rounded-full ${isReady ? "bg-gradient-to-r from-teal-500 to-emerald-500" : "bg-slate-300 dark:bg-slate-700"}" style="width: ${pct}%"></div>
+          </div>
+        </div>
+      `;
+      cardsGrid.appendChild(card);
+    });
+
+    sectionEl.appendChild(headerEl);
+    sectionEl.appendChild(cardsGrid);
+    container.appendChild(sectionEl);
+  });
+
+  if (renderedCount === 0) {
+    container.innerHTML = `<div class="p-8 text-center text-xs font-bold text-slate-500 bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800">No modules match your search filter.</div>`;
+  }
+}
+
+// --- View Switching & Smart Back Navigation ---
+function switchView(viewId) {
+  ["homeView", "workspaceView", "emblemsListView", "capitalsListView", "tribesListView", "genericListView", "summaryView"].forEach((id) => {
+    const el = document.getElementById(id);
+    if (el) el.classList.toggle("hidden", id !== viewId);
+  });
+  document.getElementById("backHomeBtn").classList.toggle("hidden", viewId === "homeView");
+  if (viewId !== "workspaceView") closeBottomSheet();
+  if (viewId === "homeView") {
+    document.getElementById("headerSubtitle").textContent = "Personal UPSC CSE India Atlas & Quiz";
+  }
+  window.scrollTo({ top: 0, behavior: "instant" });
+}
+
+function goHome() {
+  switchView("homeView");
+  renderModulesGrid();
+}
+
+function handleBackNavigation() {
+  const inWorkspace = !document.getElementById("workspaceView").classList.contains("hidden");
+  const inSummary = !document.getElementById("summaryView").classList.contains("hidden");
+
+  if (inWorkspace || inSummary) {
+    if (currentSession.moduleId === "emblems") { openEmblemsListView(); return; }
+    if (currentSession.moduleId === "capitals_quiz") { openCapitalsListView(); return; }
+    if (currentSession.moduleId === "tribes_pvtg") { openTribesListView(); return; }
+    const mod = getModuleConfig(currentSession.moduleId);
+    if (mod && mod.hasDirectory && isGenericModule(mod)) {
+      openGenericListView(mod.id);
+      return;
+    }
+  }
+  goHome();
+}
+
+function openActiveModuleDirectory() {
+  if (currentSession.moduleId === "emblems") openEmblemsListView();
+  else if (currentSession.moduleId === "capitals_quiz") openCapitalsListView();
+  else if (currentSession.moduleId === "tribes_pvtg") openTribesListView();
+  else {
+    const mod = getModuleConfig(currentSession.moduleId);
+    if (mod && mod.hasDirectory && isGenericModule(mod)) {
+      openGenericListView(mod.id);
+    }
+  }
+}
+
+// --- Luxury Module Launch Modal ---
+const LAUNCH_MODES_MAP = {
+  states: [
+    { id: "locate", icon: "📍", title: "Tap Map", desc: "Find State / UT" },
+    { id: "identify", icon: "🔍", title: "Identify", desc: "Name region" },
+    { id: "capital", icon: "🏛️", title: "Capitals", desc: "Match capital" },
+    { id: "borders", icon: "🚧", title: "Border Intel", desc: "Neighbors & Intl" },
+    { id: "order", icon: "🧭", title: "N-S / W-E", desc: "Arrange 4 states" },
+    { id: "prelims", icon: "🎯", title: "UPSC Prelims", desc: "12 curated MCQs" }
+  ],
+  capitals_quiz: [
+    { id: "state_to_cap", icon: "🏛️", title: "State ➔ Capital", desc: "Classic MCQ" },
+    { id: "cap_to_map", icon: "📍", title: "Capital ➔ Map", desc: "Tap State on map" },
+    { id: "courts_dual", icon: "⚖️", title: "Courts & Dual", desc: "High Courts / Dual" },
+    { id: "cap_order", icon: "🧭", title: "N-S / W-E Order", desc: "Lat/Lon ranking" },
+    { id: "cap_prelims", icon: "🎯", title: "UPSC Prelims", desc: "16 curated MCQs" }
+  ],
+  emblems: [
+    { id: "emblem_to_map", icon: "🦁 ➔ 🗺️", title: "Emblem to Map", desc: "See seal, tap State" },
+    { id: "state_to_emblem", icon: "🗺️ ➔ 🦁", title: "State to Emblem", desc: "See State, pick seal" }
+  ],
+  tribes_pvtg: [
+    { id: "tribe_to_map", icon: "📍", title: "Tribe ➔ Map", desc: "Tap primary State" },
+    { id: "tribe_to_state", icon: "🏷️", title: "Tribe ➔ State", desc: "Pin + State MCQ" },
+    { id: "pvtg_check", icon: "🔴", title: "PVTG Check", desc: "Official PVTG?" },
+    { id: "tribe_prelims", icon: "🎯", title: "UPSC Prelims", desc: "16 curated MCQs" }
+  ],
+  districts: [
+    { id: "locate", icon: "📍", title: "Tap Map", desc: "Find district" },
+    { id: "identify", icon: "🔍", title: "Identify", desc: "Name district" }
+  ]
+};
+
+const LAUNCH_SCOPES_MAP = {
+  states: [
+    { id: "all", label: "All India (36)" },
+    { id: "State", label: "States (28)" },
+    { id: "UT", label: "UTs (8)" },
+    { id: "North-Eastern", label: "North-East (8)" },
+    { id: "coastal", label: "Coastal (9)" },
+    { id: "tropic_ist", label: "Tropic & IST" }
+  ],
+  capitals_quiz: [
+    { id: "all", label: "All (36)" },
+    { id: "State", label: "States (28)" },
+    { id: "UT", label: "UTs (8)" },
+    { id: "diff_hc", label: "Diff. High Court" },
+    { id: "recent", label: "2019–2026 Changes" }
+  ],
+  tribes_pvtg: [
+    { id: "all", label: "All India (36)" },
+    { id: "pvtg", label: "PVTGs Only (28)" },
+    { id: "news", label: "Tribes in News" },
+    { id: "North-Eastern", label: "North-East" },
+    { id: "Peninsular", label: "Peninsular & Islands" },
+    { id: "Central", label: "Central & East" }
+  ]
+};
+
+function openModuleModal(moduleId) {
+  const mod = MODULES_CONFIG.find((m) => m.id === moduleId);
+  if (!mod) return;
+  if (!mod.active) {
+    showToast(`🔒 "${mod.title}" is locked.`);
+    return;
+  }
+
+  currentSession.moduleId = moduleId;
+  currentSession.scope = "all";
+
+  const pct = Math.min(100, Number(userProgress.mastered?.[mod.id] || 0));
+  const weakCount = getWeakSpots(mod.id).length;
+
+  document.getElementById("launchModalMastery").textContent = `${pct}% MASTERY`;
+  const weakBadge = document.getElementById("launchModalWeakBadge");
+  weakBadge.textContent = `${weakCount} WEAK SPOTS`;
+  weakBadge.classList.toggle("hidden", weakCount === 0);
+
+  document.getElementById("launchModalTitle").textContent = mod.title;
+  document.getElementById("launchModalDesc").textContent = mod.subtitle;
+
+  // Districts picker
+  const distSel = document.getElementById("districtStateSelector");
+  if (moduleId === "districts") {
+    distSel.classList.remove("hidden");
+    document.getElementById("districtStateSearch").value = "";
+    renderDistrictStatesGrid("");
+  } else {
+    distSel.classList.add("hidden");
+  }
+
+  // Scope filters
+  let scopes = LAUNCH_SCOPES_MAP[moduleId] || null;
+  if (!scopes && isGenericModule(mod) && Array.isArray(mod.studyFilters) && mod.studyFilters.length > 0) {
+    const totalItems = getGenericModuleData(mod).length;
+    scopes = [
+      { id: "all", label: `All (${totalItems})` },
+      ...mod.studyFilters.map((f) => ({ id: `filter:${f.key}`, label: f.label }))
+    ];
+  }
+  const scopeWrap = document.getElementById("launchScopeWrap");
+  const scopePills = document.getElementById("launchScopePills");
+  if (scopes) {
+    scopeWrap.classList.remove("hidden");
+    scopePills.innerHTML = "";
+    scopes.forEach((sc) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.setAttribute("data-scope", sc.id);
+      btn.onclick = () => selectLaunchScope(sc.id);
+      btn.textContent = sc.label;
+      scopePills.appendChild(btn);
+    });
+    selectLaunchScope("all");
+  } else {
+    scopeWrap.classList.add("hidden");
+  }
+
+  // Quiz modes
+  let modes = LAUNCH_MODES_MAP[moduleId] || null;
+  if (!modes && isGenericModule(mod)) {
+    const prelimsQs = getGenericModulePrelims(mod);
+    modes = [
+      { id: "item_to_map", icon: "📍", title: "Item ➔ Map", desc: "Tap primary State/UT" },
+      { id: "item_to_state", icon: "🏷️", title: "Item ➔ State MCQ", desc: "Pin + 4 State options" },
+      { id: "item_order", icon: "🧭", title: "N-S / W-E Order", desc: "Arrange 4 by lat/lon" }
+    ];
+    if (prelimsQs.length > 0) {
+      modes.push({ id: "item_prelims", icon: "🎯", title: "UPSC Prelims", desc: `${prelimsQs.length} curated MCQs` });
+    }
+  }
+  const modeWrap = document.getElementById("launchModeWrap");
+  const modeGrid = document.getElementById("launchModeGrid");
+  if (modes) {
+    modeWrap.classList.remove("hidden");
+    modeGrid.className = (modes.length === 2 || modes.length === 4) ? "grid grid-cols-2 gap-2" : "grid grid-cols-2 sm:grid-cols-3 gap-2";
+    modeGrid.innerHTML = "";
+    modes.forEach((m) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.setAttribute("data-sub", m.id);
+      btn.onclick = () => selectSubMode(m.id);
+      btn.innerHTML = `
+        <div class="text-base mb-0.5">${m.icon}</div>
+        <div class="text-xs font-extrabold">${m.title}</div>
+        <div class="text-[10px] text-slate-500 dark:text-slate-400">${m.desc}</div>
+      `;
+      modeGrid.appendChild(btn);
+    });
+    selectSubMode(modes[0].id);
+  } else {
+    modeWrap.classList.add("hidden");
+    currentSession.subMode = "locate";
+  }
+
+  // Weak Spots run button
+  const weakBtn = document.getElementById("weakSpotsRunBtn");
+  if (weakBtn) {
+    weakBtn.classList.toggle("hidden", weakCount === 0);
+    weakBtn.textContent = `🔁 Weak (${weakCount})`;
+  }
+  selectRunLength(10);
+
+  document.getElementById("launchStudyBtn").textContent =
+    moduleId === "emblems" ? "🗺️ Emblems Map" : "📖 Study Map";
+
+  document.getElementById("launchModal").classList.remove("hidden");
+}
+
+function closeLaunchModal() {
+  document.getElementById("launchModal").classList.add("hidden");
+}
+
+function selectLaunchScope(scopeId) {
+  currentSession.scope = scopeId;
+  document.querySelectorAll("#launchScopePills button").forEach((btn) => {
+    const active = btn.getAttribute("data-scope") === scopeId;
+    btn.className = active
+      ? "px-2.5 py-1 rounded-full bg-teal-600 text-white text-[11px] font-extrabold transition"
+      : "px-2.5 py-1 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 text-[11px] font-bold transition";
+  });
+}
+
+function selectSubMode(sub) {
+  currentSession.subMode = sub;
+  document.querySelectorAll("#launchModeGrid button").forEach((btn) => {
+    const active = btn.getAttribute("data-sub") === sub;
+    btn.className = active
+      ? "p-2.5 rounded-2xl border-2 border-teal-600 bg-teal-50/70 dark:bg-teal-950/40 text-left transition"
+      : "p-2.5 rounded-2xl border border-slate-200 dark:border-slate-700 text-left hover:border-teal-400 transition";
+  });
+}
+
+function selectRunLength(len) {
+  currentSession.runLength = len;
+  document.querySelectorAll(".runlen-btn").forEach((btn) => {
+    const active = Number(btn.getAttribute("data-len")) === len;
+    btn.className = active
+      ? "runlen-btn py-2 px-2 rounded-xl border-2 border-teal-600 bg-teal-50/60 dark:bg-teal-950/40 text-xs font-extrabold"
+      : "runlen-btn py-2 px-2 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-extrabold";
+  });
+}
+
+function renderDistrictStatesGrid(filterText = "") {
+  const container = document.getElementById("districtStatesGrid");
+  if (!container) return;
+  container.innerHTML = "";
+  const q = filterText.trim().toLowerCase();
+
+  STATES_META
+    .filter((st) => !q || st.name.toLowerCase().includes(q) || st.region.toLowerCase().includes(q))
+    .forEach((st) => {
+      const isSelected = activeDistrictState && activeDistrictState.id === st.id;
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = isSelected
+        ? "p-2 rounded-xl border-2 border-indigo-600 bg-indigo-50/70 dark:bg-indigo-950/50 text-left transition"
+        : "p-2 rounded-xl border border-slate-200 dark:border-slate-700 hover:border-indigo-400 text-left transition";
+      btn.innerHTML = `
+        <div class="text-xs font-extrabold truncate text-slate-900 dark:text-white">${st.name}</div>
+        <div class="text-[10px] text-slate-500 dark:text-slate-400">${st.type} • ${st.region}</div>
+      `;
+      btn.onclick = () => {
+        activeDistrictState = st;
+        renderDistrictStatesGrid(document.getElementById("districtStateSearch").value);
+      };
+      container.appendChild(btn);
+    });
+}
+
+function filterDistrictStates(val) {
+  renderDistrictStatesGrid(val);
+}
+
+// =========================================================================
+// DIRECTORY 1: ALL EMBLEMS LIST
+// =========================================================================
+function openEmblemsListView() {
+  closeLaunchModal();
+  currentSession.moduleId = "emblems";
+  currentSession.mode = "list";
+  document.getElementById("headerSubtitle").textContent = "All Emblems List (Sorted)";
+  switchView("emblemsListView");
+  renderEmblemsList();
+}
+
+function setEmblemsListFilter(filterType) {
+  emblemsListFilter = filterType;
+  document.querySelectorAll(".emb-filter-btn").forEach((btn) => {
+    const active = btn.getAttribute("data-embfilter") === filterType;
+    btn.className = active
+      ? "emb-filter-btn px-3 py-1.5 rounded-xl bg-orange-600 text-white text-xs font-extrabold shrink-0"
+      : "emb-filter-btn px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 text-xs font-extrabold shrink-0";
+  });
+  renderEmblemsList();
+}
+
+function toggleEmblemCardExpand(embId) {
+  if (expandedEmblemIds.has(embId)) expandedEmblemIds.delete(embId);
+  else expandedEmblemIds.add(embId);
+  renderEmblemsList();
+}
+
+function locateEmblemOnMap(stateId) {
+  if (!mapReady) { showToast("⏳ Wait for the map to finish loading..."); return; }
+  currentSession.moduleId = "emblems";
+  startModuleStudy().then(() => {
+    const st = STATES_META.find((s) => s.id === stateId);
+    const emb = getEmblemByStateId(stateId);
+    if (st && emb) {
+      resetAllMapHighlights();
+      highlightFeatureOnMap("states", st, "#F59E0B", false);
+      focusRegion(st.cx, st.cy, st.isSmall ? 3.2 : 1.9);
+      openBottomSheet("emblems", emb);
+    }
+  });
+}
+
+function renderEmblemsList() {
+  const container = document.getElementById("emblemsListContainer");
+  if (!container) return;
+  const query = (document.getElementById("emblemsListSearch")?.value || "").trim().toLowerCase();
+
+  const filtered = EMBLEMS_DATA.filter((emb) => {
+    if (emblemsListFilter === "State" && emb.type !== "State") return false;
+    if (emblemsListFilter === "UT" && emb.type !== "UT") return false;
+    if (emblemsListFilter === "distinct" && !emb.distinctSeal) return false;
+    if (query) {
+      const hay = `${emb.name} ${emb.year} ${emb.keySymbols} ${emb.designer} ${emb.motto} ${emb.fullDetails}`.toLowerCase();
+      if (!hay.includes(query)) return false;
+    }
+    return true;
+  });
+
+  const statesSorted = filtered.filter((e) => e.type === "State").sort((a, b) => a.name.localeCompare(b.name));
+  const utsSorted = filtered.filter((e) => e.type === "UT").sort((a, b) => a.name.localeCompare(b.name));
+  container.innerHTML = "";
+
+  if (!statesSorted.length && !utsSorted.length) {
+    container.innerHTML = `<div class="p-6 text-center text-xs font-bold text-slate-500 bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800">No matching emblems found.</div>`;
+    return;
+  }
+
+  const renderGroup = (title, badgeText, items) => {
+    if (!items.length) return;
+    const groupEl = document.createElement("div");
+    groupEl.className = "space-y-2.5";
+    groupEl.innerHTML = `
+      <div class="flex items-center justify-between px-1">
+        <h3 class="text-xs font-black uppercase tracking-wider text-slate-600 dark:text-slate-300">${title}</h3>
+        <span class="px-2 py-0.5 rounded-full bg-slate-200/70 dark:bg-slate-800 text-[10px] font-extrabold text-slate-600 dark:text-slate-300">${badgeText}</span>
+      </div>
+    `;
+    const listEl = document.createElement("div");
+    listEl.className = "space-y-2";
+
+    items.forEach((emb) => {
+      const isExpanded = expandedEmblemIds.has(emb.id);
+      const card = document.createElement("div");
+      card.className = "bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xs overflow-hidden transition";
+
+      const headerBtn = document.createElement("button");
+      headerBtn.type = "button";
+      headerBtn.className = "w-full p-3 flex items-center justify-between gap-3 text-left hover:bg-slate-50 dark:hover:bg-slate-800/50 transition";
+      headerBtn.onclick = () => toggleEmblemCardExpand(emb.id);
+
+      const leftWrap = document.createElement("div");
+      leftWrap.className = "flex items-center gap-3 min-w-0";
+
+      const imgWrap = document.createElement("div");
+      imgWrap.className = "w-14 h-14 rounded-xl bg-white border border-slate-200 dark:border-slate-700 p-1 flex items-center justify-center shrink-0";
+      const img = document.createElement("img");
+      img.className = "w-full h-full object-contain";
+      applyEmblemImage(img, emb);
+      imgWrap.appendChild(img);
+
+      const textWrap = document.createElement("div");
+      textWrap.className = "min-w-0";
+      textWrap.innerHTML = `
+        <div class="flex items-center gap-1.5 flex-wrap">
+          <h4 class="text-sm font-extrabold text-slate-900 dark:text-white">${emb.name}</h4>
+          <span class="px-2 py-0.5 rounded-full bg-amber-100 dark:bg-amber-950/70 text-amber-800 dark:text-amber-300 text-[10px] font-bold">📅 ${emb.year}</span>
+        </div>
+        <p class="text-[11px] text-slate-500 dark:text-slate-400 truncate mt-0.5">${emb.keySymbols}</p>
+      `;
+
+      leftWrap.appendChild(imgWrap);
+      leftWrap.appendChild(textWrap);
+
+      const chevron = document.createElement("span");
+      chevron.className = "text-xs font-black text-slate-400 shrink-0 px-1";
+      chevron.textContent = isExpanded ? "▲" : "▼";
+
+      headerBtn.appendChild(leftWrap);
+      headerBtn.appendChild(chevron);
+      card.appendChild(headerBtn);
+
+      if (isExpanded) {
+        const body = document.createElement("div");
+        body.className = "px-4 pb-4 pt-1 border-t border-slate-100 dark:border-slate-800 space-y-3";
+        const topRow = document.createElement("div");
+        topRow.className = "flex flex-col sm:flex-row items-center sm:items-start gap-4 pt-2";
+
+        const bigImgBox = document.createElement("div");
+        bigImgBox.className = "w-48 h-48 sm:w-56 sm:h-56 rounded-2xl bg-white border border-slate-200 dark:border-slate-700 p-3 relative cursor-zoom-in flex items-center justify-center shrink-0 shadow-sm hover:border-orange-400 transition";
+        bigImgBox.title = "Tap to enlarge emblem";
+        bigImgBox.onclick = (e) => { e.stopPropagation(); openEmblemLightbox(emb, false); };
+
+        const bigImg = document.createElement("img");
+        bigImg.className = "w-full h-full object-contain";
+        applyEmblemImage(bigImg, emb);
+        bigImgBox.appendChild(bigImg);
+
+        const zoomHint = document.createElement("span");
+        zoomHint.className = "absolute bottom-2 right-2 px-2 py-0.5 rounded-full bg-slate-900/80 text-white text-[10px] font-bold shadow pointer-events-none";
+        zoomHint.textContent = "🔍 Tap to enlarge";
+        bigImgBox.appendChild(zoomHint);
+
+        const metaCol = document.createElement("div");
+        metaCol.className = "flex-1 space-y-2 w-full";
+        metaCol.innerHTML = `
+          <div class="flex flex-wrap gap-1.5">
+            <span class="px-2.5 py-1 rounded-xl bg-teal-50 dark:bg-teal-950/60 text-teal-800 dark:text-teal-300 text-[11px] font-bold">📅 ${emb.year}</span>
+            <span class="px-2.5 py-1 rounded-xl bg-orange-50 dark:bg-orange-950/60 text-orange-800 dark:text-orange-300 text-[11px] font-bold">🎨 ${emb.designer}</span>
+            <span class="px-2.5 py-1 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 text-[11px] font-bold">📜 ${emb.motto}</span>
+          </div>
+          <p class="text-xs font-semibold text-slate-800 dark:text-slate-200"><strong>Key Symbols:</strong> ${emb.keySymbols}</p>
+          <p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">${emb.fullDetails}</p>
+          <div class="flex items-center justify-between pt-1">
+            <span class="text-[10px] text-slate-400">Source: NLC Bharat Official Emblems</span>
+            <button type="button" onclick="locateEmblemOnMap('${emb.stateId}')" class="px-3 py-1.5 rounded-xl bg-teal-600 text-white text-xs font-extrabold hover:bg-teal-700 transition">🗺️ Locate on Map</button>
+          </div>
+        `;
+        topRow.appendChild(bigImgBox);
+        topRow.appendChild(metaCol);
+        body.appendChild(topRow);
+        card.appendChild(body);
+      }
+      listEl.appendChild(card);
+    });
+    groupEl.appendChild(listEl);
+    container.appendChild(groupEl);
+  };
+
+  renderGroup("Indian States (A–Z)", `${statesSorted.length} States`, statesSorted);
+  renderGroup("Union Territories (A–Z)", `${utsSorted.length} UTs`, utsSorted);
+}
+
+// =========================================================================
+// DIRECTORY 2: CAPITALS & HIGH COURTS DIRECTORY
+// =========================================================================
+function openCapitalsListView() {
+  closeLaunchModal();
+  currentSession.moduleId = "capitals_quiz";
+  currentSession.mode = "list";
+  document.getElementById("headerSubtitle").textContent = "Capitals & High Courts Directory";
+  switchView("capitalsListView");
+  renderCapitalsList();
+}
+
+function setCapitalsListFilter(filterType) {
+  capitalsListFilter = filterType;
+  document.querySelectorAll(".caplist-filter-btn").forEach((btn) => {
+    const active = btn.getAttribute("data-caplistfilter") === filterType;
+    btn.className = active
+      ? "caplist-filter-btn px-3 py-1.5 rounded-xl bg-amber-600 text-white text-xs font-extrabold shrink-0"
+      : "caplist-filter-btn px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 text-xs font-extrabold shrink-0";
+  });
+  renderCapitalsList();
+}
+
+function toggleCapitalCardExpand(capId) {
+  if (expandedCapitalIds.has(capId)) expandedCapitalIds.delete(capId);
+  else expandedCapitalIds.add(capId);
+  renderCapitalsList();
+}
+
+function locateCapitalOnMap(stateId) {
+  if (!mapReady) { showToast("⏳ Wait for the map to finish loading..."); return; }
+  currentSession.moduleId = "capitals_quiz";
+  startModuleStudy().then(() => {
+    const st = STATES_META.find((s) => s.id === stateId);
+    const cap = getCapitalByStateId(stateId);
+    if (st && cap) {
+      resetAllMapHighlights();
+      highlightFeatureOnMap("states", st, "#F59E0B", false);
+      focusRegion(st.cx, st.cy, st.isSmall ? 3.2 : 1.9);
+      openBottomSheet("capitals_quiz", cap);
+    }
+  });
+}
+
+function renderCapitalsList() {
+  const container = document.getElementById("capitalsListContainer");
+  if (!container) return;
+  const query = (document.getElementById("capitalsListSearch")?.value || "").trim().toLowerCase();
+
+  const filtered = CAPITALS_DATA.filter((c) => {
+    if (capitalsListFilter === "dual" && !c.dual) return false;
+    if (capitalsListFilter === "diff_hc" && !c.diffJudicial) return false;
+    if (capitalsListFilter === "recent" && !c.recentChange) return false;
+    if (query) {
+      const hay = `${c.stateName} ${c.capital} ${c.secondaryCapital} ${c.highCourt} ${c.geo} ${c.upscNote}`.toLowerCase();
+      if (!hay.includes(query)) return false;
+    }
+    return true;
+  }).sort((a, b) => a.stateName.localeCompare(b.stateName));
+
+  container.innerHTML = "";
+  if (!filtered.length) {
+    container.innerHTML = `<div class="p-6 text-center text-xs font-bold text-slate-500 bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800">No matching capitals found.</div>`;
+    return;
+  }
+
+  filtered.forEach((cap) => {
+    const isExpanded = expandedCapitalIds.has(cap.id);
+    const card = document.createElement("div");
+    card.className = "bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xs overflow-hidden";
+
+    const headerBtn = document.createElement("button");
+    headerBtn.type = "button";
+    headerBtn.className = "w-full p-3.5 flex items-center justify-between gap-3 text-left hover:bg-slate-50 dark:hover:bg-slate-800/50 transition";
+    headerBtn.onclick = () => toggleCapitalCardExpand(cap.id);
+    headerBtn.innerHTML = `
+      <div class="min-w-0 space-y-0.5">
+        <div class="flex items-center gap-1.5 flex-wrap">
+          <h4 class="text-sm font-extrabold text-slate-900 dark:text-white">${cap.stateName}</h4>
+          <span class="px-2 py-0.5 rounded-full bg-amber-100 dark:bg-amber-950/70 text-amber-800 dark:text-amber-300 text-[10px] font-black">🏛️ ${cap.capital}</span>
+          ${cap.diffJudicial ? `<span class="px-2 py-0.5 rounded-full bg-rose-100 dark:bg-rose-950/70 text-rose-700 dark:text-rose-300 text-[10px] font-bold">⚖️ Diff. HC</span>` : ""}
+          ${cap.recentChange ? `<span class="px-2 py-0.5 rounded-full bg-teal-100 dark:bg-teal-950/70 text-teal-700 dark:text-teal-300 text-[10px] font-bold">🆕 Updated</span>` : ""}
+        </div>
+        <p class="text-[11px] text-slate-500 dark:text-slate-400 truncate">High Court: ${cap.highCourt}</p>
+      </div>
+      <span class="text-xs font-black text-slate-400 shrink-0">${isExpanded ? "▲" : "▼"}</span>
+    `;
+    card.appendChild(headerBtn);
+
+    if (isExpanded) {
+      const body = document.createElement("div");
+      body.className = "px-4 pb-4 pt-2 border-t border-slate-100 dark:border-slate-800 space-y-2 text-xs";
+      body.innerHTML = `
+        <div class="flex flex-wrap gap-1.5">
+          <span class="px-2.5 py-1 rounded-xl bg-slate-100 dark:bg-slate-800 font-bold">Secondary: ${cap.secondaryCapital}</span>
+          <span class="px-2.5 py-1 rounded-xl bg-amber-50 dark:bg-amber-950/50 text-amber-800 dark:text-amber-300 font-bold">📍 ${cap.lat.toFixed(2)}°N, ${cap.lon.toFixed(2)}°E</span>
+        </div>
+        <p class="text-slate-600 dark:text-slate-300"><strong>Geography:</strong> ${cap.geo}</p>
+        <p class="text-slate-700 dark:text-slate-200 bg-amber-50/70 dark:bg-amber-950/30 p-2.5 rounded-xl border border-amber-200/70 dark:border-amber-800/60"><strong>🎯 UPSC Pointer:</strong> ${cap.upscNote}</p>
+        <div class="flex justify-end pt-1">
+          <button type="button" onclick="locateCapitalOnMap('${cap.stateId}')" class="px-3 py-1.5 rounded-xl bg-teal-600 text-white text-xs font-extrabold hover:bg-teal-700 transition">🗺️ Locate on Map</button>
+        </div>
+      `;
+      card.appendChild(body);
+    }
+    container.appendChild(card);
+  });
+}
+
+// =========================================================================
+// DIRECTORY 3: TRIBES & PVTGs DIRECTORY
+// =========================================================================
+function openTribesListView() {
+  closeLaunchModal();
+  currentSession.moduleId = "tribes_pvtg";
+  currentSession.mode = "list";
+  document.getElementById("headerSubtitle").textContent = "Tribes & PVTGs Directory";
+  switchView("tribesListView");
+  renderTribesList();
+}
+
+function setTribesListFilter(filterType) {
+  tribesListFilter = filterType;
+  document.querySelectorAll(".trlist-filter-btn").forEach((btn) => {
+    const active = btn.getAttribute("data-trlistfilter") === filterType;
+    btn.className = active
+      ? "trlist-filter-btn px-3 py-1.5 rounded-xl bg-rose-600 text-white text-xs font-extrabold shrink-0"
+      : "trlist-filter-btn px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 text-xs font-extrabold shrink-0";
+  });
+  renderTribesList();
+}
+
+function toggleTribeCardExpand(trId) {
+  if (expandedTribeIds.has(trId)) expandedTribeIds.delete(trId);
+  else expandedTribeIds.add(trId);
+  renderTribesList();
+}
+
+function locateTribeOnMap(trId) {
+  if (!mapReady) { showToast("⏳ Wait for the map to finish loading..."); return; }
+  currentSession.moduleId = "tribes_pvtg";
+  startModuleStudy().then(() => {
+    const tr = TRIBES_DATA.find((t) => t.id === trId);
+    if (tr) {
+      resetAllMapHighlights();
+      highlightFeatureOnMap("tribes_pvtg", tr, "#10B981", true);
+      focusRegion(tr.cx, tr.cy, tr.stateId === "AN" ? 3.2 : 2.3);
+      openBottomSheet("tribes_pvtg", tr);
+    }
+  });
+}
+
+function renderTribesList() {
+  const container = document.getElementById("tribesListContainer");
+  if (!container) return;
+  const query = (document.getElementById("tribesListSearch")?.value || "").trim().toLowerCase();
+
+  const filtered = TRIBES_DATA.filter((tr) => {
+    if (tribesListFilter === "pvtg" && !tr.isPVTG) return false;
+    if (tribesListFilter === "news" && !tr.inNews) return false;
+    if (tribesListFilter === "an" && tr.stateId !== "AN") return false;
+    if (tribesListFilter === "fra" && !tr.fraHabitat) return false;
+    if (query) {
+      const hay = `${tr.name} ${tr.state} ${tr.region} ${tr.language} ${tr.fact} ${tr.upscNote}`.toLowerCase();
+      if (!hay.includes(query)) return false;
+    }
+    return true;
+  }).sort((a, b) => a.name.localeCompare(b.name));
+
+  container.innerHTML = "";
+  if (!filtered.length) {
+    container.innerHTML = `<div class="p-6 text-center text-xs font-bold text-slate-500 bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800">No matching communities found.</div>`;
+    return;
+  }
+
+  filtered.forEach((tr) => {
+    const isExpanded = expandedTribeIds.has(tr.id);
+    const card = document.createElement("div");
+    card.className = "bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xs overflow-hidden";
+
+    const headerBtn = document.createElement("button");
+    headerBtn.type = "button";
+    headerBtn.className = "w-full p-3.5 flex items-center justify-between gap-3 text-left hover:bg-slate-50 dark:hover:bg-slate-800/50 transition";
+    headerBtn.onclick = () => toggleTribeCardExpand(tr.id);
+    headerBtn.innerHTML = `
+      <div class="min-w-0 space-y-0.5">
+        <div class="flex items-center gap-1.5 flex-wrap">
+          <h4 class="text-sm font-extrabold text-slate-900 dark:text-white">${tr.name}</h4>
+          <span class="px-2 py-0.5 rounded-full text-[10px] font-black ${
+            tr.isPVTG
+              ? "bg-rose-100 dark:bg-rose-950/70 text-rose-700 dark:text-rose-300"
+              : "bg-amber-100 dark:bg-amber-950/70 text-amber-800 dark:text-amber-300"
+          }">${tr.isPVTG ? "🔴 Official PVTG" : "🟡 Scheduled Tribe (Non-PVTG)"}</span>
+          ${tr.fraHabitat ? `<span class="px-2 py-0.5 rounded-full bg-emerald-100 dark:bg-emerald-950/70 text-emerald-700 dark:text-emerald-300 text-[10px] font-bold">🌳 FRA Habitat</span>` : ""}
+          ${tr.inNews ? `<span class="px-2 py-0.5 rounded-full bg-sky-100 dark:bg-sky-950/70 text-sky-700 dark:text-sky-300 text-[10px] font-bold">📰 In News</span>` : ""}
+        </div>
+        <p class="text-[11px] text-slate-500 dark:text-slate-400 truncate">${tr.state} • ${tr.language}</p>
+      </div>
+      <span class="text-xs font-black text-slate-400 shrink-0">${isExpanded ? "▲" : "▼"}</span>
+    `;
+    card.appendChild(headerBtn);
+
+    if (isExpanded) {
+      const body = document.createElement("div");
+      body.className = "px-4 pb-4 pt-2 border-t border-slate-100 dark:border-slate-800 space-y-2 text-xs";
+      body.innerHTML = `
+        <p class="text-slate-600 dark:text-slate-300 leading-relaxed">${tr.fact}</p>
+        <p class="text-slate-700 dark:text-slate-200 bg-rose-50/70 dark:bg-rose-950/30 p-2.5 rounded-xl border border-rose-200/70 dark:border-rose-800/60"><strong>🎯 UPSC Pointer:</strong> ${tr.upscNote}</p>
+        <div class="flex justify-end pt-1">
+          <button type="button" onclick="locateTribeOnMap('${tr.id}')" class="px-3 py-1.5 rounded-xl bg-rose-600 text-white text-xs font-extrabold hover:bg-rose-700 transition">🗺️ Locate on Map</button>
+        </div>
+      `;
+      card.appendChild(body);
+    }
+    container.appendChild(card);
+  });
+}
+
+// =========================================================================
+// DIRECTORY 4: GENERIC POINT / DIRECTORY VIEW (#genericListView)
+// =========================================================================
+function hasItemImage(item) {
+  return Boolean(item && (item.localImg || item.img || item.fallbackImg));
+}
+
+function makeGenericPlaceholderSvg(item, mod) {
+  const code = escapeHtml((item && item.stateId ? item.stateId : "IN").toUpperCase());
+  const color = (mod && mod.pinColor) || "#0D9488";
+  const label = escapeHtml((mod && mod.title ? mod.title : "ATLAS ITEM").slice(0, 18).toUpperCase());
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120"><rect width="120" height="120" rx="22" fill="#F8FAFC"/><circle cx="60" cy="60" r="46" fill="none" stroke="${color}" stroke-width="4" stroke-dasharray="6 4"/><text x="60" y="56" text-anchor="middle" font-family="Inter,sans-serif" font-weight="900" font-size="28" fill="${color}">${code}</text><text x="60" y="76" text-anchor="middle" font-family="Inter,sans-serif" font-weight="700" font-size="8.5" fill="#475569">${label}</text></svg>`;
+  return "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
+}
+
+function applyGenericItemImage(imgEl, item, mod) {
+  if (!imgEl || !item) return;
+  imgEl.alt = item.name || "Atlas Item";
+  const chain = [];
+  if (item.localImg) chain.push(item.localImg);
+  if (item.img) chain.push(item.img);
+  if (item.fallbackImg) chain.push(item.fallbackImg);
+  chain.push(makeGenericPlaceholderSvg(item, mod));
+
+  let step = 0;
+  imgEl.onerror = () => {
+    step += 1;
+    if (step < chain.length) {
+      imgEl.src = chain[step];
+    } else {
+      imgEl.onerror = null;
+      imgEl.src = makeGenericPlaceholderSvg(item, mod);
+    }
+  };
+  imgEl.src = chain[0];
+}
+
+function openGenericItemLightbox(item, mod) {
+  if (!item) return;
+  const modal = document.getElementById("emblemLightboxModal");
+  if (!modal) return;
+  applyGenericItemImage(document.getElementById("lightboxEmblemImg"), item, mod);
+  document.getElementById("lightboxEmblemTitle").textContent = item.name || "Atlas Feature";
+  document.getElementById("lightboxEmblemSubtitle").textContent = [item.state, item.category, item.region].filter(Boolean).join(" • ");
+  document.getElementById("lightboxEmblemSymbols").textContent = item.fact || item.upscNote || "";
+  modal.classList.remove("hidden");
+}
+
+function ensureGenericListView() {
+  let sec = document.getElementById("genericListView");
+  if (sec) return sec;
+  sec = document.createElement("section");
+  sec.id = "genericListView";
+  sec.className = "hidden flex-1 max-w-3xl w-full mx-auto px-3 sm:px-5 py-4 space-y-4";
+  sec.innerHTML = `
+    <div class="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 p-4 shadow-sm space-y-3">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+        <div>
+          <span id="genericListBadge" class="px-2 py-0.5 rounded-full bg-teal-100 dark:bg-teal-950 text-teal-800 dark:text-teal-300 text-[10px] font-black tracking-wider">UPSC CSE DIRECTORY</span>
+          <h2 id="genericListTitle" class="text-lg sm:text-xl font-black mt-1">Module Directory</h2>
+          <p id="genericListSubtitle" class="text-xs text-slate-500 dark:text-slate-400">Sorted alphabetically • Tap any card to expand UPSC facts</p>
+        </div>
+        <div class="flex gap-2 shrink-0">
+          <button id="genericListStudyBtn" type="button" class="px-3 py-2 rounded-2xl bg-slate-100 dark:bg-slate-800 text-xs font-extrabold hover:opacity-90 transition">🗺️ Study Map</button>
+          <button id="genericListQuizBtn" type="button" class="px-3 py-2 rounded-2xl bg-teal-600 text-white text-xs font-extrabold shadow hover:bg-teal-700 transition">🚀 Quiz</button>
+        </div>
+      </div>
+      <div class="flex flex-col sm:flex-row gap-2">
+        <input id="genericListSearch" type="text" oninput="renderGenericList()" placeholder="Search name, state, category, fact or UPSC note..." class="flex-1 px-3 py-2 text-xs rounded-2xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:border-teal-500" />
+        <div id="genericListFilterPills" class="flex gap-1.5 overflow-x-auto no-scrollbar pb-0.5"></div>
+      </div>
+    </div>
+    <div id="genericListContainer" class="space-y-2.5 pb-8"></div>
+  `;
+  const summaryView = document.getElementById("summaryView");
+  if (summaryView && summaryView.parentNode) {
+    summaryView.parentNode.insertBefore(sec, summaryView);
+  } else {
+    document.body.appendChild(sec);
+  }
+  return sec;
+}
+
+function getGenericDirectoryFilters(mod, items) {
+  const filters = [{ key: "all", label: `All (${items.length})`, filterObj: null }];
+  if (Array.isArray(mod.studyFilters) && mod.studyFilters.length > 0) {
+    mod.studyFilters.forEach((f) => {
+      filters.push({ key: f.key, label: f.label, filterObj: f });
+    });
+    return filters;
+  }
+  const categories = [...new Set(items.map((it) => it.category).filter(Boolean))].sort((a, b) => a.localeCompare(b));
+  if (categories.length > 0) {
+    categories.forEach((cat) => {
+      filters.push({ key: `cat:${cat}`, label: cat, filterObj: { field: "category", value: cat } });
+    });
+    return filters;
+  }
+  const regions = [...new Set(items.map((it) => it.region).filter(Boolean))].sort((a, b) => a.localeCompare(b));
+  regions.forEach((reg) => {
+    filters.push({ key: `reg:${reg}`, label: reg, filterObj: { field: "region", value: reg } });
+  });
+  return filters;
+}
+
+function openGenericListView(moduleId) {
+  const mod = getModuleConfig(moduleId);
+  if (!mod || !isGenericModule(mod)) return;
+  closeLaunchModal();
+  ensureGenericListView();
+
+  genericDirectoryModuleId = moduleId;
+  genericListFilter = "all";
+  expandedGenericIds = new Set();
+  currentSession.moduleId = moduleId;
+  currentSession.mode = "list";
+
+  const div = (typeof MODULE_DIVISIONS !== "undefined")
+    ? MODULE_DIVISIONS.find((d) => d.id === mod.division)
+    : null;
+  document.getElementById("headerSubtitle").textContent = `${mod.title} Directory`;
+  document.getElementById("genericListBadge").textContent = `${mod.icon || "📍"} ${(div ? div.shortTitle : "UPSC CSE").toUpperCase()} DIRECTORY`;
+  document.getElementById("genericListTitle").textContent = mod.title;
+  document.getElementById("genericListSubtitle").textContent = `${mod.subtitle} • Tap any card to expand`;
+
+  document.getElementById("genericListStudyBtn").onclick = () => {
+    currentSession.moduleId = moduleId;
+    startModuleStudy();
+  };
+  document.getElementById("genericListQuizBtn").onclick = () => openModuleModal(moduleId);
+
+  const searchEl = document.getElementById("genericListSearch");
+  if (searchEl) searchEl.value = "";
+
+  switchView("genericListView");
+  renderGenericListFilters();
+  renderGenericList();
+}
+
+function setGenericListFilter(filterKey) {
+  genericListFilter = filterKey;
+  renderGenericListFilters();
+  renderGenericList();
+}
+
+function renderGenericListFilters() {
+  const mod = getModuleConfig(genericDirectoryModuleId);
+  const pillsWrap = document.getElementById("genericListFilterPills");
+  if (!mod || !pillsWrap) return;
+  const items = getGenericModuleData(mod);
+  const filters = getGenericDirectoryFilters(mod, items);
+
+  pillsWrap.innerHTML = "";
+  filters.forEach((f) => {
+    const active = genericListFilter === f.key;
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.setAttribute("data-genlistfilter", f.key);
+    btn.onclick = () => setGenericListFilter(f.key);
+    btn.className = active
+      ? "px-3 py-1.5 rounded-xl bg-teal-600 text-white text-xs font-extrabold shrink-0 transition"
+      : "px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 text-xs font-extrabold shrink-0 hover:bg-slate-200 dark:hover:bg-slate-700 transition";
+    btn.textContent = f.label;
+    pillsWrap.appendChild(btn);
+  });
+}
+
+function toggleGenericCardExpand(itemId) {
+  if (expandedGenericIds.has(itemId)) expandedGenericIds.delete(itemId);
+  else expandedGenericIds.add(itemId);
+  renderGenericList();
+}
+
+function locateGenericItemOnMap(moduleId, itemId) {
+  if (!mapReady) { showToast("⏳ Wait for the map to finish loading..."); return; }
+  const mod = getModuleConfig(moduleId);
+  if (!mod) return;
+  currentSession.moduleId = moduleId;
+  startModuleStudy().then(() => {
+    const item = getGenericModuleData(mod).find((x) => x.id === itemId);
+    if (item) {
+      resetAllMapHighlights();
+      highlightFeatureOnMap(mod.id, item, "#10B981", true);
+      if (item.cx && item.cy) focusRegion(item.cx, item.cy, item.stateId === "AN" ? 3.2 : 2.3);
+      openBottomSheet(mod.id, item);
+    }
+  });
+}
+
+function renderGenericList() {
+  const mod = getModuleConfig(genericDirectoryModuleId);
+  const container = document.getElementById("genericListContainer");
+  if (!mod || !container) return;
+
+  const items = getGenericModuleData(mod);
+  const filters = getGenericDirectoryFilters(mod, items);
+  const activeFilter = filters.find((f) => f.key === genericListFilter);
+  const query = (document.getElementById("genericListSearch")?.value || "").trim().toLowerCase();
+
+  const filtered = items.filter((item) => {
+    if (activeFilter && activeFilter.filterObj && !matchesGenericFilter(item, activeFilter.filterObj)) {
+      return false;
+    }
+    if (query) {
+      const hay = [
+        item.name, item.state, item.region, item.category,
+        item.river, item.species, item.type, item.fact, item.upscNote
+      ].filter(Boolean).join(" ").toLowerCase();
+      if (!hay.includes(query)) return false;
+    }
+    return true;
+  }).sort((a, b) => String(a.name || "").localeCompare(String(b.name || "")));
+
+  container.innerHTML = "";
+  if (!filtered.length) {
+    container.innerHTML = `<div class="p-6 text-center text-xs font-bold text-slate-500 bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800">No matching items found.</div>`;
+    return;
+  }
+
+  filtered.forEach((item) => {
+    const isExpanded = expandedGenericIds.has(item.id);
+    const hasImg = hasItemImage(item);
+    const card = document.createElement("div");
+    card.className = "bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xs overflow-hidden transition";
+
+    const headerBtn = document.createElement("button");
+    headerBtn.type = "button";
+    headerBtn.className = "w-full p-3.5 flex items-center justify-between gap-3 text-left hover:bg-slate-50 dark:hover:bg-slate-800/50 transition";
+    headerBtn.onclick = () => toggleGenericCardExpand(item.id);
+
+    const leftWrap = document.createElement("div");
+    leftWrap.className = "flex items-center gap-3 min-w-0";
+
+    if (hasImg) {
+      const thumbWrap = document.createElement("div");
+      thumbWrap.className = "w-12 h-12 rounded-xl bg-white border border-slate-200 dark:border-slate-700 p-0.5 flex items-center justify-center shrink-0 overflow-hidden";
+      const thumbImg = document.createElement("img");
+      thumbImg.className = "w-full h-full object-cover rounded-lg";
+      applyGenericItemImage(thumbImg, item, mod);
+      thumbWrap.appendChild(thumbImg);
+      leftWrap.appendChild(thumbWrap);
+    }
+
+    const textWrap = document.createElement("div");
+    textWrap.className = "min-w-0 space-y-0.5";
+    const subParts = [item.state, item.region].filter(Boolean).join(" • ");
+    textWrap.innerHTML = `
+      <div class="flex items-center gap-1.5 flex-wrap">
+        <h4 class="text-sm font-extrabold text-slate-900 dark:text-white">${escapeHtml(item.name)}</h4>
+        ${item.category ? `<span class="px-2 py-0.5 rounded-full bg-teal-100 dark:bg-teal-950/70 text-teal-800 dark:text-teal-300 text-[10px] font-bold">${escapeHtml(item.category)}</span>` : ""}
+      </div>
+      <p class="text-[11px] text-slate-500 dark:text-slate-400 truncate">${escapeHtml(subParts || mod.title)}</p>
+    `;
+    leftWrap.appendChild(textWrap);
+
+    const chevron = document.createElement("span");
+    chevron.className = "text-xs font-black text-slate-400 shrink-0 px-1";
+    chevron.textContent = isExpanded ? "▲" : "▼";
+
+    headerBtn.appendChild(leftWrap);
+    headerBtn.appendChild(chevron);
+    card.appendChild(headerBtn);
+
+    if (isExpanded) {
+      const body = document.createElement("div");
+      body.className = "px-4 pb-4 pt-2 border-t border-slate-100 dark:border-slate-800 space-y-3 text-xs";
+
+      const contentRow = document.createElement("div");
+      contentRow.className = hasImg ? "flex flex-col sm:flex-row items-center sm:items-start gap-3.5" : "space-y-2";
+
+      if (hasImg) {
+        const imgBox = document.createElement("div");
+        imgBox.className = "w-36 h-36 sm:w-40 sm:h-40 rounded-2xl bg-white border border-slate-200 dark:border-slate-700 p-1.5 relative cursor-zoom-in flex items-center justify-center shrink-0 shadow-xs hover:border-teal-500 transition overflow-hidden";
+        imgBox.title = "Tap to enlarge image";
+        imgBox.onclick = (e) => { e.stopPropagation(); openGenericItemLightbox(item, mod); };
+        const bigImg = document.createElement("img");
+        bigImg.className = "w-full h-full object-cover rounded-xl";
+        applyGenericItemImage(bigImg, item, mod);
+        imgBox.appendChild(bigImg);
+
+        const zoomHint = document.createElement("span");
+        zoomHint.className = "absolute bottom-2 right-2 px-2 py-0.5 rounded-full bg-slate-900/80 text-white text-[10px] font-bold shadow pointer-events-none";
+        zoomHint.textContent = "🔍 Enlarge";
+        imgBox.appendChild(zoomHint);
+        contentRow.appendChild(imgBox);
+      }
+
+      const infoCol = document.createElement("div");
+      infoCol.className = "flex-1 space-y-2 w-full";
+      const ll = getItemLatLon(item);
+      const tagsHtml = [
+        item.region ? `<span class="px-2 py-0.5 rounded-lg bg-slate-100 dark:bg-slate-800 font-bold">🗺️ ${escapeHtml(item.region)}</span>` : "",
+        item.river ? `<span class="px-2 py-0.5 rounded-lg bg-sky-50 dark:bg-sky-950/50 text-sky-800 dark:text-sky-300 font-bold">🌊 ${escapeHtml(item.river)}</span>` : "",
+        ll ? `<span class="px-2 py-0.5 rounded-lg bg-amber-50 dark:bg-amber-950/50 text-amber-800 dark:text-amber-300 font-bold">📍 ${ll.lat.toFixed(2)}°N, ${ll.lon.toFixed(2)}°E</span>` : ""
+      ].filter(Boolean).join("");
+
+      infoCol.innerHTML = `
+        ${tagsHtml ? `<div class="flex flex-wrap gap-1.5">${tagsHtml}</div>` : ""}
+        ${item.fact ? `<p class="text-slate-600 dark:text-slate-300 leading-relaxed">${escapeHtml(item.fact)}</p>` : ""}
+        ${item.upscNote ? `<p class="text-slate-700 dark:text-slate-200 bg-teal-50/70 dark:bg-teal-950/30 p-2.5 rounded-xl border border-teal-200/70 dark:border-teal-800/60"><strong>🎯 UPSC Pointer:</strong> ${escapeHtml(item.upscNote)}</p>` : ""}
+      `;
+
+      const actionRow = document.createElement("div");
+      actionRow.className = "flex justify-end pt-1";
+      const locateBtn = document.createElement("button");
+      locateBtn.type = "button";
+      locateBtn.className = "px-3 py-1.5 rounded-xl bg-teal-600 text-white text-xs font-extrabold hover:bg-teal-700 transition";
+      locateBtn.textContent = "🗺️ Locate on Map";
+      locateBtn.onclick = () => locateGenericItemOnMap(mod.id, item.id);
+      actionRow.appendChild(locateBtn);
+      infoCol.appendChild(actionRow);
+
+      contentRow.appendChild(infoCol);
+      body.appendChild(contentRow);
+      card.appendChild(body);
+    }
+
+    container.appendChild(card);
+  });
+}
+
+// =========================================================================
+// STUDY MODE OVERLAY FILTERS (STATES, CAPITALS, TRIBES)
+// =========================================================================
+function applyStatesStudyFilter(filterKey) {
+  document.querySelectorAll(".st-filter-btn").forEach((btn) => {
+    const active = btn.getAttribute("data-stfilter") === filterKey;
+    btn.className = active
+      ? "st-filter-btn px-2.5 py-1 rounded-full text-xs font-bold bg-teal-600 text-white"
+      : "st-filter-btn px-2.5 py-1 rounded-full text-xs font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300";
+  });
+
+  resetAllMapHighlights();
+  if (filterKey === "all") return;
+
+  const tropicEl = document.getElementById("tropicCancerPath");
+  const istEl = document.getElementById("istMeridianPath");
+
+  if (filterKey === "tropic" && tropicEl) {
+    tropicEl.setAttribute("stroke", "#F59E0B");
+    tropicEl.setAttribute("stroke-width", "2.4");
+  }
+  if (filterKey === "ist" && istEl) {
+    istEl.setAttribute("stroke", "#0D9488");
+    istEl.setAttribute("stroke-width", "2.4");
+  }
+
+  STATES_META.forEach((st) => {
+    let match = false;
+    let color = "#0D9488";
+    if (filterKey === "tropic" && st.tropic) { match = true; color = "#F59E0B"; }
+    if (filterKey === "ist" && st.ist) { match = true; color = "#0D9488"; }
+    if (filterKey === "coastal" && st.coastal && st.type === "State") { match = true; color = "#0284C7"; }
+    if (filterKey === "intl" && st.intlBorders && st.intlBorders.length > 0) { match = true; color = "#E11D48"; }
+    if (filterKey === "ut_leg" && st.utLegislature) { match = true; color = "#7C3AED"; }
+    if (match) highlightFeatureOnMap("states", st, color, false);
+  });
+}
+
+function applyCapitalsStudyFilter(filterKey) {
+  document.querySelectorAll(".cap-filter-btn").forEach((btn) => {
+    const active = btn.getAttribute("data-capfilter") === filterKey;
+    btn.className = active
+      ? "cap-filter-btn px-2.5 py-1 rounded-full text-xs font-bold bg-amber-600 text-white"
+      : "cap-filter-btn px-2.5 py-1 rounded-full text-xs font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300";
+  });
+
+  resetAllMapHighlights();
+  if (filterKey === "all") return;
+
+  if (filterKey === "tropic") {
+    const tropicEl = document.getElementById("tropicCancerPath");
+    if (tropicEl) { tropicEl.setAttribute("stroke", "#F59E0B"); tropicEl.setAttribute("stroke-width", "2.4"); }
+  }
+
+  CAPITALS_DATA.forEach((cap) => {
+    let match = false;
+    if (filterKey === "dual" && cap.dual) match = true;
+    if (filterKey === "diff_hc" && cap.diffJudicial) match = true;
+    if (filterKey === "recent" && cap.recentChange) match = true;
+    if (filterKey === "tropic" && cap.nearTropic) match = true;
+    if (filterKey === "shared" && cap.sharedCapital) match = true;
+    if (match) {
+      const st = STATES_META.find((s) => s.id === cap.stateId);
+      if (st) highlightFeatureOnMap("states", st, "#F59E0B", false);
+    }
+  });
+}
+
+function applyTribesStudyFilter(filterKey) {
+  document.querySelectorAll(".tr-filter-btn").forEach((btn) => {
+    const active = btn.getAttribute("data-trfilter") === filterKey;
+    btn.className = active
+      ? "tr-filter-btn px-2.5 py-1 rounded-full text-xs font-bold bg-rose-600 text-white"
+      : "tr-filter-btn px-2.5 py-1 rounded-full text-xs font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300";
+  });
+
+  TRIBES_DATA.forEach((tr) => {
+    const el = document.getElementById(`shape_${tr.id}`);
+    if (!el) return;
+    let show = true;
+    if (filterKey === "pvtg") show = tr.isPVTG;
+    if (filterKey === "news") show = tr.inNews;
+    if (filterKey === "an") show = tr.stateId === "AN";
+    if (filterKey === "fra") show = tr.fraHabitat;
+    if (filterKey === "sixth") show = tr.sixthSchedule;
+    el.style.opacity = show ? "1" : "0.14";
+    el.style.pointerEvents = show ? "auto" : "none";
+  });
+}
+
+function ensureGenericStudyFilterBar() {
+  let bar = document.getElementById("genericStudyFilterBar");
+  if (bar) return bar;
+  bar = document.createElement("div");
+  bar.id = "genericStudyFilterBar";
+  bar.className = "hidden flex flex-wrap gap-1.5 pt-1";
+  const anchor = document.getElementById("atlasLayerBar") || document.getElementById("tribesStudyFilterBar");
+  if (anchor && anchor.parentNode) {
+    anchor.parentNode.insertBefore(bar, anchor.nextSibling);
+  }
+  return bar;
+}
+
+function renderGenericStudyFilterBar(mod) {
+  if (!mod || !Array.isArray(mod.studyFilters) || !mod.studyFilters.length) return;
+  const bar = ensureGenericStudyFilterBar();
+  const items = getGenericModuleData(mod);
+  bar.innerHTML = "";
+
+  const pills = [{ key: "all", label: `All (${items.length})` }, ...mod.studyFilters];
+  pills.forEach((p) => {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.setAttribute("data-genfilter", p.key);
+    btn.className = "gen-filter-btn px-2.5 py-1 rounded-full text-xs font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300";
+    btn.textContent = p.label;
+    btn.onclick = () => applyGenericStudyFilter(mod.id, p.key);
+    bar.appendChild(btn);
+  });
+
+  bar.classList.remove("hidden");
+  applyGenericStudyFilter(mod.id, "all");
+}
+
+function applyGenericStudyFilter(moduleId, filterKey) {
+  const mod = getModuleConfig(moduleId);
+  if (!mod) return;
+  document.querySelectorAll(".gen-filter-btn").forEach((btn) => {
+    const active = btn.getAttribute("data-genfilter") === filterKey;
+    btn.className = active
+      ? "gen-filter-btn px-2.5 py-1 rounded-full text-xs font-bold bg-teal-600 text-white"
+      : "gen-filter-btn px-2.5 py-1 rounded-full text-xs font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300";
+  });
+
+  const filterObj = filterKey === "all"
+    ? null
+    : (mod.studyFilters || []).find((f) => f.key === filterKey);
+
+  getGenericModuleData(mod).forEach((item) => {
+    const el = document.getElementById(`shape_${item.id}`);
+    if (!el) return;
+    const show = !filterObj || matchesGenericFilter(item, filterObj);
+    el.style.opacity = show ? "1" : "0.14";
+    el.style.pointerEvents = show ? "auto" : "none";
+  });
+}
+
+// =========================================================================
+// STUDY BOTTOM SHEET & LIGHTBOX
+// =========================================================================
+function openBottomSheet(category, item) {
+  const badgeMap = {
+    states: item.type === "UT" ? "UNION TERRITORY" : "INDIAN STATE",
+    capitals_quiz: "CAPITAL & HIGH COURT",
+    emblems: item.type === "UT" ? "UT OFFICIAL EMBLEM" : "STATE OFFICIAL EMBLEM",
+    tribes_pvtg: item.isPVTG ? "🔴 OFFICIAL PVTG" : "🟡 SCHEDULED TRIBE (NON-PVTG)",
+    districts: "ADMINISTRATIVE DISTRICT",
+    rivers: "MAJOR RIVER",
+    mountains: item.type === "peak" ? "MOUNTAIN PEAK" : "MOUNTAIN RANGE",
+    lakes: "FAMOUS LAKE",
+    reserves: "WILDLIFE & TIGER RESERVE"
+  };
+
+  const emblemBox = document.getElementById("sheetEmblemBox");
+  const quickTags = document.getElementById("sheetQuickTags");
+  const viewMoreWrap = document.getElementById("sheetViewMoreWrap");
+  const fullDetailsEl = document.getElementById("sheetFullDetails");
+  const viewMoreBtn = document.getElementById("sheetViewMoreBtn");
+
+  emblemBox.classList.add("hidden");
+  quickTags.classList.add("hidden");
+  viewMoreWrap.classList.add("hidden");
+  fullDetailsEl.classList.add("hidden");
+  currentSheetEmblem = null;
+  currentSheetGenericItem = null;
+
+  let title = item.name || item.stateName || "";
+  let subtitle = "";
+  let resolvedBadge = badgeMap[category] || "ATLAS FEATURE";
+
+  if (category === "states") {
+    subtitle = `Capital: ${item.capital} • ${item.region} India`;
+    quickTags.innerHTML = `
+      <span class="px-2 py-0.5 rounded-lg bg-teal-100 dark:bg-teal-950/70 text-teal-800 dark:text-teal-300 text-[10px] font-extrabold">📅 ${item.formed}</span>
+      <span class="px-2 py-0.5 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 text-[10px] font-bold">📐 ${item.areaKm2.toLocaleString()} km²</span>
+      ${item.tropic ? `<span class="px-2 py-0.5 rounded-lg bg-amber-100 dark:bg-amber-950/70 text-amber-800 dark:text-amber-300 text-[10px] font-extrabold">☀️ Tropic of Cancer</span>` : ""}
+      ${item.ist ? `<span class="px-2 py-0.5 rounded-lg bg-cyan-100 dark:bg-cyan-950/70 text-cyan-800 dark:text-cyan-300 text-[10px] font-extrabold">🧭 IST 82°30'E</span>` : ""}
+      ${item.intlBorders && item.intlBorders.length ? `<span class="px-2 py-0.5 rounded-lg bg-rose-100 dark:bg-rose-950/70 text-rose-700 dark:text-rose-300 text-[10px] font-extrabold">🚧 ${item.intlBorders.join(", ")}</span>` : ""}
+    `;
+    quickTags.classList.remove("hidden");
+    document.getElementById("sheetFact").textContent = item.upscNote || item.fact;
+  } else if (category === "capitals_quiz") {
+    title = `${item.capital} (${item.stateName})`;
+    subtitle = `High Court: ${item.highCourt}`;
+    quickTags.innerHTML = `
+      <span class="px-2 py-0.5 rounded-lg bg-amber-100 dark:bg-amber-950/70 text-amber-800 dark:text-amber-300 text-[10px] font-extrabold">📍 ${item.lat.toFixed(2)}°N, ${item.lon.toFixed(2)}°E</span>
+      <span class="px-2 py-0.5 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 text-[10px] font-bold">Secondary: ${item.secondaryCapital}</span>
+    `;
+    quickTags.classList.remove("hidden");
+    document.getElementById("sheetFact").textContent = `${item.geo}. ${item.upscNote}`;
+  } else if (category === "tribes_pvtg") {
+    subtitle = `${item.state} • ${item.language}`;
+    quickTags.innerHTML = `
+      <span class="px-2 py-0.5 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 text-[10px] font-bold">🗺️ ${item.region}</span>
+      ${trTag(item.fraHabitat, "🌳 FRA Habitat Rights", "bg-emerald-100 dark:bg-emerald-950/70 text-emerald-700 dark:text-emerald-300")}
+      ${trTag(item.sixthSchedule, "📜 6th Schedule", "bg-indigo-100 dark:bg-indigo-950/70 text-indigo-700 dark:text-indigo-300")}
+      ${trTag(item.inNews, "📰 In News", "bg-sky-100 dark:bg-sky-950/70 text-sky-700 dark:text-sky-300")}
+    `;
+    quickTags.classList.remove("hidden");
+    document.getElementById("sheetFact").textContent = `${item.fact} — 🎯 ${item.upscNote}`;
+  } else if (category === "emblems") {
+    currentSheetEmblem = item;
+    subtitle = `Adopted / In Use: ${item.year}`;
+    emblemBox.classList.remove("hidden");
+    applyEmblemImage(document.getElementById("sheetEmblemImg"), item);
+    quickTags.innerHTML = `
+      <span class="px-2 py-0.5 rounded-lg bg-amber-100 dark:bg-amber-950/70 text-amber-800 dark:text-amber-300 text-[10px] font-extrabold">📅 ${item.year}</span>
+      <span class="px-2 py-0.5 rounded-lg bg-orange-100 dark:bg-orange-950/70 text-orange-800 dark:text-orange-300 text-[10px] font-extrabold">🎨 ${item.designer}</span>
+      <span class="px-2 py-0.5 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 text-[10px] font-bold">🔑 ${item.keySymbols}</span>
+    `;
+    quickTags.classList.remove("hidden");
+    document.getElementById("sheetFact").textContent = item.brief;
+    fullDetailsEl.innerHTML = `
+      <p><strong>Official Motto:</strong> ${item.motto}</p>
+      <p>${item.fullDetails}</p>
+      <p class="text-[10px] text-slate-400">Reference: NLC Bharat (nlcbharat.org/emblems/)</p>
+    `;
+    viewMoreBtn.innerHTML = "<span>View More Details</span><span>▾</span>";
+    viewMoreWrap.classList.remove("hidden");
+  } else if (isGenericModule(category)) {
+    const mod = getModuleConfig(category);
+    resolvedBadge = `${mod.icon ? mod.icon + " " : ""}${item.category || mod.title}`.toUpperCase();
+    subtitle = [item.state, item.region].filter(Boolean).join(" • ") || mod.subtitle;
+
+    const tags = [];
+    if (item.category) tags.push(`<span class="px-2 py-0.5 rounded-lg bg-teal-100 dark:bg-teal-950/70 text-teal-800 dark:text-teal-300 text-[10px] font-extrabold">${escapeHtml(item.category)}</span>`);
+    if (item.region) tags.push(`<span class="px-2 py-0.5 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 text-[10px] font-bold">🗺️ ${escapeHtml(item.region)}</span>`);
+    if (item.river) tags.push(`<span class="px-2 py-0.5 rounded-lg bg-sky-100 dark:bg-sky-950/70 text-sky-800 dark:text-sky-300 text-[10px] font-bold">🌊 ${escapeHtml(item.river)}</span>`);
+    if (item.species) tags.push(`<span class="px-2 py-0.5 rounded-lg bg-emerald-100 dark:bg-emerald-950/70 text-emerald-800 dark:text-emerald-300 text-[10px] font-bold">🐾 ${escapeHtml(item.species)}</span>`);
+    if (tags.length) {
+      quickTags.innerHTML = tags.join("");
+      quickTags.classList.remove("hidden");
+    }
+
+    if (hasItemImage(item)) {
+      currentSheetGenericItem = { item, mod };
+      emblemBox.classList.remove("hidden");
+      applyGenericItemImage(document.getElementById("sheetEmblemImg"), item, mod);
+    }
+
+    const factParts = [item.fact, item.upscNote ? `🎯 ${item.upscNote}` : ""].filter(Boolean);
+    document.getElementById("sheetFact").textContent = factParts.join(" — ");
+  } else {
+    if (category === "districts") subtitle = `State / UT: ${item.state}`;
+    if (category === "rivers") subtitle = `Origin: ${item.origin} • ${item.region}`;
+    if (category === "mountains") subtitle = `Elevation: ${item.elevation} • ${item.region}`;
+    if (category === "lakes") subtitle = `${item.type} • ${item.state}`;
+    if (category === "reserves") subtitle = `Key Fauna: ${item.species} • ${item.state}`;
+    document.getElementById("sheetFact").textContent = item.fact;
+  }
+
+  document.getElementById("sheetBadge").textContent = resolvedBadge;
+  document.getElementById("sheetTitle").textContent = title;
+  document.getElementById("sheetSubtitle").textContent = subtitle;
+  document.getElementById("studyBottomSheet").classList.remove("hidden");
+}
+
+function trTag(cond, text, cls) {
+  return cond ? `<span class="px-2 py-0.5 rounded-lg ${cls} text-[10px] font-extrabold">${text}</span>` : "";
+}
+
+function toggleSheetViewMore() {
+  const fullDetailsEl = document.getElementById("sheetFullDetails");
+  const viewMoreBtn = document.getElementById("sheetViewMoreBtn");
+  const isHidden = fullDetailsEl.classList.toggle("hidden");
+  viewMoreBtn.innerHTML = isHidden ? "<span>View More Details</span><span>▾</span>" : "<span>Show Less</span><span>▴</span>";
+}
+
+function closeBottomSheet() {
+  document.getElementById("studyBottomSheet").classList.add("hidden");
+}
+
+// --- Lightbox & APK Modal ---
+function openEmblemLightbox(emb, hideName = false) {
+  if (!emb) return;
+  const modal = document.getElementById("emblemLightboxModal");
+  applyEmblemImage(document.getElementById("lightboxEmblemImg"), emb);
+  if (hideName) {
+    document.getElementById("lightboxEmblemTitle").textContent = "Official State / UT Emblem";
+    document.getElementById("lightboxEmblemSubtitle").textContent = "Inspect details closely • Tap outside or ✕ to return to quiz";
+    document.getElementById("lightboxEmblemSymbols").textContent = "";
+  } else {
+    document.getElementById("lightboxEmblemTitle").textContent = emb.name;
+    document.getElementById("lightboxEmblemSubtitle").textContent = `Adopted / In Use: ${emb.year}`;
+    document.getElementById("lightboxEmblemSymbols").textContent = emb.keySymbols || "";
+  }
+  modal.classList.remove("hidden");
+}
+
+function closeEmblemLightbox() {
+  const modal = document.getElementById("emblemLightboxModal");
+  if (modal) modal.classList.add("hidden");
+}
+
+function openCurrentQuizEmblemLightbox() {
+  if (currentSession.moduleId !== "emblems" || currentSession.mode !== "quiz") return;
+  const q = currentSession.questions[currentSession.currentIndex];
+  if (q) openEmblemLightbox(q, true);
+}
+
+function openSheetEmblemLightbox() {
+  if (currentSheetEmblem) openEmblemLightbox(currentSheetEmblem, false);
+  else if (currentSheetGenericItem) openGenericItemLightbox(currentSheetGenericItem.item, currentSheetGenericItem.mod);
+}
+
+function openApkModal() { document.getElementById("apkModal").classList.remove("hidden"); }
+function closeApkModal() { document.getElementById("apkModal").classList.add("hidden"); }
