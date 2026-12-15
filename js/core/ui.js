@@ -353,7 +353,7 @@ function openModuleModal(moduleId) {
     const prelimsQs = getGenericModulePrelims(mod);
     modes = [
       { id: "item_to_map", icon: "📍", title: "Item ➔ Map", desc: "Tap primary State/UT" },
-      { id: "item_to_state", icon: "🏷️", title: "Item ➔ State MCQ", desc: "Pin + 4 State options" },
+      { id: "item_to_state", icon: "🏷️", title: "Item ➔ State MCQ", desc: "4 State/UT options" },
       { id: "item_order", icon: "🧭", title: "N-S / W-E Order", desc: "Arrange 4 by lat/lon" }
     ];
     if (prelimsQs.length > 0) {

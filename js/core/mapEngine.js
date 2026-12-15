@@ -1284,11 +1284,16 @@ function resetAllMapHighlights() {
           el.classList.remove("animate-target-pulse");
           el.removeAttribute("data-active-r");
           el.setAttribute("fill", baseColor);
+          el.style.display = "";
           el.style.opacity = "1";
           el.style.pointerEvents = "auto";
           applyZoomScaleToElement(el);
         }
       });
+      if (typeof currentSession !== "undefined" && currentSession.mode === "quiz") {
+        const layerEl = document.getElementById(`${mod.id}Layer`);
+        if (layerEl) layerEl.classList.add("hidden");
+      }
     });
   }
 }
@@ -1328,7 +1333,7 @@ function configureVisibleLayersForModule(moduleId) {
       if (!isGenericModule(mod)) return;
       const el = document.getElementById(`${mod.id}Layer`);
       if (!el) return;
-      const showGeneric = mod.id === moduleId && (currentSession.mode === "study" || currentSession.subMode === "item_to_state");
+      const showGeneric = mod.id === moduleId && currentSession.mode === "study";
       el.classList.toggle("hidden", !showGeneric);
     });
   }

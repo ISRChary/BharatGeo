@@ -388,8 +388,7 @@ function loadQuestion() {
       mcqBox.className = "grid grid-cols-2 gap-2 pt-1";
       document.getElementById("promptLabel").textContent = `${mod.icon || "🏷️"} Identify State / UT`;
       document.getElementById("promptTarget").textContent = `Which State / UT is home to ${q.name}?`;
-      highlightFeatureOnMap(modId, q, "#F59E0B", true);
-      if (q.cx && q.cy) focusRegion(q.cx, q.cy, q.stateId === "AN" ? 2.8 : 1.75);
+      resetMapTransform();
       renderGenericStateMcq(q, getGenericModuleData(mod));
     }
     return;
@@ -981,6 +980,17 @@ function handleFeatureTap(layerCategory, item) {
   evaluateAnswer(item.id === target.id, target, item.name, null, item);
 }
 
+function revealSingleGenericPin(modId, target, hexColor) {
+  const layerEl = document.getElementById(`${modId}Layer`);
+  if (!layerEl || !target || !target.id) return;
+  getGenericModuleData(modId).forEach((item) => {
+    const el = document.getElementById(`shape_${item.id}`);
+    if (el) el.style.display = item.id === target.id ? "" : "none";
+  });
+  layerEl.classList.remove("hidden");
+  highlightFeatureOnMap(modId, target, hexColor, true);
+}
+
 // --- Answer Evaluation, Weak Spots & Summary ---
 function evaluateAnswer(isCorrect, target, userChoiceLabel, clickedBtn = null, tappedItem = null) {
   currentSession.answeredCurrent = true;
@@ -1008,8 +1018,8 @@ function evaluateAnswer(isCorrect, target, userChoiceLabel, clickedBtn = null, t
     if (isStateLinked && targetStateMeta) {
       highlightFeatureOnMap("states", targetStateMeta, "#10B981", true);
     }
-    if (isGeneric && currentSession.subMode === "item_to_state" && target && target.id) {
-      highlightFeatureOnMap(modId, target, "#10B981", true);
+    if (isGeneric && (currentSession.subMode === "item_to_state" || currentSession.subMode === "item_to_map") && target && target.id) {
+      revealSingleGenericPin(modId, target, "#10B981");
     } else if (!isStateLinked && target && target.id && !String(target.id).startsWith("ORD_") && !String(target.id).startsWith("STQ_")) {
       highlightFeatureOnMap(modId, target, "#10B981", true);
     }
@@ -1026,8 +1036,8 @@ function evaluateAnswer(isCorrect, target, userChoiceLabel, clickedBtn = null, t
         highlightFeatureOnMap("states", targetStateMeta, "#10B981", true);
         focusRegion(targetStateMeta.cx, targetStateMeta.cy, targetStateMeta.isSmall ? 2.8 : 1.65);
       }
-      if (isGeneric && currentSession.subMode === "item_to_state" && target && target.id) {
-        highlightFeatureOnMap(modId, target, "#10B981", true);
+      if (isGeneric && (currentSession.subMode === "item_to_state" || currentSession.subMode === "item_to_map") && target && target.id) {
+        revealSingleGenericPin(modId, target, "#10B981");
       }
     } else {
       if (tappedItem) highlightFeatureOnMap(modId, tappedItem, "#EF4444", false);
