@@ -117,6 +117,7 @@ function collectOfflineAssetUrls() {
     "./",
     "index.html",
     "sw.js",
+    "assets/vendor/tailwindcss.js",
     "assets/vendor/d3.v7.min.js",
     "assets/vendor/topojson-client.min.js",
     "assets/maps/india.json",

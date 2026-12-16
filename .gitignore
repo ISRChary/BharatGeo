@@ -11,5 +11,13 @@ Thumbs.db
 assets/images/raw_drop/*
 !assets/images/raw_drop/.gitkeep
 
-# Node / Capacitor build outputs (if added later)
+# Node / Capacitor build outputs
 node_modules/
+www/
+dist/*
+!dist/BharatGeoPRO-debug.apk
+android/.gradle/
+android/build/
+android/app/build/
+android/app/src/main/assets/public/
+android/local.properties

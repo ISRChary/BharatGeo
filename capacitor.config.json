@@ -1,0 +1,9 @@
+{
+  "appId": "com.bharatgeo.upsc",
+  "appName": "BharatGeo PRO",
+  "webDir": "www",
+  "android": {
+    "allowMixedContent": false,
+    "backgroundColor": "#0f172a"
+  }
+}
