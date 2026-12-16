@@ -122,6 +122,7 @@ async function toggleAtlasLayer(layerName) {
     }
   }
 
+  if (typeof saveAppPrefs === "function") saveAppPrefs();
   resetAllMapHighlights();
   configureVisibleLayersForModule("atlas");
   renderAtlasLayerBar();
@@ -132,6 +133,7 @@ async function changeAtlasDistrictState(stateId) {
   if (!targetState) return;
   activeDistrictState = targetState;
   atlasLayerState.districts = true;
+  if (typeof saveAppPrefs === "function") saveAppPrefs();
   try {
     showToast(`⏳ Loading ${targetState.name} districts...`);
     await loadStateDistrictsMap(targetState);
@@ -158,6 +160,7 @@ async function setAllAtlasLayers(enableAll) {
       }
     }
   }
+  if (typeof saveAppPrefs === "function") saveAppPrefs();
   resetAllMapHighlights();
   configureVisibleLayersForModule("atlas");
   renderAtlasLayerBar();

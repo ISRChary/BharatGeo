@@ -70,6 +70,144 @@ let mapReady = false;
 let dragMoved = false;
 let deferredInstallPrompt = null;
 
+// --- Full LocalStorage Preferences & Session Persistence ---
+function saveAppPrefs() {
+  try {
+    const payload = {
+      atlasLayerState,
+      activeDistrictStateId: activeDistrictState ? activeDistrictState.id : "TS",
+      homeDivisionFilter,
+      emblemsListFilter,
+      capitalsListFilter,
+      tribesListFilter,
+      genericListFilter: typeof genericListFilter !== "undefined" ? genericListFilter : "all",
+      lastModuleId: currentSession.moduleId,
+      lastSubMode: currentSession.subMode,
+      lastScope: currentSession.scope,
+      lastRunLength: currentSession.runLength
+    };
+    localStorage.setItem("bharatgeo_prefs_v1", JSON.stringify(payload));
+  } catch (e) { /* ignore quota errors */ }
+}
+
+function loadAppPrefs() {
+  try {
+    const raw = localStorage.getItem("bharatgeo_prefs_v1");
+    if (!raw) return;
+    const p = JSON.parse(raw);
+    if (p.atlasLayerState && typeof p.atlasLayerState === "object") {
+      atlasLayerState = Object.assign(atlasLayerState, p.atlasLayerState);
+    }
+    if (p.activeDistrictStateId && typeof STATES_META !== "undefined") {
+      const found = STATES_META.find((s) => s.id === p.activeDistrictStateId);
+      if (found) activeDistrictState = found;
+    }
+    if (typeof p.homeDivisionFilter === "string") homeDivisionFilter = p.homeDivisionFilter;
+    if (typeof p.emblemsListFilter === "string") emblemsListFilter = p.emblemsListFilter;
+    if (typeof p.capitalsListFilter === "string") capitalsListFilter = p.capitalsListFilter;
+    if (typeof p.tribesListFilter === "string") tribesListFilter = p.tribesListFilter;
+    if (typeof p.genericListFilter === "string" && typeof genericListFilter !== "undefined") {
+      genericListFilter = p.genericListFilter;
+    }
+  } catch (e) { /* ignore */ }
+}
+
+function collectOfflineAssetUrls() {
+  const urls = new Set([
+    "./",
+    "index.html",
+    "sw.js",
+    "assets/vendor/d3.v7.min.js",
+    "assets/vendor/topojson-client.min.js",
+    "assets/maps/india.json",
+    "assets/maps/countries-50m.json"
+  ]);
+  if (typeof document !== "undefined") {
+    document.querySelectorAll("script[src], link[rel='stylesheet'][href]").forEach((el) => {
+      const ref = el.getAttribute("src") || el.getAttribute("href");
+      if (ref && !/^https?:\/\//i.test(ref)) {
+        urls.add(ref);
+      }
+    });
+  }
+  if (typeof STATE_DISTRICT_SLUGS !== "undefined") {
+    Object.values(STATE_DISTRICT_SLUGS).forEach((slug) => {
+      urls.add(`assets/maps/districts/${slug}.json`);
+    });
+  }
+  if (typeof EMBLEMS_DATA !== "undefined") {
+    EMBLEMS_DATA.forEach((e) => { if (e.localImg) urls.add(e.localImg); });
+  }
+  if (typeof MODULES_CONFIG !== "undefined") {
+    MODULES_CONFIG.filter((m) => m.active).forEach((m) => {
+      const items = typeof getGenericModuleData === "function"
+        ? getGenericModuleData(m)
+        : (m.dataVar && typeof window !== "undefined" && Array.isArray(window[m.dataVar]) ? window[m.dataVar] : []);
+      items.forEach((item) => {
+        if (item.localImg) urls.add(item.localImg);
+        if (Array.isArray(item.gallery)) {
+          item.gallery.forEach((g) => { if (g && g.img) urls.add(g.img); });
+        }
+      });
+    });
+  }
+  return Array.from(urls);
+}
+
+async function warmOfflineBrowserStorage(onProgress) {
+  saveAppPrefs();
+  saveProgress();
+
+  // Persist core TopoJSONs in localStorage if not already stored
+  try {
+    if (!localStorage.getItem("bharatgeo_india_topo_v1") && cachedTopoJsonRaw) {
+      localStorage.setItem("bharatgeo_india_topo_v1", JSON.stringify(cachedTopoJsonRaw));
+    }
+    if (!localStorage.getItem("bharatgeo_world_50m_v1") && cachedWorldNeighborsRaw) {
+      localStorage.setItem("bharatgeo_world_50m_v1", JSON.stringify(cachedWorldNeighborsRaw));
+    }
+  } catch (e) { /* localStorage size limit safe guard */ }
+
+  const urls = collectOfflineAssetUrls();
+  let savedCount = 0;
+  if ("caches" in window) {
+    const cache = await caches.open("bharatgeo-pro-cache-v1");
+    const batchSize = 8;
+    for (let i = 0; i < urls.length; i += batchSize) {
+      const batch = urls.slice(i, i + batchSize);
+      await Promise.all(batch.map(async (u) => {
+        try {
+          const res = await fetch(u, { cache: "no-cache" });
+          if (res && res.ok) {
+            await cache.put(u, res.clone());
+            savedCount += 1;
+          }
+        } catch (e) { /* skip unreachable optional file */ }
+      }));
+      if (typeof onProgress === "function") {
+        onProgress(Math.min(i + batch.length, urls.length), urls.length, savedCount);
+      }
+    }
+  }
+
+  const meta = { savedAt: new Date().toISOString(), cachedFiles: savedCount, totalUrls: urls.length };
+  try { localStorage.setItem("bharatgeo_offline_sync_v1", JSON.stringify(meta)); } catch (e) {}
+  return meta;
+}
+
+function getOfflineStorageStatus() {
+  const keys = [];
+  try {
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      if (k && k.startsWith("bharatgeo_")) keys.push(k);
+    }
+  } catch (e) {}
+  let syncMeta = null;
+  try { syncMeta = JSON.parse(localStorage.getItem("bharatgeo_offline_sync_v1") || "null"); } catch (e) {}
+  return { localStorageKeys: keys.length, syncMeta };
+}
+
 // --- Progress & Daily Streak ---
 function loadProgress() {
   try {
@@ -95,6 +233,7 @@ function loadProgress() {
       const iconEl = document.getElementById("themeIcon");
       if (iconEl) iconEl.textContent = "☀️";
     }
+    loadAppPrefs();
   } catch (e) { /* ignore */ }
   updateXpDisplay();
 }

@@ -33,6 +33,7 @@ function updateHomeStats() {
 
 function setHomeDivisionFilter(filterKey) {
   homeDivisionFilter = filterKey;
+  if (typeof saveAppPrefs === "function") saveAppPrefs();
   renderHomeDivisionFilters();
   renderModulesGrid();
 }
@@ -477,6 +478,7 @@ function openEmblemsListView() {
 
 function setEmblemsListFilter(filterType) {
   emblemsListFilter = filterType;
+  if (typeof saveAppPrefs === "function") saveAppPrefs();
   document.querySelectorAll(".emb-filter-btn").forEach((btn) => {
     const active = btn.getAttribute("data-embfilter") === filterType;
     btn.className = active
@@ -651,6 +653,7 @@ function openCapitalsListView() {
 
 function setCapitalsListFilter(filterType) {
   capitalsListFilter = filterType;
+  if (typeof saveAppPrefs === "function") saveAppPrefs();
   document.querySelectorAll(".caplist-filter-btn").forEach((btn) => {
     const active = btn.getAttribute("data-caplistfilter") === filterType;
     btn.className = active
@@ -760,6 +763,7 @@ function openTribesListView() {
 
 function setTribesListFilter(filterType) {
   tribesListFilter = filterType;
+  if (typeof saveAppPrefs === "function") saveAppPrefs();
   document.querySelectorAll(".trlist-filter-btn").forEach((btn) => {
     const active = btn.getAttribute("data-trlistfilter") === filterType;
     btn.className = active
@@ -1025,6 +1029,7 @@ function openGenericListView(moduleId) {
 
 function setGenericListFilter(filterKey) {
   genericListFilter = filterKey;
+  if (typeof saveAppPrefs === "function") saveAppPrefs();
   renderGenericListFilters();
   renderGenericList();
 }
@@ -1589,5 +1594,50 @@ function openSheetEmblemLightbox() {
   else if (currentSheetGenericItem) openGenericItemLightbox(currentSheetGenericItem.item, currentSheetGenericItem.mod);
 }
 
-function openApkModal() { document.getElementById("apkModal").classList.remove("hidden"); }
+function refreshOfflineStoragePanel() {
+  if (typeof getOfflineStorageStatus !== "function") return;
+  const info = getOfflineStorageStatus();
+  const badge = document.getElementById("offlineStorageBadge");
+  const statusEl = document.getElementById("offlineStorageStatus");
+  if (badge) {
+    badge.textContent = info.syncMeta
+      ? `${info.syncMeta.cachedFiles} files • ${info.localStorageKeys} keys`
+      : `${info.localStorageKeys} localStorage keys`;
+  }
+  if (statusEl && info.syncMeta) {
+    const dt = new Date(info.syncMeta.savedAt).toLocaleString();
+    statusEl.textContent = `Offline cache synced (${info.syncMeta.cachedFiles}/${info.syncMeta.totalUrls} assets + ${info.localStorageKeys} localStorage keys) at ${dt}.`;
+  }
+}
+
+async function runOfflineStorageSync() {
+  const btn = document.getElementById("saveOfflineStorageBtn");
+  const statusEl = document.getElementById("offlineStorageStatus");
+  if (btn) {
+    btn.disabled = true;
+    btn.textContent = "⏳ Saving offline assets...";
+  }
+  try {
+    const meta = await warmOfflineBrowserStorage((done, total, saved) => {
+      if (btn) btn.textContent = `⏳ Saving ${done}/${total} assets (${saved} cached)...`;
+    });
+    if (statusEl) {
+      statusEl.textContent = `Saved ${meta.cachedFiles}/${meta.totalUrls} offline files + all app preferences & maps into browser storage!`;
+    }
+    showToast(`💾 Saved ${meta.cachedFiles} assets to local browser storage!`);
+  } catch (err) {
+    showToast("⚠️ Offline storage sync partially failed.");
+  } finally {
+    if (btn) {
+      btn.disabled = false;
+      btn.textContent = "💾 Re-Sync Local Browser Storage";
+    }
+    refreshOfflineStoragePanel();
+  }
+}
+
+function openApkModal() {
+  refreshOfflineStoragePanel();
+  document.getElementById("apkModal").classList.remove("hidden");
+}
 function closeApkModal() { document.getElementById("apkModal").classList.add("hidden"); }

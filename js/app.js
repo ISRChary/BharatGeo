@@ -23,7 +23,21 @@ document.addEventListener("DOMContentLoaded", () => {
     loadProgress();
     renderModulesGrid();
     setupPwaListener();
-    initOfficialIndiaMap();
+    initOfficialIndiaMap().then(() => {
+      // Quietly save prefs & pre-cache core offline app shell/maps in browser storage
+      if (typeof saveAppPrefs === "function") saveAppPrefs();
+      if ("serviceWorker" in navigator) {
+        navigator.serviceWorker.register("./sw.js").catch(() => {});
+      }
+      if (typeof warmOfflineBrowserStorage === "function") {
+        const meta = (() => {
+          try { return JSON.parse(localStorage.getItem("bharatgeo_offline_sync_v1") || "null"); } catch (e) { return null; }
+        })();
+        if (!meta || (Date.now() - new Date(meta.savedAt).getTime() > 86400000)) {
+          setTimeout(() => { warmOfflineBrowserStorage().catch(() => {}); }, 1500);
+        }
+      }
+    });
     document.addEventListener("keydown", (e) => {
       if (e.key === "Escape") {
         closeEmblemLightbox();
