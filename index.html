@@ -29,7 +29,7 @@
       }
     };
   </script>
-  <link rel="stylesheet" href="css/styles.css?v=20261216c" />
+  <link rel="stylesheet" href="css/styles.css?v=20261216d" />
 </head>
 <body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 min-h-screen flex flex-col overflow-x-hidden">
 
@@ -479,8 +479,9 @@
     <div class="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-700 p-4 shadow-2xl space-y-2.5 max-h-[74vh] overflow-y-auto">
       <div class="flex items-start justify-between gap-3">
         <div class="flex items-start gap-3 min-w-0">
-          <div id="sheetEmblemBox" onclick="openSheetEmblemLightbox()" title="Tap to enlarge emblem" class="hidden w-28 h-28 sm:w-32 sm:h-32 rounded-2xl bg-white border border-slate-200 dark:border-slate-700 p-2 relative cursor-zoom-in flex items-center justify-center shrink-0 shadow-xs hover:border-orange-400 transition">
-            <img id="sheetEmblemImg" src="" alt="Official State Emblem" class="w-full h-full object-contain" />
+          <div id="sheetEmblemBox" onclick="openSheetEmblemLightbox()" title="Tap to enlarge image" class="hidden w-28 h-28 sm:w-32 sm:h-32 rounded-2xl bg-white border border-slate-200 dark:border-slate-700 p-1.5 relative cursor-zoom-in flex items-center justify-center shrink-0 shadow-xs hover:border-orange-400 transition overflow-hidden">
+            <img id="sheetEmblemImg" src="" alt="Official State Emblem" class="w-full h-full object-contain rounded-xl" />
+            <span id="sheetGalleryBadge" class="hidden absolute top-1.5 left-1.5 px-1.5 py-0.5 rounded-full bg-slate-900/80 text-white text-[9px] font-extrabold shadow pointer-events-none">📷 2</span>
             <span class="absolute bottom-1.5 right-1.5 w-6 h-6 rounded-full bg-slate-900/80 text-white text-xs flex items-center justify-center shadow pointer-events-none">🔍</span>
           </div>
           <div class="min-w-0">
@@ -535,8 +536,13 @@
   <div id="emblemLightboxModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4" onclick="closeEmblemLightbox()">
     <div class="relative w-full max-w-md flex flex-col items-center gap-3" onclick="event.stopPropagation()">
       <button type="button" onclick="closeEmblemLightbox()" class="self-end w-10 h-10 rounded-full bg-white/15 hover:bg-white/25 text-white text-base font-black flex items-center justify-center backdrop-blur-md transition" aria-label="Close Lightbox">✕</button>
-      <div class="w-[80vw] max-w-[420px] aspect-square bg-white rounded-3xl p-5 flex items-center justify-center shadow-2xl">
-        <img id="lightboxEmblemImg" src="" alt="Official State Emblem" class="w-full h-full object-contain" />
+      <div class="relative w-[84vw] max-w-[440px] aspect-square bg-white rounded-3xl p-4 flex items-center justify-center shadow-2xl overflow-hidden">
+        <img id="lightboxEmblemImg" src="" alt="Official State Emblem" class="w-full h-full object-contain rounded-2xl" />
+        <div id="lightboxGalleryNav" class="hidden">
+          <button type="button" onclick="stepLightboxGallery(-1)" aria-label="Previous image" class="absolute left-2.5 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-slate-900/75 hover:bg-slate-900 text-white text-lg font-black flex items-center justify-center shadow-lg transition">‹</button>
+          <button type="button" onclick="stepLightboxGallery(1)" aria-label="Next image" class="absolute right-2.5 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-slate-900/75 hover:bg-slate-900 text-white text-lg font-black flex items-center justify-center shadow-lg transition">›</button>
+          <span id="lightboxGalleryCounter" class="absolute bottom-2.5 left-1/2 -translate-x-1/2 px-2.5 py-0.5 rounded-full bg-slate-900/80 text-white text-[11px] font-extrabold shadow">1 / 2</span>
+        </div>
       </div>
       <div class="text-center text-white max-w-sm px-2 space-y-1">
         <h3 id="lightboxEmblemTitle" class="text-lg sm:text-xl font-black tracking-tight">Official State / UT Emblem</h3>
@@ -550,23 +556,23 @@
   <div id="toastBanner" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-2xl bg-slate-900/95 dark:bg-white/95 text-white dark:text-slate-900 text-xs font-extrabold shadow-xl max-w-[90vw] text-center"></div>
 
   <!-- MODULAR DATA FILES (Add new modules here as 1 line each!) -->
-  <script src="js/modules/states.js?v=20261216c"></script>
-  <script src="js/modules/capitals.js?v=20261216c"></script>
-  <script src="js/modules/emblems.js?v=20261216c"></script>
-  <script src="js/modules/tribes.js?v=20261216c"></script>
-  <script src="js/modules/rivers.js?v=20261216c"></script>
-  <script src="js/modules/mountains.js?v=20261216c"></script>
-  <script src="js/modules/lakes.js?v=20261216c"></script>
-  <script src="js/modules/reserves.js?v=20261216c"></script>
-  <script src="js/modules/indus_valley.js?v=20261216c"></script>
-  <script src="js/modules/intl_borders.js?v=20261216c"></script>
-  <script src="js/modules/registry.js?v=20261216c"></script>
+  <script src="js/modules/states.js?v=20261216d"></script>
+  <script src="js/modules/capitals.js?v=20261216d"></script>
+  <script src="js/modules/emblems.js?v=20261216d"></script>
+  <script src="js/modules/tribes.js?v=20261216d"></script>
+  <script src="js/modules/rivers.js?v=20261216d"></script>
+  <script src="js/modules/mountains.js?v=20261216d"></script>
+  <script src="js/modules/lakes.js?v=20261216d"></script>
+  <script src="js/modules/reserves.js?v=20261216d"></script>
+  <script src="js/modules/indus_valley.js?v=20261216d"></script>
+  <script src="js/modules/intl_borders.js?v=20261216d"></script>
+  <script src="js/modules/registry.js?v=20261216d"></script>
 
   <!-- CORE ENGINE FILES -->
-  <script src="js/core/state.js?v=20261216c"></script>
-  <script src="js/core/mapEngine.js?v=20261216c"></script>
-  <script src="js/core/ui.js?v=20261216c"></script>
-  <script src="js/core/quizEngine.js?v=20261216c"></script>
-  <script src="js/app.js?v=20261216c"></script>
+  <script src="js/core/state.js?v=20261216d"></script>
+  <script src="js/core/mapEngine.js?v=20261216d"></script>
+  <script src="js/core/ui.js?v=20261216d"></script>
+  <script src="js/core/quizEngine.js?v=20261216d"></script>
+  <script src="js/app.js?v=20261216d"></script>
 </body>
 </html>

@@ -870,11 +870,16 @@ function makeGenericPlaceholderSvg(item, mod) {
   return "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
 }
 
-function applyGenericItemImage(imgEl, item, mod) {
+let lightboxGalleryState = null;
+
+function applyGenericItemImage(imgEl, item, mod, slideIdx = 0) {
   if (!imgEl || !item) return;
-  imgEl.alt = item.name || "Atlas Item";
+  const gallery = Array.isArray(item.gallery) && item.gallery.length ? item.gallery : null;
+  const slide = gallery ? gallery[Math.max(0, Math.min(slideIdx, gallery.length - 1))] : null;
+  imgEl.alt = (slide && slide.caption) || item.name || "Atlas Item";
   const chain = [];
-  if (item.localImg) chain.push(item.localImg);
+  if (slide && slide.img) chain.push(slide.img);
+  if (item.localImg && (!slide || slide.img !== item.localImg)) chain.push(item.localImg);
   if (item.img) chain.push(item.img);
   if (item.fallbackImg) chain.push(item.fallbackImg);
   chain.push(makeGenericPlaceholderSvg(item, mod));
@@ -892,14 +897,38 @@ function applyGenericItemImage(imgEl, item, mod) {
   imgEl.src = chain[0];
 }
 
-function openGenericItemLightbox(item, mod) {
+function renderLightboxGallerySlide() {
+  if (!lightboxGalleryState) return;
+  const { item, mod, idx } = lightboxGalleryState;
+  const gallery = Array.isArray(item.gallery) && item.gallery.length ? item.gallery : [{ img: item.localImg || item.img, caption: "" }];
+  const safeIdx = ((idx % gallery.length) + gallery.length) % gallery.length;
+  lightboxGalleryState.idx = safeIdx;
+
+  applyGenericItemImage(document.getElementById("lightboxEmblemImg"), item, mod, safeIdx);
+  document.getElementById("lightboxEmblemTitle").textContent = item.name || "Atlas Feature";
+  const slideCaption = gallery[safeIdx] && gallery[safeIdx].caption ? gallery[safeIdx].caption : "";
+  const baseSub = [item.state, item.category, item.region].filter(Boolean).join(" • ");
+  document.getElementById("lightboxEmblemSubtitle").textContent = slideCaption || baseSub;
+  document.getElementById("lightboxEmblemSymbols").textContent = item.fact || item.upscNote || "";
+
+  const nav = document.getElementById("lightboxGalleryNav");
+  const counter = document.getElementById("lightboxGalleryCounter");
+  if (nav) nav.classList.toggle("hidden", gallery.length <= 1);
+  if (counter) counter.textContent = `${safeIdx + 1} / ${gallery.length}`;
+}
+
+function stepLightboxGallery(delta) {
+  if (!lightboxGalleryState) return;
+  lightboxGalleryState.idx += delta;
+  renderLightboxGallerySlide();
+}
+
+function openGenericItemLightbox(item, mod, startIdx = 0) {
   if (!item) return;
   const modal = document.getElementById("emblemLightboxModal");
   if (!modal) return;
-  applyGenericItemImage(document.getElementById("lightboxEmblemImg"), item, mod);
-  document.getElementById("lightboxEmblemTitle").textContent = item.name || "Atlas Feature";
-  document.getElementById("lightboxEmblemSubtitle").textContent = [item.state, item.category, item.region].filter(Boolean).join(" • ");
-  document.getElementById("lightboxEmblemSymbols").textContent = item.fact || item.upscNote || "";
+  lightboxGalleryState = { item, mod, idx: startIdx };
+  renderLightboxGallerySlide();
   modal.classList.remove("hidden");
 }
 
@@ -1128,20 +1157,55 @@ function renderGenericList() {
       contentRow.className = hasImg ? "flex flex-col sm:flex-row items-center sm:items-start gap-3.5" : "space-y-2";
 
       if (hasImg) {
+        let activeSlideIdx = 0;
+        const imgCol = document.createElement("div");
+        imgCol.className = "flex flex-col items-center gap-1.5 shrink-0";
+
         const imgBox = document.createElement("div");
-        imgBox.className = "w-36 h-36 sm:w-40 sm:h-40 rounded-2xl bg-white border border-slate-200 dark:border-slate-700 p-1.5 relative cursor-zoom-in flex items-center justify-center shrink-0 shadow-xs hover:border-teal-500 transition overflow-hidden";
+        imgBox.className = "w-36 h-36 sm:w-40 sm:h-40 rounded-2xl bg-white border border-slate-200 dark:border-slate-700 p-1.5 relative cursor-zoom-in flex items-center justify-center shadow-xs hover:border-teal-500 transition overflow-hidden";
         imgBox.title = "Tap to enlarge image";
-        imgBox.onclick = (e) => { e.stopPropagation(); openGenericItemLightbox(item, mod); };
+        imgBox.onclick = (e) => { e.stopPropagation(); openGenericItemLightbox(item, mod, activeSlideIdx); };
         const bigImg = document.createElement("img");
         bigImg.className = "w-full h-full object-cover rounded-xl";
-        applyGenericItemImage(bigImg, item, mod);
+        applyGenericItemImage(bigImg, item, mod, 0);
         imgBox.appendChild(bigImg);
 
         const zoomHint = document.createElement("span");
         zoomHint.className = "absolute bottom-2 right-2 px-2 py-0.5 rounded-full bg-slate-900/80 text-white text-[10px] font-bold shadow pointer-events-none";
-        zoomHint.textContent = "🔍 Enlarge";
+        const gList = Array.isArray(item.gallery) && item.gallery.length > 1 ? item.gallery : null;
+        zoomHint.textContent = gList ? `🔍 1/${gList.length}` : "🔍 Enlarge";
         imgBox.appendChild(zoomHint);
-        contentRow.appendChild(imgBox);
+        imgCol.appendChild(imgBox);
+
+        if (gList) {
+          const thumbStrip = document.createElement("div");
+          thumbStrip.className = "flex items-center justify-center gap-1.5 flex-wrap max-w-[164px]";
+          const thumbBtns = [];
+          gList.forEach((gSlide, gIdx) => {
+            const tBtn = document.createElement("button");
+            tBtn.type = "button";
+            tBtn.title = gSlide.caption || `Image ${gIdx + 1}`;
+            tBtn.className = `w-10 h-10 rounded-lg overflow-hidden border-2 transition p-0.5 bg-white ${gIdx === 0 ? "border-teal-500 ring-1 ring-teal-400" : "border-slate-200 dark:border-slate-700 opacity-75 hover:opacity-100"}`;
+            const tImg = document.createElement("img");
+            tImg.className = "w-full h-full object-cover rounded";
+            applyGenericItemImage(tImg, item, mod, gIdx);
+            tBtn.appendChild(tImg);
+            tBtn.onclick = (e) => {
+              e.stopPropagation();
+              activeSlideIdx = gIdx;
+              applyGenericItemImage(bigImg, item, mod, gIdx);
+              zoomHint.textContent = `🔍 ${gIdx + 1}/${gList.length}`;
+              thumbBtns.forEach((b, bIdx) => {
+                b.className = `w-10 h-10 rounded-lg overflow-hidden border-2 transition p-0.5 bg-white ${bIdx === gIdx ? "border-teal-500 ring-1 ring-teal-400" : "border-slate-200 dark:border-slate-700 opacity-75 hover:opacity-100"}`;
+              });
+            };
+            thumbBtns.push(tBtn);
+            thumbStrip.appendChild(tBtn);
+          });
+          imgCol.appendChild(thumbStrip);
+        }
+
+        contentRow.appendChild(imgCol);
       }
 
       const infoCol = document.createElement("div");
@@ -1362,6 +1426,8 @@ function openBottomSheet(category, item) {
   const fullDetailsEl = document.getElementById("sheetFullDetails");
   const viewMoreBtn = document.getElementById("sheetViewMoreBtn");
 
+  const sheetGalleryBadge = document.getElementById("sheetGalleryBadge");
+  if (sheetGalleryBadge) sheetGalleryBadge.classList.add("hidden");
   emblemBox.classList.add("hidden");
   quickTags.classList.add("hidden");
   viewMoreWrap.classList.add("hidden");
@@ -1443,7 +1509,11 @@ function openBottomSheet(category, item) {
     if (hasItemImage(item)) {
       currentSheetGenericItem = { item, mod };
       emblemBox.classList.remove("hidden");
-      applyGenericItemImage(document.getElementById("sheetEmblemImg"), item, mod);
+      applyGenericItemImage(document.getElementById("sheetEmblemImg"), item, mod, 0);
+      if (sheetGalleryBadge && Array.isArray(item.gallery) && item.gallery.length > 1) {
+        sheetGalleryBadge.textContent = `📷 ${item.gallery.length}`;
+        sheetGalleryBadge.classList.remove("hidden");
+      }
     }
 
     const factParts = [
@@ -1486,6 +1556,9 @@ function closeBottomSheet() {
 // --- Lightbox & APK Modal ---
 function openEmblemLightbox(emb, hideName = false) {
   if (!emb) return;
+  lightboxGalleryState = null;
+  const nav = document.getElementById("lightboxGalleryNav");
+  if (nav) nav.classList.add("hidden");
   const modal = document.getElementById("emblemLightboxModal");
   applyEmblemImage(document.getElementById("lightboxEmblemImg"), emb);
   if (hideName) {

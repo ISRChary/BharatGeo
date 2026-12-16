@@ -498,7 +498,21 @@ const INTL_BORDERS_DATA = [
     "lineWidth": 3.0,
     "localImg": "assets/images/intl_borders/IB_RADCLIFFE_WEST.webp",
     "fact": "Western partition boundary awarded by Sir Cyril Radcliffe on 17 August 1947 separating India from West Pakistan; traced along exact Survey of India vertices from Sir Creek (Gujarat) through Rajasthan and Punjab to Sangam (Jammu).",
-    "upscNote": "MHA: Total Indo-Pak border is 3,323 km (3rd longest). IB (RJ 1,037 km, GJ 508 km, PB 425 km, Jammu ~210 km) is guarded by BSF; north of Sangam it transitions into the LoC (guarded by Indian Army). Zero-Line / floodlit fencing covers ~2,000+ km of IB."
+    "upscNote": "MHA: Total Indo-Pak border is 3,323 km (3rd longest). IB (RJ 1,037 km, GJ 508 km, PB 425 km, Jammu ~210 km) is guarded by BSF; north of Sangam it transitions into the LoC (guarded by Indian Army). Zero-Line / floodlit fencing covers ~2,000+ km of IB.",
+    "gallery": [
+      {
+        "img": "assets/images/intl_borders/IB_RADCLIFFE_WEST_photo.webp",
+        "caption": "Attari–Wagah border ceremony (Punjab IB)"
+      },
+      {
+        "img": "assets/images/intl_borders/IB_RADCLIFFE_WEST_map.webp",
+        "caption": "Official Sector Map — Radcliffe Line (India–Pakistan IB)"
+      },
+      {
+        "img": "assets/images/intl_borders/IB_RADCLIFFE_WEST_photo2.webp",
+        "caption": "1947 Partition Radcliffe Award map"
+      }
+    ]
   },
   {
     "id": "IB_RADCLIFFE_EAST",
@@ -1182,7 +1196,21 @@ const INTL_BORDERS_DATA = [
     "lineWidth": 3.0,
     "localImg": "assets/images/intl_borders/IB_RADCLIFFE_EAST.webp",
     "fact": "India's longest international land border (4,096.7 km), drawn by Sir Cyril Radcliffe in 1947 and settled via the 2015 Land Boundary Agreement (100th Constitutional Amendment); rendered along all 164 exact Survey of India perimeter vertices.",
-    "upscNote": "100th Amendment (2015) operationalized the 1974 Indira–Mujib Pact: India transferred 111 enclaves (Chitmahals) to Bangladesh and received 51 enclaves. PIB (2024–25): ~3,232.21 km is fenced; ~864.48 km unfenced (riverine/marshy gaps covered by CIBMS)."
+    "upscNote": "100th Amendment (2015) operationalized the 1974 Indira–Mujib Pact: India transferred 111 enclaves (Chitmahals) to Bangladesh and received 51 enclaves. PIB (2024–25): ~3,232.21 km is fenced; ~864.48 km unfenced (riverine/marshy gaps covered by CIBMS).",
+    "gallery": [
+      {
+        "img": "assets/images/intl_borders/IB_RADCLIFFE_EAST_photo.webp",
+        "caption": "BSF–BGB Joint Ceremony at India–Bangladesh Border"
+      },
+      {
+        "img": "assets/images/intl_borders/IB_RADCLIFFE_EAST_map.webp",
+        "caption": "Official Sector Map — Radcliffe Line / LBA 2015 (India–Bangladesh)"
+      },
+      {
+        "img": "assets/images/intl_borders/IB_RADCLIFFE_EAST_photo2.webp",
+        "caption": "Cooch Behar Enclaves Schematic (2015 LBA)"
+      }
+    ]
   },
   {
     "id": "IB_MCMAHON",
@@ -1530,7 +1558,21 @@ const INTL_BORDERS_DATA = [
     "lineWidth": 3.0,
     "localImg": "assets/images/intl_borders/IB_MCMAHON.webp",
     "fact": "Drawn on the highest crest/watershed principle during the 1914 Simla Convention between British India and Tibet under Viceroy Lord Hardinge II; traces the exact Himalayan crest along Arunachal Pradesh.",
-    "upscNote": "Chinese plenipotentiary Ivan Chen initialed the draft Simla map in April 1914, but Beijing refused final ratification and calls Arunachal Pradesh 'Zangnan' (South Tibet). India treats the McMahon Line as the legal international border."
+    "upscNote": "Chinese plenipotentiary Ivan Chen initialed the draft Simla map in April 1914, but Beijing refused final ratification and calls Arunachal Pradesh 'Zangnan' (South Tibet). India treats the McMahon Line as the legal international border.",
+    "gallery": [
+      {
+        "img": "assets/images/intl_borders/IB_MCMAHON_photo.webp",
+        "caption": "1914 Simla Convention McMahon Line Map"
+      },
+      {
+        "img": "assets/images/intl_borders/IB_MCMAHON_map.webp",
+        "caption": "Official Sector Map — McMahon Line (Eastern Sector LAC)"
+      },
+      {
+        "img": "assets/images/intl_borders/IB_MCMAHON_photo2.webp",
+        "caption": "1913–14 Simla Conference Plenipotentiaries"
+      }
+    ]
   },
   {
     "id": "IB_JOHNSON_ARDAGH",
@@ -1990,7 +2032,17 @@ const INTL_BORDERS_DATA = [
     "lineWidth": 2.8,
     "localImg": "assets/images/intl_borders/IB_JOHNSON_ARDAGH.webp",
     "fact": "Survey of India's official outer northern boundary following the Kunlun watershed along Aksai Chin (1865 Johnson / 1897 Ardagh Line) and continuing south along Himachal Pradesh & Uttarakhand to the Nepal tri-junction.",
-    "upscNote": "Compare with the 1899 Macartney–MacDonald Line (under Lord Curzon), which proposed ceding northern Aksai Chin along the Karakoram crest to Qing China (which never responded). Independent India officially adopted the Johnson–Ardagh alignment."
+    "upscNote": "Compare with the 1899 Macartney–MacDonald Line (under Lord Curzon), which proposed ceding northern Aksai Chin along the Karakoram crest to Qing China (which never responded). Independent India officially adopted the Johnson–Ardagh alignment.",
+    "gallery": [
+      {
+        "img": "assets/images/intl_borders/IB_JOHNSON_ARDAGH_map.webp",
+        "caption": "Official Sector Map — Johnson–Ardagh Line (Official Aksai Chin & Middle Border)"
+      },
+      {
+        "img": "assets/images/intl_borders/IB_JOHNSON_ARDAGH_photo.webp",
+        "caption": "1865 W.H. Johnson Aksai Chin Expedition Map"
+      }
+    ]
   },
   {
     "id": "IB_LOC",
@@ -2078,7 +2130,17 @@ const INTL_BORDERS_DATA = [
     "lineWidth": 3.0,
     "localImg": "assets/images/intl_borders/IB_LOC.webp",
     "fact": "Military control line dividing Jammu & Kashmir and Ladakh into Indian-administered and Pakistan-occupied (PoK) territories, running from Sangam (Akhnoor) via Uri, Tangdhar, Gurez, Dras, Kargil & Turtuk to Point NJ9842.",
-    "upscNote": "Originally the 1949 Karachi Agreement Ceasefire Line (CFL); renamed 'Line of Control' under the 1972 Simla Agreement and mutually delineated on 19 maps at Suchetgarh (Dec 1972). Note: LoC is distinct from the Working Boundary/IB in Jammu sector."
+    "upscNote": "Originally the 1949 Karachi Agreement Ceasefire Line (CFL); renamed 'Line of Control' under the 1972 Simla Agreement and mutually delineated on 19 maps at Suchetgarh (Dec 1972). Note: LoC is distinct from the Working Boundary/IB in Jammu sector.",
+    "gallery": [
+      {
+        "img": "assets/images/intl_borders/IB_LOC_map.webp",
+        "caption": "Official Sector Map — Line of Control (LoC)"
+      },
+      {
+        "img": "assets/images/intl_borders/IB_LOC_photo.webp",
+        "caption": "Kargil–Ladakh Line of Control Mountain Sector"
+      }
+    ]
   },
   {
     "id": "IB_AGPL_SIACHEN",
@@ -2130,7 +2192,17 @@ const INTL_BORDERS_DATA = [
     "lineWidth": 3.0,
     "localImg": "assets/images/intl_borders/IB_AGPL_SIACHEN.webp",
     "fact": "Actual Ground Position Line (AGPL) separates Indian and Pakistani forces along the 20,000+ ft Saltoro Ridge (Bilafond La, Saltoro Kangri, Sia La) west of the 76 km Siachen Glacier, from Point NJ9842 to Indira Col.",
-    "upscNote": "Karachi (1949) & Simla (1972) stopped demarcation at grid NJ9842 ('thence north to the glaciers'). Pakistan tried 'oropolitics' & Operation Ababeel; India preempted via Operation Meghdoot (1984). Nearby Shaksgam Valley (5,180 km²) was illegally ceded by Pakistan to China in 1963."
+    "upscNote": "Karachi (1949) & Simla (1972) stopped demarcation at grid NJ9842 ('thence north to the glaciers'). Pakistan tried 'oropolitics' & Operation Ababeel; India preempted via Operation Meghdoot (1984). Nearby Shaksgam Valley (5,180 km²) was illegally ceded by Pakistan to China in 1963.",
+    "gallery": [
+      {
+        "img": "assets/images/intl_borders/IB_AGPL_SIACHEN_photo.webp",
+        "caption": "Siachen Glacier & Saltoro Ridge Satellite View"
+      },
+      {
+        "img": "assets/images/intl_borders/IB_AGPL_SIACHEN_map.webp",
+        "caption": "Official Sector Map — AGPL & Point NJ9842 (Siachen Glacier)"
+      }
+    ]
   },
   {
     "id": "IB_LAC_WESTERN",
@@ -2202,7 +2274,17 @@ const INTL_BORDERS_DATA = [
     "lineWidth": 3.0,
     "localImg": "assets/images/intl_borders/IB_LAC_WESTERN.webp",
     "fact": "De facto Line of Actual Control (LAC) running west of Aksai Chin across eastern Ladakh's friction points (Depsang, Galwan, Hot Springs, Pangong Tso, Chushul & Demchok), contrasting with India's legal Johnson–Ardagh Line further east.",
-    "upscNote": "UPSC Trap: India and China do not share a mutually delineated map of the LAC; 'Line of Actual Control' was formally incorporated into bilateral treaties in the 1993 Maintenance of Peace and Tranquility Agreement."
+    "upscNote": "UPSC Trap: India and China do not share a mutually delineated map of the LAC; 'Line of Actual Control' was formally incorporated into bilateral treaties in the 1993 Maintenance of Peace and Tranquility Agreement.",
+    "gallery": [
+      {
+        "img": "assets/images/intl_borders/IB_LAC_WESTERN_map.webp",
+        "caption": "Official Sector Map — LAC Western Sector (Eastern Ladakh)"
+      },
+      {
+        "img": "assets/images/intl_borders/IB_LAC_WESTERN_photo.webp",
+        "caption": "High-altitude Ladakh Himalayan Terrain along LAC"
+      }
+    ]
   },
   {
     "id": "IB_DURAND_WAKHAN",
@@ -2298,7 +2380,17 @@ const INTL_BORDERS_DATA = [
     "lineWidth": 3.0,
     "localImg": "assets/images/intl_borders/IB_DURAND_WAKHAN.webp",
     "fact": "106 km frontier between Gilgit-Baltistan (claimed by India as part of UT Ladakh) and Afghanistan's narrow Wakhan Corridor, separating South Asia from Tajikistan across the Pamirs along exact Survey of India vertices.",
-    "upscNote": "MHA lists Afghanistan as India's shortest international land border (106 km). Signed in 1893 as a Great Game buffer between British India and Russia; Afghanistan itself disputes the rest of the 2,640 km Durand Line with Pakistan."
+    "upscNote": "MHA lists Afghanistan as India's shortest international land border (106 km). Signed in 1893 as a Great Game buffer between British India and Russia; Afghanistan itself disputes the rest of the 2,640 km Durand Line with Pakistan.",
+    "gallery": [
+      {
+        "img": "assets/images/intl_borders/IB_DURAND_WAKHAN_map.webp",
+        "caption": "Official Sector Map — Durand Line & Wakhan Corridor (India–Afghanistan)"
+      },
+      {
+        "img": "assets/images/intl_borders/IB_DURAND_WAKHAN_photo.webp",
+        "caption": "Wakhan Corridor & Pamir Tri-Junction Map"
+      }
+    ]
   },
   {
     "id": "IB_NEPAL_SUGAULI",
@@ -2762,7 +2854,17 @@ const INTL_BORDERS_DATA = [
     "lineWidth": 2.8,
     "localImg": "assets/images/intl_borders/IB_NEPAL_SUGAULI.webp",
     "fact": "1,751 km open international border across 5 Indian states governed by the 1816 Treaty of Sugauli and 1950 Friendship Treaty, traced along all 109 Survey of India vertices from Kali/Lipulekh to Sikkim.",
-    "upscNote": "Bihar shares the longest segment (~726 km) of the India–Nepal border. 98% is delineated via strip maps (1,822 pillars), leaving only Kalapani (Uttarakhand) and Susta (Bihar) unresolved; guarded by SSB (formed 1963, assigned Nepal border post-2001)."
+    "upscNote": "Bihar shares the longest segment (~726 km) of the India–Nepal border. 98% is delineated via strip maps (1,822 pillars), leaving only Kalapani (Uttarakhand) and Susta (Bihar) unresolved; guarded by SSB (formed 1963, assigned Nepal border post-2001).",
+    "gallery": [
+      {
+        "img": "assets/images/intl_borders/IB_NEPAL_SUGAULI_photo.webp",
+        "caption": "1816 Treaty of Sugauli Historical Map"
+      },
+      {
+        "img": "assets/images/intl_borders/IB_NEPAL_SUGAULI_map.webp",
+        "caption": "Official Sector Map — India–Nepal Border (Treaty of Sugauli)"
+      }
+    ]
   },
   {
     "id": "IB_BHUTAN_SINCHULA",
@@ -2974,7 +3076,17 @@ const INTL_BORDERS_DATA = [
     "lineWidth": 2.8,
     "localImg": "assets/images/intl_borders/IB_BHUTAN_SINCHULA.webp",
     "fact": "699 km peaceful open boundary across 4 Indian states along the Bengal and Assam Duars, anchored in the 1865 Treaty of Sinchula and traced along all 46 exact Survey of India vertices.",
-    "upscNote": "Assam shares the longest border with Bhutan (267 km), followed by Arunachal Pradesh (217 km), West Bengal (183 km), and Sikkim (32 km). Guarded by SSB since 2004; India–Bhutan border has no bilateral territorial dispute."
+    "upscNote": "Assam shares the longest border with Bhutan (267 km), followed by Arunachal Pradesh (217 km), West Bengal (183 km), and Sikkim (32 km). Guarded by SSB since 2004; India–Bhutan border has no bilateral territorial dispute.",
+    "gallery": [
+      {
+        "img": "assets/images/intl_borders/IB_BHUTAN_SINCHULA_photo.webp",
+        "caption": "India–Bhutan Gate (Jaigaon–Phuentsholing)"
+      },
+      {
+        "img": "assets/images/intl_borders/IB_BHUTAN_SINCHULA_map.webp",
+        "caption": "Official Sector Map — India–Bhutan Border (Treaties of Sinchula & Punakha)"
+      }
+    ]
   },
   {
     "id": "IB_MYANMAR_YANDABO",
@@ -3370,7 +3482,17 @@ const INTL_BORDERS_DATA = [
     "lineWidth": 3.0,
     "localImg": "assets/images/intl_borders/IB_MYANMAR_YANDABO.webp",
     "fact": "1,643 km rugged mountain border running along the Patkai Bum, Naga Hills, and Chin-Lushai Hills across 4 northeastern states (92 exact Survey of India vertices), guarded by the Assam Rifles.",
-    "upscNote": "PIB/MHA 2024–25 Update: Government approved full 1,643 km fencing with patrol tracks & Hybrid Surveillance System (HSS), and moved to scrap/tightly restrict the 16 km Free Movement Regime (FMR) enacted in 2018 (border crossing passes tightened from Dec 2024)."
+    "upscNote": "PIB/MHA 2024–25 Update: Government approved full 1,643 km fencing with patrol tracks & Hybrid Surveillance System (HSS), and moved to scrap/tightly restrict the 16 km Free Movement Regime (FMR) enacted in 2018 (border crossing passes tightened from Dec 2024).",
+    "gallery": [
+      {
+        "img": "assets/images/intl_borders/IB_MYANMAR_YANDABO_photo.webp",
+        "caption": "Pangsau Pass on the Patkai Ridge (India–Myanmar)"
+      },
+      {
+        "img": "assets/images/intl_borders/IB_MYANMAR_YANDABO_map.webp",
+        "caption": "Official Sector Map — India–Myanmar Border & FMR Fencing"
+      }
+    ]
   },
   {
     "id": "IB_MAR_SRILANKA",
@@ -3462,7 +3584,21 @@ const INTL_BORDERS_DATA = [
     "lineWidth": 2.6,
     "localImg": "assets/images/intl_borders/IB_MAR_SRILANKA.webp",
     "fact": "First maritime boundary settled by independent India (1974 & 1976) running from the Bay of Bengal through Palk Bay, west of Katchatheevu Island (9.39°N, 79.52°E), across Adam's Bridge and Gulf of Mannar toward Tri-Junction Point T.",
-    "upscNote": "1974 Agreement ceded uninhabited 285-acre Katchatheevu Island (in Palk Strait) to Sri Lanka while preserving St. Anthony's festival & navigation rights (re-debated in 2024). The 1976 extension fixed Gulf of Mannar Points 1m–13m terminating near 5°00'N, 77°10.6'E and Bay of Bengal Points BL1–BL3."
+    "upscNote": "1974 Agreement ceded uninhabited 285-acre Katchatheevu Island (in Palk Strait) to Sri Lanka while preserving St. Anthony's festival & navigation rights (re-debated in 2024). The 1976 extension fixed Gulf of Mannar Points 1m–13m terminating near 5°00'N, 77°10.6'E and Bay of Bengal Points BL1–BL3.",
+    "gallery": [
+      {
+        "img": "assets/images/intl_borders/IB_MAR_SRILANKA_photo.webp",
+        "caption": "Adam's Bridge & Palk Strait Aerial View"
+      },
+      {
+        "img": "assets/images/intl_borders/IB_MAR_SRILANKA_map.webp",
+        "caption": "Official Sector Map — India–Sri Lanka Maritime Border (Palk Strait & Katchatheevu)"
+      },
+      {
+        "img": "assets/images/intl_borders/IB_MAR_SRILANKA_photo2.webp",
+        "caption": "Palk Bay & Jaffna–Rameswaram Maritime Strait"
+      }
+    ]
   },
   {
     "id": "IB_MAR_MALDIVES",
@@ -3518,7 +3654,17 @@ const INTL_BORDERS_DATA = [
     "lineWidth": 2.6,
     "localImg": "assets/images/intl_borders/IB_MAR_MALDIVES.webp",
     "fact": "Median-line maritime boundary running across the strategic Eight Degree Channel (separating India's Minicoy Island at 8.28°N from Maldives' northern atolls) and connecting southeastward toward Tri-Junction Point T.",
-    "upscNote": "UPSC Channel Revision: 8° Channel separates Minicoy (India) from Maldives; 9° Channel separates Minicoy from main Lakshadweep; 10° Channel separates Little Andaman from Car Nicobar. Trilateral Point T (India–Sri Lanka–Maldives) lies at 4°47.04'N, 77°01.40'E."
+    "upscNote": "UPSC Channel Revision: 8° Channel separates Minicoy (India) from Maldives; 9° Channel separates Minicoy from main Lakshadweep; 10° Channel separates Little Andaman from Car Nicobar. Trilateral Point T (India–Sri Lanka–Maldives) lies at 4°47.04'N, 77°01.40'E.",
+    "gallery": [
+      {
+        "img": "assets/images/intl_borders/IB_MAR_MALDIVES_photo.webp",
+        "caption": "Minicoy Island (Lakshadweep, North of 8° Channel)"
+      },
+      {
+        "img": "assets/images/intl_borders/IB_MAR_MALDIVES_map.webp",
+        "caption": "Official Sector Map — India–Maldives Maritime Border & Point T (8° Channel)"
+      }
+    ]
   },
   {
     "id": "IB_MAR_BANGLADESH",
@@ -3574,7 +3720,17 @@ const INTL_BORDERS_DATA = [
     "lineWidth": 2.8,
     "localImg": "assets/images/intl_borders/IB_MAR_BANGLADESH.webp",
     "fact": "Delimited by the 7 July 2014 PCA Arbitral Award under UNCLOS starting from the Hariabhanga River terminus along a 177°30' azimuth across the Bay of Bengal, settling the 40-year dispute over New Moore / South Talpatti Island.",
-    "upscNote": "India accepted the UNCLOS award in 2014, strengthening BIMSTEC & neighborhood goodwill: Bangladesh received 19,467 km² of the 25,602 km² disputed area, and the tribunal recognized a shared 'Grey Area' beyond 200 nm (India's continental shelf vs Bangladesh's EEZ)."
+    "upscNote": "India accepted the UNCLOS award in 2014, strengthening BIMSTEC & neighborhood goodwill: Bangladesh received 19,467 km² of the 25,602 km² disputed area, and the tribunal recognized a shared 'Grey Area' beyond 200 nm (India's continental shelf vs Bangladesh's EEZ).",
+    "gallery": [
+      {
+        "img": "assets/images/intl_borders/IB_MAR_BANGLADESH_photo.webp",
+        "caption": "Sundarbans Mangrove Delta near Hariabhanga Mouth"
+      },
+      {
+        "img": "assets/images/intl_borders/IB_MAR_BANGLADESH_map.webp",
+        "caption": "Official Sector Map — India–Bangladesh Maritime Boundary (PCA 2014 Award)"
+      }
+    ]
   },
   {
     "id": "IB_MAR_MYANMAR",
@@ -3634,7 +3790,17 @@ const INTL_BORDERS_DATA = [
     "lineWidth": 2.6,
     "localImg": "assets/images/intl_borders/IB_MAR_MYANMAR.webp",
     "fact": "16-point maritime boundary extending from Bay of Bengal (15°42'50\"N, 90°14'01\"E) eastward through the strategic Coco Channel (separating Landfall Island from Myanmar's Coco Islands) down to the 1993 Tri-Junction in the Andaman Sea.",
-    "upscNote": "Narcondam Island (dormant volcanic island east of North Andaman) was crucial in shifting the Andaman Sea median line eastward. The boundary ends at India–Myanmar–Thailand Tri-Junction Point (09°38'00\"N, 95°35'25\"E), formalized on 27 Oct 1993."
+    "upscNote": "Narcondam Island (dormant volcanic island east of North Andaman) was crucial in shifting the Andaman Sea median line eastward. The boundary ends at India–Myanmar–Thailand Tri-Junction Point (09°38'00\"N, 95°35'25\"E), formalized on 27 Oct 1993.",
+    "gallery": [
+      {
+        "img": "assets/images/intl_borders/IB_MAR_MYANMAR_map.webp",
+        "caption": "Official Sector Map — India–Myanmar Maritime Boundary (Coco Channel & Andaman Sea)"
+      },
+      {
+        "img": "assets/images/intl_borders/IB_MAR_MYANMAR_photo.webp",
+        "caption": "Narcondam & Coco Channel Maritime Sector"
+      }
+    ]
   },
   {
     "id": "IB_MAR_INDONESIA",
@@ -3686,7 +3852,17 @@ const INTL_BORDERS_DATA = [
     "lineWidth": 2.6,
     "localImg": "assets/images/intl_borders/IB_MAR_INDONESIA.webp",
     "fact": "Seabed boundary cutting across the strategic Six Degree / Great Channel just south of Indira Point (Great Nicobar, ~90 nautical miles from Indonesia's Sumatra/Rondo Island) up to the Tri-Junction with Thailand.",
-    "upscNote": "Great Channel is a vital Malacca Strait western gateway monitored by INS Baaz (Campbell Bay) & Tri-Service Andaman & Nicobar Command (ANC). The 1974 & 1977 agreements terminate at India–Indonesia–Thailand Tri-Junction (07°46.1'N, 95°31.2'E)."
+    "upscNote": "Great Channel is a vital Malacca Strait western gateway monitored by INS Baaz (Campbell Bay) & Tri-Service Andaman & Nicobar Command (ANC). The 1974 & 1977 agreements terminate at India–Indonesia–Thailand Tri-Junction (07°46.1'N, 95°31.2'E).",
+    "gallery": [
+      {
+        "img": "assets/images/intl_borders/IB_MAR_INDONESIA_map.webp",
+        "caption": "Official Sector Map — India–Indonesia Maritime Border (Great / Six Degree Channel)"
+      },
+      {
+        "img": "assets/images/intl_borders/IB_MAR_INDONESIA_photo.webp",
+        "caption": "Great Nicobar Island (Indira Point / Great Channel)"
+      }
+    ]
   },
   {
     "id": "IB_MAR_THAILAND",
@@ -3738,7 +3914,17 @@ const INTL_BORDERS_DATA = [
     "lineWidth": 2.6,
     "localImg": "assets/images/intl_borders/IB_MAR_THAILAND.webp",
     "fact": "North–south Andaman Sea seabed boundary connecting India's southern Tri-Junction with Indonesia (07°46.1'N, 95°31.2'E, 1978) to India's northern Tri-Junction with Myanmar (09°38'00\"N, 95°35'25\"E, 1993).",
-    "upscNote": "With the 1978 & 1993 trilateral treaties, India completed an unbroken delimited maritime frontier across the entire Andaman Sea with Myanmar, Thailand, and Indonesia—underpinning India's Act East & SAGAR/MAHASAGAR maritime security architecture."
+    "upscNote": "With the 1978 & 1993 trilateral treaties, India completed an unbroken delimited maritime frontier across the entire Andaman Sea with Myanmar, Thailand, and Indonesia—underpinning India's Act East & SAGAR/MAHASAGAR maritime security architecture.",
+    "gallery": [
+      {
+        "img": "assets/images/intl_borders/IB_MAR_THAILAND_map.webp",
+        "caption": "Official Sector Map — India–Thailand Maritime Border (Andaman Sea Tri-Junctions)"
+      },
+      {
+        "img": "assets/images/intl_borders/IB_MAR_THAILAND_photo.webp",
+        "caption": "Andaman Sea Volcanic Arc & Maritime Corridor"
+      }
+    ]
   },
   {
     "id": "IB_MAR_PAKISTAN",
@@ -3786,7 +3972,17 @@ const INTL_BORDERS_DATA = [
     "lineWidth": 2.6,
     "localImg": "assets/images/intl_borders/IB_MAR_PAKISTAN.webp",
     "fact": "Pakistan is the ONLY one among India's 7 maritime neighbors without a delimited maritime boundary; the dispute stems directly from disagreement over where Sir Creek's land border enters the Arabian Sea.",
-    "upscNote": "UPSC Maritime Geopolitics: Even a small coastal shift at Sir Creek alters hundreds of sq km of hydrocarbon-rich Exclusive Economic Zone (200 nm EEZ) & Continental Shelf under UNCLOS, and frequently leads to cross-border fishermen arrests."
+    "upscNote": "UPSC Maritime Geopolitics: Even a small coastal shift at Sir Creek alters hundreds of sq km of hydrocarbon-rich Exclusive Economic Zone (200 nm EEZ) & Continental Shelf under UNCLOS, and frequently leads to cross-border fishermen arrests.",
+    "gallery": [
+      {
+        "img": "assets/images/intl_borders/IB_MAR_PAKISTAN_map.webp",
+        "caption": "Official Sector Map — India–Pakistan Maritime Boundary (Unresolved Sir Creek Extension)"
+      },
+      {
+        "img": "assets/images/intl_borders/IB_MAR_PAKISTAN_photo.webp",
+        "caption": "Rann of Kutch & Sir Creek Tidal Frontier"
+      }
+    ]
   },
   {
     "id": "IB_SIR_CREEK",
@@ -3809,7 +4005,17 @@ const INTL_BORDERS_DATA = [
     ],
     "localImg": "assets/images/intl_borders/IB_SIR_CREEK.webp",
     "fact": "96 km fluctuating tidal estuary ('Baan Ganga') in the marshlands of the Rann of Kutch separating Gujarat from Sindh, directly affecting the seaward maritime boundary and EEZ.",
-    "upscNote": "UPSC Classic: Pakistan claims the entire creek up to the eastern bank (citing Para 9 of 1914 Resolution); India invokes Para 10 & the international Thalweg (mid-channel navigable) principle because the creek is navigable at high tide."
+    "upscNote": "UPSC Classic: Pakistan claims the entire creek up to the eastern bank (citing Para 9 of 1914 Resolution); India invokes Para 10 & the international Thalweg (mid-channel navigable) principle because the creek is navigable at high tide.",
+    "gallery": [
+      {
+        "img": "assets/images/intl_borders/IB_SIR_CREEK_photo.webp",
+        "caption": "Rann of Kutch Tidal Flats adjacent to Sir Creek"
+      },
+      {
+        "img": "assets/images/intl_borders/IB_SIR_CREEK_map.webp",
+        "caption": "Official Sector Map — Sir Creek Dispute"
+      }
+    ]
   },
   {
     "id": "IB_DEPSANG",
@@ -3832,7 +4038,17 @@ const INTL_BORDERS_DATA = [
     ],
     "localImg": "assets/images/intl_borders/IB_DEPSANG.webp",
     "fact": "Flat, tank-maneuverable high-altitude plateau (~16,000 ft) in Ladakh's Sub-Sector North guarding the critical Darbuk–Shyok–Daulat Beg Oldi (DSDBO) axis and the southern approach to Karakoram Pass.",
-    "upscNote": "MEA (21 Oct 2024): Along with Demchok, Depsang was resolved under the October 2024 India–China Patrolling Agreement, restoring Indian access past the 'Y-Junction / Bottleneck' toward Patrolling Points PP-10, 11, 11A, 12, and 13."
+    "upscNote": "MEA (21 Oct 2024): Along with Demchok, Depsang was resolved under the October 2024 India–China Patrolling Agreement, restoring Indian access past the 'Y-Junction / Bottleneck' toward Patrolling Points PP-10, 11, 11A, 12, and 13.",
+    "gallery": [
+      {
+        "img": "assets/images/intl_borders/IB_DEPSANG_photo.webp",
+        "caption": "IAF An-32 at Daulat Beg Oldi ALG (Depsang Sector)"
+      },
+      {
+        "img": "assets/images/intl_borders/IB_DEPSANG_map.webp",
+        "caption": "Official Sector Map — Depsang Plains / Bulge (LAC)"
+      }
+    ]
   },
   {
     "id": "IB_GALWAN",
@@ -3855,7 +4071,17 @@ const INTL_BORDERS_DATA = [
     ],
     "localImg": "assets/images/intl_borders/IB_GALWAN.webp",
     "fact": "Steep river valley where the Galwan River (originating in Aksai Chin) meets the Shyok River right along the DSDBO road; site of the deadly 15 June 2020 clash near PP-14.",
-    "upscNote": "First fatal military clash on the India–China border in 45 years (since 1975 Tulung La ambush in Arunachal); 20 Indian soldiers (incl. Col. Santosh Babu) were martyred before mutual disengagement created a 3 km buffer zone."
+    "upscNote": "First fatal military clash on the India–China border in 45 years (since 1975 Tulung La ambush in Arunachal); 20 Indian soldiers (incl. Col. Santosh Babu) were martyred before mutual disengagement created a 3 km buffer zone.",
+    "gallery": [
+      {
+        "img": "assets/images/intl_borders/IB_GALWAN_photo.webp",
+        "caption": "Shyok River Valley & Strategic Bridge Corridor"
+      },
+      {
+        "img": "assets/images/intl_borders/IB_GALWAN_map.webp",
+        "caption": "Official Sector Map — Galwan Valley (LAC)"
+      }
+    ]
   },
   {
     "id": "IB_PANGONG",
@@ -3878,7 +4104,17 @@ const INTL_BORDERS_DATA = [
     ],
     "localImg": "assets/images/intl_borders/IB_PANGONG.webp",
     "fact": "Boomerang-shaped high-altitude brackish glacial lake at 4,225 m whose northern bank spurs ('Fingers 1 to 8') are contested; India claims LAC at Finger 8 while China claims Finger 4/2.",
-    "upscNote": "In Aug 2020, India's Operation Snow Leopard occupied commanding heights on the southern Kailash Range (Rezang La, Rechin La, Mukhpari), compelling the Feb 2021 agreement pulling PLA east of Finger 8 and India to Finger 3 (Dhan Singh Thapa Post)."
+    "upscNote": "In Aug 2020, India's Operation Snow Leopard occupied commanding heights on the southern Kailash Range (Rezang La, Rechin La, Mukhpari), compelling the Feb 2021 agreement pulling PLA east of Finger 8 and India to Finger 3 (Dhan Singh Thapa Post).",
+    "gallery": [
+      {
+        "img": "assets/images/intl_borders/IB_PANGONG_photo.webp",
+        "caption": "Pangong Tso & Finger Spurs from Orbit (ISS)"
+      },
+      {
+        "img": "assets/images/intl_borders/IB_PANGONG_map.webp",
+        "caption": "Official Sector Map — Pangong Tso & Kailash Range"
+      }
+    ]
   },
   {
     "id": "IB_DEMCHOK",
@@ -3901,7 +4137,17 @@ const INTL_BORDERS_DATA = [
     ],
     "localImg": "assets/images/intl_borders/IB_DEMCHOK.webp",
     "fact": "Strategic village and grazing ground along the Indus River and Charding–Ninglung Nullah in southeastern Ladakh where Ladakh's historical boundary meets Ngari (Tibet).",
-    "upscNote": "MEA (21 Oct 2024): One of the final two 2020 friction points (with Depsang) where temporary tents at Charding Nullah were dismantled and traditional patrolling & Changpa winter grazing rights were restored."
+    "upscNote": "MEA (21 Oct 2024): One of the final two 2020 friction points (with Depsang) where temporary tents at Charding Nullah were dismantled and traditional patrolling & Changpa winter grazing rights were restored.",
+    "gallery": [
+      {
+        "img": "assets/images/intl_borders/IB_DEMCHOK_photo.webp",
+        "caption": "1874 Survey of India Demchok–Ladakh Frontier Map"
+      },
+      {
+        "img": "assets/images/intl_borders/IB_DEMCHOK_map.webp",
+        "caption": "Official Sector Map — Demchok & Charding Nullah (LAC)"
+      }
+    ]
   },
   {
     "id": "IB_KALAPANI",
@@ -3924,7 +4170,17 @@ const INTL_BORDERS_DATA = [
     ],
     "localImg": "assets/images/intl_borders/IB_KALAPANI.webp",
     "fact": "Strategic valley and Lipulekh Pass (5,115 m) at the India–Nepal–China tri-junction in Pithoragarh district; India opened an 80 km motorable Kailash–Mansarovar road via Lipulekh in May 2020.",
-    "upscNote": "Treaty of Sugauli (1816) fixed the Kali (Mahakali/Sharda) River as Nepal's western border: India identifies the headwater at Kalapani springs (east of Lipulekh), whereas Nepal's 2020 constitutional map places the origin northwest at Limpiyadhura (Kutiyangdi)."
+    "upscNote": "Treaty of Sugauli (1816) fixed the Kali (Mahakali/Sharda) River as Nepal's western border: India identifies the headwater at Kalapani springs (east of Lipulekh), whereas Nepal's 2020 constitutional map places the origin northwest at Limpiyadhura (Kutiyangdi).",
+    "gallery": [
+      {
+        "img": "assets/images/intl_borders/IB_KALAPANI_photo.webp",
+        "caption": "Om Parvat along Lipulekh–Kailash Mansarovar Axis"
+      },
+      {
+        "img": "assets/images/intl_borders/IB_KALAPANI_map.webp",
+        "caption": "Official Sector Map — Kalapani–Limpiyadhura–Lipulekh"
+      }
+    ]
   },
   {
     "id": "IB_SUSTA",
@@ -3947,7 +4203,17 @@ const INTL_BORDERS_DATA = [
     ],
     "localImg": "assets/images/intl_borders/IB_SUSTA.webp",
     "fact": "Low-lying riverine tract along the Gandak (Narayani) River between West Champaran (Bihar) and Nawalparasi (Nepal), disputed due to the river's eastward meandering over the past century.",
-    "upscNote": "Classic UPSC Geography + IR question: Under the 1816 Treaty of Sugauli, the Gandak served as the fixed boundary; when the river shifted westward/eastward, Susta ended up on the opposite bank, creating overlapping territorial claims."
+    "upscNote": "Classic UPSC Geography + IR question: Under the 1816 Treaty of Sugauli, the Gandak served as the fixed boundary; when the river shifted westward/eastward, Susta ended up on the opposite bank, creating overlapping territorial claims.",
+    "gallery": [
+      {
+        "img": "assets/images/intl_borders/IB_SUSTA_photo.webp",
+        "caption": "Gandak (Narayani) River Crossing (Susta Sector)"
+      },
+      {
+        "img": "assets/images/intl_borders/IB_SUSTA_map.webp",
+        "caption": "Official Sector Map — Susta (Gandak River Shift)"
+      }
+    ]
   },
   {
     "id": "IB_TAWANG_BARAHOTI",
@@ -3970,7 +4236,21 @@ const INTL_BORDERS_DATA = [
     ],
     "localImg": "assets/images/intl_borders/IB_TAWANG_BARAHOTI.webp",
     "fact": "Tawang (home to the 1681 Tawang Monastery, birthplace of 6th Dalai Lama) was integrated by Major Bob Khathing in 1951 along the McMahon Line and saw the Dec 2022 Yangtse clash.",
-    "upscNote": "Contrast with Middle Sector (~545 km across HP & UK): Barahoti (Uttarakhand, 80 km² pasture) and Shipki La (HP) are the only sector where India and China have exchanged detailed boundary maps, making Middle Sector the least volatile."
+    "upscNote": "Contrast with Middle Sector (~545 km across HP & UK): Barahoti (Uttarakhand, 80 km² pasture) and Shipki La (HP) are the only sector where India and China have exchanged detailed boundary maps, making Middle Sector the least volatile.",
+    "gallery": [
+      {
+        "img": "assets/images/intl_borders/IB_TAWANG_BARAHOTI_photo.webp",
+        "caption": "Tawang Monastery (Arunachal Pradesh)"
+      },
+      {
+        "img": "assets/images/intl_borders/IB_TAWANG_BARAHOTI_map.webp",
+        "caption": "Official Sector Map — Tawang (Yangtse) & Barahoti (Middle Sector)"
+      },
+      {
+        "img": "assets/images/intl_borders/IB_TAWANG_BARAHOTI_photo2.webp",
+        "caption": "Bum La Pass Indo–China Border (Tawang)"
+      }
+    ]
   },
   {
     "id": "IB_DOKLAM",
@@ -3993,7 +4273,21 @@ const INTL_BORDERS_DATA = [
     ],
     "localImg": "assets/images/intl_borders/IB_DOKLAM.webp",
     "fact": "Strategic plateau overlooking the Chumbi Valley and India's Siliguri Corridor; site of the 73-day 2017 standoff after PLA attempted to build a road toward Jampheri Ridge inside Bhutan-claimed territory.",
-    "upscNote": "1890 Calcutta Convention fixed Sikkim's boundary at Mount Gipmochi vs Bhutan's claim further north at Batang La. India intervened alongside Bhutan under the 2007 India–Bhutan Friendship Treaty to protect the Siliguri Corridor."
+    "upscNote": "1890 Calcutta Convention fixed Sikkim's boundary at Mount Gipmochi vs Bhutan's claim further north at Batang La. India intervened alongside Bhutan under the 2007 India–Bhutan Friendship Treaty to protect the Siliguri Corridor.",
+    "gallery": [
+      {
+        "img": "assets/images/intl_borders/IB_DOKLAM_photo.webp",
+        "caption": "Nathu La & Sikkim–Chumbi Frontier"
+      },
+      {
+        "img": "assets/images/intl_borders/IB_DOKLAM_map.webp",
+        "caption": "Official Sector Map — Doklam (Doka La) Tri-Junction"
+      },
+      {
+        "img": "assets/images/intl_borders/IB_DOKLAM_photo2.webp",
+        "caption": "Doklam Tri-Junction Sector Diagram"
+      }
+    ]
   },
   {
     "id": "IB_DIPHU",
@@ -4016,7 +4310,17 @@ const INTL_BORDERS_DATA = [
     ],
     "localImg": "assets/images/intl_borders/IB_DIPHU.webp",
     "fact": "Strategic pass in Anjaw district (easternmost Arunachal Pradesh) near Kibithu marking the eastern end of the McMahon Line where India, China, and Myanmar converge.",
-    "upscNote": "UPSC Prelims Trap: China and Myanmar's 1960 border treaty named Diphu Pass as the tri-junction, which India protested because the actual McMahon watershed tri-point lies ~8 km north at Talu Pass."
+    "upscNote": "UPSC Prelims Trap: China and Myanmar's 1960 border treaty named Diphu Pass as the tri-junction, which India protested because the actual McMahon watershed tri-point lies ~8 km north at Talu Pass.",
+    "gallery": [
+      {
+        "img": "assets/images/intl_borders/IB_DIPHU_photo.webp",
+        "caption": "Easternmost Anjaw Valley approaching Diphu Pass"
+      },
+      {
+        "img": "assets/images/intl_borders/IB_DIPHU_map.webp",
+        "caption": "Official Sector Map — Diphu / Talu Pass Tri-Junction"
+      }
+    ]
   },
   {
     "id": "IB_CHICKEN_NECK",
@@ -4039,7 +4343,21 @@ const INTL_BORDERS_DATA = [
     ],
     "localImg": "assets/images/intl_borders/IB_CHICKEN_NECK.webp",
     "fact": "Narrow ~22 km wide corridor ('Chicken's Neck') in northern West Bengal connecting mainland India to the 8 North-Eastern states, sandwiched between Nepal, Bangladesh, Bhutan, and China's Chumbi Valley.",
-    "upscNote": "Includes the Tin Bigha Corridor (178×85 m strip in Cooch Behar) leased in perpetuity to Bangladesh (1992; 24-hour access from 2011) to connect Dahagram–Angarpota enclave. Kaladan Multimodal & Padma/Akhaura rail links provide alternative NE connectivity."
+    "upscNote": "Includes the Tin Bigha Corridor (178×85 m strip in Cooch Behar) leased in perpetuity to Bangladesh (1992; 24-hour access from 2011) to connect Dahagram–Angarpota enclave. Kaladan Multimodal & Padma/Akhaura rail links provide alternative NE connectivity.",
+    "gallery": [
+      {
+        "img": "assets/images/intl_borders/IB_CHICKEN_NECK_photo.webp",
+        "caption": "Tin Bigha Corridor (Cooch Behar, WB)"
+      },
+      {
+        "img": "assets/images/intl_borders/IB_CHICKEN_NECK_map.webp",
+        "caption": "Official Sector Map — Siliguri Corridor & Tin Bigha"
+      },
+      {
+        "img": "assets/images/intl_borders/IB_CHICKEN_NECK_photo2.webp",
+        "caption": "Siliguri Corridor (Chicken's Neck) Map"
+      }
+    ]
   },
   {
     "id": "IB_VVP_KIBITHU",
@@ -4062,7 +4380,17 @@ const INTL_BORDERS_DATA = [
     ],
     "localImg": "assets/images/intl_borders/IB_VVP_KIBITHU.webp",
     "fact": "Launched in April 2023 at Kibithu (India's easternmost inhabited village on the Lohit River), transforming remote border settlements from 'Last Villages' into India's 'First Villages'.",
-    "upscNote": "PIB Update: VVP-I (₹4,800 Cr) covered 19 northern border districts across LA, HP, UK, SK, and AR (662 priority villages); Union Cabinet approved VVP-II (FY 2024–25 to 2028–29) extending comprehensive connectivity, 4G/solar, and livelihood infrastructure to all international land borders."
+    "upscNote": "PIB Update: VVP-I (₹4,800 Cr) covered 19 northern border districts across LA, HP, UK, SK, and AR (662 priority villages); Union Cabinet approved VVP-II (FY 2024–25 to 2028–29) extending comprehensive connectivity, 4G/solar, and livelihood infrastructure to all international land borders.",
+    "gallery": [
+      {
+        "img": "assets/images/intl_borders/IB_VVP_KIBITHU_photo.webp",
+        "caption": "Kibithu — India's Easternmost Inhabited First Village"
+      },
+      {
+        "img": "assets/images/intl_borders/IB_VVP_KIBITHU_map.webp",
+        "caption": "Official Sector Map — Vibrant Villages Programme (VVP & VVP-II) — Kibithu"
+      }
+    ]
   }
 ];
 

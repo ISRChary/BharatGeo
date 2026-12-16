@@ -1,0 +1,420 @@
+{
+  "IB_RADCLIFFE_WEST": {
+    "localImg": "assets/images/intl_borders/IB_RADCLIFFE_WEST.webp",
+    "gallery": [
+      {
+        "img": "assets/images/intl_borders/IB_RADCLIFFE_WEST_photo.webp",
+        "caption": "Attari–Wagah border ceremony (Punjab IB)"
+      },
+      {
+        "img": "assets/images/intl_borders/IB_RADCLIFFE_WEST_map.webp",
+        "caption": "Official Sector Map — Radcliffe Line (India–Pakistan IB)"
+      },
+      {
+        "img": "assets/images/intl_borders/IB_RADCLIFFE_WEST_photo2.webp",
+        "caption": "1947 Partition Radcliffe Award map"
+      }
+    ]
+  },
+  "IB_RADCLIFFE_EAST": {
+    "localImg": "assets/images/intl_borders/IB_RADCLIFFE_EAST.webp",
+    "gallery": [
+      {
+        "img": "assets/images/intl_borders/IB_RADCLIFFE_EAST_photo.webp",
+        "caption": "BSF–BGB Joint Ceremony at India–Bangladesh Border"
+      },
+      {
+        "img": "assets/images/intl_borders/IB_RADCLIFFE_EAST_map.webp",
+        "caption": "Official Sector Map — Radcliffe Line / LBA 2015 (India–Bangladesh)"
+      },
+      {
+        "img": "assets/images/intl_borders/IB_RADCLIFFE_EAST_photo2.webp",
+        "caption": "Cooch Behar Enclaves Schematic (2015 LBA)"
+      }
+    ]
+  },
+  "IB_MCMAHON": {
+    "localImg": "assets/images/intl_borders/IB_MCMAHON.webp",
+    "gallery": [
+      {
+        "img": "assets/images/intl_borders/IB_MCMAHON_photo.webp",
+        "caption": "1914 Simla Convention McMahon Line Map"
+      },
+      {
+        "img": "assets/images/intl_borders/IB_MCMAHON_map.webp",
+        "caption": "Official Sector Map — McMahon Line (Eastern Sector LAC)"
+      },
+      {
+        "img": "assets/images/intl_borders/IB_MCMAHON_photo2.webp",
+        "caption": "1913–14 Simla Conference Plenipotentiaries"
+      }
+    ]
+  },
+  "IB_JOHNSON_ARDAGH": {
+    "localImg": "assets/images/intl_borders/IB_JOHNSON_ARDAGH.webp",
+    "gallery": [
+      {
+        "img": "assets/images/intl_borders/IB_JOHNSON_ARDAGH_map.webp",
+        "caption": "Official Sector Map — Johnson–Ardagh Line (Official Aksai Chin & Middle Border)"
+      },
+      {
+        "img": "assets/images/intl_borders/IB_JOHNSON_ARDAGH_photo.webp",
+        "caption": "1865 W.H. Johnson Aksai Chin Expedition Map"
+      }
+    ]
+  },
+  "IB_LOC": {
+    "localImg": "assets/images/intl_borders/IB_LOC.webp",
+    "gallery": [
+      {
+        "img": "assets/images/intl_borders/IB_LOC_map.webp",
+        "caption": "Official Sector Map — Line of Control (LoC)"
+      },
+      {
+        "img": "assets/images/intl_borders/IB_LOC_photo.webp",
+        "caption": "Kargil–Ladakh Line of Control Mountain Sector"
+      }
+    ]
+  },
+  "IB_AGPL_SIACHEN": {
+    "localImg": "assets/images/intl_borders/IB_AGPL_SIACHEN.webp",
+    "gallery": [
+      {
+        "img": "assets/images/intl_borders/IB_AGPL_SIACHEN_photo.webp",
+        "caption": "Siachen Glacier & Saltoro Ridge Satellite View"
+      },
+      {
+        "img": "assets/images/intl_borders/IB_AGPL_SIACHEN_map.webp",
+        "caption": "Official Sector Map — AGPL & Point NJ9842 (Siachen Glacier)"
+      }
+    ]
+  },
+  "IB_LAC_WESTERN": {
+    "localImg": "assets/images/intl_borders/IB_LAC_WESTERN.webp",
+    "gallery": [
+      {
+        "img": "assets/images/intl_borders/IB_LAC_WESTERN_map.webp",
+        "caption": "Official Sector Map — LAC Western Sector (Eastern Ladakh)"
+      },
+      {
+        "img": "assets/images/intl_borders/IB_LAC_WESTERN_photo.webp",
+        "caption": "High-altitude Ladakh Himalayan Terrain along LAC"
+      }
+    ]
+  },
+  "IB_DURAND_WAKHAN": {
+    "localImg": "assets/images/intl_borders/IB_DURAND_WAKHAN.webp",
+    "gallery": [
+      {
+        "img": "assets/images/intl_borders/IB_DURAND_WAKHAN_map.webp",
+        "caption": "Official Sector Map — Durand Line & Wakhan Corridor (India–Afghanistan)"
+      },
+      {
+        "img": "assets/images/intl_borders/IB_DURAND_WAKHAN_photo.webp",
+        "caption": "Wakhan Corridor & Pamir Tri-Junction Map"
+      }
+    ]
+  },
+  "IB_NEPAL_SUGAULI": {
+    "localImg": "assets/images/intl_borders/IB_NEPAL_SUGAULI.webp",
+    "gallery": [
+      {
+        "img": "assets/images/intl_borders/IB_NEPAL_SUGAULI_photo.webp",
+        "caption": "1816 Treaty of Sugauli Historical Map"
+      },
+      {
+        "img": "assets/images/intl_borders/IB_NEPAL_SUGAULI_map.webp",
+        "caption": "Official Sector Map — India–Nepal Border (Treaty of Sugauli)"
+      }
+    ]
+  },
+  "IB_BHUTAN_SINCHULA": {
+    "localImg": "assets/images/intl_borders/IB_BHUTAN_SINCHULA.webp",
+    "gallery": [
+      {
+        "img": "assets/images/intl_borders/IB_BHUTAN_SINCHULA_photo.webp",
+        "caption": "India–Bhutan Gate (Jaigaon–Phuentsholing)"
+      },
+      {
+        "img": "assets/images/intl_borders/IB_BHUTAN_SINCHULA_map.webp",
+        "caption": "Official Sector Map — India–Bhutan Border (Treaties of Sinchula & Punakha)"
+      }
+    ]
+  },
+  "IB_MYANMAR_YANDABO": {
+    "localImg": "assets/images/intl_borders/IB_MYANMAR_YANDABO.webp",
+    "gallery": [
+      {
+        "img": "assets/images/intl_borders/IB_MYANMAR_YANDABO_photo.webp",
+        "caption": "Pangsau Pass on the Patkai Ridge (India–Myanmar)"
+      },
+      {
+        "img": "assets/images/intl_borders/IB_MYANMAR_YANDABO_map.webp",
+        "caption": "Official Sector Map — India–Myanmar Border & FMR Fencing"
+      }
+    ]
+  },
+  "IB_MAR_SRILANKA": {
+    "localImg": "assets/images/intl_borders/IB_MAR_SRILANKA.webp",
+    "gallery": [
+      {
+        "img": "assets/images/intl_borders/IB_MAR_SRILANKA_photo.webp",
+        "caption": "Adam's Bridge & Palk Strait Aerial View"
+      },
+      {
+        "img": "assets/images/intl_borders/IB_MAR_SRILANKA_map.webp",
+        "caption": "Official Sector Map — India–Sri Lanka Maritime Border (Palk Strait & Katchatheevu)"
+      },
+      {
+        "img": "assets/images/intl_borders/IB_MAR_SRILANKA_photo2.webp",
+        "caption": "Palk Bay & Jaffna–Rameswaram Maritime Strait"
+      }
+    ]
+  },
+  "IB_MAR_MALDIVES": {
+    "localImg": "assets/images/intl_borders/IB_MAR_MALDIVES.webp",
+    "gallery": [
+      {
+        "img": "assets/images/intl_borders/IB_MAR_MALDIVES_photo.webp",
+        "caption": "Minicoy Island (Lakshadweep, North of 8° Channel)"
+      },
+      {
+        "img": "assets/images/intl_borders/IB_MAR_MALDIVES_map.webp",
+        "caption": "Official Sector Map — India–Maldives Maritime Border & Point T (8° Channel)"
+      }
+    ]
+  },
+  "IB_MAR_BANGLADESH": {
+    "localImg": "assets/images/intl_borders/IB_MAR_BANGLADESH.webp",
+    "gallery": [
+      {
+        "img": "assets/images/intl_borders/IB_MAR_BANGLADESH_photo.webp",
+        "caption": "Sundarbans Mangrove Delta near Hariabhanga Mouth"
+      },
+      {
+        "img": "assets/images/intl_borders/IB_MAR_BANGLADESH_map.webp",
+        "caption": "Official Sector Map — India–Bangladesh Maritime Boundary (PCA 2014 Award)"
+      }
+    ]
+  },
+  "IB_MAR_MYANMAR": {
+    "localImg": "assets/images/intl_borders/IB_MAR_MYANMAR.webp",
+    "gallery": [
+      {
+        "img": "assets/images/intl_borders/IB_MAR_MYANMAR_map.webp",
+        "caption": "Official Sector Map — India–Myanmar Maritime Boundary (Coco Channel & Andaman Sea)"
+      },
+      {
+        "img": "assets/images/intl_borders/IB_MAR_MYANMAR_photo.webp",
+        "caption": "Narcondam & Coco Channel Maritime Sector"
+      }
+    ]
+  },
+  "IB_MAR_INDONESIA": {
+    "localImg": "assets/images/intl_borders/IB_MAR_INDONESIA.webp",
+    "gallery": [
+      {
+        "img": "assets/images/intl_borders/IB_MAR_INDONESIA_map.webp",
+        "caption": "Official Sector Map — India–Indonesia Maritime Border (Great / Six Degree Channel)"
+      },
+      {
+        "img": "assets/images/intl_borders/IB_MAR_INDONESIA_photo.webp",
+        "caption": "Great Nicobar Island (Indira Point / Great Channel)"
+      }
+    ]
+  },
+  "IB_MAR_THAILAND": {
+    "localImg": "assets/images/intl_borders/IB_MAR_THAILAND.webp",
+    "gallery": [
+      {
+        "img": "assets/images/intl_borders/IB_MAR_THAILAND_map.webp",
+        "caption": "Official Sector Map — India–Thailand Maritime Border (Andaman Sea Tri-Junctions)"
+      },
+      {
+        "img": "assets/images/intl_borders/IB_MAR_THAILAND_photo.webp",
+        "caption": "Andaman Sea Volcanic Arc & Maritime Corridor"
+      }
+    ]
+  },
+  "IB_MAR_PAKISTAN": {
+    "localImg": "assets/images/intl_borders/IB_MAR_PAKISTAN.webp",
+    "gallery": [
+      {
+        "img": "assets/images/intl_borders/IB_MAR_PAKISTAN_map.webp",
+        "caption": "Official Sector Map — India–Pakistan Maritime Boundary (Unresolved Sir Creek Extension)"
+      },
+      {
+        "img": "assets/images/intl_borders/IB_MAR_PAKISTAN_photo.webp",
+        "caption": "Rann of Kutch & Sir Creek Tidal Frontier"
+      }
+    ]
+  },
+  "IB_SIR_CREEK": {
+    "localImg": "assets/images/intl_borders/IB_SIR_CREEK.webp",
+    "gallery": [
+      {
+        "img": "assets/images/intl_borders/IB_SIR_CREEK_photo.webp",
+        "caption": "Rann of Kutch Tidal Flats adjacent to Sir Creek"
+      },
+      {
+        "img": "assets/images/intl_borders/IB_SIR_CREEK_map.webp",
+        "caption": "Official Sector Map — Sir Creek Dispute"
+      }
+    ]
+  },
+  "IB_DEPSANG": {
+    "localImg": "assets/images/intl_borders/IB_DEPSANG.webp",
+    "gallery": [
+      {
+        "img": "assets/images/intl_borders/IB_DEPSANG_photo.webp",
+        "caption": "IAF An-32 at Daulat Beg Oldi ALG (Depsang Sector)"
+      },
+      {
+        "img": "assets/images/intl_borders/IB_DEPSANG_map.webp",
+        "caption": "Official Sector Map — Depsang Plains / Bulge (LAC)"
+      }
+    ]
+  },
+  "IB_GALWAN": {
+    "localImg": "assets/images/intl_borders/IB_GALWAN.webp",
+    "gallery": [
+      {
+        "img": "assets/images/intl_borders/IB_GALWAN_photo.webp",
+        "caption": "Shyok River Valley & Strategic Bridge Corridor"
+      },
+      {
+        "img": "assets/images/intl_borders/IB_GALWAN_map.webp",
+        "caption": "Official Sector Map — Galwan Valley (LAC)"
+      }
+    ]
+  },
+  "IB_PANGONG": {
+    "localImg": "assets/images/intl_borders/IB_PANGONG.webp",
+    "gallery": [
+      {
+        "img": "assets/images/intl_borders/IB_PANGONG_photo.webp",
+        "caption": "Pangong Tso & Finger Spurs from Orbit (ISS)"
+      },
+      {
+        "img": "assets/images/intl_borders/IB_PANGONG_map.webp",
+        "caption": "Official Sector Map — Pangong Tso & Kailash Range"
+      }
+    ]
+  },
+  "IB_DEMCHOK": {
+    "localImg": "assets/images/intl_borders/IB_DEMCHOK.webp",
+    "gallery": [
+      {
+        "img": "assets/images/intl_borders/IB_DEMCHOK_photo.webp",
+        "caption": "1874 Survey of India Demchok–Ladakh Frontier Map"
+      },
+      {
+        "img": "assets/images/intl_borders/IB_DEMCHOK_map.webp",
+        "caption": "Official Sector Map — Demchok & Charding Nullah (LAC)"
+      }
+    ]
+  },
+  "IB_KALAPANI": {
+    "localImg": "assets/images/intl_borders/IB_KALAPANI.webp",
+    "gallery": [
+      {
+        "img": "assets/images/intl_borders/IB_KALAPANI_photo.webp",
+        "caption": "Om Parvat along Lipulekh–Kailash Mansarovar Axis"
+      },
+      {
+        "img": "assets/images/intl_borders/IB_KALAPANI_map.webp",
+        "caption": "Official Sector Map — Kalapani–Limpiyadhura–Lipulekh"
+      }
+    ]
+  },
+  "IB_SUSTA": {
+    "localImg": "assets/images/intl_borders/IB_SUSTA.webp",
+    "gallery": [
+      {
+        "img": "assets/images/intl_borders/IB_SUSTA_photo.webp",
+        "caption": "Gandak (Narayani) River Crossing (Susta Sector)"
+      },
+      {
+        "img": "assets/images/intl_borders/IB_SUSTA_map.webp",
+        "caption": "Official Sector Map — Susta (Gandak River Shift)"
+      }
+    ]
+  },
+  "IB_TAWANG_BARAHOTI": {
+    "localImg": "assets/images/intl_borders/IB_TAWANG_BARAHOTI.webp",
+    "gallery": [
+      {
+        "img": "assets/images/intl_borders/IB_TAWANG_BARAHOTI_photo.webp",
+        "caption": "Tawang Monastery (Arunachal Pradesh)"
+      },
+      {
+        "img": "assets/images/intl_borders/IB_TAWANG_BARAHOTI_map.webp",
+        "caption": "Official Sector Map — Tawang (Yangtse) & Barahoti (Middle Sector)"
+      },
+      {
+        "img": "assets/images/intl_borders/IB_TAWANG_BARAHOTI_photo2.webp",
+        "caption": "Bum La Pass Indo–China Border (Tawang)"
+      }
+    ]
+  },
+  "IB_DOKLAM": {
+    "localImg": "assets/images/intl_borders/IB_DOKLAM.webp",
+    "gallery": [
+      {
+        "img": "assets/images/intl_borders/IB_DOKLAM_photo.webp",
+        "caption": "Nathu La & Sikkim–Chumbi Frontier"
+      },
+      {
+        "img": "assets/images/intl_borders/IB_DOKLAM_map.webp",
+        "caption": "Official Sector Map — Doklam (Doka La) Tri-Junction"
+      },
+      {
+        "img": "assets/images/intl_borders/IB_DOKLAM_photo2.webp",
+        "caption": "Doklam Tri-Junction Sector Diagram"
+      }
+    ]
+  },
+  "IB_DIPHU": {
+    "localImg": "assets/images/intl_borders/IB_DIPHU.webp",
+    "gallery": [
+      {
+        "img": "assets/images/intl_borders/IB_DIPHU_photo.webp",
+        "caption": "Easternmost Anjaw Valley approaching Diphu Pass"
+      },
+      {
+        "img": "assets/images/intl_borders/IB_DIPHU_map.webp",
+        "caption": "Official Sector Map — Diphu / Talu Pass Tri-Junction"
+      }
+    ]
+  },
+  "IB_CHICKEN_NECK": {
+    "localImg": "assets/images/intl_borders/IB_CHICKEN_NECK.webp",
+    "gallery": [
+      {
+        "img": "assets/images/intl_borders/IB_CHICKEN_NECK_photo.webp",
+        "caption": "Tin Bigha Corridor (Cooch Behar, WB)"
+      },
+      {
+        "img": "assets/images/intl_borders/IB_CHICKEN_NECK_map.webp",
+        "caption": "Official Sector Map — Siliguri Corridor & Tin Bigha"
+      },
+      {
+        "img": "assets/images/intl_borders/IB_CHICKEN_NECK_photo2.webp",
+        "caption": "Siliguri Corridor (Chicken's Neck) Map"
+      }
+    ]
+  },
+  "IB_VVP_KIBITHU": {
+    "localImg": "assets/images/intl_borders/IB_VVP_KIBITHU.webp",
+    "gallery": [
+      {
+        "img": "assets/images/intl_borders/IB_VVP_KIBITHU_photo.webp",
+        "caption": "Kibithu — India's Easternmost Inhabited First Village"
+      },
+      {
+        "img": "assets/images/intl_borders/IB_VVP_KIBITHU_map.webp",
+        "caption": "Official Sector Map — Vibrant Villages Programme (VVP & VVP-II) — Kibithu"
+      }
+    ]
+  }
+}
