@@ -115,7 +115,7 @@ function renderGenericModuleLayer(mod) {
   layer.innerHTML = "";
   const fillHex = mod.pinColor || "#0D9488";
   const items = getGenericModuleData(mod);
-  const lineGen = d3.line().curve(d3.curveCatmullRom.alpha(0.5));
+  const lineGen = d3.line();
   items.forEach((item) => {
     if (Array.isArray(item.lineCoords) && item.lineCoords.length >= 2) {
       const linePts = item.lineCoords.map((c) => geoProjection(c)).filter(Boolean);
