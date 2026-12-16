@@ -927,6 +927,10 @@ function renderGenericStateMcq(correctItem, sourcePool) {
 
 // --- Map Tap Dispatcher ---
 function handleFeatureTap(layerCategory, item) {
+  if (layerCategory === "states") {
+    const statesLayerEl = document.getElementById("statesLayer");
+    if (statesLayerEl && statesLayerEl.classList.contains("states-non-interactive")) return;
+  }
   if (currentSession.mode === "study") {
     if (currentSession.moduleId === "emblems" && layerCategory === "states") {
       const emb = getEmblemByStateId(item.id);

@@ -14,6 +14,14 @@ html, body {
 .state-shape:hover {
   filter: brightness(0.94);
 }
+#statesLayer.states-non-interactive,
+#statesLayer.states-non-interactive .state-shape {
+  cursor: default;
+  pointer-events: none;
+}
+#statesLayer.states-non-interactive .state-shape:hover {
+  filter: none;
+}
 
 .tribe-pin {
   cursor: pointer;

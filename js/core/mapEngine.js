@@ -337,6 +337,10 @@ function buildVectorMapFromTopology(rawData) {
   renderStatesLayer(features);
   renderOverlayLayers();
   setupD3Zoom();
+  const wsEl = document.getElementById("workspaceView");
+  if (wsEl && !wsEl.classList.contains("hidden") && typeof currentSession !== "undefined" && currentSession.moduleId) {
+    configureVisibleLayersForModule(currentSession.moduleId);
+  }
 }
 
 async function renderGraticuleAndContextLayer() {
@@ -1385,9 +1389,18 @@ function configureVisibleLayersForModule(moduleId) {
     distLabelsLayer.classList.toggle("hidden", moduleId !== "districts" || currentSession.mode === "quiz");
   }
 
-  const stateBaseModules = ["states", "atlas", "emblems", "capitals_quiz", "tribes_pvtg"];
-  const isStateLinkedModule = stateBaseModules.includes(moduleId) || isGenericModule(moduleId);
-  const hideNames = !isStateLinkedModule || currentSession.mode === "quiz";
+  const stateBaseModules = ["states", "atlas", "emblems", "capitals_quiz"];
+  const isStateMapQuiz = currentSession.mode === "quiz" && (currentSession.subMode === "item_to_map" || currentSession.subMode === "tribe_to_map");
+  const allowStateInteraction = stateBaseModules.includes(moduleId) || isStateMapQuiz;
+
+  const statesLayerEl = document.getElementById("statesLayer");
+  if (statesLayerEl) {
+    statesLayerEl.classList.toggle("states-non-interactive", !allowStateInteraction);
+    statesLayerEl.style.pointerEvents = allowStateInteraction ? "auto" : "none";
+  }
+
+  const showStateLabelsAndUTs = stateBaseModules.includes(moduleId);
+  const hideNames = !showStateLabelsAndUTs || currentSession.mode === "quiz";
 
   const contextLabelsLayer = document.getElementById("geoContextLabelsLayer");
   if (contextLabelsLayer) contextLabelsLayer.style.opacity = hideNames ? "0" : "1";
@@ -1402,7 +1415,8 @@ function configureVisibleLayersForModule(moduleId) {
     if (lbl) lbl.style.opacity = hideNames ? "0" : "1";
     const pin = document.getElementById(`ut_pin_${st.id}`);
     if (pin) {
-      pin.style.display = isStateLinkedModule ? "inline" : "none";
+      const showUtPin = showStateLabelsAndUTs || isStateMapQuiz;
+      pin.style.display = showUtPin ? "inline" : "none";
       const pinText = pin.querySelector("text");
       if (pinText) pinText.style.opacity = hideNames ? "0" : "1";
       pin.querySelectorAll(".ut-leader-line").forEach((ln) => { ln.style.opacity = hideNames ? "0" : "1"; });
