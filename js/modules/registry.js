@@ -15,7 +15,29 @@ const MODULES_CONFIG = [
   { id: "districts", division: "div_political", title: "Districts", subtitle: "State-by-State Interactive District Maps", icon: "🏘️", color: "from-indigo-600 to-violet-600", count: 36, xpReward: 20, active: true },
   { id: "cities", division: "div_political", title: "Cities", subtitle: "Major Metros & Smart Urban Centers", icon: "🏙️", color: "from-slate-600 to-zinc-700", count: 50, xpReward: 15, active: false },
   { id: "tropic_cancer", division: "div_political", title: "Tropic of Cancer & IST", subtitle: "8 Tropic & 5 IST States (82°30'E)", icon: "☀️", color: "from-amber-500 to-orange-600", count: 13, xpReward: 15, active: false },
-  { id: "intl_borders", division: "div_political", title: "International Borders & Disputes", subtitle: "LAC, LoC, Radcliffe, McMahon & Tri-junctions", icon: "🚧", color: "from-rose-700 to-red-800", count: 16, xpReward: 25, active: false },
+  {
+    id: "intl_borders",
+    division: "div_political",
+    title: "International Borders & Disputes",
+    subtitle: "LAC, LoC, Radcliffe, McMahon, Treaties & Tri-junctions",
+    icon: "🚧",
+    color: "from-rose-700 to-red-800",
+    count: INTL_BORDERS_DATA.length,
+    xpReward: 25,
+    active: true,
+    dataVar: "INTL_BORDERS_DATA",
+    prelimsVar: "INTL_BORDERS_PRELIMS_QS",
+    pinColor: "#E11D48",
+    hasDirectory: true,
+    studyFilters: [
+      { key: "lines", label: "📜 Historical & Control Lines (7)", field: "category", value: "Historical & Control Line" },
+      { key: "treaty", label: "🤝 Treaty Borders (3)", field: "category", value: "Neighboring Treaty Border" },
+      { key: "disputes", label: "⚠️ Disputes & Flashpoints (8)", field: "category", value: "Dispute & Flashpoint" },
+      { key: "trijunction", label: "🔺 Tri-Junctions & VVP (4)", field: "category", value: "Tri-Junction & Strategic" },
+      { key: "china", label: "🏔️ China LAC / Sector", field: "chinaSector", value: true },
+      { key: "recent", label: "🆕 2024–26 Updates", field: "recentUpdate", value: true }
+    ]
+  },
   { id: "maritime_channels", division: "div_political", title: "Channels, Straits & Bays", subtitle: "8°/9°/10° Channels, Palk Strait & Gulfs", icon: "⛵", color: "from-cyan-700 to-blue-800", count: 14, xpReward: 20, active: false },
   { id: "tribes_pvtg", division: "div_political", title: "Tribes & PVTGs of India", subtitle: "75 PVTGs, FRA Habitat & PM-JANMAN", icon: "🪶", color: "from-rose-600 to-pink-700", count: TRIBES_DATA.length, xpReward: 20, active: true, directDirectory: "tribes" },
 

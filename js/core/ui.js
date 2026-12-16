@@ -1061,7 +1061,9 @@ function renderGenericList() {
     if (query) {
       const hay = [
         item.name, item.state, item.region, item.category,
-        item.river, item.species, item.type, item.fact, item.upscNote
+        item.river, item.species, item.type, item.drawnBy,
+        item.year, item.guardingForce, item.statesCrossed,
+        item.status, item.lengthKm, item.fact, item.upscNote
       ].filter(Boolean).join(" ").toLowerCase();
       if (!hay.includes(query)) return false;
     }
@@ -1146,13 +1148,23 @@ function renderGenericList() {
       infoCol.className = "flex-1 space-y-2 w-full";
       const ll = getItemLatLon(item);
       const tagsHtml = [
+        item.year ? `<span class="px-2 py-0.5 rounded-lg bg-indigo-50 dark:bg-indigo-950/50 text-indigo-800 dark:text-indigo-300 font-bold">📅 ${escapeHtml(item.year)}</span>` : "",
+        item.lengthKm ? `<span class="px-2 py-0.5 rounded-lg bg-rose-50 dark:bg-rose-950/50 text-rose-800 dark:text-rose-300 font-bold">📏 ${escapeHtml(item.lengthKm)}</span>` : "",
+        item.guardingForce ? `<span class="px-2 py-0.5 rounded-lg bg-emerald-50 dark:bg-emerald-950/50 text-emerald-800 dark:text-emerald-300 font-bold">🛡️ ${escapeHtml(item.guardingForce)}</span>` : "",
+        item.status ? `<span class="px-2 py-0.5 rounded-lg bg-amber-50 dark:bg-amber-950/50 text-amber-800 dark:text-amber-300 font-bold">⚖️ ${escapeHtml(item.status)}</span>` : "",
         item.region ? `<span class="px-2 py-0.5 rounded-lg bg-slate-100 dark:bg-slate-800 font-bold">🗺️ ${escapeHtml(item.region)}</span>` : "",
         item.river ? `<span class="px-2 py-0.5 rounded-lg bg-sky-50 dark:bg-sky-950/50 text-sky-800 dark:text-sky-300 font-bold">🌊 ${escapeHtml(item.river)}</span>` : "",
         ll ? `<span class="px-2 py-0.5 rounded-lg bg-amber-50 dark:bg-amber-950/50 text-amber-800 dark:text-amber-300 font-bold">📍 ${ll.lat.toFixed(2)}°N, ${ll.lon.toFixed(2)}°E</span>` : ""
       ].filter(Boolean).join("");
 
+      const extraDetailsHtml = [
+        item.drawnBy ? `<p class="text-slate-700 dark:text-slate-200"><strong>✍️ Drawn / Signed By:</strong> ${escapeHtml(item.drawnBy)}</p>` : "",
+        item.statesCrossed ? `<p class="text-slate-700 dark:text-slate-200"><strong>🗺️ States / UTs:</strong> ${escapeHtml(item.statesCrossed)}</p>` : ""
+      ].filter(Boolean).join("");
+
       infoCol.innerHTML = `
         ${tagsHtml ? `<div class="flex flex-wrap gap-1.5">${tagsHtml}</div>` : ""}
+        ${extraDetailsHtml}
         ${item.fact ? `<p class="text-slate-600 dark:text-slate-300 leading-relaxed">${escapeHtml(item.fact)}</p>` : ""}
         ${item.upscNote ? `<p class="text-slate-700 dark:text-slate-200 bg-teal-50/70 dark:bg-teal-950/30 p-2.5 rounded-xl border border-teal-200/70 dark:border-teal-800/60"><strong>🎯 UPSC Pointer:</strong> ${escapeHtml(item.upscNote)}</p>` : ""}
       `;
@@ -1315,11 +1327,16 @@ function applyGenericStudyFilter(moduleId, filterKey) {
     : (mod.studyFilters || []).find((f) => f.key === filterKey);
 
   getGenericModuleData(mod).forEach((item) => {
-    const el = document.getElementById(`shape_${item.id}`);
-    if (!el) return;
     const show = !filterObj || matchesGenericFilter(item, filterObj);
-    el.style.opacity = show ? "1" : "0.14";
-    el.style.pointerEvents = show ? "auto" : "none";
+    const el = document.getElementById(`shape_${item.id}`);
+    if (el) {
+      el.style.opacity = show ? "1" : "0.14";
+      el.style.pointerEvents = show ? "auto" : "none";
+    }
+    document.querySelectorAll(`.generic-boundary-line[data-item-id="${item.id}"]`).forEach((ln) => {
+      ln.style.opacity = show ? "0.85" : "0.10";
+      ln.style.pointerEvents = show ? "auto" : "none";
+    });
   });
 }
 
@@ -1412,6 +1429,9 @@ function openBottomSheet(category, item) {
 
     const tags = [];
     if (item.category) tags.push(`<span class="px-2 py-0.5 rounded-lg bg-teal-100 dark:bg-teal-950/70 text-teal-800 dark:text-teal-300 text-[10px] font-extrabold">${escapeHtml(item.category)}</span>`);
+    if (item.year) tags.push(`<span class="px-2 py-0.5 rounded-lg bg-indigo-100 dark:bg-indigo-950/70 text-indigo-800 dark:text-indigo-300 text-[10px] font-extrabold">📅 ${escapeHtml(item.year)}</span>`);
+    if (item.lengthKm) tags.push(`<span class="px-2 py-0.5 rounded-lg bg-rose-100 dark:bg-rose-950/70 text-rose-800 dark:text-rose-300 text-[10px] font-extrabold">📏 ${escapeHtml(item.lengthKm)}</span>`);
+    if (item.guardingForce) tags.push(`<span class="px-2 py-0.5 rounded-lg bg-emerald-100 dark:bg-emerald-950/70 text-emerald-800 dark:text-emerald-300 text-[10px] font-extrabold">🛡️ ${escapeHtml(item.guardingForce)}</span>`);
     if (item.region) tags.push(`<span class="px-2 py-0.5 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 text-[10px] font-bold">🗺️ ${escapeHtml(item.region)}</span>`);
     if (item.river) tags.push(`<span class="px-2 py-0.5 rounded-lg bg-sky-100 dark:bg-sky-950/70 text-sky-800 dark:text-sky-300 text-[10px] font-bold">🌊 ${escapeHtml(item.river)}</span>`);
     if (item.species) tags.push(`<span class="px-2 py-0.5 rounded-lg bg-emerald-100 dark:bg-emerald-950/70 text-emerald-800 dark:text-emerald-300 text-[10px] font-bold">🐾 ${escapeHtml(item.species)}</span>`);
@@ -1426,7 +1446,12 @@ function openBottomSheet(category, item) {
       applyGenericItemImage(document.getElementById("sheetEmblemImg"), item, mod);
     }
 
-    const factParts = [item.fact, item.upscNote ? `🎯 ${item.upscNote}` : ""].filter(Boolean);
+    const factParts = [
+      item.drawnBy ? `✍️ ${item.drawnBy}` : "",
+      item.statesCrossed ? `States/UTs: ${item.statesCrossed}` : "",
+      item.fact,
+      item.upscNote ? `🎯 ${item.upscNote}` : ""
+    ].filter(Boolean);
     document.getElementById("sheetFact").textContent = factParts.join(" — ");
   } else {
     if (category === "districts") subtitle = `State / UT: ${item.state}`;

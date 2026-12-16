@@ -986,6 +986,9 @@ function revealSingleGenericPin(modId, target, hexColor) {
   getGenericModuleData(modId).forEach((item) => {
     const el = document.getElementById(`shape_${item.id}`);
     if (el) el.style.display = item.id === target.id ? "" : "none";
+    document.querySelectorAll(`.generic-boundary-line[data-item-id="${item.id}"]`).forEach((ln) => {
+      ln.style.display = item.id === target.id ? "" : "none";
+    });
   });
   layerEl.classList.remove("hidden");
   highlightFeatureOnMap(modId, target, hexColor, true);

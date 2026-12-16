@@ -115,6 +115,36 @@ function renderGenericModuleLayer(mod) {
   layer.innerHTML = "";
   const fillHex = mod.pinColor || "#0D9488";
   const items = getGenericModuleData(mod);
+  const lineGen = d3.line().curve(d3.curveCatmullRom.alpha(0.5));
+  items.forEach((item) => {
+    if (Array.isArray(item.lineCoords) && item.lineCoords.length >= 2) {
+      const linePts = item.lineCoords.map((c) => geoProjection(c)).filter(Boolean);
+      if (linePts.length >= 2) {
+        const linePath = document.createElementNS("http://www.w3.org/2000/svg", "path");
+        linePath.setAttribute("d", lineGen(linePts));
+        linePath.setAttribute("fill", "none");
+        linePath.setAttribute("stroke", item.lineColor || fillHex);
+        linePath.setAttribute("stroke-linecap", "round");
+        linePath.setAttribute("stroke-linejoin", "round");
+        if (item.lineDash !== "none") {
+          linePath.setAttribute("stroke-dasharray", item.lineDash || "5 3");
+        }
+        linePath.setAttribute("data-module-id", mod.id);
+        linePath.setAttribute("data-item-id", item.id);
+        linePath.setAttribute("data-base-sw", String(item.lineWidth || 2.6));
+        linePath.classList.add("zoom-scale-line", "generic-boundary-line");
+        linePath.style.opacity = "0.85";
+        linePath.style.cursor = "pointer";
+        applyZoomScaleToElement(linePath);
+        linePath.addEventListener("click", (e) => {
+          if (dragMoved) return;
+          e.stopPropagation();
+          handleFeatureTap(mod.id, item);
+        });
+        layer.appendChild(linePath);
+      }
+    }
+  });
   items.forEach((item) => {
     const coords = getItemCoords(item);
     if (!coords) return;
@@ -1176,6 +1206,11 @@ function highlightFeatureOnMap(category, item, hexColor, pulse) {
         el.setAttribute("fill", hexColor);
         el.setAttribute("data-active-r", "10.5");
         applyZoomScaleToElement(el);
+        document.querySelectorAll(`.generic-boundary-line[data-item-id="${item.id}"]`).forEach((ln) => {
+          ln.setAttribute("data-active-sw", "4.5");
+          ln.style.opacity = "1";
+          applyZoomScaleToElement(ln);
+        });
       }
       if (pulse) el.classList.add("animate-target-pulse");
     }
@@ -1289,6 +1324,13 @@ function resetAllMapHighlights() {
           el.style.pointerEvents = "auto";
           applyZoomScaleToElement(el);
         }
+        document.querySelectorAll(`.generic-boundary-line[data-item-id="${item.id}"]`).forEach((ln) => {
+          ln.removeAttribute("data-active-sw");
+          ln.style.display = "";
+          ln.style.opacity = "0.85";
+          ln.style.pointerEvents = "auto";
+          applyZoomScaleToElement(ln);
+        });
       });
       if (typeof currentSession !== "undefined" && currentSession.mode === "quiz") {
         const layerEl = document.getElementById(`${mod.id}Layer`);
