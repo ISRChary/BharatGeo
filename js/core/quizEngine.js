@@ -8,6 +8,79 @@ function hideAllStudyBars() {
   });
 }
 
+const ATLAS_PILL_STYLES = {
+  states: "border-teal-400 dark:border-teal-700 bg-teal-50 dark:bg-teal-950/60 text-teal-800 dark:text-teal-200",
+  capitals_quiz: "border-amber-400 dark:border-amber-700 bg-amber-50 dark:bg-amber-950/60 text-amber-800 dark:text-amber-200",
+  emblems: "border-orange-400 dark:border-orange-700 bg-orange-50 dark:bg-orange-950/60 text-orange-800 dark:text-orange-200",
+  districts: "border-indigo-400 dark:border-indigo-700 bg-indigo-50 dark:bg-indigo-950/60 text-indigo-800 dark:text-indigo-200",
+  intl_borders: "border-rose-400 dark:border-rose-700 bg-rose-50 dark:bg-rose-950/60 text-rose-800 dark:text-rose-200",
+  tribes_pvtg: "border-pink-400 dark:border-pink-700 bg-pink-50 dark:bg-pink-950/60 text-pink-800 dark:text-pink-200",
+  rivers: "border-blue-400 dark:border-blue-700 bg-blue-50 dark:bg-blue-950/60 text-blue-800 dark:text-blue-200",
+  mountains: "border-amber-500 dark:border-amber-700 bg-amber-50 dark:bg-amber-950/60 text-amber-800 dark:text-amber-200",
+  lakes: "border-cyan-400 dark:border-cyan-700 bg-cyan-50 dark:bg-cyan-950/60 text-cyan-800 dark:text-cyan-200",
+  reserves: "border-emerald-400 dark:border-emerald-700 bg-emerald-50 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-200",
+  indus_valley: "border-yellow-500 dark:border-yellow-700 bg-yellow-50 dark:bg-yellow-950/60 text-yellow-800 dark:text-yellow-200"
+};
+
+function renderAtlasLayerBar() {
+  const bar = document.getElementById("atlasLayerBar");
+  if (!bar || typeof MODULES_CONFIG === "undefined") return;
+  const activeMods = MODULES_CONFIG.filter((m) => m.active);
+  const enabledCount = activeMods.filter((m) => getAtlasLayerEnabled(m.id)).length;
+
+  bar.innerHTML = "";
+  activeMods.forEach((mod) => {
+    const isOn = getAtlasLayerEnabled(mod.id);
+    const shortLabel = mod.id === "states" ? "States & UTs"
+      : mod.id === "capitals_quiz" ? "Capitals"
+      : mod.id === "tribes_pvtg" ? "Tribes & PVTGs"
+      : mod.id === "intl_borders" ? "Intl Borders"
+      : mod.id === "indus_valley" ? "Indus Valley"
+      : mod.id === "mountains" ? "Mountains"
+      : mod.title;
+
+    const activeCls = ATLAS_PILL_STYLES[mod.id] || "border-teal-400 dark:border-teal-700 bg-teal-50 dark:bg-teal-950/60 text-teal-800 dark:text-teal-200";
+    const offCls = "border-slate-200 dark:border-slate-700/80 bg-slate-100/80 dark:bg-slate-800/50 text-slate-400 dark:text-slate-500 opacity-70";
+
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.id = `atlasBtn_${mod.id}`;
+    btn.setAttribute("aria-pressed", String(isOn));
+    btn.className = `px-2.5 py-1 rounded-full text-xs font-bold border transition flex items-center gap-1 ${isOn ? activeCls : offCls}`;
+    btn.innerHTML = `<span>${mod.icon}</span><span>${escapeHtml(shortLabel)}</span><span class="text-[10px] opacity-80">${isOn ? "✓" : "✕"}</span>`;
+    btn.onclick = () => toggleAtlasLayer(mod.id);
+    bar.appendChild(btn);
+  });
+
+  if (getAtlasLayerEnabled("districts") && typeof STATES_META !== "undefined") {
+    const select = document.createElement("select");
+    select.id = "atlasDistrictStateSelect";
+    select.className = "px-2.5 py-1 rounded-full text-xs font-bold border border-indigo-400 dark:border-indigo-700 bg-white dark:bg-slate-900 text-indigo-800 dark:text-indigo-200 outline-none";
+    [...STATES_META].sort((a, b) => a.name.localeCompare(b.name)).forEach((st) => {
+      const opt = document.createElement("option");
+      opt.value = st.id;
+      opt.textContent = `Districts: ${st.name}`;
+      if (activeDistrictState && st.id === activeDistrictState.id) opt.selected = true;
+      select.appendChild(opt);
+    });
+    select.onchange = (e) => changeAtlasDistrictState(e.target.value);
+    bar.appendChild(select);
+  }
+
+  const allOnBtn = document.createElement("button");
+  allOnBtn.type = "button";
+  allOnBtn.id = "atlasBtn_allOn";
+  allOnBtn.className = "px-2 py-1 rounded-full text-[11px] font-extrabold border border-slate-300 dark:border-slate-700 bg-white/80 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:border-teal-500 transition";
+  allOnBtn.textContent = enabledCount === activeMods.length ? "Disable All" : "Enable All";
+  allOnBtn.onclick = () => setAllAtlasLayers(enabledCount !== activeMods.length);
+  bar.appendChild(allOnBtn);
+
+  const counterEl = document.getElementById("questionCounter");
+  if (counterEl && currentSession.moduleId === "atlas") {
+    counterEl.textContent = `${enabledCount}/${activeMods.length} Layers`;
+  }
+}
+
 function openAtlasExplorer() {
   if (!mapReady) { showToast("⏳ Please wait for the map to finish loading..."); return; }
   currentSession.moduleId = "atlas";
@@ -20,9 +93,8 @@ function openAtlasExplorer() {
 
   document.getElementById("headerSubtitle").textContent = "Full Interactive India Atlas";
   document.getElementById("modeBadge").textContent = "ATLAS EXPLORER";
-  document.getElementById("questionCounter").textContent = "All Layers";
   document.getElementById("promptLabel").textContent = "Explore India";
-  document.getElementById("promptTarget").textContent = "Tap any State, River, Peak, Lake, Reserve or Tribe";
+  document.getElementById("promptTarget").textContent = "Toggle any module below & tap any feature on the map";
   document.getElementById("quizEmblemFrame").classList.add("hidden");
   document.getElementById("switchDirectoryBtn").classList.add("hidden");
   document.getElementById("hintText").classList.add("hidden");
@@ -30,11 +102,65 @@ function openAtlasExplorer() {
   document.getElementById("hintBtn").classList.add("hidden");
   document.getElementById("mcqOptionsContainer").classList.add("hidden");
   document.getElementById("atlasLayerBar").classList.remove("hidden");
+  renderAtlasLayerBar();
 }
 
-function toggleAtlasLayer(layerName) {
-  const el = document.getElementById(`${layerName}Layer`);
-  if (el) el.classList.toggle("hidden");
+async function toggleAtlasLayer(layerName) {
+  const nextState = !getAtlasLayerEnabled(layerName);
+  atlasLayerState[layerName] = nextState;
+
+  if (layerName === "districts" && nextState) {
+    const loadedForActive = currentDistrictsData.length > 0 && currentDistrictsData[0].state === activeDistrictState.name;
+    if (!loadedForActive) {
+      try {
+        showToast(`⏳ Loading ${activeDistrictState.name} districts...`);
+        await loadStateDistrictsMap(activeDistrictState);
+      } catch (err) {
+        atlasLayerState.districts = false;
+        showToast(`⚠️ Could not load districts for ${activeDistrictState.name}.`);
+      }
+    }
+  }
+
+  resetAllMapHighlights();
+  configureVisibleLayersForModule("atlas");
+  renderAtlasLayerBar();
+}
+
+async function changeAtlasDistrictState(stateId) {
+  const targetState = STATES_META.find((s) => s.id === stateId);
+  if (!targetState) return;
+  activeDistrictState = targetState;
+  atlasLayerState.districts = true;
+  try {
+    showToast(`⏳ Loading ${targetState.name} districts...`);
+    await loadStateDistrictsMap(targetState);
+  } catch (err) {
+    showToast(`⚠️ Could not load districts for ${targetState.name}.`);
+  }
+  resetAllMapHighlights();
+  configureVisibleLayersForModule("atlas");
+  renderAtlasLayerBar();
+}
+
+async function setAllAtlasLayers(enableAll) {
+  if (typeof MODULES_CONFIG === "undefined") return;
+  MODULES_CONFIG.filter((m) => m.active).forEach((m) => {
+    atlasLayerState[m.id] = !!enableAll;
+  });
+  if (enableAll) {
+    const loadedForActive = currentDistrictsData.length > 0 && currentDistrictsData[0].state === activeDistrictState.name;
+    if (!loadedForActive) {
+      try {
+        await loadStateDistrictsMap(activeDistrictState);
+      } catch (err) {
+        atlasLayerState.districts = false;
+      }
+    }
+  }
+  resetAllMapHighlights();
+  configureVisibleLayersForModule("atlas");
+  renderAtlasLayerBar();
 }
 
 async function startModuleStudy() {
@@ -932,14 +1058,25 @@ function handleFeatureTap(layerCategory, item) {
     if (statesLayerEl && statesLayerEl.classList.contains("states-non-interactive")) return;
   }
   if (currentSession.mode === "study") {
-    if (currentSession.moduleId === "emblems" && layerCategory === "states") {
-      const emb = getEmblemByStateId(item.id);
-      if (emb) { resetAllMapHighlights(); highlightFeatureOnMap("states", item, "#F59E0B", false); openBottomSheet("emblems", emb); }
+    if ((currentSession.moduleId === "emblems" && layerCategory === "states") || layerCategory === "emblems") {
+      const emb = layerCategory === "emblems" ? item : getEmblemByStateId(item.id);
+      const st = STATES_META.find((s) => s.id === (emb ? emb.stateId : item.id));
+      if (emb) {
+        resetAllMapHighlights();
+        if (st) highlightFeatureOnMap("states", st, "#F59E0B", false);
+        if (layerCategory === "emblems") highlightFeatureOnMap("emblems", emb, "#F59E0B", false);
+        openBottomSheet("emblems", emb);
+      }
       return;
     }
-    if (currentSession.moduleId === "capitals_quiz" && layerCategory === "states") {
-      const cap = getCapitalByStateId(item.id);
-      if (cap) { resetAllMapHighlights(); highlightFeatureOnMap("states", item, "#F59E0B", false); openBottomSheet("capitals_quiz", cap); }
+    if ((currentSession.moduleId === "capitals_quiz" && layerCategory === "states") || layerCategory === "capitals_quiz") {
+      const cap = layerCategory === "capitals_quiz" ? item : getCapitalByStateId(item.id);
+      const st = STATES_META.find((s) => s.id === (cap ? cap.stateId : item.id));
+      if (cap) {
+        resetAllMapHighlights();
+        if (st) highlightFeatureOnMap("states", st, "#F59E0B", false);
+        openBottomSheet("capitals_quiz", cap);
+      }
       return;
     }
     resetAllMapHighlights();

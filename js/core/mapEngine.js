@@ -651,12 +651,20 @@ function renderStatesLayer(features) {
 
     const capG = document.createElementNS("http://www.w3.org/2000/svg", "g");
     capG.setAttribute("id", `cap_${st.id}`);
-    capG.setAttribute("pointer-events", "none");
+    capG.setAttribute("pointer-events", "auto");
+    capG.style.cursor = "pointer";
     capG.setAttribute("data-cx", capX);
     capG.setAttribute("data-cy", capY);
     capG.setAttribute("data-base-scale", "1");
     capG.setAttribute("transform", `translate(${capX}, ${capY}) scale(1)`);
     capG.classList.add("state-name-label", "capital-pin-group");
+
+    capG.addEventListener("click", (e) => {
+      if (dragMoved || currentSession.mode !== "study") return;
+      e.stopPropagation();
+      const cap = typeof getCapitalByStateId === "function" ? getCapitalByStateId(st.id) : null;
+      if (cap) handleFeatureTap("capitals_quiz", cap);
+    });
 
     const isNationalCap = st.id === "DL";
     const outerRing = document.createElementNS("http://www.w3.org/2000/svg", "circle");
@@ -875,6 +883,41 @@ function renderOverlayLayers() {
       });
       tribesLayer.appendChild(circle);
     });
+  }
+
+  // Emblems Seal Marker Layer (for Explore Full Atlas toggle)
+  if (typeof EMBLEMS_DATA !== "undefined") {
+    const emblemsLayer = ensureGenericLayerElement("emblems");
+    if (emblemsLayer) {
+      emblemsLayer.innerHTML = "";
+      EMBLEMS_DATA.forEach((emb) => {
+        const st = STATES_META.find((s) => s.id === emb.stateId);
+        if (!st) return;
+        const lon = st.lon + (st.isSmall ? 0 : 0.45);
+        const lat = st.lat - (st.isSmall ? 0 : 0.35);
+        const pt = geoProjection([lon, lat]);
+        if (!pt) return;
+        emb.cx = pt[0];
+        emb.cy = pt[1];
+
+        const circle = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+        circle.setAttribute("id", `shape_${emb.id}`);
+        circle.setAttribute("data-emblem-id", emb.id);
+        circle.setAttribute("cx", pt[0]);
+        circle.setAttribute("cy", pt[1]);
+        circle.setAttribute("fill", "#EA580C");
+        circle.setAttribute("stroke", "#FEF08A");
+        circle.style.cursor = "pointer";
+        circle.classList.add("emblem-pin");
+        initZoomScalablePin(circle, 6.2, 1.5);
+        circle.addEventListener("click", (e) => {
+          if (dragMoved) return;
+          e.stopPropagation();
+          handleFeatureTap("emblems", emb);
+        });
+        emblemsLayer.appendChild(circle);
+      });
+    }
   }
 
   // Generic Point / Directory Modules (auto-create <g id="<mod.id>Layer"> if missing)
@@ -1313,6 +1356,17 @@ function resetAllMapHighlights() {
       applyZoomScaleToElement(el);
     }
   });
+  if (typeof EMBLEMS_DATA !== "undefined") {
+    EMBLEMS_DATA.forEach((emb) => {
+      const el = document.getElementById(`shape_${emb.id}`);
+      if (el) {
+        el.classList.remove("animate-target-pulse");
+        el.removeAttribute("data-active-r");
+        el.setAttribute("fill", "#EA580C");
+        applyZoomScaleToElement(el);
+      }
+    });
+  }
   if (typeof MODULES_CONFIG !== "undefined") {
     MODULES_CONFIG.forEach((mod) => {
       if (!mod.active || !isGenericModule(mod)) return;
@@ -1351,14 +1405,18 @@ function configureVisibleLayersForModule(moduleId) {
     mountains: "mountainsLayer",
     lakes: "lakesLayer",
     reserves: "reservesLayer",
-    tribes_pvtg: "tribesLayer"
+    tribes_pvtg: "tribesLayer",
+    emblems: "emblemsLayer"
   };
 
   Object.entries(layerMap).forEach(([key, domId]) => {
     const el = document.getElementById(domId);
     if (!el) return;
     if (moduleId === "atlas") {
-      el.classList.toggle("hidden", key === "districts");
+      const enabled = typeof getAtlasLayerEnabled === "function" ? getAtlasLayerEnabled(key) : key !== "districts" && key !== "emblems";
+      el.classList.toggle("hidden", !enabled);
+    } else if (key === "emblems") {
+      el.classList.add("hidden");
     } else if (key === "tribes_pvtg") {
       const showTribes = moduleId === "tribes_pvtg" && (currentSession.mode === "study" || currentSession.subMode === "tribe_to_state");
       el.classList.toggle("hidden", !showTribes);
@@ -1377,21 +1435,35 @@ function configureVisibleLayersForModule(moduleId) {
   if (typeof MODULES_CONFIG !== "undefined") {
     MODULES_CONFIG.forEach((mod) => {
       if (!isGenericModule(mod)) return;
-      const el = document.getElementById(`${mod.id}Layer`);
+      let el = document.getElementById(`${mod.id}Layer`);
+      if (!el && moduleId === "atlas" && mod.active && geoProjection) {
+        renderGenericModuleLayer(mod);
+        el = document.getElementById(`${mod.id}Layer`);
+      }
       if (!el) return;
-      const showGeneric = mod.id === moduleId && currentSession.mode === "study";
-      el.classList.toggle("hidden", !showGeneric);
+      if (moduleId === "atlas") {
+        const showAtlasGeneric = mod.active && (typeof getAtlasLayerEnabled === "function" ? getAtlasLayerEnabled(mod.id) : true);
+        el.classList.toggle("hidden", !showAtlasGeneric);
+      } else {
+        const showGeneric = mod.id === moduleId && currentSession.mode === "study";
+        el.classList.toggle("hidden", !showGeneric);
+      }
     });
   }
 
   const distLabelsLayer = document.getElementById("districtsLabelsLayer");
   if (distLabelsLayer) {
-    distLabelsLayer.classList.toggle("hidden", moduleId !== "districts" || currentSession.mode === "quiz");
+    const showAtlasDistricts = moduleId === "atlas" && (typeof getAtlasLayerEnabled === "function" ? getAtlasLayerEnabled("districts") : false);
+    const showDistModule = moduleId === "districts" && currentSession.mode !== "quiz";
+    distLabelsLayer.classList.toggle("hidden", !(showDistModule || showAtlasDistricts));
   }
 
-  const stateBaseModules = ["states", "atlas", "emblems", "capitals_quiz"];
+  const atlasStatesOn = moduleId === "atlas" && (typeof getAtlasLayerEnabled === "function" ? getAtlasLayerEnabled("states") : true);
+  const atlasCapitalsOn = moduleId === "atlas" && (typeof getAtlasLayerEnabled === "function" ? getAtlasLayerEnabled("capitals_quiz") : true);
+
+  const stateBaseModules = ["states", "emblems", "capitals_quiz"];
   const isStateMapQuiz = currentSession.mode === "quiz" && (currentSession.subMode === "item_to_map" || currentSession.subMode === "tribe_to_map");
-  const allowStateInteraction = stateBaseModules.includes(moduleId) || isStateMapQuiz;
+  const allowStateInteraction = stateBaseModules.includes(moduleId) || atlasStatesOn || isStateMapQuiz;
 
   const statesLayerEl = document.getElementById("statesLayer");
   if (statesLayerEl) {
@@ -1399,15 +1471,16 @@ function configureVisibleLayersForModule(moduleId) {
     statesLayerEl.style.pointerEvents = allowStateInteraction ? "auto" : "none";
   }
 
-  const showStateLabelsAndUTs = stateBaseModules.includes(moduleId);
+  const showStateLabelsAndUTs = stateBaseModules.includes(moduleId) || atlasStatesOn;
   const hideNames = !showStateLabelsAndUTs || currentSession.mode === "quiz";
 
   const contextLabelsLayer = document.getElementById("geoContextLabelsLayer");
   if (contextLabelsLayer) contextLabelsLayer.style.opacity = hideNames ? "0" : "1";
 
+  const showCap = (currentSession.mode !== "quiz" && (moduleId === "states" || moduleId === "capitals_quiz")) || atlasCapitalsOn;
   document.querySelectorAll(".capital-pin-group").forEach((capG) => {
-    const showCap = !hideNames && (moduleId === "states" || moduleId === "atlas" || moduleId === "capitals_quiz");
     capG.style.opacity = showCap ? "1" : "0";
+    capG.style.pointerEvents = (showCap && currentSession.mode === "study") ? "auto" : "none";
   });
 
   STATES_META.forEach((st) => {

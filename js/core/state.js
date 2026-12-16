@@ -27,6 +27,26 @@ let activeDistrictState = STATES_META.find((s) => s.id === "TS") || STATES_META[
 let currentDistrictsData = [];
 const districtsTopoCache = {};
 
+// Full Atlas Explorer per-module layer toggle state
+let atlasLayerState = {
+  states: true,
+  capitals_quiz: true,
+  emblems: false,
+  districts: false,
+  rivers: true,
+  mountains: true,
+  lakes: true,
+  reserves: true,
+  tribes_pvtg: true
+};
+
+function getAtlasLayerEnabled(modId) {
+  if (Object.prototype.hasOwnProperty.call(atlasLayerState, modId)) {
+    return !!atlasLayerState[modId];
+  }
+  return true; // New/generic active map modules default to visible in Explore Full Atlas
+}
+
 let homeDivisionFilter = "all";
 let emblemsListFilter = "all";
 let capitalsListFilter = "all";
