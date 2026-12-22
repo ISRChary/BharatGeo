@@ -1111,7 +1111,7 @@ function renderMultiStateDistrictsLayer(loadedStates, opts = {}) {
       const defaultFill = isMultiState
         ? (isDark ? stateFillDark : stateFillLight)
         : (isDark ? pastelDark[idx % pastelDark.length] : pastelLight[idx % pastelLight.length]);
-      const notableFact = typeof getDistrictStateNotableFact === "function" ? getDistrictStateNotableFact(distName) : "";
+      const notableFact = typeof getDistrictStateNotableFact === "function" ? getDistrictStateNotableFact(distName, stateMeta.id) : "";
 
       const distObj = {
         id: `DIST_${stateMeta.id}_${idx}`,

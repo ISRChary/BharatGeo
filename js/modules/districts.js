@@ -418,9 +418,12 @@ function getDistrictRegionById(regionId) {
   return DISTRICT_REGIONS.find((r) => r.id === regionId) || null;
 }
 
-function getDistrictStateNotableFact(distName) {
+function getDistrictStateNotableFact(distName, stateId) {
   if (!distName) return "";
   const key = String(distName).trim().toLowerCase();
+  if (stateId && typeof DISTRICT_FACTS_BY_STATE !== "undefined" && DISTRICT_FACTS_BY_STATE[stateId] && DISTRICT_FACTS_BY_STATE[stateId][key]) {
+    return DISTRICT_FACTS_BY_STATE[stateId][key];
+  }
   if (DISTRICTS_NOTABLE_FACTS[key]) return DISTRICTS_NOTABLE_FACTS[key];
   return "";
 }
