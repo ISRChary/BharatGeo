@@ -67,6 +67,11 @@
         <span>📲</span>
         <span class="hidden xs:inline">Offline</span>
       </button>
+      <div class="flex items-center rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200/80 dark:border-slate-700/80 overflow-hidden shrink-0" role="group" aria-label="Adjust font size">
+        <button id="fontDecBtn" type="button" onclick="adjustAppFontSize(-1)" title="Decrease font size" aria-label="Decrease font size" class="px-2 py-1.5 text-xs font-black text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700 disabled:opacity-35 disabled:pointer-events-none transition">A−</button>
+        <button id="fontResetBtn" type="button" onclick="resetAppFontSize()" title="Reset font size to 100%" aria-label="Reset font size" class="hidden sm:inline-flex items-center justify-center px-1.5 py-1.5 text-[10px] font-extrabold text-teal-700 dark:text-teal-300 border-x border-slate-200/80 dark:border-slate-700/80 hover:bg-slate-200 dark:hover:bg-slate-700 transition tabular-nums min-w-[34px]">100%</button>
+        <button id="fontIncBtn" type="button" onclick="adjustAppFontSize(1)" title="Increase font size" aria-label="Increase font size" class="px-2 py-1.5 text-xs font-black text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700 disabled:opacity-35 disabled:pointer-events-none transition">A+</button>
+      </div>
       <button onclick="toggleTheme()" class="p-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 transition" aria-label="Toggle Theme">
         <span id="themeIcon">🌙</span>
       </button>
@@ -142,7 +147,7 @@
   </main>
 
   <!-- VIEW 2: INTERACTIVE MAP WORKSPACE (STUDY & QUIZ) -->
-  <section id="workspaceView" class="hidden h-[calc(100dvh-58px)] overflow-hidden flex flex-col max-w-5xl w-full mx-auto px-2 sm:px-4 py-2 gap-2">
+  <section id="workspaceView" class="hidden h-[calc(100dvh-3.75rem)] overflow-hidden flex flex-col max-w-5xl w-full mx-auto px-2 sm:px-4 py-2 gap-2">
     <!-- Top Prompt & HUD Card -->
     <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-3 shadow-sm space-y-2 shrink-0">
       <div class="flex items-center justify-between gap-2">
@@ -637,8 +642,8 @@
   <script src="js/modules/registry.js?v=20261222c"></script>
 
   <!-- CORE ENGINE FILES -->
-  <script src="js/core/state.js?v=20261222d"></script>
-  <script src="js/core/mapEngine.js?v=20261222g"></script>
+  <script src="js/core/state.js?v=20261222e"></script>
+  <script src="js/core/mapEngine.js?v=20261222i"></script>
   <script src="js/core/ui.js?v=20261222g"></script>
   <script src="js/core/quizEngine.js?v=20261222h"></script>
   <script src="js/app.js?v=20261222e"></script>

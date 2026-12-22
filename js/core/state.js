@@ -251,6 +251,8 @@ function loadProgress() {
       const iconEl = document.getElementById("themeIcon");
       if (iconEl) iconEl.textContent = "☀️";
     }
+    const savedScale = parseFloat(localStorage.getItem("bharatgeo_font_scale"));
+    applyAppFontSize(isNaN(savedScale) ? 1 : savedScale, false);
     loadAppPrefs();
   } catch (e) { /* ignore */ }
   updateXpDisplay();
@@ -296,6 +298,67 @@ function toggleTheme() {
   if (iconEl) iconEl.textContent = isDark ? "☀️" : "🌙";
   try { localStorage.setItem("bharatgeo_theme", isDark ? "dark" : "light"); } catch (e) {}
   if (typeof resetAllMapHighlights === "function") resetAllMapHighlights();
+}
+
+const FONT_SCALE_STEPS = [0.85, 0.92, 1, 1.08, 1.16, 1.25, 1.35];
+let appFontScale = 1;
+
+function getNearestFontScaleIndex(scale) {
+  let bestIdx = 2;
+  let bestDiff = Infinity;
+  FONT_SCALE_STEPS.forEach((step, idx) => {
+    const diff = Math.abs(step - scale);
+    if (diff < bestDiff) {
+      bestDiff = diff;
+      bestIdx = idx;
+    }
+  });
+  return bestIdx;
+}
+
+function updateFontSizeControls() {
+  const idx = getNearestFontScaleIndex(appFontScale);
+  const pct = Math.round(appFontScale * 100);
+  const decBtn = document.getElementById("fontDecBtn");
+  const incBtn = document.getElementById("fontIncBtn");
+  const resetBtn = document.getElementById("fontResetBtn");
+  if (decBtn) decBtn.disabled = idx <= 0;
+  if (incBtn) incBtn.disabled = idx >= FONT_SCALE_STEPS.length - 1;
+  if (resetBtn) {
+    resetBtn.textContent = `${pct}%`;
+    resetBtn.title = appFontScale === 1 ? "Font size: 100% (Default)" : "Reset font size to 100%";
+  }
+}
+
+function applyAppFontSize(scale, persist = true) {
+  const idx = getNearestFontScaleIndex(Number(scale) || 1);
+  appFontScale = FONT_SCALE_STEPS[idx];
+  document.documentElement.style.fontSize = `${Math.round(appFontScale * 100)}%`;
+  if (persist) {
+    try { localStorage.setItem("bharatgeo_font_scale", String(appFontScale)); } catch (e) {}
+  }
+  updateFontSizeControls();
+  if (typeof updateLabelsForZoom === "function" && typeof currentMapZoomK === "number") {
+    updateLabelsForZoom(currentMapZoomK);
+  }
+}
+
+function adjustAppFontSize(delta) {
+  const idx = getNearestFontScaleIndex(appFontScale);
+  const nextIdx = Math.max(0, Math.min(FONT_SCALE_STEPS.length - 1, idx + delta));
+  if (nextIdx === idx) return;
+  applyAppFontSize(FONT_SCALE_STEPS[nextIdx], true);
+  if (typeof showToast === "function") {
+    showToast(`Font size: ${Math.round(appFontScale * 100)}%`);
+  }
+}
+
+function resetAppFontSize() {
+  if (appFontScale === 1) return;
+  applyAppFontSize(1, true);
+  if (typeof showToast === "function") {
+    showToast("Font size reset to 100%");
+  }
 }
 
 function showToast(msg) {

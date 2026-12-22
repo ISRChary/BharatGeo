@@ -415,9 +415,9 @@ async function renderGraticuleAndContextLayer() {
     txt.setAttribute("transform", `translate(${pt[0]}, ${pt[1]}) scale(0.95)`);
     txt.style.fontSize = "8px";
     txt.style.letterSpacing = "0.6px";
-    txt.className = isDark
+    txt.setAttribute("class", isDark
       ? "state-name-label fill-slate-400/75 font-bold"
-      : "state-name-label fill-slate-800/65 font-bold";
+      : "state-name-label fill-slate-800/65 font-bold");
     txt.textContent = item.name;
     contextLabelsLayer.appendChild(txt);
   });
@@ -440,9 +440,9 @@ async function renderGraticuleAndContextLayer() {
     txt.setAttribute("data-base-scale", "1.25");
     txt.setAttribute("transform", `translate(${pt[0]}, ${pt[1]}) scale(1.25)`);
     txt.style.fontSize = "9.5px";
-    txt.className = isDark
+    txt.setAttribute("class", isDark
       ? "state-name-label fill-sky-300/80 font-semibold"
-      : "state-name-label fill-[#1e3a8a]/85 font-semibold";
+      : "state-name-label fill-[#1e3a8a]/85 font-semibold");
     txt.textContent = item.name;
     contextLabelsLayer.appendChild(txt);
   });
@@ -555,7 +555,7 @@ function renderStatesLayer(features) {
       lbl.setAttribute("data-base-scale", "1");
       lbl.setAttribute("transform", `translate(${st.cx}, ${st.cy}) scale(1)`);
       lbl.style.fontSize = "8px";
-      lbl.className = "state-name-label fill-slate-900 dark:fill-slate-100 font-extrabold";
+      lbl.setAttribute("class", "state-name-label fill-slate-900 dark:fill-slate-100 font-extrabold");
       lbl.textContent = st.name;
       (labelsLayer || layer).appendChild(lbl);
     }
@@ -617,7 +617,7 @@ function renderStatesLayer(features) {
     txt.setAttribute("data-base-scale", "0.9");
     txt.setAttribute("transform", `translate(${tx}, ${ty}) scale(0.9)`);
     txt.style.fontSize = "7.5px";
-    txt.className = "state-name-label fill-slate-900 dark:fill-slate-100 font-extrabold";
+    txt.setAttribute("class", "state-name-label fill-slate-900 dark:fill-slate-100 font-extrabold");
     txt.textContent = spec ? spec.label : ut.name;
 
     pinG.appendChild(circle);
@@ -695,7 +695,7 @@ function renderStatesLayer(features) {
     capTxt.setAttribute("stroke-width", "1.4");
     capTxt.setAttribute("stroke-linejoin", "round");
     capTxt.style.fontSize = "6.2px";
-    capTxt.className = isDark ? "fill-amber-300 font-semibold" : "fill-slate-700 font-semibold";
+    capTxt.setAttribute("class", isDark ? "fill-amber-300 font-semibold" : "fill-slate-700 font-semibold");
     capTxt.textContent = st.capLabel;
 
     capG.appendChild(outerRing);
@@ -705,6 +705,7 @@ function renderStatesLayer(features) {
     }
     (labelsLayer || layer).appendChild(capG);
   });
+  updateLabelsForZoom(currentMapZoomK);
 }
 
 function resetShapeStyle(pathEl, st) {
@@ -1187,7 +1188,7 @@ function renderMultiStateDistrictsLayer(loadedStates, opts = {}) {
         lbl.setAttribute("stroke-width", "1.6"); lbl.setAttribute("stroke-linejoin", "round");
         lbl.style.fontSize = isMultiState ? "6.2px" : "7.5px";
         lbl.style.letterSpacing = "0.2px";
-        lbl.className = "fill-slate-900 dark:fill-slate-100 font-extrabold";
+        lbl.setAttribute("class", "fill-slate-900 dark:fill-slate-100 font-extrabold");
 
         lines.forEach((lineStr, lineIdx) => {
           const tspan = document.createElementNS("http://www.w3.org/2000/svg", "tspan");
@@ -1291,12 +1292,14 @@ function initZoomScalablePin(el, baseR, baseSw) {
 function updateLabelsForZoom(k) {
   currentMapZoomK = k || 1;
   const zoomScale = Math.max(0.8, currentMapZoomK);
-  const invFactor = 1 / Math.pow(zoomScale, 1.18);
+  const screenGrowth = Math.min(2.1, Math.pow(zoomScale, 0.32));
+  const labelFactor = screenGrowth / zoomScale;
+  const fontMult = (typeof appFontScale === "number" && appFontScale > 0) ? appFontScale : 1;
   document.querySelectorAll(".state-name-label, .district-name-label").forEach((lbl) => {
     const cx = parseFloat(lbl.getAttribute("data-cx")) || 0;
     const cy = parseFloat(lbl.getAttribute("data-cy")) || 0;
     const baseScale = parseFloat(lbl.getAttribute("data-base-scale")) || 1;
-    const finalScale = Math.max(0.12, baseScale * invFactor);
+    const finalScale = Math.max(0.08, baseScale * labelFactor * fontMult);
     lbl.setAttribute("transform", `translate(${cx}, ${cy}) scale(${finalScale.toFixed(4)})`);
   });
   document.querySelectorAll(".zoom-scale-pin, .zoom-scale-peak, .zoom-scale-line").forEach((el) => {
@@ -1414,7 +1417,7 @@ function resetAllMapHighlights() {
     istEl.setAttribute("stroke-width", "0.85");
   }
 
-  document.querySelectorAll(".state-name-label").forEach((lbl) => {
+  document.querySelectorAll("#statesLabelsLayer text.state-name-label, #districtsLabelsLayer text").forEach((lbl) => {
     lbl.setAttribute("stroke", isDark ? "rgba(15,23,42,0.9)" : "rgba(255,255,255,0.88)");
   });
   document.querySelectorAll("[data-state-id]").forEach((pathEl) => {
