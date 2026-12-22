@@ -2,10 +2,20 @@
 // UNIFIED STUDY ATLAS & MULTI-MODE UPSC QUIZ ENGINE
 // =========================================================================
 function hideAllStudyBars() {
-  ["statesStudyFilterBar", "capitalsStudyFilterBar", "tribesStudyFilterBar", "districtsStudyFilterBar", "atlasLayerBar", "genericStudyFilterBar", "quizFeedbackBar"].forEach((id) => {
+  ["statesStudyFilterBar", "capitalsStudyFilterBar", "tribesStudyFilterBar", "districtsStudyFilterBar", "atlasLayerBar", "genericStudyFilterBar", "quizFeedbackBar", "quizBottomDock"].forEach((id) => {
     const el = document.getElementById(id);
     if (el) el.classList.add("hidden");
   });
+}
+
+function syncQuizBottomDock() {
+  const dock = document.getElementById("quizBottomDock");
+  if (!dock) return;
+  const mcqBox = document.getElementById("mcqOptionsContainer");
+  const fbBar = document.getElementById("quizFeedbackBar");
+  const hasMcq = mcqBox && !mcqBox.classList.contains("hidden");
+  const hasFb = fbBar && !fbBar.classList.contains("hidden");
+  dock.classList.toggle("hidden", !(hasMcq || hasFb));
 }
 
 const ATLAS_PILL_STYLES = {
@@ -446,6 +456,8 @@ function loadQuestion() {
   document.getElementById("quizEmblemFrame").classList.add("hidden");
   const fbBar = document.getElementById("quizFeedbackBar");
   if (fbBar) fbBar.classList.add("hidden");
+  const dock = document.getElementById("quizBottomDock");
+  if (dock) dock.scrollTop = 0;
   const skipBtn = document.getElementById("skipQuestionBtn");
   if (skipBtn) skipBtn.classList.remove("hidden");
 
@@ -465,16 +477,17 @@ function loadQuestion() {
 
   // 1. UPSC PRELIMS CURATED MCQ
   if (sub === "prelims" || sub === "cap_prelims" || sub === "tribe_prelims" || sub === "dist_prelims" || sub === "item_prelims") {
-    mcqBox.className = "grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1";
+    mcqBox.className = "grid grid-cols-1 sm:grid-cols-2 gap-2";
     document.getElementById("promptLabel").textContent = "🎯 UPSC Prelims MCQ";
     document.getElementById("promptTarget").textContent = q.question;
     renderPrelimsMcq(q);
+    syncQuizBottomDock();
     return;
   }
 
   // 2. NORTH-TO-SOUTH / WEST-TO-EAST ORDERING DRILL
   if (sub === "order" || sub === "cap_order" || sub === "dist_order" || sub === "item_order" || sub === "point_order") {
-    mcqBox.className = "grid grid-cols-2 sm:grid-cols-4 gap-2 pt-1";
+    mcqBox.className = "grid grid-cols-2 sm:grid-cols-4 gap-2";
     const dirText = q.orderType === "NS" ? "NORTH ➔ SOUTH" : "WEST ➔ EAST";
     const itemWord = q.isCapital ? "capitals" : (modId === "districts" ? "districts" : (isGenericModule(modId) ? (sub === "point_order" ? "points" : "items") : "states"));
     document.getElementById("promptLabel").textContent = `🧭 UPSC Ordering (${dirText})`;
@@ -503,6 +516,7 @@ function loadQuestion() {
       });
     }
     renderOrderDrill(q);
+    syncQuizBottomDock();
     return;
   }
 
@@ -517,7 +531,7 @@ function loadQuestion() {
       document.getElementById("promptTarget").textContent = "Tap the State / UT that uses this official emblem";
       resetMapTransform();
     } else {
-      mcqBox.className = "grid grid-cols-2 sm:grid-cols-4 gap-2.5 pt-1";
+      mcqBox.className = "grid grid-cols-2 sm:grid-cols-4 gap-2.5";
       document.getElementById("promptLabel").textContent = "State ➔ Choose Emblem";
       document.getElementById("promptTarget").textContent = `Select the official emblem of ${q.name}`;
       if (stMeta) {
@@ -526,6 +540,7 @@ function loadQuestion() {
       }
       renderEmblemImageMcqChoices(q);
     }
+    syncQuizBottomDock();
     return;
   }
 
@@ -538,18 +553,19 @@ function loadQuestion() {
       document.getElementById("promptTarget").textContent = `Tap the State / UT whose capital is ${q.capital}`;
       resetMapTransform();
     } else if (sub === "courts_dual") {
-      mcqBox.className = "grid grid-cols-2 gap-2 pt-1";
+      mcqBox.className = "grid grid-cols-2 gap-2";
       document.getElementById("promptLabel").textContent = "⚖️ High Court Principal Seat";
       document.getElementById("promptTarget").textContent = `Which High Court exercises jurisdiction over ${q.stateName}?`;
       if (stMeta) { highlightFeatureOnMap("states", stMeta, "#F59E0B", false); focusRegion(stMeta.cx, stMeta.cy, 1.5); }
       renderFieldMcq(q, "highCourt", CAPITALS_DATA);
     } else {
-      mcqBox.className = "grid grid-cols-2 gap-2 pt-1";
+      mcqBox.className = "grid grid-cols-2 gap-2";
       document.getElementById("promptLabel").textContent = "🏛️ State ➔ Capital Match";
       document.getElementById("promptTarget").textContent = `What is the official capital of ${q.stateName}?`;
       if (stMeta) { highlightFeatureOnMap("states", stMeta, "#F59E0B", false); focusRegion(stMeta.cx, stMeta.cy, 1.5); }
       renderFieldMcq(q, "capital", CAPITALS_DATA);
     }
+    syncQuizBottomDock();
     return;
   }
 
@@ -561,20 +577,21 @@ function loadQuestion() {
       document.getElementById("promptTarget").textContent = `Tap the primary State / UT of the ${q.name} community`;
       resetMapTransform();
     } else if (sub === "pvtg_check") {
-      mcqBox.className = "grid grid-cols-2 gap-2 pt-1";
+      mcqBox.className = "grid grid-cols-2 gap-2";
       document.getElementById("promptLabel").textContent = "🔴 Official PVTG Trap Check";
       document.getElementById("promptTarget").textContent = `Is "${q.name}" (${q.state}) one of India's 75 notified PVTGs?`;
       const stMeta = STATES_META.find((s) => s.id === q.stateId);
       if (stMeta) { highlightFeatureOnMap("states", stMeta, "#F59E0B", false); focusRegion(stMeta.cx, stMeta.cy, 1.5); }
       renderPvtgCheckMcq(q);
     } else {
-      mcqBox.className = "grid grid-cols-2 gap-2 pt-1";
+      mcqBox.className = "grid grid-cols-2 gap-2";
       document.getElementById("promptLabel").textContent = "🏷️ Identify Tribe's State / UT";
       document.getElementById("promptTarget").textContent = `Which State / UT is home to the ${q.name} tribe?`;
       highlightFeatureOnMap("tribes_pvtg", q, "#F59E0B", true);
       focusRegion(q.cx, q.cy, q.stateId === "AN" ? 2.8 : 1.75);
       renderFieldMcq(q, "state", TRIBES_DATA);
     }
+    syncQuizBottomDock();
     return;
   }
 
@@ -606,7 +623,7 @@ function loadQuestion() {
         resetMapTransform();
       }
     } else if (sub === "point_identify") {
-      mcqBox.className = "grid grid-cols-2 gap-2 pt-1";
+      mcqBox.className = "grid grid-cols-2 gap-2";
       document.getElementById("promptLabel").textContent = `${mod.icon || "🔍"} Identify Highlighted ${q.category || "Point"}`;
       document.getElementById("promptTarget").textContent = `Which ${q.category ? q.category.toLowerCase() : "feature"} is highlighted in amber?`;
       getGenericModuleData(mod).forEach((it) => {
@@ -631,18 +648,19 @@ function loadQuestion() {
       document.getElementById("promptTarget").textContent = `Tap the primary State / UT of ${q.name}`;
       resetMapTransform();
     } else {
-      mcqBox.className = "grid grid-cols-2 gap-2 pt-1";
+      mcqBox.className = "grid grid-cols-2 gap-2";
       document.getElementById("promptLabel").textContent = `${mod.icon || "🏷️"} Identify State / UT`;
       document.getElementById("promptTarget").textContent = `Which State / UT is home to ${q.name}?`;
       resetMapTransform();
       renderGenericStateMcq(q, getGenericModuleData(mod));
     }
+    syncQuizBottomDock();
     return;
   }
 
   // 6. STATES BORDER INTEL MODE
   if (modId === "states" && sub === "borders") {
-    mcqBox.className = "grid grid-cols-2 gap-2 pt-1";
+    mcqBox.className = "grid grid-cols-2 gap-2";
     highlightFeatureOnMap("states", q, "#F59E0B", true);
     focusRegion(q.cx, q.cy, 1.5);
     const hasIntl = q.intlBorders && q.intlBorders.length > 0;
@@ -654,16 +672,18 @@ function loadQuestion() {
       document.getElementById("promptTarget").textContent = `How many Indian States/UTs share a land border with ${q.name}?`;
       renderNeighborCountMcq(q);
     }
+    syncQuizBottomDock();
     return;
   }
 
   // 6B. DISTRICTS -> STATE MCQ MODE (spoiler-free until answered)
   if (modId === "districts" && sub === "dist_to_state") {
-    mcqBox.className = "grid grid-cols-2 gap-2 pt-1";
+    mcqBox.className = "grid grid-cols-2 gap-2";
     document.getElementById("promptLabel").textContent = "🏷️ Identify District's State / UT";
     document.getElementById("promptTarget").textContent = `Which State / UT is the district "${q.name}" located in?`;
     resetMapTransform();
     renderGenericStateMcq(q, currentDistrictsData);
+    syncQuizBottomDock();
     return;
   }
 
@@ -672,7 +692,7 @@ function loadQuestion() {
     const scopeLabel = modId === "districts" && typeof getDistrictQuizScopeLabel === "function"
       ? getDistrictQuizScopeLabel()
       : activeDistrictState.name;
-    mcqBox.className = "grid grid-cols-2 gap-2 pt-1";
+    mcqBox.className = "grid grid-cols-2 gap-2";
     document.getElementById("promptLabel").textContent = modId === "districts" ? `Identify District in ${scopeLabel}` : "Identify Highlighted Region";
     document.getElementById("promptTarget").textContent = modId === "districts" ? "Which District is highlighted in amber?" : "Which State or UT is highlighted in amber?";
     highlightFeatureOnMap(modId, q, "#F59E0B", true);
@@ -690,7 +710,7 @@ function loadQuestion() {
     const mcqPool = (modId === "districts" && sameStatePool.length >= 4) ? sameStatePool : getScopedDataset(modId, "all");
     renderFieldMcq(q, "name", mcqPool);
   } else if (modId === "states" && sub === "capital") {
-    mcqBox.className = "grid grid-cols-2 gap-2 pt-1";
+    mcqBox.className = "grid grid-cols-2 gap-2";
     document.getElementById("promptLabel").textContent = "Capital Match";
     document.getElementById("promptTarget").textContent = `What is the capital of ${q.name}?`;
     highlightFeatureOnMap("states", q, "#F59E0B", false);
@@ -712,6 +732,7 @@ function loadQuestion() {
     document.getElementById("promptLabel").textContent = labelMap[modId] || "Locate on Map";
     document.getElementById("promptTarget").textContent = `Tap ${q.name}`;
   }
+  syncQuizBottomDock();
 }
 
 // --- Specialized MCQ Renderers ---
@@ -1442,6 +1463,8 @@ function evaluateAnswer(isCorrect, target, userChoiceLabel, clickedBtn = null, t
       ? `<span>Finish Quiz</span><span>🏆</span>`
       : `<span>Next Question</span><span>➔</span>`;
     fbBar.classList.remove("hidden");
+    syncQuizBottomDock();
+    fbBar.scrollIntoView({ behavior: "smooth", block: "nearest" });
   } else {
     showToast(isCorrect ? `✅ Correct! ${answerText}` : `❌ ${userChoiceLabel} — Answer: ${answerText}`);
   }
