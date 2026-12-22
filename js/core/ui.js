@@ -1410,9 +1410,9 @@ function ensureGenericListView() {
           <button id="genericListQuizBtn" type="button" class="px-3 py-2 rounded-2xl bg-teal-600 text-white text-xs font-extrabold shadow hover:bg-teal-700 transition">🚀 Quiz</button>
         </div>
       </div>
-      <div class="flex flex-col sm:flex-row gap-2">
-        <input id="genericListSearch" type="text" oninput="renderGenericList()" placeholder="Search name, state, category, fact or UPSC note..." class="flex-1 px-3 py-2 text-xs rounded-2xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:border-teal-500" />
-        <div id="genericListFilterPills" class="flex gap-1.5 overflow-x-auto no-scrollbar pb-0.5"></div>
+      <div class="flex flex-col gap-2">
+        <input id="genericListSearch" type="text" oninput="renderGenericList()" placeholder="Search name, state, category, separates, connects, fact or UPSC note..." class="w-full px-3 py-2 text-xs rounded-2xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:border-teal-500" />
+        <div id="genericListFilterPills" class="flex flex-wrap gap-1.5 pb-0.5"></div>
       </div>
     </div>
     <div id="genericListContainer" class="space-y-2.5 pb-8"></div>
@@ -1552,6 +1552,7 @@ function renderGenericList() {
         item.name, item.state, item.region, item.category,
         item.river, item.species, item.type, item.drawnBy,
         item.year, item.guardingForce, item.statesCrossed,
+        item.separates, item.connects, item.waterBody, item.width,
         item.status, item.lengthKm, item.fact, item.upscNote
       ].filter(Boolean).join(" ").toLowerCase();
       if (!hay.includes(query)) return false;
@@ -1674,6 +1675,8 @@ function renderGenericList() {
       const tagsHtml = [
         item.year ? `<span class="px-2 py-0.5 rounded-lg bg-indigo-50 dark:bg-indigo-950/50 text-indigo-800 dark:text-indigo-300 font-bold">📅 ${escapeHtml(item.year)}</span>` : "",
         item.lengthKm ? `<span class="px-2 py-0.5 rounded-lg bg-rose-50 dark:bg-rose-950/50 text-rose-800 dark:text-rose-300 font-bold">📏 ${escapeHtml(item.lengthKm)}</span>` : "",
+        item.width ? `<span class="px-2 py-0.5 rounded-lg bg-cyan-50 dark:bg-cyan-950/50 text-cyan-800 dark:text-cyan-300 font-bold">📏 ${escapeHtml(item.width)}</span>` : "",
+        item.waterBody ? `<span class="px-2 py-0.5 rounded-lg bg-sky-50 dark:bg-sky-950/50 text-sky-800 dark:text-sky-300 font-bold">🌊 ${escapeHtml(item.waterBody)}</span>` : "",
         item.guardingForce ? `<span class="px-2 py-0.5 rounded-lg bg-emerald-50 dark:bg-emerald-950/50 text-emerald-800 dark:text-emerald-300 font-bold">🛡️ ${escapeHtml(item.guardingForce)}</span>` : "",
         item.status ? `<span class="px-2 py-0.5 rounded-lg bg-amber-50 dark:bg-amber-950/50 text-amber-800 dark:text-amber-300 font-bold">⚖️ ${escapeHtml(item.status)}</span>` : "",
         item.region ? `<span class="px-2 py-0.5 rounded-lg bg-slate-100 dark:bg-slate-800 font-bold">🗺️ ${escapeHtml(item.region)}</span>` : "",
@@ -1683,7 +1686,9 @@ function renderGenericList() {
 
       const extraDetailsHtml = [
         item.drawnBy ? `<p class="text-slate-700 dark:text-slate-200"><strong>✍️ Drawn / Signed By:</strong> ${escapeHtml(item.drawnBy)}</p>` : "",
-        item.statesCrossed ? `<p class="text-slate-700 dark:text-slate-200"><strong>🗺️ States / UTs:</strong> ${escapeHtml(item.statesCrossed)}</p>` : ""
+        item.statesCrossed ? `<p class="text-slate-700 dark:text-slate-200"><strong>🗺️ States / UTs:</strong> ${escapeHtml(item.statesCrossed)}</p>` : "",
+        item.separates ? `<p class="text-slate-700 dark:text-slate-200"><strong>🧭 Separates:</strong> ${escapeHtml(item.separates)}</p>` : "",
+        item.connects ? `<p class="text-slate-700 dark:text-slate-200"><strong>🔗 Connects:</strong> ${escapeHtml(item.connects)}</p>` : ""
       ].filter(Boolean).join("");
 
       infoCol.innerHTML = `
@@ -2054,6 +2059,8 @@ function openBottomSheet(category, item) {
     if (item.category) tags.push(`<span class="px-2 py-0.5 rounded-lg bg-teal-100 dark:bg-teal-950/70 text-teal-800 dark:text-teal-300 text-[10px] font-extrabold">${escapeHtml(item.category)}</span>`);
     if (item.year) tags.push(`<span class="px-2 py-0.5 rounded-lg bg-indigo-100 dark:bg-indigo-950/70 text-indigo-800 dark:text-indigo-300 text-[10px] font-extrabold">📅 ${escapeHtml(item.year)}</span>`);
     if (item.lengthKm) tags.push(`<span class="px-2 py-0.5 rounded-lg bg-rose-100 dark:bg-rose-950/70 text-rose-800 dark:text-rose-300 text-[10px] font-extrabold">📏 ${escapeHtml(item.lengthKm)}</span>`);
+    if (item.width) tags.push(`<span class="px-2 py-0.5 rounded-lg bg-cyan-100 dark:bg-cyan-950/70 text-cyan-800 dark:text-cyan-300 text-[10px] font-extrabold">📏 ${escapeHtml(item.width)}</span>`);
+    if (item.waterBody) tags.push(`<span class="px-2 py-0.5 rounded-lg bg-sky-100 dark:bg-sky-950/70 text-sky-800 dark:text-sky-300 text-[10px] font-bold">🌊 ${escapeHtml(item.waterBody)}</span>`);
     if (item.guardingForce) tags.push(`<span class="px-2 py-0.5 rounded-lg bg-emerald-100 dark:bg-emerald-950/70 text-emerald-800 dark:text-emerald-300 text-[10px] font-extrabold">🛡️ ${escapeHtml(item.guardingForce)}</span>`);
     if (item.region) tags.push(`<span class="px-2 py-0.5 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 text-[10px] font-bold">🗺️ ${escapeHtml(item.region)}</span>`);
     if (item.river) tags.push(`<span class="px-2 py-0.5 rounded-lg bg-sky-100 dark:bg-sky-950/70 text-sky-800 dark:text-sky-300 text-[10px] font-bold">🌊 ${escapeHtml(item.river)}</span>`);
@@ -2076,6 +2083,8 @@ function openBottomSheet(category, item) {
     const factParts = [
       item.drawnBy ? `✍️ ${item.drawnBy}` : "",
       item.statesCrossed ? `States/UTs: ${item.statesCrossed}` : "",
+      item.separates ? `Separates: ${item.separates}` : "",
+      item.connects ? `Connects: ${item.connects}` : "",
       item.fact,
       item.upscNote ? `🎯 ${item.upscNote}` : ""
     ].filter(Boolean);

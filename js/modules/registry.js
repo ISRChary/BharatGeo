@@ -39,7 +39,30 @@ const MODULES_CONFIG = [
       { key: "recent", label: "🆕 2024–26 Updates", field: "recentUpdate", value: true }
     ]
   },
-  { id: "maritime_channels", division: "div_political", title: "Channels, Straits & Bays", subtitle: "8°/9°/10° Channels, Palk Strait & Gulfs", icon: "⛵", color: "from-cyan-700 to-blue-800", count: 14, xpReward: 20, active: false },
+  {
+    id: "maritime_channels",
+    division: "div_political",
+    title: "Channels, Straits & Bays",
+    subtitle: "6°/8°/9°/10°/11° Channels, Straits, Gulfs, Bays, Creeks & Seas",
+    icon: "⛵",
+    color: "from-cyan-700 to-blue-800",
+    count: MARITIME_CHANNELS_DATA.length,
+    xpReward: 25,
+    active: true,
+    dataVar: "MARITIME_CHANNELS_DATA",
+    prelimsVar: "MARITIME_CHANNELS_PRELIMS_QS",
+    pinColor: "#0284C7",
+    hasDirectory: true,
+    studyFilters: [
+      { key: "degree", label: "🧭 Degree Channels (5)", field: "category", value: "Degree Channel" },
+      { key: "strait", label: "⛵ Straits & Passages (15)", field: "category", value: "Strait & Passage" },
+      { key: "gulf", label: "🌊 Gulfs (3)", field: "category", value: "Gulf" },
+      { key: "bay", label: "🏖️ Bays & Inlets (8)", field: "category", value: "Bay & Inlet" },
+      { key: "creek", label: "🌿 Creeks & Harbours (4)", field: "category", value: "Creek & Harbour" },
+      { key: "sea", label: "🌐 Marginal Seas (3)", field: "category", value: "Marginal Sea" },
+      { key: "intl", label: "🚧 International (14)", field: "isInternational", value: true }
+    ]
+  },
   { id: "tribes_pvtg", division: "div_political", title: "Tribes & PVTGs of India", subtitle: "75 PVTGs, FRA Habitat & PM-JANMAN", icon: "🪶", color: "from-rose-600 to-pink-700", count: TRIBES_DATA.length, xpReward: 20, active: true, directDirectory: "tribes" },
 
   // 2. Physical Geography (12 modules)

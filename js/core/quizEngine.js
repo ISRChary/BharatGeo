@@ -14,6 +14,7 @@ const ATLAS_PILL_STYLES = {
   emblems: "border-orange-400 dark:border-orange-700 bg-orange-50 dark:bg-orange-950/60 text-orange-800 dark:text-orange-200",
   districts: "border-indigo-400 dark:border-indigo-700 bg-indigo-50 dark:bg-indigo-950/60 text-indigo-800 dark:text-indigo-200",
   intl_borders: "border-rose-400 dark:border-rose-700 bg-rose-50 dark:bg-rose-950/60 text-rose-800 dark:text-rose-200",
+  maritime_channels: "border-cyan-400 dark:border-cyan-700 bg-cyan-50 dark:bg-cyan-950/60 text-cyan-800 dark:text-cyan-200",
   tribes_pvtg: "border-pink-400 dark:border-pink-700 bg-pink-50 dark:bg-pink-950/60 text-pink-800 dark:text-pink-200",
   rivers: "border-blue-400 dark:border-blue-700 bg-blue-50 dark:bg-blue-950/60 text-blue-800 dark:text-blue-200",
   mountains: "border-amber-500 dark:border-amber-700 bg-amber-50 dark:bg-amber-950/60 text-amber-800 dark:text-amber-200",
