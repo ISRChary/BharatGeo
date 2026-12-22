@@ -2,7 +2,7 @@
 // UNIFIED STUDY ATLAS & MULTI-MODE UPSC QUIZ ENGINE
 // =========================================================================
 function hideAllStudyBars() {
-  ["statesStudyFilterBar", "capitalsStudyFilterBar", "tribesStudyFilterBar", "districtsStudyFilterBar", "atlasLayerBar", "genericStudyFilterBar"].forEach((id) => {
+  ["statesStudyFilterBar", "capitalsStudyFilterBar", "tribesStudyFilterBar", "districtsStudyFilterBar", "atlasLayerBar", "genericStudyFilterBar", "quizFeedbackBar"].forEach((id) => {
     const el = document.getElementById(id);
     if (el) el.classList.add("hidden");
   });
@@ -444,6 +444,10 @@ function loadQuestion() {
   resetAllMapHighlights();
   document.getElementById("hintText").classList.add("hidden");
   document.getElementById("quizEmblemFrame").classList.add("hidden");
+  const fbBar = document.getElementById("quizFeedbackBar");
+  if (fbBar) fbBar.classList.add("hidden");
+  const skipBtn = document.getElementById("skipQuestionBtn");
+  if (skipBtn) skipBtn.classList.remove("hidden");
 
   const q = currentSession.questions[currentSession.currentIndex];
   const total = currentSession.questions.length;
@@ -725,13 +729,15 @@ function renderFieldMcq(correctItem, field, sourcePool) {
   }
   const options = [correctItem, ...distractors].sort(() => Math.random() - 0.5);
   options.forEach((opt) => {
+    const isRightOpt = opt.id === correctItem.id || opt[field] === correctItem[field];
     const btn = document.createElement("button");
     btn.type = "button";
     btn.textContent = opt[field];
+    if (isRightOpt) btn.dataset.isCorrect = "true";
     btn.className = "p-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 text-xs font-extrabold text-left hover:border-teal-500 transition";
     btn.onclick = () => {
       if (currentSession.answeredCurrent) return;
-      evaluateAnswer(opt.id === correctItem.id || opt[field] === correctItem[field], correctItem, opt[field], btn, opt);
+      evaluateAnswer(isRightOpt, correctItem, opt[field], btn, opt);
     };
     mcqBox.appendChild(btn);
   });
@@ -781,13 +787,14 @@ function renderPrelimsMcq(q) {
   const mcqBox = document.getElementById("mcqOptionsContainer");
   mcqBox.innerHTML = "";
   q.options.forEach((optText) => {
+    const isCorrect = optText === q.answer;
     const btn = document.createElement("button");
     btn.type = "button";
     btn.textContent = optText;
+    if (isCorrect) btn.dataset.isCorrect = "true";
     btn.className = "p-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 text-xs font-extrabold text-left hover:border-teal-500 transition";
     btn.onclick = () => {
       if (currentSession.answeredCurrent) return;
-      const isCorrect = optText === q.answer;
       const hintEl = document.getElementById("hintText");
       hintEl.textContent = `📘 ${q.explanation}`;
       hintEl.classList.remove("hidden");
@@ -844,13 +851,14 @@ function renderPvtgCheckMcq(tr) {
     { label: "🔴 YES — Official PVTG", val: true },
     { label: "🟡 NO — Non-PVTG Scheduled Tribe", val: false }
   ].forEach((choice) => {
+    const isCorrect = choice.val === tr.isPVTG;
     const btn = document.createElement("button");
     btn.type = "button";
     btn.textContent = choice.label;
+    if (isCorrect) btn.dataset.isCorrect = "true";
     btn.className = "p-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 text-xs font-extrabold text-center hover:border-rose-500 transition";
     btn.onclick = () => {
       if (currentSession.answeredCurrent) return;
-      const isCorrect = choice.val === tr.isPVTG;
       const hintEl = document.getElementById("hintText");
       hintEl.textContent = `📘 ${tr.upscNote}`;
       hintEl.classList.remove("hidden");
@@ -907,13 +915,15 @@ function renderBorderIntlMcq(st) {
   const correct = st.intlBorders[Math.floor(Math.random() * st.intlBorders.length)];
   const distractors = allCountries.filter((c) => !st.intlBorders.includes(c)).sort(() => Math.random() - 0.5).slice(0, 3);
   [correct, ...distractors].sort(() => Math.random() - 0.5).forEach((cName) => {
+    const isCorrect = st.intlBorders.includes(cName);
     const btn = document.createElement("button");
     btn.type = "button";
     btn.textContent = cName;
+    if (isCorrect) btn.dataset.isCorrect = "true";
     btn.className = "p-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 text-xs font-extrabold text-left hover:border-teal-500 transition";
     btn.onclick = () => {
       if (currentSession.answeredCurrent) return;
-      evaluateAnswer(st.intlBorders.includes(cName), { id: st.id, name: `${st.name} (${st.intlBorders.join(", ")})`, cx: st.cx, cy: st.cy }, cName, btn);
+      evaluateAnswer(isCorrect, { id: st.id, name: `${st.name} (${st.intlBorders.join(", ")})`, cx: st.cx, cy: st.cy }, cName, btn);
     };
     mcqBox.appendChild(btn);
   });
@@ -968,16 +978,18 @@ function renderNeighborCountMcq(st) {
     if (n >= 0 && set.size < 4) set.add(n);
   });
   [...set].sort((a, b) => a - b).forEach((n) => {
+    const isCorrect = n === correctCount;
     const btn = document.createElement("button");
     btn.type = "button";
     btn.textContent = `${n} ${n === 1 ? "State/UT" : "States/UTs"}`;
+    if (isCorrect) btn.dataset.isCorrect = "true";
     btn.className = "p-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 text-xs font-extrabold text-center hover:border-teal-500 transition";
     btn.onclick = () => {
       if (currentSession.answeredCurrent) return;
       const hintEl = document.getElementById("hintText");
       hintEl.textContent = `Neighbors: ${st.neighbors.length ? st.neighbors.join(", ") : "None (Island UT)"}`;
       hintEl.classList.remove("hidden");
-      evaluateAnswer(n === correctCount, { id: st.id, name: `${st.name} (${correctCount})`, cx: st.cx, cy: st.cy }, String(n), btn);
+      evaluateAnswer(isCorrect, { id: st.id, name: `${st.name} (${correctCount})`, cx: st.cx, cy: st.cy }, String(n), btn);
     };
     mcqBox.appendChild(btn);
   });
@@ -1150,6 +1162,7 @@ function renderEmblemImageMcqChoices(correctEmb) {
       mcqBox.querySelectorAll(".emblem-opt-label").forEach((el) => el.classList.remove("hidden"));
       evaluateAnswer(opt.id === correctEmb.id, correctEmb, opt.name, btn, opt);
     };
+    if (opt.id === correctEmb.id) btn.dataset.isCorrect = "true";
     mcqBox.appendChild(btn);
   });
 }
@@ -1182,13 +1195,15 @@ function renderGenericStateMcq(correctItem, sourcePool) {
 
   const options = [correctState, ...distractors].sort(() => Math.random() - 0.5);
   options.forEach((optLabel) => {
+    const isCorrect = optLabel === correctState;
     const btn = document.createElement("button");
     btn.type = "button";
     btn.textContent = optLabel;
+    if (isCorrect) btn.dataset.isCorrect = "true";
     btn.className = "p-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 text-xs font-extrabold text-left hover:border-teal-500 transition";
     btn.onclick = () => {
       if (currentSession.answeredCurrent) return;
-      evaluateAnswer(optLabel === correctState, correctItem, optLabel, btn, null);
+      evaluateAnswer(isCorrect, correctItem, optLabel, btn, null);
     };
     mcqBox.appendChild(btn);
   });
@@ -1319,12 +1334,17 @@ function evaluateAnswer(isCorrect, target, userChoiceLabel, clickedBtn = null, t
     } else if (!isStateLinked && target && target.id && !String(target.id).startsWith("ORD_") && !String(target.id).startsWith("STQ_") && !String(target.id).startsWith("DISTQ_") && !String(target.id).startsWith("MCQ_")) {
       highlightFeatureOnMap(modId, target, "#10B981", true);
     }
-    if (clickedBtn) clickedBtn.classList.add("bg-emerald-600", "text-white", "border-emerald-600");
-    showToast(`✅ Correct! ${target.name || target.stateName || target.answer || ""}`);
+    if (clickedBtn) {
+      clickedBtn.classList.remove("bg-slate-50", "dark:bg-slate-800/80", "bg-white", "dark:bg-slate-800/90", "border-slate-200", "dark:border-slate-700", "hover:border-teal-500", "hover:border-rose-500");
+      clickedBtn.classList.add("bg-emerald-600", "text-white", "border-emerald-600");
+    }
   } else {
     currentSession.streak = 0;
     document.getElementById("streakDisplay").textContent = "0";
-    if (clickedBtn) clickedBtn.classList.add("bg-rose-600", "text-white", "border-rose-600");
+    if (clickedBtn) {
+      clickedBtn.classList.remove("bg-slate-50", "dark:bg-slate-800/80", "bg-white", "dark:bg-slate-800/90", "border-slate-200", "dark:border-slate-700", "hover:border-teal-500", "hover:border-rose-500");
+      clickedBtn.classList.add("bg-rose-600", "text-white", "border-rose-600");
+    }
 
     if (isStateLinked) {
       if (tappedItem && tappedItem.lon) highlightFeatureOnMap("states", tappedItem, "#EF4444", false);
@@ -1354,17 +1374,87 @@ function evaluateAnswer(isCorrect, target, userChoiceLabel, clickedBtn = null, t
         }
       }
     }
-    showToast(`❌ ${userChoiceLabel} — Answer: ${target.name || target.stateName || target.answer || ""}`);
   }
 
-  setTimeout(() => {
-    currentSession.currentIndex += 1;
-    if (currentSession.currentIndex < currentSession.questions.length) {
-      loadQuestion();
+  // Reveal all emblem option names & highlight the right MCQ choice in green
+  const mcqBox = document.getElementById("mcqOptionsContainer");
+  if (mcqBox && !mcqBox.classList.contains("hidden")) {
+    mcqBox.querySelectorAll(".emblem-opt-label").forEach((el) => el.classList.remove("hidden"));
+    mcqBox.querySelectorAll("button").forEach((b) => {
+      b.disabled = true;
+      if (b.dataset.isCorrect === "true") {
+        b.classList.remove("bg-slate-50", "dark:bg-slate-800/80", "bg-white", "dark:bg-slate-800/90", "border-slate-200", "dark:border-slate-700");
+        b.classList.add("bg-emerald-600", "text-white", "border-emerald-600", "ring-2", "ring-emerald-400");
+      } else if (b !== clickedBtn) {
+        b.classList.add("opacity-60");
+      }
+    });
+  }
+
+  // Show inline feedback banner with manual Next Question / Finish Quiz button
+  const answerText = target ? (target.name || target.stateName || target.answer || "") : "";
+  const skipBtn = document.getElementById("skipQuestionBtn");
+  if (skipBtn) skipBtn.classList.add("hidden");
+
+  const fbBar = document.getElementById("quizFeedbackBar");
+  const fbTitle = document.getElementById("quizFeedbackTitle");
+  const fbNote = document.getElementById("quizFeedbackNote");
+  const nextBtn = document.getElementById("nextQuestionBtn");
+
+  if (fbBar && fbTitle && nextBtn) {
+    const isLast = currentSession.currentIndex + 1 >= currentSession.questions.length;
+    fbBar.className = isCorrect
+      ? "rounded-2xl border p-2.5 sm:p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 bg-emerald-50 dark:bg-emerald-950/50 border-emerald-300 dark:border-emerald-700 text-emerald-900 dark:text-emerald-100 transition"
+      : "rounded-2xl border p-2.5 sm:p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 bg-rose-50 dark:bg-rose-950/50 border-rose-300 dark:border-rose-700 text-rose-900 dark:text-rose-100 transition";
+    fbTitle.textContent = isCorrect
+      ? `✅ Correct! ${answerText}`
+      : `❌ ${userChoiceLabel} — Correct Answer: ${answerText}`;
+
+    const qObj = currentSession.questions[currentSession.currentIndex] || {};
+    let extraNote = "";
+    if (qObj.separates) {
+      extraNote = `Separates: ${qObj.separates}`;
+    } else if (currentSession.moduleId === "districts" && !qObj.explanation) {
+      const coordText = (typeof qObj.lat === "number" && typeof qObj.lon === "number")
+        ? ` (${qObj.lat.toFixed(2)}°N, ${qObj.lon.toFixed(2)}°E)`
+        : "";
+      extraNote = qObj.upscNote
+        ? qObj.upscNote
+        : (qObj.fact ? `${qObj.fact}${coordText}` : "");
     } else {
-      finishQuizSession();
+      extraNote = qObj.explanation || qObj.upscNote || "";
     }
-  }, isCorrect ? 1150 : 2100);
+    if (fbNote) {
+      const hintAlreadyVisible = !document.getElementById("hintText")?.classList.contains("hidden");
+      if (extraNote && !hintAlreadyVisible) {
+        fbNote.textContent = extraNote;
+        fbNote.classList.remove("hidden");
+      } else {
+        fbNote.textContent = "";
+        fbNote.classList.add("hidden");
+      }
+    }
+
+    nextBtn.className = isCorrect
+      ? "px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-extrabold shadow-sm shrink-0 transition flex items-center justify-center gap-1.5"
+      : "px-4 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs sm:text-sm font-extrabold shadow-sm shrink-0 transition flex items-center justify-center gap-1.5";
+    nextBtn.innerHTML = isLast
+      ? `<span>Finish Quiz</span><span>🏆</span>`
+      : `<span>Next Question</span><span>➔</span>`;
+    fbBar.classList.remove("hidden");
+  } else {
+    showToast(isCorrect ? `✅ Correct! ${answerText}` : `❌ ${userChoiceLabel} — Answer: ${answerText}`);
+  }
+}
+
+function goToNextQuestion() {
+  if (!currentSession.answeredCurrent) return;
+  currentSession.currentIndex += 1;
+  if (currentSession.currentIndex < currentSession.questions.length) {
+    loadQuestion();
+  } else {
+    finishQuizSession();
+  }
 }
 
 function skipCurrentQuestion() {
@@ -1384,10 +1474,13 @@ function showQuestionHint() {
   } else if (currentSession.moduleId === "tribes_pvtg") {
     hintEl.textContent = `💡 ${q.region ? `Region: ${q.region}. ` : ""}${q.fact || q.explanation || ""}`;
   } else if (currentSession.moduleId === "districts") {
+    const coordStr = (typeof q.lat === "number" && typeof q.lon === "number")
+      ? ` • ${q.lat.toFixed(2)}°N, ${q.lon.toFixed(2)}°E`
+      : "";
     if (currentSession.subMode === "dist_to_state") {
-      hintEl.textContent = `💡 Region: ${q.stateRegion || q.region || "India"} • ${q.upscNote || q.fact || ""}`;
+      hintEl.textContent = `💡 Region: ${q.stateRegion || q.region || "India"}${coordStr}${q.upscNote ? ` • ${q.upscNote}` : ""}`;
     } else {
-      hintEl.textContent = `💡 ${q.state ? `State: ${q.state}. ` : ""}${q.region ? `Region: ${q.region}. ` : ""}${q.upscNote || q.fact || q.explanation || ""}`;
+      hintEl.textContent = `💡 ${q.state ? `State: ${q.state}` : ""}${q.stateRegion ? ` (${q.stateRegion} India)` : ""}${coordStr}${q.upscNote ? ` • ${q.upscNote}` : ""}`;
     }
   } else if (q.separates || q.connects) {
     const parts = [

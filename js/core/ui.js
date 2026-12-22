@@ -2120,8 +2120,12 @@ function openBottomSheet(category, item) {
     ].filter(Boolean);
     quickTags.innerHTML = tags.join("");
     quickTags.classList.remove("hidden");
-    const factParts = [item.fact, item.upscNote && item.upscNote !== item.fact ? `🎯 ${item.upscNote}` : ""].filter(Boolean);
-    document.getElementById("sheetFact").textContent = factParts.join(" — ");
+    document.getElementById("sheetFact").textContent = item.fact || "";
+    if (item.stateUpscNote) {
+      fullDetailsEl.innerHTML = `<p><strong>${escapeHtml(item.state)} Overview:</strong> ${escapeHtml(item.stateUpscNote)}</p>`;
+      viewMoreBtn.innerHTML = "<span>View State Overview</span><span>▾</span>";
+      viewMoreWrap.classList.remove("hidden");
+    }
   } else if (isGenericModule(category)) {
     const mod = getModuleConfig(category);
     resolvedBadge = `${mod.icon ? mod.icon + " " : ""}${item.category || mod.title}`.toUpperCase();

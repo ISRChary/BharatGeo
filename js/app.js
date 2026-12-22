@@ -43,6 +43,18 @@ document.addEventListener("DOMContentLoaded", () => {
         closeEmblemLightbox();
         closeLaunchModal();
         closeApkModal();
+      } else if (
+        (e.key === "Enter" || e.key === "ArrowRight") &&
+        typeof currentSession !== "undefined" &&
+        currentSession.mode === "quiz" &&
+        currentSession.answeredCurrent &&
+        !document.getElementById("workspaceView")?.classList.contains("hidden") &&
+        document.getElementById("emblemLightboxModal")?.classList.contains("hidden") &&
+        document.getElementById("launchModal")?.classList.contains("hidden") &&
+        document.getElementById("apkModal")?.classList.contains("hidden")
+      ) {
+        e.preventDefault();
+        if (typeof goToNextQuestion === "function") goToNextQuestion();
       }
     });
   } catch (err) {

@@ -184,6 +184,17 @@
       <!-- Multiple Choice / Ordering / Prelims Container -->
       <div id="mcqOptionsContainer" class="hidden grid grid-cols-2 gap-2 pt-1"></div>
 
+      <!-- Inline Quiz Answer Feedback & Manual Next Bar -->
+      <div id="quizFeedbackBar" class="hidden rounded-2xl border p-2.5 sm:p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 transition">
+        <div class="min-w-0 space-y-0.5">
+          <p id="quizFeedbackTitle" class="text-xs sm:text-sm font-black leading-snug"></p>
+          <p id="quizFeedbackNote" class="hidden text-[11px] font-semibold leading-snug opacity-90"></p>
+        </div>
+        <button id="nextQuestionBtn" type="button" onclick="goToNextQuestion()" class="px-4 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs sm:text-sm font-extrabold shadow-sm shrink-0 transition flex items-center justify-center gap-1.5">
+          <span>Next Question</span><span>➔</span>
+        </button>
+      </div>
+
       <!-- Study Overlay Bars (States / Capitals / Tribes / Full Atlas) -->
       <div id="statesStudyFilterBar" class="hidden flex flex-wrap gap-1.5 pt-1">
         <button onclick="applyStatesStudyFilter('all')" data-stfilter="all" class="st-filter-btn px-2.5 py-1 rounded-full text-xs font-bold bg-teal-600 text-white">All (36)</button>
@@ -624,9 +635,9 @@
 
   <!-- CORE ENGINE FILES -->
   <script src="js/core/state.js?v=20261222d"></script>
-  <script src="js/core/mapEngine.js?v=20261222d"></script>
-  <script src="js/core/ui.js?v=20261222d"></script>
-  <script src="js/core/quizEngine.js?v=20261222d"></script>
-  <script src="js/app.js?v=20261222a"></script>
+  <script src="js/core/mapEngine.js?v=20261222g"></script>
+  <script src="js/core/ui.js?v=20261222g"></script>
+  <script src="js/core/quizEngine.js?v=20261222g"></script>
+  <script src="js/app.js?v=20261222e"></script>
 </body>
 </html>

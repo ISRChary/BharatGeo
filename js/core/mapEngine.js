@@ -1127,7 +1127,8 @@ function renderMultiStateDistrictsLayer(loadedStates, opts = {}) {
         cx: isNaN(cx) ? stateMeta.cx : cx,
         cy: isNaN(cy) ? stateMeta.cy : cy,
         fact: notableFact || `${distName} is an administrative district of ${stateMeta.name} (Capital: ${stateMeta.capital}).`,
-        upscNote: notableFact ? notableFact : (stateNoteObj ? stateNoteObj.upscNote : stateMeta.upscNote)
+        upscNote: notableFact || "",
+        stateUpscNote: stateNoteObj ? stateNoteObj.upscNote : (stateMeta.upscNote || "")
       };
       currentDistrictsData.push(distObj);
 
