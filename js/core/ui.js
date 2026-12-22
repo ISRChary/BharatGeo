@@ -465,7 +465,7 @@ function getGenericQuizTarget(modId) {
   if (typeof genericQuizTargetByModule === "object" && genericQuizTargetByModule && genericQuizTargetByModule[modId]) {
     return genericQuizTargetByModule[modId];
   }
-  return modId === "maritime_channels" ? "points" : "state";
+  return (modId === "maritime_channels" || modId === "glaciers") ? "points" : "state";
 }
 
 function updateGenericTargetToggleButtons(target) {
@@ -1625,7 +1625,8 @@ function renderGenericList() {
         item.river, item.species, item.type, item.drawnBy,
         item.year, item.guardingForce, item.statesCrossed,
         item.separates, item.connects, item.waterBody, item.width,
-        item.status, item.lengthKm, item.fact, item.upscNote
+        item.status, item.lengthKm, item.district, item.range,
+        item.elevation, item.basin, item.fact, item.upscNote
       ].filter(Boolean).join(" ").toLowerCase();
       if (!hay.includes(query)) return false;
     }
@@ -1657,6 +1658,7 @@ function renderGenericList() {
       thumbWrap.className = "w-12 h-12 rounded-xl bg-white border border-slate-200 dark:border-slate-700 p-0.5 flex items-center justify-center shrink-0 overflow-hidden";
       const thumbImg = document.createElement("img");
       thumbImg.className = "w-full h-full object-cover rounded-lg";
+      thumbImg.loading = "lazy";
       applyGenericItemImage(thumbImg, item, mod);
       thumbWrap.appendChild(thumbImg);
       leftWrap.appendChild(thumbWrap);
@@ -1664,11 +1666,12 @@ function renderGenericList() {
 
     const textWrap = document.createElement("div");
     textWrap.className = "min-w-0 space-y-0.5";
-    const subParts = [item.state, item.region].filter(Boolean).join(" • ");
+    const subParts = [item.district ? item.district.split("(")[0].trim() : "", item.state, item.lengthKm || item.region].filter(Boolean).join(" • ");
     textWrap.innerHTML = `
       <div class="flex items-center gap-1.5 flex-wrap">
         <h4 class="text-sm font-extrabold text-slate-900 dark:text-white">${escapeHtml(item.name)}</h4>
         ${item.category ? `<span class="px-2 py-0.5 rounded-full bg-teal-100 dark:bg-teal-950/70 text-teal-800 dark:text-teal-300 text-[10px] font-bold">${escapeHtml(item.category)}</span>` : ""}
+        ${item.glofRisk ? `<span class="px-2 py-0.5 rounded-full bg-rose-100 dark:bg-rose-950/70 text-rose-800 dark:text-rose-300 text-[10px] font-extrabold">⚠️ GLOF Watch</span>` : ""}
       </div>
       <p class="text-[11px] text-slate-500 dark:text-slate-400 truncate">${escapeHtml(subParts || mod.title)}</p>
     `;
@@ -1746,9 +1749,11 @@ function renderGenericList() {
       const ll = getItemLatLon(item);
       const tagsHtml = [
         item.year ? `<span class="px-2 py-0.5 rounded-lg bg-indigo-50 dark:bg-indigo-950/50 text-indigo-800 dark:text-indigo-300 font-bold">📅 ${escapeHtml(item.year)}</span>` : "",
-        item.lengthKm ? `<span class="px-2 py-0.5 rounded-lg bg-rose-50 dark:bg-rose-950/50 text-rose-800 dark:text-rose-300 font-bold">📏 ${escapeHtml(item.lengthKm)}</span>` : "",
+        item.lengthKm ? `<span class="px-2 py-0.5 rounded-lg bg-cyan-50 dark:bg-cyan-950/50 text-cyan-800 dark:text-cyan-300 font-bold">📏 ${escapeHtml(item.lengthKm)}</span>` : "",
+        item.elevation ? `<span class="px-2 py-0.5 rounded-lg bg-indigo-50 dark:bg-indigo-950/50 text-indigo-800 dark:text-indigo-300 font-bold">⛰️ ${escapeHtml(item.elevation)}</span>` : "",
         item.width ? `<span class="px-2 py-0.5 rounded-lg bg-cyan-50 dark:bg-cyan-950/50 text-cyan-800 dark:text-cyan-300 font-bold">📏 ${escapeHtml(item.width)}</span>` : "",
         item.waterBody ? `<span class="px-2 py-0.5 rounded-lg bg-sky-50 dark:bg-sky-950/50 text-sky-800 dark:text-sky-300 font-bold">🌊 ${escapeHtml(item.waterBody)}</span>` : "",
+        item.basin ? `<span class="px-2 py-0.5 rounded-lg bg-blue-50 dark:bg-blue-950/50 text-blue-800 dark:text-blue-300 font-bold">💧 ${escapeHtml(item.basin)}</span>` : "",
         item.guardingForce ? `<span class="px-2 py-0.5 rounded-lg bg-emerald-50 dark:bg-emerald-950/50 text-emerald-800 dark:text-emerald-300 font-bold">🛡️ ${escapeHtml(item.guardingForce)}</span>` : "",
         item.status ? `<span class="px-2 py-0.5 rounded-lg bg-amber-50 dark:bg-amber-950/50 text-amber-800 dark:text-amber-300 font-bold">⚖️ ${escapeHtml(item.status)}</span>` : "",
         item.region ? `<span class="px-2 py-0.5 rounded-lg bg-slate-100 dark:bg-slate-800 font-bold">🗺️ ${escapeHtml(item.region)}</span>` : "",
@@ -1757,6 +1762,8 @@ function renderGenericList() {
       ].filter(Boolean).join("");
 
       const extraDetailsHtml = [
+        item.district ? `<p class="text-slate-700 dark:text-slate-200"><strong>📍 District:</strong> ${escapeHtml(item.district)}</p>` : "",
+        item.range ? `<p class="text-slate-700 dark:text-slate-200"><strong>🏔️ Mountain Range:</strong> ${escapeHtml(item.range)}</p>` : "",
         item.drawnBy ? `<p class="text-slate-700 dark:text-slate-200"><strong>✍️ Drawn / Signed By:</strong> ${escapeHtml(item.drawnBy)}</p>` : "",
         item.statesCrossed ? `<p class="text-slate-700 dark:text-slate-200"><strong>🗺️ States / UTs:</strong> ${escapeHtml(item.statesCrossed)}</p>` : "",
         item.separates ? `<p class="text-slate-700 dark:text-slate-200"><strong>🧭 Separates:</strong> ${escapeHtml(item.separates)}</p>` : "",
@@ -2133,10 +2140,13 @@ function openBottomSheet(category, item) {
 
     const tags = [];
     if (item.category) tags.push(`<span class="px-2 py-0.5 rounded-lg bg-teal-100 dark:bg-teal-950/70 text-teal-800 dark:text-teal-300 text-[10px] font-extrabold">${escapeHtml(item.category)}</span>`);
+    if (item.glofRisk) tags.push(`<span class="px-2 py-0.5 rounded-lg bg-rose-100 dark:bg-rose-950/70 text-rose-800 dark:text-rose-300 text-[10px] font-extrabold">⚠️ GLOF Watch</span>`);
     if (item.year) tags.push(`<span class="px-2 py-0.5 rounded-lg bg-indigo-100 dark:bg-indigo-950/70 text-indigo-800 dark:text-indigo-300 text-[10px] font-extrabold">📅 ${escapeHtml(item.year)}</span>`);
-    if (item.lengthKm) tags.push(`<span class="px-2 py-0.5 rounded-lg bg-rose-100 dark:bg-rose-950/70 text-rose-800 dark:text-rose-300 text-[10px] font-extrabold">📏 ${escapeHtml(item.lengthKm)}</span>`);
+    if (item.lengthKm) tags.push(`<span class="px-2 py-0.5 rounded-lg bg-cyan-100 dark:bg-cyan-950/70 text-cyan-800 dark:text-cyan-300 text-[10px] font-extrabold">📏 ${escapeHtml(item.lengthKm)}</span>`);
+    if (item.elevation) tags.push(`<span class="px-2 py-0.5 rounded-lg bg-indigo-100 dark:bg-indigo-950/70 text-indigo-800 dark:text-indigo-300 text-[10px] font-bold">⛰️ ${escapeHtml(item.elevation)}</span>`);
     if (item.width) tags.push(`<span class="px-2 py-0.5 rounded-lg bg-cyan-100 dark:bg-cyan-950/70 text-cyan-800 dark:text-cyan-300 text-[10px] font-extrabold">📏 ${escapeHtml(item.width)}</span>`);
     if (item.waterBody) tags.push(`<span class="px-2 py-0.5 rounded-lg bg-sky-100 dark:bg-sky-950/70 text-sky-800 dark:text-sky-300 text-[10px] font-bold">🌊 ${escapeHtml(item.waterBody)}</span>`);
+    if (item.basin) tags.push(`<span class="px-2 py-0.5 rounded-lg bg-blue-100 dark:bg-blue-950/70 text-blue-800 dark:text-blue-300 text-[10px] font-bold">💧 ${escapeHtml(item.basin)}</span>`);
     if (item.guardingForce) tags.push(`<span class="px-2 py-0.5 rounded-lg bg-emerald-100 dark:bg-emerald-950/70 text-emerald-800 dark:text-emerald-300 text-[10px] font-extrabold">🛡️ ${escapeHtml(item.guardingForce)}</span>`);
     if (item.region) tags.push(`<span class="px-2 py-0.5 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 text-[10px] font-bold">🗺️ ${escapeHtml(item.region)}</span>`);
     if (item.river) tags.push(`<span class="px-2 py-0.5 rounded-lg bg-sky-100 dark:bg-sky-950/70 text-sky-800 dark:text-sky-300 text-[10px] font-bold">🌊 ${escapeHtml(item.river)}</span>`);
@@ -2157,6 +2167,8 @@ function openBottomSheet(category, item) {
     }
 
     const factParts = [
+      item.district ? `📍 District: ${item.district}` : "",
+      item.range ? `🏔️ Range: ${item.range}` : "",
       item.drawnBy ? `✍️ ${item.drawnBy}` : "",
       item.statesCrossed ? `States/UTs: ${item.statesCrossed}` : "",
       item.separates ? `Separates: ${item.separates}` : "",

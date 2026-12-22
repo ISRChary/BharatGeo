@@ -27,6 +27,7 @@ const ATLAS_PILL_STYLES = {
   maritime_channels: "border-cyan-400 dark:border-cyan-700 bg-cyan-50 dark:bg-cyan-950/60 text-cyan-800 dark:text-cyan-200",
   tribes_pvtg: "border-pink-400 dark:border-pink-700 bg-pink-50 dark:bg-pink-950/60 text-pink-800 dark:text-pink-200",
   rivers: "border-blue-400 dark:border-blue-700 bg-blue-50 dark:bg-blue-950/60 text-blue-800 dark:text-blue-200",
+  glaciers: "border-cyan-500 dark:border-cyan-700 bg-cyan-50 dark:bg-cyan-950/60 text-cyan-800 dark:text-cyan-200",
   mountains: "border-amber-500 dark:border-amber-700 bg-amber-50 dark:bg-amber-950/60 text-amber-800 dark:text-amber-200",
   lakes: "border-cyan-400 dark:border-cyan-700 bg-cyan-50 dark:bg-cyan-950/60 text-cyan-800 dark:text-cyan-200",
   reserves: "border-emerald-400 dark:border-emerald-700 bg-emerald-50 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-200",
@@ -624,8 +625,9 @@ function loadQuestion() {
       }
     } else if (sub === "point_identify") {
       mcqBox.className = "grid grid-cols-2 gap-2";
-      document.getElementById("promptLabel").textContent = `${mod.icon || "🔍"} Identify Highlighted ${q.category || "Point"}`;
-      document.getElementById("promptTarget").textContent = `Which ${q.category ? q.category.toLowerCase() : "feature"} is highlighted in amber?`;
+      const featureNoun = mod.id === "glaciers" ? "Glacier" : (q.category || "Point");
+      document.getElementById("promptLabel").textContent = `${mod.icon || "🔍"} Identify Highlighted ${featureNoun}`;
+      document.getElementById("promptTarget").textContent = `Which ${featureNoun.toLowerCase()} is highlighted in amber?`;
       getGenericModuleData(mod).forEach((it) => {
         const isTarget = it.id === q.id;
         const inScope = currentSession.scope === "all" || scopedIds.has(it.id);
@@ -1510,6 +1512,16 @@ function showQuestionHint() {
       q.separates ? `Separates: ${q.separates}` : "",
       q.connects ? `Connects: ${q.connects}` : "",
       q.width ? `Width: ${q.width}` : ""
+    ].filter(Boolean);
+    hintEl.textContent = `💡 ${parts.join(" • ")}`;
+  } else if (q.range && q.district) {
+    const isStateMcq = currentSession.subMode === "item_to_state";
+    const parts = [
+      `Range: ${q.range}`,
+      q.lengthKm ? `Length: ${q.lengthKm}` : "",
+      q.river ? `Feeds: ${q.river}` : "",
+      !isStateMcq ? `District: ${q.district}` : "",
+      q.elevation ? `Elev: ${q.elevation}` : ""
     ].filter(Boolean);
     hintEl.textContent = `💡 ${parts.join(" • ")}`;
   } else {

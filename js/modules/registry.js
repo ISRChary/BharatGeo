@@ -68,7 +68,31 @@ const MODULES_CONFIG = [
   // 2. Physical Geography (12 modules)
   { id: "rivers", division: "div_physical", title: "Rivers", subtitle: "Himalayan & Peninsular River Basins", icon: "🌊", color: "from-blue-600 to-cyan-600", count: RIVERS_DATA.length, xpReward: 20, active: true },
   { id: "river_confluences", division: "div_physical", title: "Panch Prayag & Confluences", subtitle: "Devprayag, Triveni & Tributary Junctions", icon: "🔱", color: "from-sky-600 to-indigo-600", count: 15, xpReward: 20, active: false },
-  { id: "glaciers", division: "div_physical", title: "Major Glaciers", subtitle: "Siachen, Gangotri, Zemu, Milam & Nubra", icon: "🧊", color: "from-cyan-500 to-sky-700", count: 16, xpReward: 20, active: false },
+  {
+    id: "glaciers",
+    division: "div_physical",
+    title: "Major Glaciers",
+    subtitle: "36 Himalayan, Karakoram, Zanskar & River-Origin Glaciers • Photos & GLOFs",
+    icon: "🧊",
+    color: "from-cyan-500 to-sky-700",
+    count: GLACIERS_DATA.length,
+    xpReward: 25,
+    active: true,
+    dataVar: "GLACIERS_DATA",
+    prelimsVar: "GLACIERS_PRELIMS_QS",
+    pinColor: "#0891B2",
+    hasDirectory: true,
+    studyFilters: [
+      { key: "karakoram", label: "❄️ Karakoram (7)", field: "category", value: "Karakoram" },
+      { key: "zanskar_jk", label: "🏔️ Zanskar & J&K (6)", field: "category", value: "Zanskar & Kashmir" },
+      { key: "hp", label: "🌲 Himachal Pradesh (7)", field: "category", value: "Himachal Pradesh" },
+      { key: "uk", label: "🙏 Uttarakhand (9)", field: "category", value: "Uttarakhand" },
+      { key: "eastern", label: "🌄 Eastern Himalaya (4)", field: "category", value: "Eastern Himalaya" },
+      { key: "trans_origin", label: "🌊 River-Origin Tibet (3)", field: "category", value: "Trans-Himalaya (Tibet)" },
+      { key: "glof", label: "⚠️ GLOF / Hazard Watch", field: "glofRisk", value: true },
+      { key: "benchmark", label: "🔬 Benchmark / Retreat", field: "isBenchmark", value: true }
+    ]
+  },
   { id: "physiographic", division: "div_physical", title: "Physiographic Divisions", subtitle: "Mountains, Plains, Plateaus, Deserts & Islands", icon: "🗾", color: "from-teal-600 to-cyan-700", count: 12, xpReward: 20, active: false },
   { id: "mountains", division: "div_physical", title: "Mountain Ranges", subtitle: "Ranges & Summits (K2 to Anamudi)", icon: "⛰️", color: "from-amber-600 to-orange-600", count: MOUNTAINS_DATA.length, xpReward: 20, active: true },
   { id: "passes", division: "div_physical", title: "Mountain Passes", subtitle: "Himalayan & Western Ghats Passes", icon: "🛤️", color: "from-stone-600 to-amber-700", count: 36, xpReward: 25, active: false },

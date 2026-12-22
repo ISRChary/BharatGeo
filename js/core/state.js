@@ -59,7 +59,7 @@ let expandedEmblemIds = new Set();
 let expandedCapitalIds = new Set();
 let expandedTribeIds = new Set();
 let expandedDistrictStateIds = new Set();
-let genericQuizTargetByModule = { maritime_channels: "points" };
+let genericQuizTargetByModule = { maritime_channels: "points", glaciers: "points" };
 let currentSheetEmblem = null;
 
 let emblemImgUrlCache = {};
@@ -116,7 +116,7 @@ function loadAppPrefs() {
       if (validIds.length > 0) selectedDistrictStateIds = new Set(validIds);
     }
     if (p.genericQuizTargetByModule && typeof p.genericQuizTargetByModule === "object") {
-      genericQuizTargetByModule = Object.assign({ maritime_channels: "points" }, p.genericQuizTargetByModule);
+      genericQuizTargetByModule = Object.assign({ maritime_channels: "points", glaciers: "points" }, p.genericQuizTargetByModule);
     }
     if (typeof p.homeDivisionFilter === "string") homeDivisionFilter = p.homeDivisionFilter;
     if (typeof p.emblemsListFilter === "string") emblemsListFilter = p.emblemsListFilter;
