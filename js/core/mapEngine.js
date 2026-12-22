@@ -930,9 +930,20 @@ function renderOverlayLayers() {
   }
 }
 
-// --- State-by-State Districts Loader (Local-First) ---
-async function loadStateDistrictsMap(stateMeta) {
+// --- State-by-State & Multi-State Districts Loader (Local-First) ---
+function extractDistrictName(props, stateMeta, idx) {
+  const nameKeys = ["district", "DISTRICT", "dt_nm", "DT_NM", "NAME_2", "Dist_Name", "name", "Name"];
+  if (props) {
+    for (const k of nameKeys) {
+      if (props[k]) return String(props[k]).trim();
+    }
+  }
+  return `${stateMeta.name} District ${idx + 1}`;
+}
+
+async function fetchStateDistrictsRaw(stateMeta) {
   const slug = STATE_DISTRICT_SLUGS[stateMeta.id];
+  if (!slug) throw new Error(`No district slug for ${stateMeta.name}`);
   const storageKey = `bharatgeo_districts_${stateMeta.id}_v1`;
   let rawTopo = districtsTopoCache[stateMeta.id];
 
@@ -949,7 +960,10 @@ async function loadStateDistrictsMap(stateMeta) {
   if (!rawTopo) {
     try {
       const cached = localStorage.getItem(storageKey);
-      if (cached) rawTopo = JSON.parse(cached);
+      if (cached) {
+        rawTopo = JSON.parse(cached);
+        districtsTopoCache[stateMeta.id] = rawTopo;
+      }
     } catch (e) {}
   }
 
@@ -971,12 +985,16 @@ async function loadStateDistrictsMap(stateMeta) {
   }
 
   let geojson = null;
+  let mergedOutline = null;
   if (rawTopo && rawTopo.type === "Topology" && rawTopo.objects) {
     const objKeys = Object.keys(rawTopo.objects);
     const distKey = objKeys.find((k) => /district|dt_nm/i.test(k)) || objKeys[0];
     const targetObj = rawTopo.objects[distKey];
     if (targetObj && Array.isArray(targetObj.geometries)) {
       geojson = topojson.feature(rawTopo, targetObj);
+      try {
+        mergedOutline = topojson.merge(rawTopo, targetObj.geometries);
+      } catch (e) { mergedOutline = null; }
     }
   } else if (rawTopo && rawTopo.type === "FeatureCollection") {
     geojson = rawTopo;
@@ -986,134 +1004,239 @@ async function loadStateDistrictsMap(stateMeta) {
     throw new Error(`District boundaries unavailable for ${stateMeta.name}`);
   }
 
-  renderStateDistrictsLayer(stateMeta, geojson);
+  // Populate lightweight name index for instant directory chips & search
+  districtNamesIndexCache[stateMeta.id] = geojson.features.map((feat, idx) =>
+    extractDistrictName(feat.properties, stateMeta, idx)
+  );
+
+  return { stateMeta, geojson, mergedOutline };
+}
+
+async function ensureDistrictNamesIndex(stateMeta) {
+  if (districtNamesIndexCache[stateMeta.id]) return districtNamesIndexCache[stateMeta.id];
+  const res = await fetchStateDistrictsRaw(stateMeta);
+  return districtNamesIndexCache[stateMeta.id] || res.geojson.features.map((f, i) => extractDistrictName(f.properties, stateMeta, i));
+}
+
+async function loadStateDistrictsMap(stateMeta) {
+  activeDistrictState = stateMeta;
+  return loadMultipleStateDistrictsMap([stateMeta]);
+}
+
+let lastDistrictRegionView = null;
+
+async function loadMultipleStateDistrictsMap(stateMetas, opts = {}) {
+  const validStates = (stateMetas || []).filter((s) => s && STATE_DISTRICT_SLUGS[s.id]);
+  if (!validStates.length) {
+    throw new Error("No valid states selected for districts map");
+  }
+
+  // Fetch in small batches to avoid overwhelming local HTTP servers
+  const loaded = [];
+  const batchSize = 4;
+  for (let i = 0; i < validStates.length; i += batchSize) {
+    const batch = validStates.slice(i, i + batchSize);
+    const settled = await Promise.allSettled(batch.map((st) => fetchStateDistrictsRaw(st)));
+    settled.forEach((r) => {
+      if (r.status === "fulfilled") loaded.push(r.value);
+    });
+  }
+  if (!loaded.length) {
+    throw new Error("Could not load district boundaries for selected states");
+  }
+
+  activeDistrictStatesList = loaded.map((x) => x.stateMeta);
+  activeDistrictState = activeDistrictStatesList[0];
+
+  renderMultiStateDistrictsLayer(loaded, opts);
   return currentDistrictsData;
 }
 
-function renderStateDistrictsLayer(stateMeta, geojson) {
+function renderMultiStateDistrictsLayer(loadedStates, opts = {}) {
   const layer = document.getElementById("districtsLayer");
+  const bordersLayer = document.getElementById("districtsStateBordersLayer");
   const labelsLayer = document.getElementById("districtsLabelsLayer");
   if (!layer || !geoPathGenerator) return;
   layer.innerHTML = "";
+  if (bordersLayer) bordersLayer.innerHTML = "";
   if (labelsLayer) labelsLayer.innerHTML = "";
   currentDistrictsData = [];
 
   const isDark = document.documentElement.classList.contains("dark");
-  const nameKeys = ["district", "DISTRICT", "dt_nm", "DT_NM", "NAME_2", "Dist_Name", "name", "Name"];
+  const isMultiState = loadedStates.length > 1;
   const pastelLight = ["#F6D1C1", "#F5D6E3", "#DCEEC9", "#F4EEB4", "#C6E3D7", "#D2D4EC", "#EFE8DC", "#E2F0CB", "#FDE2E4", "#CDEAC0"];
   const pastelDark = ["#3B2F37", "#352B3D", "#26382E", "#3A3724", "#223835", "#2A2D45", "#33312E", "#2A3A2B", "#3E2B31", "#27382B"];
+  // Distinct tinted hues per state when rendering multiple states together
+  const statePaletteLight = ["#DBEAFE", "#FCE7F3", "#DCFCE7", "#FEF3C7", "#E0E7FF", "#FFE4E6", "#CCFBF1", "#F3E8FF", "#FFEDD5", "#ECFCCB"];
+  const statePaletteDark = ["#1E3A5F", "#4A233A", "#1C3D2E", "#4A3A1E", "#282D5C", "#4C2028", "#173D3C", "#382452", "#4B2E1E", "#2D3D1C"];
 
-  geojson.features.forEach((feat, idx) => {
-    const pathD = geoPathGenerator(feat);
-    if (!pathD) return;
+  let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
 
-    let distName = "";
-    for (const k of nameKeys) {
-      if (feat.properties && feat.properties[k]) {
-        distName = String(feat.properties[k]).trim();
-        break;
-      }
-    }
-    if (!distName) distName = `${stateMeta.name} District ${idx + 1}`;
+  loadedStates.forEach((entry, sIdx) => {
+    const { stateMeta, geojson, mergedOutline } = entry;
+    const stateNoteObj = typeof DISTRICT_STATE_NOTES !== "undefined" ? DISTRICT_STATE_NOTES[stateMeta.id] : null;
+    const stateFillLight = statePaletteLight[sIdx % statePaletteLight.length];
+    const stateFillDark = statePaletteDark[sIdx % statePaletteDark.length];
 
-    const [cx, cy] = geoPathGenerator.centroid(feat);
-    const defaultFill = isDark ? pastelDark[idx % pastelDark.length] : pastelLight[idx % pastelLight.length];
+    geojson.features.forEach((feat, idx) => {
+      const pathD = geoPathGenerator(feat);
+      if (!pathD) return;
 
-    const distObj = {
-      id: `DIST_${stateMeta.id}_${idx}`,
-      name: distName,
-      state: stateMeta.name,
-      region: `${stateMeta.name} (${stateMeta.region} India)`,
-      defaultFill,
-      cx: isNaN(cx) ? stateMeta.cx : cx,
-      cy: isNaN(cy) ? stateMeta.cy : cy,
-      fact: `${distName} is an administrative district of ${stateMeta.name} (Capital: ${stateMeta.capital}).`
-    };
-    currentDistrictsData.push(distObj);
-
-    const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
-    path.setAttribute("d", pathD);
-    path.setAttribute("id", `shape_${distObj.id}`);
-    path.setAttribute("data-district-id", distObj.id);
-    path.setAttribute("data-default-fill", defaultFill);
-    path.classList.add("state-shape");
-    path.setAttribute("fill", defaultFill);
-    path.setAttribute("stroke", isDark ? "#94A3B8" : "#334155");
-    path.setAttribute("stroke-width", "0.65");
-    path.setAttribute("stroke-linejoin", "round");
-
-    path.addEventListener("click", (e) => {
-      if (dragMoved) return;
-      e.stopPropagation();
-      handleFeatureTap("districts", distObj);
-    });
-    layer.appendChild(path);
-
-    if (!isNaN(cx) && !isNaN(cy) && labelsLayer) {
-      const uniformBaseScale = 1.38;
-      const upperName = distName.toUpperCase();
-      const words = upperName.split(/\s+/);
-      let lines = [upperName];
-      if (words.length >= 2 && upperName.length > 10) {
-        const mid = Math.ceil(words.length / 2);
-        lines = [words.slice(0, mid).join(" "), words.slice(mid).join(" ")];
+      const props = feat.properties || {};
+      const distName = extractDistrictName(props, stateMeta, idx);
+      const [cx, cy] = geoPathGenerator.centroid(feat);
+      const b = geoPathGenerator.bounds(feat);
+      if (b && isFinite(b[0][0]) && isFinite(b[1][0])) {
+        if (b[0][0] < minX) minX = b[0][0];
+        if (b[0][1] < minY) minY = b[0][1];
+        if (b[1][0] > maxX) maxX = b[1][0];
+        if (b[1][1] > maxY) maxY = b[1][1];
       }
 
-      const groupG = document.createElementNS("http://www.w3.org/2000/svg", "g");
-      groupG.setAttribute("id", `label_${distObj.id}`);
-      groupG.setAttribute("pointer-events", "none");
-      groupG.setAttribute("data-cx", cx);
-      groupG.setAttribute("data-cy", cy);
-      groupG.setAttribute("data-base-scale", uniformBaseScale.toFixed(3));
-      groupG.setAttribute("transform", `translate(${cx}, ${cy}) scale(${uniformBaseScale.toFixed(3)})`);
-      groupG.classList.add("district-name-label");
+      let lat = stateMeta.lat;
+      let lon = stateMeta.lon;
+      if (geoProjection && !isNaN(cx) && !isNaN(cy)) {
+        const inv = geoProjection.invert([cx, cy]);
+        if (inv && isFinite(inv[0]) && isFinite(inv[1])) {
+          lon = inv[0];
+          lat = inv[1];
+        }
+      }
 
-      const outerDot = document.createElementNS("http://www.w3.org/2000/svg", "circle");
-      outerDot.setAttribute("cx", "0"); outerDot.setAttribute("cy", "-4.5"); outerDot.setAttribute("r", "1.8");
-      outerDot.setAttribute("fill", isDark ? "#0F172A" : "#FFFFFF");
-      outerDot.setAttribute("stroke", isDark ? "#F8FAFC" : "#0F172A");
-      outerDot.setAttribute("stroke-width", "0.7");
+      const defaultFill = isMultiState
+        ? (isDark ? stateFillDark : stateFillLight)
+        : (isDark ? pastelDark[idx % pastelDark.length] : pastelLight[idx % pastelLight.length]);
+      const notableFact = typeof getDistrictStateNotableFact === "function" ? getDistrictStateNotableFact(distName) : "";
 
-      const innerDot = document.createElementNS("http://www.w3.org/2000/svg", "circle");
-      innerDot.setAttribute("cx", "0"); innerDot.setAttribute("cy", "-4.5"); innerDot.setAttribute("r", "0.75");
-      innerDot.setAttribute("fill", isDark ? "#F8FAFC" : "#0F172A");
+      const distObj = {
+        id: `DIST_${stateMeta.id}_${idx}`,
+        name: distName,
+        stateId: stateMeta.id,
+        state: stateMeta.name,
+        stateRegion: stateMeta.region,
+        region: `${stateMeta.name} (${stateMeta.region})`,
+        dtCode: props.dt_code ? String(props.dt_code) : "",
+        mapYear: props.year ? String(props.year).replace("_c", " Census") : "",
+        defaultFill,
+        lat,
+        lon,
+        cx: isNaN(cx) ? stateMeta.cx : cx,
+        cy: isNaN(cy) ? stateMeta.cy : cy,
+        fact: notableFact || `${distName} is an administrative district of ${stateMeta.name} (Capital: ${stateMeta.capital}).`,
+        upscNote: notableFact ? notableFact : (stateNoteObj ? stateNoteObj.upscNote : stateMeta.upscNote)
+      };
+      currentDistrictsData.push(distObj);
 
-      const lbl = document.createElementNS("http://www.w3.org/2000/svg", "text");
-      lbl.setAttribute("x", "0"); lbl.setAttribute("y", "2"); lbl.setAttribute("text-anchor", "middle");
-      lbl.setAttribute("paint-order", "stroke");
-      lbl.setAttribute("stroke", isDark ? "rgba(15,23,42,0.85)" : "rgba(255,255,255,0.85)");
-      lbl.setAttribute("stroke-width", "1.6"); lbl.setAttribute("stroke-linejoin", "round");
-      lbl.style.fontSize = "7.5px"; lbl.style.letterSpacing = "0.25px";
-      lbl.className = "fill-slate-900 dark:fill-slate-100 font-extrabold";
+      const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+      path.setAttribute("d", pathD);
+      path.setAttribute("id", `shape_${distObj.id}`);
+      path.setAttribute("data-district-id", distObj.id);
+      path.setAttribute("data-district-state", stateMeta.id);
+      path.setAttribute("data-default-fill", defaultFill);
+      path.classList.add("state-shape");
+      path.setAttribute("fill", defaultFill);
+      path.setAttribute("stroke", isDark ? "#64748B" : "#475569");
+      path.setAttribute("stroke-width", isMultiState ? "0.42" : "0.65");
+      path.setAttribute("stroke-linejoin", "round");
 
-      lines.forEach((lineStr, lineIdx) => {
-        const tspan = document.createElementNS("http://www.w3.org/2000/svg", "tspan");
-        tspan.setAttribute("x", "0");
-        tspan.setAttribute("dy", lineIdx === 0 ? "0" : "8");
-        tspan.textContent = lineStr;
-        lbl.appendChild(tspan);
+      path.addEventListener("click", (e) => {
+        if (dragMoved) return;
+        e.stopPropagation();
+        handleFeatureTap("districts", distObj);
       });
+      layer.appendChild(path);
 
-      groupG.appendChild(outerDot);
-      groupG.appendChild(innerDot);
-      groupG.appendChild(lbl);
-      labelsLayer.appendChild(groupG);
+      if (!isNaN(cx) && !isNaN(cy) && labelsLayer) {
+        const uniformBaseScale = isMultiState ? (loadedStates.length > 5 ? 0.92 : 1.08) : 1.38;
+        const upperName = distName.toUpperCase();
+        const words = upperName.split(/\s+/);
+        let lines = [upperName];
+        if (words.length >= 2 && upperName.length > 10) {
+          const mid = Math.ceil(words.length / 2);
+          lines = [words.slice(0, mid).join(" "), words.slice(mid).join(" ")];
+        }
+
+        const groupG = document.createElementNS("http://www.w3.org/2000/svg", "g");
+        groupG.setAttribute("id", `label_${distObj.id}`);
+        groupG.setAttribute("pointer-events", "none");
+        groupG.setAttribute("data-cx", cx);
+        groupG.setAttribute("data-cy", cy);
+        groupG.setAttribute("data-base-scale", uniformBaseScale.toFixed(3));
+        groupG.setAttribute("transform", `translate(${cx}, ${cy}) scale(${uniformBaseScale.toFixed(3)})`);
+        groupG.classList.add("district-name-label");
+
+        const outerDot = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+        outerDot.setAttribute("cx", "0"); outerDot.setAttribute("cy", "-4.5"); outerDot.setAttribute("r", "1.7");
+        outerDot.setAttribute("fill", isDark ? "#0F172A" : "#FFFFFF");
+        outerDot.setAttribute("stroke", isDark ? "#F8FAFC" : "#0F172A");
+        outerDot.setAttribute("stroke-width", "0.65");
+
+        const innerDot = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+        innerDot.setAttribute("cx", "0"); innerDot.setAttribute("cy", "-4.5"); innerDot.setAttribute("r", "0.7");
+        innerDot.setAttribute("fill", isDark ? "#F8FAFC" : "#0F172A");
+
+        const lbl = document.createElementNS("http://www.w3.org/2000/svg", "text");
+        lbl.setAttribute("x", "0"); lbl.setAttribute("y", "2"); lbl.setAttribute("text-anchor", "middle");
+        lbl.setAttribute("paint-order", "stroke");
+        lbl.setAttribute("stroke", isDark ? "rgba(15,23,42,0.88)" : "rgba(255,255,255,0.88)");
+        lbl.setAttribute("stroke-width", "1.6"); lbl.setAttribute("stroke-linejoin", "round");
+        lbl.style.fontSize = isMultiState ? "6.2px" : "7.5px";
+        lbl.style.letterSpacing = "0.2px";
+        lbl.className = "fill-slate-900 dark:fill-slate-100 font-extrabold";
+
+        lines.forEach((lineStr, lineIdx) => {
+          const tspan = document.createElementNS("http://www.w3.org/2000/svg", "tspan");
+          tspan.setAttribute("x", "0");
+          tspan.setAttribute("dy", lineIdx === 0 ? "0" : "7.5");
+          tspan.textContent = lineStr;
+          lbl.appendChild(tspan);
+        });
+
+        groupG.appendChild(outerDot);
+        groupG.appendChild(innerDot);
+        groupG.appendChild(lbl);
+        labelsLayer.appendChild(groupG);
+      }
+    });
+
+    // Crisp merged outer state boundary overlay
+    if (bordersLayer && mergedOutline) {
+      const outlineD = geoPathGenerator(mergedOutline);
+      if (outlineD) {
+        const bPath = document.createElementNS("http://www.w3.org/2000/svg", "path");
+        bPath.setAttribute("d", outlineD);
+        bPath.setAttribute("fill", "none");
+        bPath.setAttribute("stroke", isDark ? "#E2E8F0" : "#1E1B4B");
+        bPath.setAttribute("stroke-width", isMultiState ? "1.25" : "1.1");
+        bPath.setAttribute("stroke-linejoin", "round");
+        bPath.setAttribute("stroke-opacity", isMultiState ? "0.9" : "0.75");
+        bPath.classList.add("district-state-outline");
+        bordersLayer.appendChild(bPath);
+      }
     }
   });
 
-  const bounds = geoPathGenerator.bounds(geojson);
-  if (bounds && isFinite(bounds[0][0]) && isFinite(bounds[1][0])) {
-    const dx = bounds[1][0] - bounds[0][0];
-    const dy = bounds[1][1] - bounds[0][1];
-    const x = (bounds[0][0] + bounds[1][0]) / 2;
-    const y = (bounds[0][1] + bounds[1][1]) / 2;
-    const scale = Math.max(1.4, Math.min(8.5, 0.82 / Math.max(dx / 800, dy / 920)));
-    focusRegion(x, y, scale);
-    updateLabelsForZoom(scale);
-  } else {
-    focusRegion(stateMeta.cx, stateMeta.cy, 2.6);
-    updateLabelsForZoom(2.6);
+  if (!opts.skipFocus) {
+    if (isFinite(minX) && isFinite(maxX) && maxX > minX && maxY > minY) {
+      const dx = maxX - minX;
+      const dy = maxY - minY;
+      const x = (minX + maxX) / 2;
+      const y = (minY + maxY) / 2;
+      const scale = Math.max(1.05, Math.min(8.5, 0.84 / Math.max(dx / 800, dy / 920)));
+      lastDistrictRegionView = { x, y, scale };
+      focusRegion(x, y, scale);
+      updateLabelsForZoom(scale);
+    } else if (loadedStates[0]) {
+      const s0 = loadedStates[0].stateMeta;
+      lastDistrictRegionView = { x: s0.cx, y: s0.cy, scale: 2.6 };
+      focusRegion(s0.cx, s0.cy, 2.6);
+      updateLabelsForZoom(2.6);
+    }
   }
+}
+
+function renderStateDistrictsLayer(stateMeta, geojson) {
+  renderMultiStateDistrictsLayer([{ stateMeta, geojson, mergedOutline: null }]);
 }
 
 // --- Pan & Zoom Controls ---
@@ -1208,10 +1331,11 @@ function resetMapTransform() {
 
 function focusRegion(cx, cy, scale = 2.2) {
   if (!d3ZoomBehavior || isNaN(cx) || isNaN(cy)) return;
+  currentMapZoomK = scale;
   const tx = 400 - cx * scale;
   const ty = 460 - cy * scale;
   const transform = d3.zoomIdentity.translate(tx, ty).scale(scale);
-  d3.select("#indiaSvg").transition().duration(380).call(d3ZoomBehavior.transform, transform);
+  d3.select("#indiaSvg").interrupt().transition().duration(320).call(d3ZoomBehavior.transform, transform);
 }
 
 function quickFocusUT(stateId) {
@@ -1240,6 +1364,7 @@ function highlightFeatureOnMap(category, item, hexColor, pulse) {
       el.setAttribute("fill", hexColor);
       el.setAttribute("stroke", "#FFFFFF");
       el.setAttribute("stroke-width", "1.4");
+      if (el.parentNode) el.parentNode.appendChild(el);
       if (pulse) el.classList.add("animate-success-glow");
     }
   } else {
@@ -1289,12 +1414,20 @@ function resetAllMapHighlights() {
     const st = STATES_META.find((s) => s.id === pathEl.getAttribute("data-state-id"));
     if (st) resetShapeStyle(pathEl, st);
   });
+  const isMultiDist = typeof activeDistrictStatesList !== "undefined" && activeDistrictStatesList.length > 1;
   document.querySelectorAll("[data-district-id]").forEach((pathEl) => {
     pathEl.classList.remove("animate-success-glow", "animate-target-pulse");
     const savedFill = pathEl.getAttribute("data-default-fill") || (isDark ? "#312E81" : "#E0E7FF");
     pathEl.setAttribute("fill", savedFill);
-    pathEl.setAttribute("stroke", isDark ? "#94A3B8" : "#334155");
-    pathEl.setAttribute("stroke-width", "0.65");
+    pathEl.setAttribute("stroke", isDark ? "#64748B" : "#475569");
+    pathEl.setAttribute("stroke-width", isMultiDist ? "0.42" : "0.65");
+    pathEl.style.opacity = "1";
+    pathEl.style.display = "";
+  });
+  document.querySelectorAll(".district-state-outline").forEach((outlineEl) => {
+    outlineEl.setAttribute("stroke", isDark ? "#E2E8F0" : "#1E1B4B");
+    outlineEl.setAttribute("stroke-width", isMultiDist ? "1.25" : "1.1");
+    outlineEl.style.opacity = isMultiDist ? "0.9" : "0.75";
   });
   STATES_META.filter((s) => s.isSmall).forEach((ut) => {
     const pinCircle = document.querySelector(`#ut_pin_${ut.id} circle`);
@@ -1451,9 +1584,19 @@ function configureVisibleLayersForModule(moduleId) {
     });
   }
 
+  const distBordersLayer = document.getElementById("districtsStateBordersLayer");
   const distLabelsLayer = document.getElementById("districtsLabelsLayer");
+  const showAtlasDistricts = moduleId === "atlas" && (typeof getAtlasLayerEnabled === "function" ? getAtlasLayerEnabled("districts") : false);
+  const distHideForQuizSub = moduleId === "districts" && currentSession.mode === "quiz" && (currentSession.subMode === "dist_to_state" || currentSession.subMode === "dist_prelims");
+  if (distBordersLayer) {
+    const showBorders = (moduleId === "districts" && !distHideForQuizSub) || showAtlasDistricts;
+    distBordersLayer.classList.toggle("hidden", !showBorders);
+  }
+  const distMainLayer = document.getElementById("districtsLayer");
+  if (distMainLayer && distHideForQuizSub) {
+    distMainLayer.classList.add("hidden");
+  }
   if (distLabelsLayer) {
-    const showAtlasDistricts = moduleId === "atlas" && (typeof getAtlasLayerEnabled === "function" ? getAtlasLayerEnabled("districts") : false);
     const showDistModule = moduleId === "districts" && currentSession.mode !== "quiz";
     distLabelsLayer.classList.toggle("hidden", !(showDistModule || showAtlasDistricts));
   }

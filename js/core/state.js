@@ -24,8 +24,11 @@ let currentSession = {
 };
 
 let activeDistrictState = STATES_META.find((s) => s.id === "TS") || STATES_META[0];
+let activeDistrictStatesList = [activeDistrictState];
+let selectedDistrictStateIds = new Set([activeDistrictState.id]);
 let currentDistrictsData = [];
 const districtsTopoCache = {};
+const districtNamesIndexCache = {};
 
 // Full Atlas Explorer per-module layer toggle state
 let atlasLayerState = {
@@ -51,9 +54,11 @@ let homeDivisionFilter = "all";
 let emblemsListFilter = "all";
 let capitalsListFilter = "all";
 let tribesListFilter = "all";
+let districtsListFilter = "all";
 let expandedEmblemIds = new Set();
 let expandedCapitalIds = new Set();
 let expandedTribeIds = new Set();
+let expandedDistrictStateIds = new Set();
 let currentSheetEmblem = null;
 
 let emblemImgUrlCache = {};
@@ -76,10 +81,12 @@ function saveAppPrefs() {
     const payload = {
       atlasLayerState,
       activeDistrictStateId: activeDistrictState ? activeDistrictState.id : "TS",
+      selectedDistrictStateIds: Array.from(selectedDistrictStateIds || []),
       homeDivisionFilter,
       emblemsListFilter,
       capitalsListFilter,
       tribesListFilter,
+      districtsListFilter,
       genericListFilter: typeof genericListFilter !== "undefined" ? genericListFilter : "all",
       lastModuleId: currentSession.moduleId,
       lastSubMode: currentSession.subMode,
@@ -102,10 +109,15 @@ function loadAppPrefs() {
       const found = STATES_META.find((s) => s.id === p.activeDistrictStateId);
       if (found) activeDistrictState = found;
     }
+    if (Array.isArray(p.selectedDistrictStateIds) && p.selectedDistrictStateIds.length > 0 && typeof STATES_META !== "undefined") {
+      const validIds = p.selectedDistrictStateIds.filter((id) => STATES_META.some((s) => s.id === id));
+      if (validIds.length > 0) selectedDistrictStateIds = new Set(validIds);
+    }
     if (typeof p.homeDivisionFilter === "string") homeDivisionFilter = p.homeDivisionFilter;
     if (typeof p.emblemsListFilter === "string") emblemsListFilter = p.emblemsListFilter;
     if (typeof p.capitalsListFilter === "string") capitalsListFilter = p.capitalsListFilter;
     if (typeof p.tribesListFilter === "string") tribesListFilter = p.tribesListFilter;
+    if (typeof p.districtsListFilter === "string") districtsListFilter = p.districtsListFilter;
     if (typeof p.genericListFilter === "string" && typeof genericListFilter !== "undefined") {
       genericListFilter = p.genericListFilter;
     }

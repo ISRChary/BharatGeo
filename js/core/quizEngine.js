@@ -2,7 +2,7 @@
 // UNIFIED STUDY ATLAS & MULTI-MODE UPSC QUIZ ENGINE
 // =========================================================================
 function hideAllStudyBars() {
-  ["statesStudyFilterBar", "capitalsStudyFilterBar", "tribesStudyFilterBar", "atlasLayerBar", "genericStudyFilterBar"].forEach((id) => {
+  ["statesStudyFilterBar", "capitalsStudyFilterBar", "tribesStudyFilterBar", "districtsStudyFilterBar", "atlasLayerBar", "genericStudyFilterBar"].forEach((id) => {
     const el = document.getElementById(id);
     if (el) el.classList.add("hidden");
   });
@@ -176,18 +176,30 @@ async function startModuleStudy() {
   hideAllStudyBars();
 
   if (currentSession.moduleId === "districts") {
+    const targetStates = typeof getDistrictStatesForScope === "function"
+      ? getDistrictStatesForScope(currentSession.scope)
+      : [activeDistrictState];
+    if (!targetStates.length) {
+      showToast("⚠️ Select at least 1 State / UT to study districts.");
+      openModuleModal("districts");
+      return;
+    }
+    const scopeLabel = typeof getDistrictQuizScopeLabel === "function" ? getDistrictQuizScopeLabel() : activeDistrictState.name;
     try {
-      showToast(`⏳ Loading ${activeDistrictState.name} districts map...`);
-      await loadStateDistrictsMap(activeDistrictState);
+      showToast(`⏳ Loading ${scopeLabel} districts map...`);
+      await loadMultipleStateDistrictsMap(targetStates);
     } catch (err) {
-      showToast(`⚠️ Could not load districts for ${activeDistrictState.name}.`);
+      showToast(`⚠️ Could not load districts for ${scopeLabel}.`);
       return;
     }
   }
 
   const mod = MODULES_CONFIG.find((m) => m.id === currentSession.moduleId);
+  const distScopeLabel = (currentSession.moduleId === "districts" && typeof getDistrictQuizScopeLabel === "function")
+    ? getDistrictQuizScopeLabel()
+    : activeDistrictState.name;
   const headerTitle = currentSession.moduleId === "districts"
-    ? `${activeDistrictState.name} Districts • Study`
+    ? `${distScopeLabel} Districts • Study`
     : `${mod ? mod.title : "Atlas"} • Study`;
   const itemCount = currentSession.moduleId === "districts"
     ? currentDistrictsData.length
@@ -196,23 +208,25 @@ async function startModuleStudy() {
   document.getElementById("headerSubtitle").textContent = headerTitle;
   document.getElementById("modeBadge").textContent = "STUDY MODE";
   document.getElementById("questionCounter").textContent = `${itemCount} Items`;
-  document.getElementById("promptLabel").textContent = currentSession.moduleId === "districts" ? activeDistrictState.name : (mod ? mod.title : "Atlas");
+  document.getElementById("promptLabel").textContent = currentSession.moduleId === "districts" ? distScopeLabel : (mod ? mod.title : "Atlas");
   document.getElementById("promptTarget").textContent =
     currentSession.moduleId === "emblems" ? "Tap any State or UT to inspect its official seal"
     : currentSession.moduleId === "capitals_quiz" ? "Tap any State/UT or toggle UPSC capital overlays"
     : currentSession.moduleId === "tribes_pvtg" ? "Tap any crimson (PVTG) or amber (ST) community pin"
+    : currentSession.moduleId === "districts" ? "Tap any district polygon to inspect UPSC facts"
     : (mod && isGenericModule(mod)) ? "Tap any highlighted pin to inspect UPSC facts"
     : "Tap any highlighted feature to inspect UPSC facts";
 
   document.getElementById("quizEmblemFrame").classList.add("hidden");
   const dirBtn = document.getElementById("switchDirectoryBtn");
   const isGenericDir = !!(mod && mod.hasDirectory && isGenericModule(mod));
-  const hasDir = ["emblems", "capitals_quiz", "tribes_pvtg"].includes(currentSession.moduleId) || isGenericDir;
+  const hasDir = ["emblems", "capitals_quiz", "tribes_pvtg", "districts"].includes(currentSession.moduleId) || isGenericDir;
   dirBtn.classList.toggle("hidden", !hasDir);
   if (hasDir) {
     dirBtn.textContent = currentSession.moduleId === "emblems" ? "📋 Emblems List"
       : currentSession.moduleId === "capitals_quiz" ? "📋 Capitals Directory"
       : currentSession.moduleId === "tribes_pvtg" ? "📋 Tribes Directory"
+      : currentSession.moduleId === "districts" ? "📋 Districts Directory"
       : `📋 ${mod ? mod.title : "Directory"}`;
   }
 
@@ -224,6 +238,9 @@ async function startModuleStudy() {
   if (currentSession.moduleId === "states") document.getElementById("statesStudyFilterBar").classList.remove("hidden");
   if (currentSession.moduleId === "capitals_quiz") document.getElementById("capitalsStudyFilterBar").classList.remove("hidden");
   if (currentSession.moduleId === "tribes_pvtg") document.getElementById("tribesStudyFilterBar").classList.remove("hidden");
+  if (currentSession.moduleId === "districts" && typeof renderDistrictsStudyFilterBar === "function") {
+    renderDistrictsStudyFilterBar();
+  }
   if (mod && isGenericModule(mod) && Array.isArray(mod.studyFilters) && mod.studyFilters.length > 0) {
     renderGenericStudyFilterBar(mod);
   }
@@ -313,16 +330,36 @@ function buildOrderQuestions(items, count, isCapital = false) {
 
 async function startModuleQuiz() {
   if (!mapReady) { showToast("⏳ Please wait for the official map to finish loading..."); return; }
-  closeLaunchModal();
 
-  if (currentSession.moduleId === "districts") {
-    try {
-      showToast(`⏳ Loading ${activeDistrictState.name} districts map...`);
-      await loadStateDistrictsMap(activeDistrictState);
-    } catch (err) {
-      showToast(`⚠️ Could not load districts for ${activeDistrictState.name}.`);
+  const modId = currentSession.moduleId;
+  const sub = currentSession.subMode;
+
+  if (modId === "districts") {
+    const targetStates = typeof getDistrictStatesForScope === "function"
+      ? getDistrictStatesForScope(currentSession.scope)
+      : [activeDistrictState];
+    if (!targetStates.length) {
+      showToast("⚠️ Select at least 1 State / UT for the Districts quiz.");
       return;
     }
+    if (sub === "dist_order") {
+      const estTotal = targetStates.reduce((acc, s) => acc + (typeof DISTRICT_MAPPED_COUNTS !== "undefined" ? (DISTRICT_MAPPED_COUNTS[s.id] || 0) : 0), 0);
+      if (estTotal < 4) {
+        showToast("⚠️ Select states with at least 4 districts total for N-S / W-E ordering.");
+        return;
+      }
+    }
+    closeLaunchModal();
+    const scopeLabel = typeof getDistrictQuizScopeLabel === "function" ? getDistrictQuizScopeLabel() : activeDistrictState.name;
+    try {
+      showToast(`⏳ Loading ${scopeLabel} districts map...`);
+      await loadMultipleStateDistrictsMap(targetStates);
+    } catch (err) {
+      showToast(`⚠️ Could not load districts for ${scopeLabel}.`);
+      return;
+    }
+  } else {
+    closeLaunchModal();
   }
 
   currentSession.mode = "quiz";
@@ -331,8 +368,6 @@ async function startModuleQuiz() {
   currentSession.streak = 0;
   currentSession.orderSelected = [];
 
-  const modId = currentSession.moduleId;
-  const sub = currentSession.subMode;
   let questions = [];
 
   if (modId === "states" && sub === "prelims") {
@@ -341,12 +376,19 @@ async function startModuleQuiz() {
     questions = [...CAPITALS_PRELIMS_QS].sort(() => Math.random() - 0.5);
   } else if (modId === "tribes_pvtg" && sub === "tribe_prelims") {
     questions = [...TRIBES_PRELIMS_QS].sort(() => Math.random() - 0.5);
+  } else if (modId === "districts" && sub === "dist_prelims") {
+    const scopeIds = new Set(activeDistrictStatesList.map((s) => s.id));
+    const scopedQs = (typeof DISTRICTS_PRELIMS_QS !== "undefined" ? DISTRICTS_PRELIMS_QS : []).filter((q) => scopeIds.has(q.stateId));
+    const qPool = scopedQs.length >= 4 ? scopedQs : (typeof DISTRICTS_PRELIMS_QS !== "undefined" ? DISTRICTS_PRELIMS_QS : []);
+    questions = [...qPool].sort(() => Math.random() - 0.5);
   } else if (isGenericModule(modId) && sub === "item_prelims") {
     questions = [...getGenericModulePrelims(modId)].sort(() => Math.random() - 0.5);
   } else if (modId === "states" && sub === "order") {
     questions = buildOrderQuestions(getScopedDataset("states", currentSession.scope), currentSession.runLength === 999 ? 10 : currentSession.runLength, false);
   } else if (modId === "capitals_quiz" && sub === "cap_order") {
     questions = buildOrderQuestions(getScopedDataset("capitals_quiz", currentSession.scope), currentSession.runLength === 999 ? 10 : currentSession.runLength, true);
+  } else if (modId === "districts" && sub === "dist_order") {
+    questions = buildOrderQuestions(currentDistrictsData, currentSession.runLength === 999 ? 10 : currentSession.runLength, false);
   } else if (isGenericModule(modId) && sub === "item_order") {
     questions = buildOrderQuestions(getScopedDataset(modId, currentSession.scope), currentSession.runLength === 999 ? 10 : currentSession.runLength, false);
   } else {
@@ -378,7 +420,10 @@ async function startModuleQuiz() {
   configureVisibleLayersForModule(modId);
 
   const mod = MODULES_CONFIG.find((m) => m.id === modId);
-  document.getElementById("headerSubtitle").textContent = modId === "districts" ? `${activeDistrictState.name} Districts` : (mod ? mod.title : "Quiz");
+  const distQuizTitle = (modId === "districts" && typeof getDistrictQuizScopeLabel === "function")
+    ? `${getDistrictQuizScopeLabel()} Districts`
+    : `${activeDistrictState.name} Districts`;
+  document.getElementById("headerSubtitle").textContent = modId === "districts" ? distQuizTitle : (mod ? mod.title : "Quiz");
   document.getElementById("modeBadge").textContent = "QUIZ MODE";
   document.getElementById("switchDirectoryBtn").classList.add("hidden");
   document.getElementById("skipQuestionBtn").classList.remove("hidden");
@@ -407,8 +452,12 @@ function loadQuestion() {
   const modId = currentSession.moduleId;
   const sub = currentSession.subMode;
 
+  if (modId === "districts") {
+    configureVisibleLayersForModule("districts");
+  }
+
   // 1. UPSC PRELIMS CURATED MCQ
-  if (sub === "prelims" || sub === "cap_prelims" || sub === "tribe_prelims" || sub === "item_prelims") {
+  if (sub === "prelims" || sub === "cap_prelims" || sub === "tribe_prelims" || sub === "dist_prelims" || sub === "item_prelims") {
     mcqBox.className = "grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1";
     document.getElementById("promptLabel").textContent = "🎯 UPSC Prelims MCQ";
     document.getElementById("promptTarget").textContent = q.question;
@@ -417,17 +466,21 @@ function loadQuestion() {
   }
 
   // 2. NORTH-TO-SOUTH / WEST-TO-EAST ORDERING DRILL
-  if (sub === "order" || sub === "cap_order" || sub === "item_order") {
+  if (sub === "order" || sub === "cap_order" || sub === "dist_order" || sub === "item_order") {
     mcqBox.className = "grid grid-cols-2 sm:grid-cols-4 gap-2 pt-1";
     const dirText = q.orderType === "NS" ? "NORTH ➔ SOUTH" : "WEST ➔ EAST";
-    const itemWord = q.isCapital ? "capitals" : (isGenericModule(modId) ? "items" : "states");
+    const itemWord = q.isCapital ? "capitals" : (modId === "districts" ? "districts" : (isGenericModule(modId) ? "items" : "states"));
     document.getElementById("promptLabel").textContent = `🧭 UPSC Ordering (${dirText})`;
     document.getElementById("promptTarget").textContent = `Tap all 4 ${itemWord} in order from ${dirText}`;
     q.items.forEach((it) => {
-      const st = q.isCapital
-        ? STATES_META.find((s) => s.id === it.stateId)
-        : (isGenericModule(modId) ? resolveItemStateMeta(it) : STATES_META.find((s) => s.id === it.id));
-      if (st) highlightFeatureOnMap("states", st, "#F59E0B", false);
+      if (modId === "districts") {
+        highlightFeatureOnMap("districts", it, "#F59E0B", false);
+      } else {
+        const st = q.isCapital
+          ? STATES_META.find((s) => s.id === it.stateId)
+          : (isGenericModule(modId) ? resolveItemStateMeta(it) : STATES_META.find((s) => s.id === it.id));
+        if (st) highlightFeatureOnMap("states", st, "#F59E0B", false);
+      }
     });
     renderOrderDrill(q);
     return;
@@ -540,14 +593,38 @@ function loadQuestion() {
     return;
   }
 
+  // 6B. DISTRICTS -> STATE MCQ MODE (spoiler-free until answered)
+  if (modId === "districts" && sub === "dist_to_state") {
+    mcqBox.className = "grid grid-cols-2 gap-2 pt-1";
+    document.getElementById("promptLabel").textContent = "🏷️ Identify District's State / UT";
+    document.getElementById("promptTarget").textContent = `Which State / UT is the district "${q.name}" located in?`;
+    resetMapTransform();
+    renderGenericStateMcq(q, currentDistrictsData);
+    return;
+  }
+
   // 7. STANDARD IDENTIFY / CAPITAL / TAP MAP MODES
   if ((modId === "states" || modId === "districts") && sub === "identify") {
+    const scopeLabel = modId === "districts" && typeof getDistrictQuizScopeLabel === "function"
+      ? getDistrictQuizScopeLabel()
+      : activeDistrictState.name;
     mcqBox.className = "grid grid-cols-2 gap-2 pt-1";
-    document.getElementById("promptLabel").textContent = modId === "districts" ? `Identify District in ${activeDistrictState.name}` : "Identify Highlighted Region";
+    document.getElementById("promptLabel").textContent = modId === "districts" ? `Identify District in ${scopeLabel}` : "Identify Highlighted Region";
     document.getElementById("promptTarget").textContent = modId === "districts" ? "Which District is highlighted in amber?" : "Which State or UT is highlighted in amber?";
     highlightFeatureOnMap(modId, q, "#F59E0B", true);
     if (modId === "states") focusRegion(q.cx, q.cy, 1.45);
-    renderFieldMcq(q, "name", getScopedDataset(modId, "all"));
+    if (modId === "districts") {
+      if (activeDistrictStatesList.length > 9 && q.cx && q.cy) {
+        focusRegion(q.cx, q.cy, Math.max(currentMapZoomK || 1.4, 2.2));
+      } else if (typeof lastDistrictRegionView !== "undefined" && lastDistrictRegionView) {
+        focusRegion(lastDistrictRegionView.x, lastDistrictRegionView.y, lastDistrictRegionView.scale);
+      }
+    }
+    const sameStatePool = modId === "districts"
+      ? currentDistrictsData.filter((d) => d.stateId === q.stateId)
+      : [];
+    const mcqPool = (modId === "districts" && sameStatePool.length >= 4) ? sameStatePool : getScopedDataset(modId, "all");
+    renderFieldMcq(q, "name", mcqPool);
   } else if (modId === "states" && sub === "capital") {
     mcqBox.className = "grid grid-cols-2 gap-2 pt-1";
     document.getElementById("promptLabel").textContent = "Capital Match";
@@ -557,9 +634,12 @@ function loadQuestion() {
     renderFieldMcq(q, "capital", STATES_META);
   } else {
     mcqBox.classList.add("hidden");
+    const scopeLabel = modId === "districts" && typeof getDistrictQuizScopeLabel === "function"
+      ? getDistrictQuizScopeLabel()
+      : activeDistrictState.name;
     const labelMap = {
       states: `Locate ${q.type} on Map`,
-      districts: `Locate District in ${activeDistrictState.name}`,
+      districts: `Locate District in ${scopeLabel}`,
       rivers: "Locate River Basin",
       mountains: "Locate Peak / Range",
       lakes: "Locate Famous Lake",
@@ -1167,11 +1247,18 @@ function evaluateAnswer(isCorrect, target, userChoiceLabel, clickedBtn = null, t
     }
     if (isGeneric && (currentSession.subMode === "item_to_state" || currentSession.subMode === "item_to_map") && target && target.id) {
       revealSingleGenericPin(modId, target, "#10B981");
-    } else if (!isStateLinked && target && target.id && !String(target.id).startsWith("ORD_") && !String(target.id).startsWith("STQ_")) {
+    } else if (modId === "districts" && currentSession.subMode === "dist_to_state" && target && target.id) {
+      const dl = document.getElementById("districtsLayer");
+      const dbl = document.getElementById("districtsStateBordersLayer");
+      if (dl) dl.classList.remove("hidden");
+      if (dbl) dbl.classList.remove("hidden");
+      highlightFeatureOnMap("districts", target, "#10B981", true);
+      if (target.cx && target.cy) focusRegion(target.cx, target.cy, Math.max(currentMapZoomK || 1.8, 3.0));
+    } else if (!isStateLinked && target && target.id && !String(target.id).startsWith("ORD_") && !String(target.id).startsWith("STQ_") && !String(target.id).startsWith("DISTQ_")) {
       highlightFeatureOnMap(modId, target, "#10B981", true);
     }
     if (clickedBtn) clickedBtn.classList.add("bg-emerald-600", "text-white", "border-emerald-600");
-    showToast(`✅ Correct! ${target.name || target.stateName || ""}`);
+    showToast(`✅ Correct! ${target.name || target.stateName || target.answer || ""}`);
   } else {
     currentSession.streak = 0;
     document.getElementById("streakDisplay").textContent = "0";
@@ -1188,12 +1275,22 @@ function evaluateAnswer(isCorrect, target, userChoiceLabel, clickedBtn = null, t
       }
     } else {
       if (tappedItem) highlightFeatureOnMap(modId, tappedItem, "#EF4444", false);
-      if (target && target.id && !String(target.id).startsWith("ORD_") && !String(target.id).startsWith("STQ_")) {
+      if (modId === "districts" && currentSession.subMode === "dist_to_state" && target && target.id) {
+        const dl = document.getElementById("districtsLayer");
+        const dbl = document.getElementById("districtsStateBordersLayer");
+        if (dl) dl.classList.remove("hidden");
+        if (dbl) dbl.classList.remove("hidden");
+      }
+      if (target && target.id && !String(target.id).startsWith("ORD_") && !String(target.id).startsWith("STQ_") && !String(target.id).startsWith("DISTQ_")) {
         highlightFeatureOnMap(modId, target, "#10B981", true);
-        if (modId !== "districts" && target.cx) focusRegion(target.cx, target.cy, 1.65);
+        if (modId === "districts" && target.cx && target.cy && (activeDistrictStatesList.length > 1 || currentSession.subMode === "dist_to_state")) {
+          focusRegion(target.cx, target.cy, Math.max(currentMapZoomK || 1.8, 3.0));
+        } else if (modId !== "districts" && target.cx) {
+          focusRegion(target.cx, target.cy, 1.65);
+        }
       }
     }
-    showToast(`❌ ${userChoiceLabel} — Answer: ${target.name || target.stateName || ""}`);
+    showToast(`❌ ${userChoiceLabel} — Answer: ${target.name || target.stateName || target.answer || ""}`);
   }
 
   setTimeout(() => {
@@ -1222,6 +1319,12 @@ function showQuestionHint() {
     hintEl.textContent = `💡 ${q.geo || q.explanation || q.upscNote}`;
   } else if (currentSession.moduleId === "tribes_pvtg") {
     hintEl.textContent = `💡 ${q.region ? `Region: ${q.region}. ` : ""}${q.fact || q.explanation || ""}`;
+  } else if (currentSession.moduleId === "districts") {
+    if (currentSession.subMode === "dist_to_state") {
+      hintEl.textContent = `💡 Region: ${q.stateRegion || q.region || "India"} • ${q.upscNote || q.fact || ""}`;
+    } else {
+      hintEl.textContent = `💡 ${q.state ? `State: ${q.state}. ` : ""}${q.region ? `Region: ${q.region}. ` : ""}${q.upscNote || q.fact || q.explanation || ""}`;
+    }
   } else {
     hintEl.textContent = `💡 ${q.region ? `Region: ${q.region}. ` : ""}${q.upscNote || q.fact || q.explanation || "Check geographic coordinates!"}`;
   }
@@ -1241,7 +1344,7 @@ function finishQuizSession() {
   }
 
   document.getElementById("summarySubtitle").textContent = currentSession.moduleId === "districts"
-    ? `${activeDistrictState.name} Districts`
+    ? `${typeof getDistrictQuizScopeLabel === "function" ? getDistrictQuizScopeLabel() : activeDistrictState.name} Districts`
     : (mod ? mod.title : "Quiz Complete");
   document.getElementById("summaryScore").textContent = `${currentSession.score}/${total}`;
   document.getElementById("summaryAccuracy").textContent = `${acc}%`;
@@ -1253,6 +1356,7 @@ function finishQuizSession() {
       currentSession.moduleId === "emblems" ? "All Emblems"
       : currentSession.moduleId === "capitals_quiz" ? "All Capitals"
       : currentSession.moduleId === "tribes_pvtg" ? "All Tribes"
+      : currentSession.moduleId === "districts" ? "All Districts"
       : (mod && mod.hasDirectory && isGenericModule(mod)) ? `All ${mod.title}`
       : "All Modules";
   }

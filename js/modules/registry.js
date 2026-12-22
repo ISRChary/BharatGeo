@@ -12,7 +12,7 @@ const MODULES_CONFIG = [
   { id: "state_details", division: "div_political", title: "States Details", subtitle: "Area, Population, Density & Languages", icon: "🔎", color: "from-sky-600 to-blue-600", count: 36, xpReward: 15, active: false },
   { id: "capitals_quiz", division: "div_political", title: "Capitals & High Courts", subtitle: "2026 Capitals, Dual Seats & Courts", icon: "🏛️", color: "from-amber-600 to-yellow-600", count: CAPITALS_DATA.length, xpReward: 15, active: true, directDirectory: "capitals" },
   { id: "emblems", division: "div_political", title: "Emblems", subtitle: "Official State & UT Seals (NLC Bharat)", icon: "🦁", color: "from-orange-600 to-red-600", count: EMBLEMS_DATA.length, xpReward: 20, active: true, directDirectory: "emblems" },
-  { id: "districts", division: "div_political", title: "Districts", subtitle: "State-by-State Interactive District Maps", icon: "🏘️", color: "from-indigo-600 to-violet-600", count: 36, xpReward: 20, active: true },
+  { id: "districts", division: "div_political", title: "Districts", subtitle: "36 States & UTs • 723 Districts, Regions & Multi-State Quiz", icon: "🏘️", color: "from-indigo-600 to-violet-600", count: DISTRICT_TOTAL_MAPPED, xpReward: 20, active: true, directDirectory: "districts" },
   { id: "cities", division: "div_political", title: "Cities", subtitle: "Major Metros & Smart Urban Centers", icon: "🏙️", color: "from-slate-600 to-zinc-700", count: 50, xpReward: 15, active: false },
   { id: "tropic_cancer", division: "div_political", title: "Tropic of Cancer & IST", subtitle: "8 Tropic & 5 IST States (82°30'E)", icon: "☀️", color: "from-amber-500 to-orange-600", count: 13, xpReward: 15, active: false },
   {

@@ -132,6 +132,7 @@ function renderModulesGrid() {
         if (mod.directDirectory === "emblems") openEmblemsListView();
         else if (mod.directDirectory === "capitals") openCapitalsListView();
         else if (mod.directDirectory === "tribes") openTribesListView();
+        else if (mod.directDirectory === "districts") openDistrictsListView();
         else if (mod.hasDirectory && isGenericModule(mod)) openGenericListView(mod.id);
         else openModuleModal(mod.id);
       };
@@ -184,7 +185,7 @@ function renderModulesGrid() {
 
 // --- View Switching & Smart Back Navigation ---
 function switchView(viewId) {
-  ["homeView", "workspaceView", "emblemsListView", "capitalsListView", "tribesListView", "genericListView", "summaryView"].forEach((id) => {
+  ["homeView", "workspaceView", "emblemsListView", "capitalsListView", "tribesListView", "districtsListView", "genericListView", "summaryView"].forEach((id) => {
     const el = document.getElementById(id);
     if (el) el.classList.toggle("hidden", id !== viewId);
   });
@@ -209,6 +210,7 @@ function handleBackNavigation() {
     if (currentSession.moduleId === "emblems") { openEmblemsListView(); return; }
     if (currentSession.moduleId === "capitals_quiz") { openCapitalsListView(); return; }
     if (currentSession.moduleId === "tribes_pvtg") { openTribesListView(); return; }
+    if (currentSession.moduleId === "districts") { openDistrictsListView(); return; }
     const mod = getModuleConfig(currentSession.moduleId);
     if (mod && mod.hasDirectory && isGenericModule(mod)) {
       openGenericListView(mod.id);
@@ -222,6 +224,7 @@ function openActiveModuleDirectory() {
   if (currentSession.moduleId === "emblems") openEmblemsListView();
   else if (currentSession.moduleId === "capitals_quiz") openCapitalsListView();
   else if (currentSession.moduleId === "tribes_pvtg") openTribesListView();
+  else if (currentSession.moduleId === "districts") openDistrictsListView();
   else {
     const mod = getModuleConfig(currentSession.moduleId);
     if (mod && mod.hasDirectory && isGenericModule(mod)) {
@@ -258,8 +261,11 @@ const LAUNCH_MODES_MAP = {
     { id: "tribe_prelims", icon: "🎯", title: "UPSC Prelims", desc: "16 curated MCQs" }
   ],
   districts: [
-    { id: "locate", icon: "📍", title: "Tap Map", desc: "Find district" },
-    { id: "identify", icon: "🔍", title: "Identify", desc: "Name district" }
+    { id: "locate", icon: "📍", title: "District ➔ Map", desc: "Tap district on map" },
+    { id: "identify", icon: "🔍", title: "Identify", desc: "Name highlighted" },
+    { id: "dist_to_state", icon: "🏷️", title: "District ➔ State", desc: "4 State/UT options" },
+    { id: "dist_order", icon: "🧭", title: "N-S / W-E Order", desc: "Arrange 4 by lat/lon" },
+    { id: "dist_prelims", icon: "🎯", title: "UPSC Prelims", desc: "16 curated MCQs" }
   ]
 };
 
@@ -286,10 +292,53 @@ const LAUNCH_SCOPES_MAP = {
     { id: "North-Eastern", label: "North-East" },
     { id: "Peninsular", label: "Peninsular & Islands" },
     { id: "Central", label: "Central & East" }
+  ],
+  districts: [
+    { id: "custom", label: "🎯 Select States" },
+    { id: "north", label: "🧭 North India (9)" },
+    { id: "south", label: "🌴 South India (8)" },
+    { id: "north_east", label: "🏔️ North-East India (8)" },
+    { id: "west", label: "🏜️ West India (5)" },
+    { id: "east", label: "🌅 East India (4)" },
+    { id: "central", label: "🌳 Central India (2)" },
+    { id: "all", label: "🇮🇳 All India (36)" }
   ]
 };
 
-function openModuleModal(moduleId) {
+function getDistrictStatesForScope(scopeId) {
+  if (!scopeId || scopeId === "all") return [...STATES_META];
+  if (scopeId === "custom") {
+    const ids = selectedDistrictStateIds || new Set([activeDistrictState.id]);
+    return STATES_META.filter((st) => ids.has(st.id));
+  }
+  const reg = typeof getDistrictRegionById === "function" ? getDistrictRegionById(scopeId) : null;
+  if (reg) {
+    return STATES_META.filter((st) => reg.stateIds.includes(st.id));
+  }
+  return STATES_META.filter((st) => st.id === activeDistrictState.id);
+}
+
+function getDistrictQuizScopeLabel() {
+  const scopeId = currentSession.scope || "custom";
+  if (scopeId === "all") return "All India (36 States/UTs)";
+  const reg = typeof getDistrictRegionById === "function" ? getDistrictRegionById(scopeId) : null;
+  if (reg) return `${reg.label} (${reg.stateIds.length})`;
+  const picked = getDistrictStatesForScope("custom");
+  if (picked.length === 1) return picked[0].name;
+  if (picked.length <= 3) return picked.map((s) => s.id).join(", ");
+  return `${picked.length} Selected States`;
+}
+
+function updateDistrictSelectedSummary() {
+  const sumEl = document.getElementById("districtSelectedSummary");
+  if (!sumEl) return;
+  const ids = Array.from(selectedDistrictStateIds || []);
+  const distTotal = ids.reduce((acc, id) => acc + (typeof DISTRICT_MAPPED_COUNTS !== "undefined" ? (DISTRICT_MAPPED_COUNTS[id] || 0) : 0), 0);
+  const stWord = ids.length === 1 ? "state" : "states";
+  sumEl.textContent = `${ids.length} ${stWord} • ${distTotal} dist.`;
+}
+
+function openModuleModal(moduleId, opts = {}) {
   const mod = MODULES_CONFIG.find((m) => m.id === moduleId);
   if (!mod) return;
   if (!mod.active) {
@@ -298,7 +347,10 @@ function openModuleModal(moduleId) {
   }
 
   currentSession.moduleId = moduleId;
-  currentSession.scope = "all";
+  const initialScope = (moduleId === "districts")
+    ? (opts.districtScope || (selectedDistrictStateIds.size > 0 ? (detectMatchingDistrictRegion(selectedDistrictStateIds) || "custom") : "custom"))
+    : "all";
+  currentSession.scope = initialScope;
 
   const pct = Math.min(100, Number(userProgress.mastered?.[mod.id] || 0));
   const weakCount = getWeakSpots(mod.id).length;
@@ -311,14 +363,9 @@ function openModuleModal(moduleId) {
   document.getElementById("launchModalTitle").textContent = mod.title;
   document.getElementById("launchModalDesc").textContent = mod.subtitle;
 
-  // Districts picker
-  const distSel = document.getElementById("districtStateSelector");
-  if (moduleId === "districts") {
-    distSel.classList.remove("hidden");
-    document.getElementById("districtStateSearch").value = "";
-    renderDistrictStatesGrid("");
-  } else {
-    distSel.classList.add("hidden");
+  const scopeTitleEl = document.getElementById("launchScopeTitle");
+  if (scopeTitleEl) {
+    scopeTitleEl.textContent = moduleId === "districts" ? "Region / State Quiz Selection" : "UPSC Scope Filter";
   }
 
   // Scope filters
@@ -343,9 +390,22 @@ function openModuleModal(moduleId) {
       btn.textContent = sc.label;
       scopePills.appendChild(btn);
     });
-    selectLaunchScope("all");
+    selectLaunchScope(initialScope);
   } else {
     scopeWrap.classList.add("hidden");
+  }
+
+  // Districts multi-state picker
+  const distSel = document.getElementById("districtStateSelector");
+  if (moduleId === "districts") {
+    distSel.classList.remove("hidden");
+    if (!selectedDistrictStateIds || selectedDistrictStateIds.size === 0) {
+      selectedDistrictStateIds = new Set([activeDistrictState ? activeDistrictState.id : "TS"]);
+    }
+    document.getElementById("districtStateSearch").value = "";
+    renderDistrictStatesGrid("");
+  } else {
+    distSel.classList.add("hidden");
   }
 
   // Quiz modes
@@ -379,7 +439,7 @@ function openModuleModal(moduleId) {
       `;
       modeGrid.appendChild(btn);
     });
-    selectSubMode(modes[0].id);
+    selectSubMode(opts.subMode || modes[0].id);
   } else {
     modeWrap.classList.add("hidden");
     currentSession.subMode = "locate";
@@ -394,9 +454,24 @@ function openModuleModal(moduleId) {
   selectRunLength(10);
 
   document.getElementById("launchStudyBtn").textContent =
-    moduleId === "emblems" ? "🗺️ Emblems Map" : "📖 Study Map";
+    moduleId === "emblems" ? "🗺️ Emblems Map"
+    : moduleId === "districts" ? "🗺️ Study Selected"
+    : "📖 Study Map";
 
   document.getElementById("launchModal").classList.remove("hidden");
+}
+
+function detectMatchingDistrictRegion(idSet) {
+  if (!idSet || idSet.size === 0) return null;
+  if (idSet.size === STATES_META.length) return "all";
+  if (typeof DISTRICT_REGIONS !== "undefined") {
+    for (const r of DISTRICT_REGIONS) {
+      if (r.stateIds.length === idSet.size && r.stateIds.every((id) => idSet.has(id))) {
+        return r.id;
+      }
+    }
+  }
+  return null;
 }
 
 function closeLaunchModal() {
@@ -405,11 +480,30 @@ function closeLaunchModal() {
 
 function selectLaunchScope(scopeId) {
   currentSession.scope = scopeId;
+  if (currentSession.moduleId === "districts") {
+    if (scopeId === "all") {
+      selectedDistrictStateIds = new Set(STATES_META.map((s) => s.id));
+    } else if (scopeId !== "custom") {
+      const reg = typeof getDistrictRegionById === "function" ? getDistrictRegionById(scopeId) : null;
+      if (reg) {
+        selectedDistrictStateIds = new Set(reg.stateIds);
+      }
+    }
+    if (selectedDistrictStateIds.size > 0) {
+      const firstId = Array.from(selectedDistrictStateIds)[0];
+      const firstSt = STATES_META.find((s) => s.id === firstId);
+      if (firstSt) activeDistrictState = firstSt;
+    }
+    if (typeof saveAppPrefs === "function") saveAppPrefs();
+    renderDistrictStatesGrid(document.getElementById("districtStateSearch")?.value || "");
+  }
   document.querySelectorAll("#launchScopePills button").forEach((btn) => {
     const active = btn.getAttribute("data-scope") === scopeId;
     btn.className = active
-      ? "px-2.5 py-1 rounded-full bg-teal-600 text-white text-[11px] font-extrabold transition"
-      : "px-2.5 py-1 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 text-[11px] font-bold transition";
+      ? (currentSession.moduleId === "districts"
+          ? "px-2.5 py-1 rounded-full bg-indigo-600 text-white text-[11px] font-extrabold transition shadow-xs"
+          : "px-2.5 py-1 rounded-full bg-teal-600 text-white text-[11px] font-extrabold transition")
+      : "px-2.5 py-1 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 text-[11px] font-bold hover:bg-slate-200 dark:hover:bg-slate-700 transition";
   });
 }
 
@@ -433,6 +527,23 @@ function selectRunLength(len) {
   });
 }
 
+function selectAllDistrictStatesInQuiz() {
+  selectedDistrictStateIds = new Set(STATES_META.map((s) => s.id));
+  selectLaunchScope("all");
+}
+
+function clearDistrictStatesInQuiz() {
+  selectedDistrictStateIds = new Set();
+  currentSession.scope = "custom";
+  document.querySelectorAll("#launchScopePills button").forEach((btn) => {
+    const active = btn.getAttribute("data-scope") === "custom";
+    btn.className = active
+      ? "px-2.5 py-1 rounded-full bg-indigo-600 text-white text-[11px] font-extrabold transition shadow-xs"
+      : "px-2.5 py-1 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 text-[11px] font-bold transition";
+  });
+  renderDistrictStatesGrid(document.getElementById("districtStateSearch")?.value || "");
+}
+
 function renderDistrictStatesGrid(filterText = "") {
   const container = document.getElementById("districtStatesGrid");
   if (!container) return;
@@ -440,24 +551,48 @@ function renderDistrictStatesGrid(filterText = "") {
   const q = filterText.trim().toLowerCase();
 
   STATES_META
-    .filter((st) => !q || st.name.toLowerCase().includes(q) || st.region.toLowerCase().includes(q))
+    .filter((st) => !q || st.name.toLowerCase().includes(q) || st.region.toLowerCase().includes(q) || st.id.toLowerCase() === q)
     .forEach((st) => {
-      const isSelected = activeDistrictState && activeDistrictState.id === st.id;
+      const isSelected = selectedDistrictStateIds.has(st.id);
+      const distCount = typeof DISTRICT_MAPPED_COUNTS !== "undefined" ? (DISTRICT_MAPPED_COUNTS[st.id] || 0) : 0;
       const btn = document.createElement("button");
       btn.type = "button";
       btn.className = isSelected
-        ? "p-2 rounded-xl border-2 border-indigo-600 bg-indigo-50/70 dark:bg-indigo-950/50 text-left transition"
-        : "p-2 rounded-xl border border-slate-200 dark:border-slate-700 hover:border-indigo-400 text-left transition";
+        ? "p-2 rounded-xl border-2 border-indigo-600 bg-indigo-50/90 dark:bg-indigo-950/60 text-left flex items-center justify-between gap-1.5 transition"
+        : "p-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 hover:border-indigo-400 text-left flex items-center justify-between gap-1.5 transition";
       btn.innerHTML = `
-        <div class="text-xs font-extrabold truncate text-slate-900 dark:text-white">${st.name}</div>
-        <div class="text-[10px] text-slate-500 dark:text-slate-400">${st.type} • ${st.region}</div>
+        <div class="min-w-0">
+          <div class="text-xs font-extrabold truncate text-slate-900 dark:text-white">${escapeHtml(st.name)}</div>
+          <div class="text-[10px] text-slate-500 dark:text-slate-400">${escapeHtml(st.region)} • ${distCount} dist.</div>
+        </div>
+        <span class="w-4 h-4 rounded-md border flex items-center justify-center text-[10px] font-black shrink-0 ${
+          isSelected
+            ? "bg-indigo-600 border-indigo-600 text-white"
+            : "border-slate-300 dark:border-slate-600 text-transparent"
+        }">✓</span>
       `;
       btn.onclick = () => {
-        activeDistrictState = st;
-        renderDistrictStatesGrid(document.getElementById("districtStateSearch").value);
+        if (selectedDistrictStateIds.has(st.id)) {
+          selectedDistrictStateIds.delete(st.id);
+        } else {
+          selectedDistrictStateIds.add(st.id);
+          activeDistrictState = st;
+        }
+        const matched = detectMatchingDistrictRegion(selectedDistrictStateIds);
+        currentSession.scope = matched || "custom";
+        document.querySelectorAll("#launchScopePills button").forEach((pb) => {
+          const active = pb.getAttribute("data-scope") === currentSession.scope;
+          pb.className = active
+            ? "px-2.5 py-1 rounded-full bg-indigo-600 text-white text-[11px] font-extrabold transition shadow-xs"
+            : "px-2.5 py-1 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 text-[11px] font-bold transition";
+        });
+        if (typeof saveAppPrefs === "function") saveAppPrefs();
+        renderDistrictStatesGrid(document.getElementById("districtStateSearch")?.value || "");
       };
       container.appendChild(btn);
     });
+
+  updateDistrictSelectedSummary();
 }
 
 function filterDistrictStates(val) {
@@ -855,6 +990,326 @@ function renderTribesList() {
       `;
       card.appendChild(body);
     }
+    container.appendChild(card);
+  });
+}
+
+// =========================================================================
+// DIRECTORY 3B: DISTRICTS OF INDIA DIRECTORY (#districtsListView)
+// Inspired by International Borders directory UX & expandable cards
+// =========================================================================
+let districtSearchTimer = null;
+let districtIndexWarmRunning = false;
+
+function getDistrictDirectoryFilters() {
+  return [
+    { key: "all", label: `All (${STATES_META.length})` },
+    { key: "north", label: "🧭 North India (9)" },
+    { key: "south", label: "🌴 South India (8)" },
+    { key: "north_east", label: "🏔️ North-East (8)" },
+    { key: "west", label: "🏜️ West (5)" },
+    { key: "east", label: "🌅 East (4)" },
+    { key: "central", label: "🌳 Central (2)" },
+    { key: "UT", label: "🏛️ UTs (8)" }
+  ];
+}
+
+function openDistrictsListView() {
+  closeLaunchModal();
+  currentSession.moduleId = "districts";
+  currentSession.mode = "list";
+  document.getElementById("headerSubtitle").textContent = "Districts Directory (36 States & UTs)";
+  switchView("districtsListView");
+  renderDistrictsListFilters();
+  renderDistrictsList();
+}
+
+function onDistrictsListSearchInput() {
+  renderDistrictsList();
+  clearTimeout(districtSearchTimer);
+  const query = (document.getElementById("districtsListSearch")?.value || "").trim();
+  if (query.length < 2 || districtIndexWarmRunning || typeof ensureDistrictNamesIndex !== "function") return;
+  const missing = STATES_META.filter((st) => !districtNamesIndexCache[st.id]);
+  if (!missing.length) return;
+  districtSearchTimer = setTimeout(async () => {
+    districtIndexWarmRunning = true;
+    try {
+      const batchSize = 3;
+      for (let i = 0; i < missing.length; i += batchSize) {
+        const batch = missing.slice(i, i + batchSize);
+        await Promise.allSettled(batch.map((st) => ensureDistrictNamesIndex(st)));
+      }
+      renderDistrictsList();
+    } finally {
+      districtIndexWarmRunning = false;
+    }
+  }, 300);
+}
+
+function setDistrictsListFilter(filterKey) {
+  districtsListFilter = filterKey;
+  if (typeof saveAppPrefs === "function") saveAppPrefs();
+  renderDistrictsListFilters();
+  renderDistrictsList();
+}
+
+function renderDistrictsListFilters() {
+  const pillsWrap = document.getElementById("districtsListFilterPills");
+  if (!pillsWrap) return;
+  pillsWrap.innerHTML = "";
+  getDistrictDirectoryFilters().forEach((f) => {
+    const active = districtsListFilter === f.key;
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.setAttribute("data-distlistfilter", f.key);
+    btn.onclick = () => setDistrictsListFilter(f.key);
+    btn.className = active
+      ? "px-3 py-1.5 rounded-xl bg-indigo-600 text-white text-xs font-extrabold shrink-0 transition"
+      : "px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 text-xs font-extrabold shrink-0 hover:bg-slate-200 dark:hover:bg-slate-700 transition";
+    btn.textContent = f.label;
+    pillsWrap.appendChild(btn);
+  });
+}
+
+function toggleDistrictStateExpand(stateId) {
+  if (expandedDistrictStateIds.has(stateId)) {
+    expandedDistrictStateIds.delete(stateId);
+    renderDistrictsList();
+    return;
+  }
+  expandedDistrictStateIds.add(stateId);
+  renderDistrictsList();
+  const st = STATES_META.find((s) => s.id === stateId);
+  if (st && typeof ensureDistrictNamesIndex === "function" && !districtNamesIndexCache[stateId]) {
+    ensureDistrictNamesIndex(st).then(() => renderDistrictsList()).catch(() => {});
+  }
+}
+
+function studyStateDistrictsOnMap(stateId) {
+  if (!mapReady) { showToast("⏳ Wait for the map to finish loading..."); return; }
+  const st = STATES_META.find((s) => s.id === stateId);
+  if (!st) return;
+  activeDistrictState = st;
+  selectedDistrictStateIds = new Set([st.id]);
+  currentSession.moduleId = "districts";
+  currentSession.scope = "custom";
+  if (typeof saveAppPrefs === "function") saveAppPrefs();
+  startModuleStudy();
+}
+
+function quizSingleStateDistricts(stateId) {
+  const st = STATES_META.find((s) => s.id === stateId);
+  if (!st) return;
+  activeDistrictState = st;
+  selectedDistrictStateIds = new Set([st.id]);
+  if (typeof saveAppPrefs === "function") saveAppPrefs();
+  openModuleModal("districts", { districtScope: "custom" });
+}
+
+function quizRegionDistricts(regionId) {
+  const reg = typeof getDistrictRegionById === "function" ? getDistrictRegionById(regionId) : null;
+  if (reg) {
+    selectedDistrictStateIds = new Set(reg.stateIds);
+    const first = STATES_META.find((s) => s.id === reg.stateIds[0]);
+    if (first) activeDistrictState = first;
+    if (typeof saveAppPrefs === "function") saveAppPrefs();
+  }
+  openModuleModal("districts", { districtScope: regionId });
+}
+
+function locateDistrictOnMap(stateId, distName) {
+  if (!mapReady) { showToast("⏳ Wait for the map to finish loading..."); return; }
+  const st = STATES_META.find((s) => s.id === stateId);
+  if (!st) return;
+  activeDistrictState = st;
+  selectedDistrictStateIds = new Set([st.id]);
+  currentSession.moduleId = "districts";
+  currentSession.scope = "custom";
+  startModuleStudy().then(() => {
+    const target = currentDistrictsData.find((d) =>
+      d.stateId === stateId && String(d.name).toLowerCase() === String(distName).toLowerCase()
+    );
+    if (target) {
+      resetAllMapHighlights();
+      highlightFeatureOnMap("districts", target, "#10B981", true);
+      if (target.cx && target.cy) focusRegion(target.cx, target.cy, Math.max(currentMapZoomK || 2.5, 4.2));
+      openBottomSheet("districts", target);
+    }
+  });
+}
+
+function renderDistrictsList() {
+  const container = document.getElementById("districtsListContainer");
+  if (!container) return;
+
+  const query = (document.getElementById("districtsListSearch")?.value || "").trim().toLowerCase();
+  const regFilter = typeof getDistrictRegionById === "function" ? getDistrictRegionById(districtsListFilter) : null;
+
+  const filtered = STATES_META.filter((st) => {
+    if (districtsListFilter === "UT" && st.type !== "UT") return false;
+    if (regFilter && !regFilter.stateIds.includes(st.id)) return false;
+    if (query) {
+      const noteObj = typeof DISTRICT_STATE_NOTES !== "undefined" ? DISTRICT_STATE_NOTES[st.id] : null;
+      const distNames = districtNamesIndexCache[st.id] || [];
+      const hay = [
+        st.name, st.id, st.capital, st.region, st.type, st.fact, st.upscNote,
+        noteObj ? noteObj.highlight : "", noteObj ? noteObj.upscNote : "",
+        distNames.join(" ")
+      ].filter(Boolean).join(" ").toLowerCase();
+      if (!hay.includes(query)) return false;
+    }
+    return true;
+  }).sort((a, b) => a.name.localeCompare(b.name));
+
+  container.innerHTML = "";
+
+  // Quick Regional Quiz Strip (matches user request: North, South & North-East separate quiz launchers)
+  if (!query) {
+    const strip = document.createElement("div");
+    strip.className = "grid grid-cols-3 gap-2 pb-1";
+    [
+      { id: "north", label: "North India", icon: "🧭", meta: "9 States/UTs • 170", cls: "from-sky-600 to-indigo-700" },
+      { id: "south", label: "South India", icon: "🌴", meta: "8 States/UTs • 135", cls: "from-emerald-600 to-teal-700" },
+      { id: "north_east", label: "North-East", icon: "🏔️", meta: "8 States • 118", cls: "from-violet-600 to-purple-700" }
+    ].forEach((r) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.onclick = () => quizRegionDistricts(r.id);
+      btn.className = `rounded-2xl bg-gradient-to-br ${r.cls} text-white p-2.5 sm:p-3 text-left shadow-sm hover:shadow-md hover:-translate-y-0.5 transition`;
+      btn.innerHTML = `
+        <div class="flex items-center justify-between gap-1">
+          <span class="text-sm sm:text-base">${r.icon}</span>
+          <span class="px-1.5 py-0.5 rounded-full bg-white/20 text-[9px] font-black tracking-wide">QUIZ</span>
+        </div>
+        <div class="text-[11px] sm:text-xs font-black mt-1 leading-tight">${r.label}</div>
+        <div class="text-[9px] sm:text-[10px] text-white/85 font-semibold">${r.meta}</div>
+      `;
+      strip.appendChild(btn);
+    });
+    container.appendChild(strip);
+  }
+
+  if (!filtered.length) {
+    const empty = document.createElement("div");
+    empty.className = "p-6 text-center text-xs font-bold text-slate-500 bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800";
+    empty.textContent = "No matching states, UTs, or districts found.";
+    container.appendChild(empty);
+    return;
+  }
+
+  filtered.forEach((st) => {
+    const isExpanded = expandedDistrictStateIds.has(st.id) || (query.length >= 2 && (districtNamesIndexCache[st.id] || []).some((dn) => dn.toLowerCase().includes(query)));
+    const mappedCount = typeof DISTRICT_MAPPED_COUNTS !== "undefined" ? (DISTRICT_MAPPED_COUNTS[st.id] || 0) : 0;
+    const noteObj = typeof DISTRICT_STATE_NOTES !== "undefined" ? DISTRICT_STATE_NOTES[st.id] : null;
+    const emb = typeof getEmblemByStateId === "function" ? getEmblemByStateId(st.id) : null;
+    const distNames = districtNamesIndexCache[st.id] || null;
+
+    const card = document.createElement("div");
+    card.className = "bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xs overflow-hidden transition";
+
+    const headerBtn = document.createElement("button");
+    headerBtn.type = "button";
+    headerBtn.className = "w-full p-3.5 flex items-center justify-between gap-3 text-left hover:bg-slate-50 dark:hover:bg-slate-800/50 transition";
+    headerBtn.onclick = () => toggleDistrictStateExpand(st.id);
+
+    const leftWrap = document.createElement("div");
+    leftWrap.className = "flex items-center gap-3 min-w-0";
+
+    const thumbWrap = document.createElement("div");
+    thumbWrap.className = "w-12 h-12 rounded-xl bg-white border border-slate-200 dark:border-slate-700 p-1 flex items-center justify-center shrink-0 overflow-hidden";
+    if (emb) {
+      const thumbImg = document.createElement("img");
+      thumbImg.loading = "lazy";
+      thumbImg.className = "w-full h-full object-contain";
+      applyEmblemImage(thumbImg, emb);
+      thumbWrap.appendChild(thumbImg);
+    } else {
+      thumbWrap.innerHTML = `<span class="text-xs font-black text-indigo-700">${escapeHtml(st.id)}</span>`;
+    }
+    leftWrap.appendChild(thumbWrap);
+
+    const textWrap = document.createElement("div");
+    textWrap.className = "min-w-0 space-y-0.5";
+    textWrap.innerHTML = `
+      <div class="flex items-center gap-1.5 flex-wrap">
+        <h4 class="text-sm font-extrabold text-slate-900 dark:text-white">${escapeHtml(st.name)}</h4>
+        <span class="px-2 py-0.5 rounded-full bg-indigo-100 dark:bg-indigo-950/70 text-indigo-800 dark:text-indigo-300 text-[10px] font-bold">${mappedCount} ${mappedCount === 1 ? "district" : "districts"}</span>
+        <span class="px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 text-[10px] font-bold">${escapeHtml(st.type)}</span>
+      </div>
+      <p class="text-[11px] text-slate-500 dark:text-slate-400 truncate">Capital: ${escapeHtml(st.capital)} • ${escapeHtml(st.region)} India</p>
+    `;
+    leftWrap.appendChild(textWrap);
+
+    const chevron = document.createElement("span");
+    chevron.className = "text-xs font-black text-slate-400 shrink-0 px-1";
+    chevron.textContent = isExpanded ? "▲" : "▼";
+
+    headerBtn.appendChild(leftWrap);
+    headerBtn.appendChild(chevron);
+    card.appendChild(headerBtn);
+
+    if (isExpanded) {
+      const body = document.createElement("div");
+      body.className = "px-4 pb-4 pt-2 border-t border-slate-100 dark:border-slate-800 space-y-3 text-xs";
+
+      const tagsHtml = [
+        `<span class="px-2 py-0.5 rounded-lg bg-indigo-50 dark:bg-indigo-950/50 text-indigo-800 dark:text-indigo-300 font-bold">🏘️ ${mappedCount} mapped</span>`,
+        `<span class="px-2 py-0.5 rounded-lg bg-slate-100 dark:bg-slate-800 font-bold">🗺️ ${escapeHtml(st.region)}</span>`,
+        st.formed ? `<span class="px-2 py-0.5 rounded-lg bg-teal-50 dark:bg-teal-950/50 text-teal-800 dark:text-teal-300 font-bold">📅 ${escapeHtml(st.formed)}</span>` : "",
+        st.areaKm2 ? `<span class="px-2 py-0.5 rounded-lg bg-amber-50 dark:bg-amber-950/50 text-amber-800 dark:text-amber-300 font-bold">📐 ${st.areaKm2.toLocaleString()} km²</span>` : "",
+        st.tropic ? `<span class="px-2 py-0.5 rounded-lg bg-amber-100/70 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300 font-bold">☀️ Tropic</span>` : "",
+        st.ist ? `<span class="px-2 py-0.5 rounded-lg bg-cyan-50 dark:bg-cyan-950/50 text-cyan-800 dark:text-cyan-300 font-bold">🧭 IST</span>` : "",
+        (st.intlBorders && st.intlBorders.length) ? `<span class="px-2 py-0.5 rounded-lg bg-rose-50 dark:bg-rose-950/50 text-rose-800 dark:text-rose-300 font-bold">🚧 ${escapeHtml(st.intlBorders.join(", "))}</span>` : ""
+      ].filter(Boolean).join("");
+
+      const chipsSection = document.createElement("div");
+      chipsSection.className = "space-y-1.5";
+      if (!distNames) {
+        chipsSection.innerHTML = `<p class="text-[11px] font-semibold text-slate-400">⏳ Loading district chips from offline vector map...</p>`;
+      } else {
+        const sortedNames = [...distNames].sort((a, b) => a.localeCompare(b));
+        const label = document.createElement("p");
+        label.className = "text-[10px] font-extrabold uppercase tracking-wider text-slate-500 dark:text-slate-400";
+        label.textContent = `Tap any district to locate on map (${sortedNames.length}):`;
+        chipsSection.appendChild(label);
+
+        const chipsWrap = document.createElement("div");
+        chipsWrap.className = "flex flex-wrap gap-1.5";
+        sortedNames.forEach((dName) => {
+          const isHit = query.length >= 2 && dName.toLowerCase().includes(query);
+          const chip = document.createElement("button");
+          chip.type = "button";
+          chip.onclick = () => locateDistrictOnMap(st.id, dName);
+          chip.className = isHit
+            ? "px-2 py-1 rounded-lg bg-amber-100 dark:bg-amber-900/60 border border-amber-400 text-amber-900 dark:text-amber-100 text-[11px] font-extrabold hover:opacity-90 transition"
+            : "px-2 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 text-[11px] font-semibold hover:border-indigo-400 hover:text-indigo-700 dark:hover:text-indigo-300 transition";
+          chip.textContent = dName;
+          chipsWrap.appendChild(chip);
+        });
+        chipsSection.appendChild(chipsWrap);
+      }
+
+      const infoWrap = document.createElement("div");
+      infoWrap.className = "space-y-2";
+      infoWrap.innerHTML = `
+        <div class="flex flex-wrap gap-1.5">${tagsHtml}</div>
+        ${noteObj && noteObj.highlight ? `<p class="text-slate-700 dark:text-slate-200 font-semibold">${escapeHtml(noteObj.highlight)}</p>` : ""}
+        <p class="text-slate-700 dark:text-slate-200 bg-indigo-50/70 dark:bg-indigo-950/30 p-2.5 rounded-xl border border-indigo-200/70 dark:border-indigo-800/60"><strong>🎯 UPSC Pointer:</strong> ${escapeHtml((noteObj && noteObj.upscNote) || st.upscNote || st.fact)}</p>
+      `;
+
+      const actionRow = document.createElement("div");
+      actionRow.className = "flex items-center justify-end gap-2 pt-1";
+      actionRow.innerHTML = `
+        <button type="button" onclick="quizSingleStateDistricts('${st.id}')" class="px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-slate-100 text-xs font-extrabold hover:opacity-90 transition">🎯 Quiz ${escapeHtml(st.id)}</button>
+        <button type="button" onclick="studyStateDistrictsOnMap('${st.id}')" class="px-3 py-1.5 rounded-xl bg-indigo-600 text-white text-xs font-extrabold hover:bg-indigo-700 transition">🗺️ Study on Map</button>
+      `;
+
+      body.appendChild(infoWrap);
+      body.appendChild(chipsSection);
+      body.appendChild(actionRow);
+      card.appendChild(body);
+    }
+
     container.appendChild(card);
   });
 }
@@ -1347,6 +1802,82 @@ function applyTribesStudyFilter(filterKey) {
   });
 }
 
+function renderDistrictsStudyFilterBar() {
+  const bar = document.getElementById("districtsStudyFilterBar");
+  if (!bar) return;
+  bar.innerHTML = "";
+
+  // Quick Region Pills
+  const quickRegs = [
+    { id: "north", label: "🧭 North" },
+    { id: "south", label: "🌴 South" },
+    { id: "north_east", label: "🏔️ North-East" },
+    { id: "west", label: "🏜️ West" },
+    { id: "east", label: "🌅 East" },
+    { id: "central", label: "🌳 Central" }
+  ];
+  const activeRegionId = detectMatchingDistrictRegion(selectedDistrictStateIds);
+
+  quickRegs.forEach((r) => {
+    const active = activeRegionId === r.id;
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = active
+      ? "px-2.5 py-1 rounded-full text-xs font-extrabold bg-indigo-600 text-white shadow-xs transition"
+      : "px-2.5 py-1 rounded-full text-xs font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition";
+    btn.textContent = r.label;
+    btn.onclick = () => switchDistrictsStudyRegion(r.id);
+    bar.appendChild(btn);
+  });
+
+  // Compact State Jump Select
+  const select = document.createElement("select");
+  select.setAttribute("aria-label", "Select state or UT");
+  select.className = "px-2.5 py-1 rounded-full text-xs font-bold bg-white dark:bg-slate-900 border border-indigo-300 dark:border-indigo-700 text-slate-800 dark:text-slate-100 focus:outline-none";
+  const multiOpt = document.createElement("option");
+  multiOpt.value = "__multi__";
+  multiOpt.textContent = selectedDistrictStateIds.size > 1 ? `Showing: ${getDistrictQuizScopeLabel()}` : "Jump to State...";
+  select.appendChild(multiOpt);
+
+  [...STATES_META].sort((a, b) => a.name.localeCompare(b.name)).forEach((st) => {
+    const opt = document.createElement("option");
+    opt.value = st.id;
+    opt.textContent = `${st.name} (${DISTRICT_MAPPED_COUNTS[st.id] || 0})`;
+    if (selectedDistrictStateIds.size === 1 && selectedDistrictStateIds.has(st.id)) {
+      opt.selected = true;
+    }
+    select.appendChild(opt);
+  });
+  select.onchange = () => {
+    if (select.value && select.value !== "__multi__") {
+      switchDistrictsStudyState(select.value);
+    }
+  };
+  bar.appendChild(select);
+  bar.classList.remove("hidden");
+}
+
+async function switchDistrictsStudyState(stateId) {
+  const st = STATES_META.find((s) => s.id === stateId);
+  if (!st) return;
+  activeDistrictState = st;
+  selectedDistrictStateIds = new Set([st.id]);
+  currentSession.scope = "custom";
+  if (typeof saveAppPrefs === "function") saveAppPrefs();
+  await startModuleStudy();
+}
+
+async function switchDistrictsStudyRegion(regionId) {
+  const reg = typeof getDistrictRegionById === "function" ? getDistrictRegionById(regionId) : null;
+  if (!reg) return;
+  selectedDistrictStateIds = new Set(reg.stateIds);
+  const first = STATES_META.find((s) => s.id === reg.stateIds[0]);
+  if (first) activeDistrictState = first;
+  currentSession.scope = regionId;
+  if (typeof saveAppPrefs === "function") saveAppPrefs();
+  await startModuleStudy();
+}
+
 function ensureGenericStudyFilterBar() {
   let bar = document.getElementById("genericStudyFilterBar");
   if (bar) return bar;
@@ -1493,6 +2024,27 @@ function openBottomSheet(category, item) {
     `;
     viewMoreBtn.innerHTML = "<span>View More Details</span><span>▾</span>";
     viewMoreWrap.classList.remove("hidden");
+  } else if (category === "districts") {
+    subtitle = `${item.state}${item.stateRegion ? ` • ${item.stateRegion} India` : ""}`;
+    const emb = typeof getEmblemByStateId === "function" && item.stateId ? getEmblemByStateId(item.stateId) : null;
+    if (emb) {
+      currentSheetEmblem = emb;
+      emblemBox.classList.remove("hidden");
+      applyEmblemImage(document.getElementById("sheetEmblemImg"), emb);
+    }
+    const tags = [
+      `<span class="px-2 py-0.5 rounded-lg bg-indigo-100 dark:bg-indigo-950/70 text-indigo-800 dark:text-indigo-300 text-[10px] font-extrabold">🏛️ ${escapeHtml(item.state)}</span>`,
+      item.stateRegion ? `<span class="px-2 py-0.5 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 text-[10px] font-bold">🗺️ ${escapeHtml(item.stateRegion)}</span>` : "",
+      item.dtCode ? `<span class="px-2 py-0.5 rounded-lg bg-teal-100 dark:bg-teal-950/70 text-teal-800 dark:text-teal-300 text-[10px] font-bold">Code: ${escapeHtml(item.dtCode)}</span>` : "",
+      item.mapYear ? `<span class="px-2 py-0.5 rounded-lg bg-amber-100 dark:bg-amber-950/70 text-amber-800 dark:text-amber-300 text-[10px] font-bold">${escapeHtml(item.mapYear)}</span>` : "",
+      (typeof item.lat === "number" && typeof item.lon === "number")
+        ? `<span class="px-2 py-0.5 rounded-lg bg-sky-100 dark:bg-sky-950/70 text-sky-800 dark:text-sky-300 text-[10px] font-bold">📍 ${item.lat.toFixed(2)}°N, ${item.lon.toFixed(2)}°E</span>`
+        : ""
+    ].filter(Boolean);
+    quickTags.innerHTML = tags.join("");
+    quickTags.classList.remove("hidden");
+    const factParts = [item.fact, item.upscNote && item.upscNote !== item.fact ? `🎯 ${item.upscNote}` : ""].filter(Boolean);
+    document.getElementById("sheetFact").textContent = factParts.join(" — ");
   } else if (isGenericModule(category)) {
     const mod = getModuleConfig(category);
     resolvedBadge = `${mod.icon ? mod.icon + " " : ""}${item.category || mod.title}`.toUpperCase();

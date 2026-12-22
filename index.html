@@ -212,6 +212,8 @@
         <button onclick="applyTribesStudyFilter('sixth')" data-trfilter="sixth" class="tr-filter-btn px-2.5 py-1 rounded-full text-xs font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">📜 6th Schedule</button>
       </div>
 
+      <div id="districtsStudyFilterBar" class="hidden flex flex-wrap items-center gap-1.5 pt-1"></div>
+
       <div id="atlasLayerBar" class="hidden flex flex-wrap items-center gap-1.5 pt-1"></div>
     </div>
 
@@ -242,6 +244,7 @@
           <g id="statesLayer"></g>
           <g id="statesLabelsLayer" pointer-events="none"></g>
           <g id="districtsLayer" class="hidden"></g>
+          <g id="districtsStateBordersLayer" class="hidden" pointer-events="none"></g>
           <g id="districtsLabelsLayer" class="hidden" pointer-events="none"></g>
           <g id="riversLayer" class="hidden"></g>
           <g id="mountainsLayer" class="hidden"></g>
@@ -381,6 +384,29 @@
     <div id="tribesListContainer" class="space-y-2.5 pb-8"></div>
   </section>
 
+  <!-- VIEW 2E: DISTRICTS DIRECTORY (Inspired by International Borders) -->
+  <section id="districtsListView" class="hidden flex-1 max-w-3xl w-full mx-auto px-3 sm:px-5 py-4 space-y-4">
+    <div class="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 p-4 shadow-sm space-y-3">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+        <div>
+          <span class="px-2 py-0.5 rounded-full bg-indigo-100 dark:bg-indigo-950 text-indigo-800 dark:text-indigo-300 text-[10px] font-black tracking-wider">🏘️ POLITICAL DIRECTORY</span>
+          <h2 class="text-lg sm:text-xl font-black mt-1">Districts of India</h2>
+          <p class="text-xs text-slate-500 dark:text-slate-400">36 States &amp; UTs • 723 Mapped Districts • Tap any State to inspect &amp; explore</p>
+        </div>
+        <div class="flex gap-2 shrink-0">
+          <button type="button" onclick="currentSession.moduleId='districts'; startModuleStudy();" class="px-3 py-2 rounded-2xl bg-slate-100 dark:bg-slate-800 text-xs font-extrabold hover:opacity-90 transition">🗺️ Study Map</button>
+          <button type="button" onclick="openModuleModal('districts')" class="px-3 py-2 rounded-2xl bg-indigo-600 text-white text-xs font-extrabold shadow hover:bg-indigo-700 transition">🚀 Quiz</button>
+        </div>
+      </div>
+
+      <div class="flex flex-col gap-2">
+        <input id="districtsListSearch" type="text" oninput="onDistrictsListSearchInput()" placeholder="Search state, UT, district, capital or UPSC note..." class="w-full px-3 py-2 text-xs rounded-2xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:border-indigo-500" />
+        <div id="districtsListFilterPills" class="flex flex-wrap gap-1.5 pb-0.5"></div>
+      </div>
+    </div>
+    <div id="districtsListContainer" class="space-y-2.5 pb-8"></div>
+  </section>
+
   <!-- VIEW 3: QUIZ SUMMARY SCREEN -->
   <section id="summaryView" class="hidden flex-1 max-w-xl w-full mx-auto px-4 py-6 flex flex-col justify-center">
     <div class="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 p-6 shadow-lg text-center space-y-5">
@@ -433,19 +459,26 @@
       </div>
 
       <div class="p-5 space-y-4 overflow-y-auto">
-        <!-- State Selector for Districts Module -->
-        <div id="districtStateSelector" class="hidden space-y-2">
-          <div class="flex items-center justify-between gap-2">
-            <p class="text-xs font-bold text-slate-500 uppercase tracking-wider">Select State / UT</p>
-            <input id="districtStateSearch" type="text" oninput="filterDistrictStates(this.value)" placeholder="Search state..." class="px-2.5 py-1 text-xs rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:border-teal-500 w-36" />
-          </div>
-          <div id="districtStatesGrid" class="grid grid-cols-2 gap-1.5 max-h-40 overflow-y-auto pr-1"></div>
+        <!-- Scope Filter Pills (States, Capitals, Tribes, Districts, Generic) -->
+        <div id="launchScopeWrap" class="hidden space-y-1.5">
+          <p id="launchScopeTitle" class="text-[11px] font-bold text-slate-500 uppercase tracking-wider">UPSC Scope Filter</p>
+          <div id="launchScopePills" class="flex flex-wrap gap-1.5"></div>
         </div>
 
-        <!-- Scope Filter Pills (States, Capitals, Tribes) -->
-        <div id="launchScopeWrap" class="hidden space-y-1.5">
-          <p class="text-[11px] font-bold text-slate-500 uppercase tracking-wider">UPSC Scope Filter</p>
-          <div id="launchScopePills" class="flex flex-wrap gap-1.5"></div>
+        <!-- State Multi-Selector for Districts Module -->
+        <div id="districtStateSelector" class="hidden space-y-2 rounded-2xl bg-indigo-50/50 dark:bg-indigo-950/25 border border-indigo-200/70 dark:border-indigo-800/50 p-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <p class="text-[11px] font-extrabold text-indigo-800 dark:text-indigo-300 uppercase tracking-wider">Select States / UTs</p>
+              <span id="districtSelectedSummary" class="px-2 py-0.5 rounded-full bg-indigo-100 dark:bg-indigo-900/70 text-indigo-800 dark:text-indigo-200 text-[10px] font-black">1 state • 33 dist.</span>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <button type="button" onclick="selectAllDistrictStatesInQuiz()" class="px-2 py-0.5 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-[10px] font-extrabold text-slate-700 dark:text-slate-200 hover:border-indigo-400">All 36</button>
+              <button type="button" onclick="clearDistrictStatesInQuiz()" class="px-2 py-0.5 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-[10px] font-extrabold text-slate-700 dark:text-slate-200 hover:border-rose-400">Clear</button>
+            </div>
+          </div>
+          <input id="districtStateSearch" type="text" oninput="filterDistrictStates(this.value)" placeholder="Filter states or regions (e.g. Kerala, North-East, Telangana)..." class="w-full px-2.5 py-1.5 text-xs rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 focus:outline-none focus:border-indigo-500" />
+          <div id="districtStatesGrid" class="grid grid-cols-2 gap-1.5 max-h-44 overflow-y-auto pr-1"></div>
         </div>
 
         <!-- Dynamic Quiz Mode Grid -->
@@ -575,13 +608,14 @@
   <script src="js/modules/reserves.js?v=20261216g"></script>
   <script src="js/modules/indus_valley.js?v=20261216g"></script>
   <script src="js/modules/intl_borders.js?v=20261216g"></script>
-  <script src="js/modules/registry.js?v=20261216g"></script>
+  <script src="js/modules/districts.js?v=20261222a"></script>
+  <script src="js/modules/registry.js?v=20261222a"></script>
 
   <!-- CORE ENGINE FILES -->
-  <script src="js/core/state.js?v=20261216g"></script>
-  <script src="js/core/mapEngine.js?v=20261216g"></script>
-  <script src="js/core/ui.js?v=20261216g"></script>
-  <script src="js/core/quizEngine.js?v=20261216g"></script>
-  <script src="js/app.js?v=20261216g"></script>
+  <script src="js/core/state.js?v=20261222a"></script>
+  <script src="js/core/mapEngine.js?v=20261222b"></script>
+  <script src="js/core/ui.js?v=20261222b"></script>
+  <script src="js/core/quizEngine.js?v=20261222b"></script>
+  <script src="js/app.js?v=20261222a"></script>
 </body>
 </html>
