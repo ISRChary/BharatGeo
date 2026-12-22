@@ -408,41 +408,41 @@ function openModuleModal(moduleId, opts = {}) {
     distSel.classList.add("hidden");
   }
 
+  // Generic Quiz Focus Toggle (By Points/Lines vs By State/UT)
+  const targetWrap = document.getElementById("launchTargetToggleWrap");
+  const showGenericToggle = !LAUNCH_MODES_MAP[moduleId] && isGenericModule(mod);
+  if (targetWrap) targetWrap.classList.toggle("hidden", !showGenericToggle);
+
   // Quiz modes
-  let modes = LAUNCH_MODES_MAP[moduleId] || null;
-  if (!modes && isGenericModule(mod)) {
-    const prelimsQs = getGenericModulePrelims(mod);
-    modes = [
-      { id: "item_to_map", icon: "📍", title: "Item ➔ Map", desc: "Tap primary State/UT" },
-      { id: "item_to_state", icon: "🏷️", title: "Item ➔ State MCQ", desc: "4 State/UT options" },
-      { id: "item_order", icon: "🧭", title: "N-S / W-E Order", desc: "Arrange 4 by lat/lon" }
-    ];
-    if (prelimsQs.length > 0) {
-      modes.push({ id: "item_prelims", icon: "🎯", title: "UPSC Prelims", desc: `${prelimsQs.length} curated MCQs` });
-    }
-  }
-  const modeWrap = document.getElementById("launchModeWrap");
-  const modeGrid = document.getElementById("launchModeGrid");
-  if (modes) {
-    modeWrap.classList.remove("hidden");
-    modeGrid.className = (modes.length === 2 || modes.length === 4) ? "grid grid-cols-2 gap-2" : "grid grid-cols-2 sm:grid-cols-3 gap-2";
-    modeGrid.innerHTML = "";
-    modes.forEach((m) => {
-      const btn = document.createElement("button");
-      btn.type = "button";
-      btn.setAttribute("data-sub", m.id);
-      btn.onclick = () => selectSubMode(m.id);
-      btn.innerHTML = `
-        <div class="text-base mb-0.5">${m.icon}</div>
-        <div class="text-xs font-extrabold">${m.title}</div>
-        <div class="text-[10px] text-slate-500 dark:text-slate-400">${m.desc}</div>
-      `;
-      modeGrid.appendChild(btn);
-    });
-    selectSubMode(opts.subMode || modes[0].id);
+  if (showGenericToggle) {
+    const activeTarget = getGenericQuizTarget(moduleId);
+    updateGenericTargetToggleButtons(activeTarget);
+    renderGenericLaunchModes(mod, activeTarget, opts.subMode);
   } else {
-    modeWrap.classList.add("hidden");
-    currentSession.subMode = "locate";
+    const modes = LAUNCH_MODES_MAP[moduleId] || null;
+    const modeWrap = document.getElementById("launchModeWrap");
+    const modeGrid = document.getElementById("launchModeGrid");
+    if (modes) {
+      modeWrap.classList.remove("hidden");
+      modeGrid.className = (modes.length === 2 || modes.length === 4) ? "grid grid-cols-2 gap-2" : "grid grid-cols-2 sm:grid-cols-3 gap-2";
+      modeGrid.innerHTML = "";
+      modes.forEach((m) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.setAttribute("data-sub", m.id);
+        btn.onclick = () => selectSubMode(m.id);
+        btn.innerHTML = `
+          <div class="text-base mb-0.5">${m.icon}</div>
+          <div class="text-xs font-extrabold">${m.title}</div>
+          <div class="text-[10px] text-slate-500 dark:text-slate-400">${m.desc}</div>
+        `;
+        modeGrid.appendChild(btn);
+      });
+      selectSubMode(opts.subMode || modes[0].id);
+    } else {
+      modeWrap.classList.add("hidden");
+      currentSession.subMode = "locate";
+    }
   }
 
   // Weak Spots run button
@@ -459,6 +459,78 @@ function openModuleModal(moduleId, opts = {}) {
     : "📖 Study Map";
 
   document.getElementById("launchModal").classList.remove("hidden");
+}
+
+function getGenericQuizTarget(modId) {
+  if (typeof genericQuizTargetByModule === "object" && genericQuizTargetByModule && genericQuizTargetByModule[modId]) {
+    return genericQuizTargetByModule[modId];
+  }
+  return modId === "maritime_channels" ? "points" : "state";
+}
+
+function updateGenericTargetToggleButtons(target) {
+  const ptsBtn = document.getElementById("targetPointsBtn");
+  const stBtn = document.getElementById("targetStateBtn");
+  if (ptsBtn) {
+    ptsBtn.className = target === "points"
+      ? "py-2 px-2.5 rounded-xl border-2 border-cyan-600 bg-cyan-50/80 dark:bg-cyan-950/50 text-xs font-extrabold text-cyan-800 dark:text-cyan-200 transition"
+      : "py-2 px-2.5 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-extrabold text-slate-700 dark:text-slate-300 hover:border-cyan-400 transition";
+  }
+  if (stBtn) {
+    stBtn.className = target === "state"
+      ? "py-2 px-2.5 rounded-xl border-2 border-teal-600 bg-teal-50/80 dark:bg-teal-950/50 text-xs font-extrabold text-teal-800 dark:text-teal-200 transition"
+      : "py-2 px-2.5 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-extrabold text-slate-700 dark:text-slate-300 hover:border-teal-400 transition";
+  }
+}
+
+function selectGenericQuizTarget(target) {
+  const mod = getModuleConfig(currentSession.moduleId);
+  if (!mod || !isGenericModule(mod)) return;
+  if (typeof genericQuizTargetByModule !== "object" || !genericQuizTargetByModule) {
+    genericQuizTargetByModule = {};
+  }
+  genericQuizTargetByModule[mod.id] = target;
+  if (typeof saveAppPrefs === "function") saveAppPrefs();
+  updateGenericTargetToggleButtons(target);
+  renderGenericLaunchModes(mod, target);
+}
+
+function renderGenericLaunchModes(mod, target, preferredSub = null) {
+  const prelimsQs = getGenericModulePrelims(mod);
+  const modes = target === "points"
+    ? [
+        { id: "point_to_map", icon: "📍", title: "Locate Point", desc: "Tap pin / line on map" },
+        { id: "point_identify", icon: "🔍", title: "Identify Point", desc: "Name highlighted pin" },
+        { id: "point_order", icon: "🧭", title: "N-S / W-E Order", desc: "Arrange 4 pins by lat/lon" }
+      ]
+    : [
+        { id: "item_to_map", icon: "📍", title: "Item ➔ Map", desc: "Tap primary State/UT" },
+        { id: "item_to_state", icon: "🏷️", title: "Item ➔ State MCQ", desc: "4 State/UT options" },
+        { id: "item_order", icon: "🧭", title: "N-S / W-E Order", desc: "Arrange 4 by lat/lon" }
+      ];
+  if (prelimsQs.length > 0) {
+    modes.push({ id: "item_prelims", icon: "🎯", title: "UPSC Prelims", desc: `${prelimsQs.length} curated MCQs` });
+  }
+  const modeWrap = document.getElementById("launchModeWrap");
+  const modeGrid = document.getElementById("launchModeGrid");
+  if (!modeWrap || !modeGrid) return;
+  modeWrap.classList.remove("hidden");
+  modeGrid.className = (modes.length === 2 || modes.length === 4) ? "grid grid-cols-2 gap-2" : "grid grid-cols-2 sm:grid-cols-3 gap-2";
+  modeGrid.innerHTML = "";
+  modes.forEach((m) => {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.setAttribute("data-sub", m.id);
+    btn.onclick = () => selectSubMode(m.id);
+    btn.innerHTML = `
+      <div class="text-base mb-0.5">${m.icon}</div>
+      <div class="text-xs font-extrabold">${m.title}</div>
+      <div class="text-[10px] text-slate-500 dark:text-slate-400">${m.desc}</div>
+    `;
+    modeGrid.appendChild(btn);
+  });
+  const fallbackSub = (preferredSub && modes.some((m) => m.id === preferredSub)) ? preferredSub : modes[0].id;
+  selectSubMode(fallbackSub);
 }
 
 function detectMatchingDistrictRegion(idSet) {

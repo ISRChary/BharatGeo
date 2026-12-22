@@ -59,6 +59,7 @@ let expandedEmblemIds = new Set();
 let expandedCapitalIds = new Set();
 let expandedTribeIds = new Set();
 let expandedDistrictStateIds = new Set();
+let genericQuizTargetByModule = { maritime_channels: "points" };
 let currentSheetEmblem = null;
 
 let emblemImgUrlCache = {};
@@ -82,6 +83,7 @@ function saveAppPrefs() {
       atlasLayerState,
       activeDistrictStateId: activeDistrictState ? activeDistrictState.id : "TS",
       selectedDistrictStateIds: Array.from(selectedDistrictStateIds || []),
+      genericQuizTargetByModule,
       homeDivisionFilter,
       emblemsListFilter,
       capitalsListFilter,
@@ -112,6 +114,9 @@ function loadAppPrefs() {
     if (Array.isArray(p.selectedDistrictStateIds) && p.selectedDistrictStateIds.length > 0 && typeof STATES_META !== "undefined") {
       const validIds = p.selectedDistrictStateIds.filter((id) => STATES_META.some((s) => s.id === id));
       if (validIds.length > 0) selectedDistrictStateIds = new Set(validIds);
+    }
+    if (p.genericQuizTargetByModule && typeof p.genericQuizTargetByModule === "object") {
+      genericQuizTargetByModule = Object.assign({ maritime_channels: "points" }, p.genericQuizTargetByModule);
     }
     if (typeof p.homeDivisionFilter === "string") homeDivisionFilter = p.homeDivisionFilter;
     if (typeof p.emblemsListFilter === "string") emblemsListFilter = p.emblemsListFilter;

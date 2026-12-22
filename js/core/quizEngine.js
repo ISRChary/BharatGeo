@@ -390,7 +390,7 @@ async function startModuleQuiz() {
     questions = buildOrderQuestions(getScopedDataset("capitals_quiz", currentSession.scope), currentSession.runLength === 999 ? 10 : currentSession.runLength, true);
   } else if (modId === "districts" && sub === "dist_order") {
     questions = buildOrderQuestions(currentDistrictsData, currentSession.runLength === 999 ? 10 : currentSession.runLength, false);
-  } else if (isGenericModule(modId) && sub === "item_order") {
+  } else if (isGenericModule(modId) && (sub === "item_order" || sub === "point_order")) {
     questions = buildOrderQuestions(getScopedDataset(modId, currentSession.scope), currentSession.runLength === 999 ? 10 : currentSession.runLength, false);
   } else {
     let pool = getScopedDataset(modId, currentSession.scope);
@@ -455,6 +455,8 @@ function loadQuestion() {
 
   if (modId === "districts") {
     configureVisibleLayersForModule("districts");
+  } else if (isGenericModule(modId)) {
+    configureVisibleLayersForModule(modId);
   }
 
   // 1. UPSC PRELIMS CURATED MCQ
@@ -467,22 +469,35 @@ function loadQuestion() {
   }
 
   // 2. NORTH-TO-SOUTH / WEST-TO-EAST ORDERING DRILL
-  if (sub === "order" || sub === "cap_order" || sub === "dist_order" || sub === "item_order") {
+  if (sub === "order" || sub === "cap_order" || sub === "dist_order" || sub === "item_order" || sub === "point_order") {
     mcqBox.className = "grid grid-cols-2 sm:grid-cols-4 gap-2 pt-1";
     const dirText = q.orderType === "NS" ? "NORTH ➔ SOUTH" : "WEST ➔ EAST";
-    const itemWord = q.isCapital ? "capitals" : (modId === "districts" ? "districts" : (isGenericModule(modId) ? "items" : "states"));
+    const itemWord = q.isCapital ? "capitals" : (modId === "districts" ? "districts" : (isGenericModule(modId) ? (sub === "point_order" ? "points" : "items") : "states"));
     document.getElementById("promptLabel").textContent = `🧭 UPSC Ordering (${dirText})`;
     document.getElementById("promptTarget").textContent = `Tap all 4 ${itemWord} in order from ${dirText}`;
-    q.items.forEach((it) => {
-      if (modId === "districts") {
-        highlightFeatureOnMap("districts", it, "#F59E0B", false);
-      } else {
-        const st = q.isCapital
-          ? STATES_META.find((s) => s.id === it.stateId)
-          : (isGenericModule(modId) ? resolveItemStateMeta(it) : STATES_META.find((s) => s.id === it.id));
-        if (st) highlightFeatureOnMap("states", st, "#F59E0B", false);
-      }
-    });
+    if (sub === "point_order" && isGenericModule(modId)) {
+      const targetIds = new Set(q.items.map((it) => it.id));
+      getGenericModuleData(modId).forEach((it) => {
+        const keep = targetIds.has(it.id);
+        const el = document.getElementById(`shape_${it.id}`);
+        if (el) el.style.opacity = keep ? "1" : "0.18";
+        document.querySelectorAll(`.generic-boundary-line[data-item-id="${it.id}"]`).forEach((ln) => {
+          ln.style.opacity = keep ? "1" : "0.12";
+        });
+      });
+      q.items.forEach((it) => highlightFeatureOnMap(modId, it, "#F59E0B", false));
+    } else {
+      q.items.forEach((it) => {
+        if (modId === "districts") {
+          highlightFeatureOnMap("districts", it, "#F59E0B", false);
+        } else {
+          const st = q.isCapital
+            ? STATES_META.find((s) => s.id === it.stateId)
+            : (isGenericModule(modId) ? resolveItemStateMeta(it) : STATES_META.find((s) => s.id === it.id));
+          if (st) highlightFeatureOnMap("states", st, "#F59E0B", false);
+        }
+      });
+    }
     renderOrderDrill(q);
     return;
   }
@@ -562,7 +577,51 @@ function loadQuestion() {
   // 5B. GENERIC POINT / DIRECTORY MODULE QUIZ MODES
   if (isGenericModule(modId)) {
     const mod = getModuleConfig(modId);
-    if (sub === "item_to_map") {
+    const scopedPool = getScopedDataset(modId, currentSession.scope);
+    const scopedIds = new Set(scopedPool.map((it) => it.id));
+
+    if (sub === "point_to_map") {
+      mcqBox.classList.add("hidden");
+      document.getElementById("promptLabel").textContent = `${mod.icon || "📍"} Locate Point / Line on Map`;
+      document.getElementById("promptTarget").textContent = `Tap ${q.name}`;
+      getGenericModuleData(mod).forEach((it) => {
+        const show = currentSession.scope === "all" || scopedIds.has(it.id);
+        const el = document.getElementById(`shape_${it.id}`);
+        if (el) {
+          el.style.opacity = show ? "1" : "0.14";
+          el.style.pointerEvents = show ? "auto" : "none";
+        }
+        document.querySelectorAll(`.generic-boundary-line[data-item-id="${it.id}"]`).forEach((ln) => {
+          ln.style.opacity = show ? "0.9" : "0.10";
+          ln.style.pointerEvents = show ? "auto" : "none";
+        });
+      });
+      if ((q.stateId === "AN" || q.stateId === "LD") && currentSession.scope !== "all" && scopedPool.every((p) => p.stateId === q.stateId)) {
+        focusRegion(q.cx, q.cy, 2.3);
+      } else {
+        resetMapTransform();
+      }
+    } else if (sub === "point_identify") {
+      mcqBox.className = "grid grid-cols-2 gap-2 pt-1";
+      document.getElementById("promptLabel").textContent = `${mod.icon || "🔍"} Identify Highlighted ${q.category || "Point"}`;
+      document.getElementById("promptTarget").textContent = `Which ${q.category ? q.category.toLowerCase() : "feature"} is highlighted in amber?`;
+      getGenericModuleData(mod).forEach((it) => {
+        const isTarget = it.id === q.id;
+        const inScope = currentSession.scope === "all" || scopedIds.has(it.id);
+        const el = document.getElementById(`shape_${it.id}`);
+        if (el) el.style.opacity = isTarget ? "1" : (inScope ? "0.35" : "0.12");
+        document.querySelectorAll(`.generic-boundary-line[data-item-id="${it.id}"]`).forEach((ln) => {
+          ln.style.opacity = isTarget ? "1" : (inScope ? "0.28" : "0.08");
+        });
+      });
+      highlightFeatureOnMap(modId, q, "#F59E0B", true);
+      if (q.cx && q.cy) {
+        focusRegion(q.cx, q.cy, (q.stateId === "AN" || q.stateId === "LD") ? 2.6 : 1.7);
+      }
+      const sameCatPool = scopedPool.filter((it) => q.category && it.category === q.category);
+      const mcqPool = sameCatPool.length >= 4 ? sameCatPool : (scopedPool.length >= 4 ? scopedPool : getGenericModuleData(mod));
+      renderFieldMcq(q, "name", mcqPool);
+    } else if (sub === "item_to_map") {
       mcqBox.classList.add("hidden");
       document.getElementById("promptLabel").textContent = `${mod.icon || "📍"} ${mod.title} ➔ Locate State on Map`;
       document.getElementById("promptTarget").textContent = `Tap the primary State / UT of ${q.name}`;
@@ -1201,6 +1260,7 @@ function handleFeatureTap(layerCategory, item) {
 
   if (layerCategory !== modId) return;
   if ((modId === "states" || modId === "districts") && sub !== "locate") return;
+  if (isGenericModule(modId) && sub !== "point_to_map") return;
 
   evaluateAnswer(item.id === target.id, target, item.name, null, item);
 }
@@ -1231,7 +1291,8 @@ function evaluateAnswer(isCorrect, target, userChoiceLabel, clickedBtn = null, t
 
   const stateLinkedModules = ["emblems", "capitals_quiz", "tribes_pvtg"];
   const isGeneric = isGenericModule(modId);
-  const isStateLinked = stateLinkedModules.includes(modId) || isGeneric;
+  const isPointQuiz = isGeneric && isGenericPointQuizMode(currentSession.subMode);
+  const isStateLinked = stateLinkedModules.includes(modId) || (isGeneric && !isPointQuiz);
   const targetStateMeta = target
     ? (target.stateId ? STATES_META.find((s) => s.id === target.stateId) : (isGeneric ? resolveItemStateMeta(target) : null))
     : null;
@@ -1255,7 +1316,7 @@ function evaluateAnswer(isCorrect, target, userChoiceLabel, clickedBtn = null, t
       if (dbl) dbl.classList.remove("hidden");
       highlightFeatureOnMap("districts", target, "#10B981", true);
       if (target.cx && target.cy) focusRegion(target.cx, target.cy, Math.max(currentMapZoomK || 1.8, 3.0));
-    } else if (!isStateLinked && target && target.id && !String(target.id).startsWith("ORD_") && !String(target.id).startsWith("STQ_") && !String(target.id).startsWith("DISTQ_")) {
+    } else if (!isStateLinked && target && target.id && !String(target.id).startsWith("ORD_") && !String(target.id).startsWith("STQ_") && !String(target.id).startsWith("DISTQ_") && !String(target.id).startsWith("MCQ_")) {
       highlightFeatureOnMap(modId, target, "#10B981", true);
     }
     if (clickedBtn) clickedBtn.classList.add("bg-emerald-600", "text-white", "border-emerald-600");
@@ -1282,10 +1343,12 @@ function evaluateAnswer(isCorrect, target, userChoiceLabel, clickedBtn = null, t
         if (dl) dl.classList.remove("hidden");
         if (dbl) dbl.classList.remove("hidden");
       }
-      if (target && target.id && !String(target.id).startsWith("ORD_") && !String(target.id).startsWith("STQ_") && !String(target.id).startsWith("DISTQ_")) {
+      if (target && target.id && !String(target.id).startsWith("ORD_") && !String(target.id).startsWith("STQ_") && !String(target.id).startsWith("DISTQ_") && !String(target.id).startsWith("MCQ_")) {
         highlightFeatureOnMap(modId, target, "#10B981", true);
         if (modId === "districts" && target.cx && target.cy && (activeDistrictStatesList.length > 1 || currentSession.subMode === "dist_to_state")) {
           focusRegion(target.cx, target.cy, Math.max(currentMapZoomK || 1.8, 3.0));
+        } else if (isPointQuiz && target.cx && target.cy) {
+          focusRegion(target.cx, target.cy, (target.stateId === "AN" || target.stateId === "LD") ? 2.6 : 1.8);
         } else if (modId !== "districts" && target.cx) {
           focusRegion(target.cx, target.cy, 1.65);
         }
@@ -1326,6 +1389,13 @@ function showQuestionHint() {
     } else {
       hintEl.textContent = `💡 ${q.state ? `State: ${q.state}. ` : ""}${q.region ? `Region: ${q.region}. ` : ""}${q.upscNote || q.fact || q.explanation || ""}`;
     }
+  } else if (q.separates || q.connects) {
+    const parts = [
+      q.separates ? `Separates: ${q.separates}` : "",
+      q.connects ? `Connects: ${q.connects}` : "",
+      q.width ? `Width: ${q.width}` : ""
+    ].filter(Boolean);
+    hintEl.textContent = `💡 ${parts.join(" • ")}`;
   } else {
     hintEl.textContent = `💡 ${q.region ? `Region: ${q.region}. ` : ""}${q.upscNote || q.fact || q.explanation || "Check geographic coordinates!"}`;
   }

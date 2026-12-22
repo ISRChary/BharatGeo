@@ -19,6 +19,10 @@ function isGenericModule(modOrId) {
   return !!(mod && mod.dataVar && typeof mod.dataVar === "string");
 }
 
+function isGenericPointQuizMode(sub) {
+  return sub === "point_to_map" || sub === "point_identify" || sub === "point_order";
+}
+
 function resolveGlobalArray(varName) {
   if (!varName || typeof varName !== "string") return [];
   const clean = varName.trim();
@@ -1377,8 +1381,10 @@ function highlightFeatureOnMap(category, item, hexColor, pulse) {
       } else {
         el.setAttribute("fill", hexColor);
         el.setAttribute("data-active-r", "10.5");
+        if (el.parentNode) el.parentNode.appendChild(el);
         applyZoomScaleToElement(el);
         document.querySelectorAll(`.generic-boundary-line[data-item-id="${item.id}"]`).forEach((ln) => {
+          ln.setAttribute("stroke", hexColor);
           ln.setAttribute("data-active-sw", "4.5");
           ln.style.opacity = "1";
           applyZoomScaleToElement(ln);
@@ -1516,6 +1522,7 @@ function resetAllMapHighlights() {
           applyZoomScaleToElement(el);
         }
         document.querySelectorAll(`.generic-boundary-line[data-item-id="${item.id}"]`).forEach((ln) => {
+          ln.setAttribute("stroke", item.lineColor || baseColor);
           ln.removeAttribute("data-active-sw");
           ln.style.display = "";
           ln.style.opacity = "0.85";
@@ -1524,8 +1531,9 @@ function resetAllMapHighlights() {
         });
       });
       if (typeof currentSession !== "undefined" && currentSession.mode === "quiz") {
+        const keepVisible = mod.id === currentSession.moduleId && isGenericPointQuizMode(currentSession.subMode);
         const layerEl = document.getElementById(`${mod.id}Layer`);
-        if (layerEl) layerEl.classList.add("hidden");
+        if (layerEl && !keepVisible) layerEl.classList.add("hidden");
       }
     });
   }
@@ -1578,7 +1586,7 @@ function configureVisibleLayersForModule(moduleId) {
         const showAtlasGeneric = mod.active && (typeof getAtlasLayerEnabled === "function" ? getAtlasLayerEnabled(mod.id) : true);
         el.classList.toggle("hidden", !showAtlasGeneric);
       } else {
-        const showGeneric = mod.id === moduleId && currentSession.mode === "study";
+        const showGeneric = mod.id === moduleId && (currentSession.mode === "study" || isGenericPointQuizMode(currentSession.subMode));
         el.classList.toggle("hidden", !showGeneric);
       }
     });

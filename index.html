@@ -482,6 +482,15 @@
           <div id="districtStatesGrid" class="grid grid-cols-2 gap-1.5 max-h-44 overflow-y-auto pr-1"></div>
         </div>
 
+        <!-- Quiz Target Toggle (Generic Point/Line Modules: Points vs State/UT) -->
+        <div id="launchTargetToggleWrap" class="hidden space-y-1.5">
+          <p class="text-[11px] font-bold text-slate-500 uppercase tracking-wider">Quiz Focus</p>
+          <div class="grid grid-cols-2 gap-2">
+            <button type="button" id="targetPointsBtn" onclick="selectGenericQuizTarget('points')" class="py-2 px-2.5 rounded-xl border-2 border-cyan-600 bg-cyan-50/70 dark:bg-cyan-950/40 text-xs font-extrabold text-cyan-800 dark:text-cyan-200 transition">📍 By Points / Lines</button>
+            <button type="button" id="targetStateBtn" onclick="selectGenericQuizTarget('state')" class="py-2 px-2.5 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-extrabold text-slate-700 dark:text-slate-300 transition">🗺️ By State / UT</button>
+          </div>
+        </div>
+
         <!-- Dynamic Quiz Mode Grid -->
         <div id="launchModeWrap" class="space-y-1.5">
           <p class="text-[11px] font-bold text-slate-500 uppercase tracking-wider">Select Quiz Mode</p>
@@ -614,10 +623,10 @@
   <script src="js/modules/registry.js?v=20261222c"></script>
 
   <!-- CORE ENGINE FILES -->
-  <script src="js/core/state.js?v=20261222a"></script>
-  <script src="js/core/mapEngine.js?v=20261222b"></script>
-  <script src="js/core/ui.js?v=20261222c"></script>
-  <script src="js/core/quizEngine.js?v=20261222c"></script>
+  <script src="js/core/state.js?v=20261222d"></script>
+  <script src="js/core/mapEngine.js?v=20261222d"></script>
+  <script src="js/core/ui.js?v=20261222d"></script>
+  <script src="js/core/quizEngine.js?v=20261222d"></script>
   <script src="js/app.js?v=20261222a"></script>
 </body>
 </html>
