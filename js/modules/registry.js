@@ -125,7 +125,7 @@ const MODULES_CONFIG = [
     id: "plateaus",
     division: "div_physical",
     title: "Plateaus & Hills",
-    subtitle: "46 Verified Plateaus & Hill Ranges • Distinct Area Polygons, Ridges & Peak Facts",
+    subtitle: "47 Verified Plateaus & Hill Ranges • Smooth Aligned Contours & Curved Ridges",
     icon: "🪨",
     color: "from-stone-600 to-neutral-700",
     count: PLATEAUS_DATA.length,
@@ -139,7 +139,7 @@ const MODULES_CONFIG = [
       { key: "central_plt", label: "🪨 Central Highlands (9)", field: "category", value: "Central Highlands" },
       { key: "pen_plt", label: "🗺️ Peninsular Plateaus (7)", field: "category", value: "Peninsular Plateaus" },
       { key: "cw_hills", label: "⛰️ Central & West Hills (9)", field: "category", value: "Central & West Hills" },
-      { key: "south_hills", label: "🌴 Southern & Ghats (8)", field: "category", value: "Southern & Ghats Hills" },
+      { key: "south_hills", label: "🌴 Southern & Ghats (9)", field: "category", value: "Southern & Ghats Hills" },
       { key: "eg_hills", label: "🌅 Eastern Ghats & East (7)", field: "category", value: "Eastern Ghats & East Hills" },
       { key: "ne_hills", label: "🏔️ NE & Purvanchal (6)", field: "category", value: "North-East & Purvanchal Hills" }
     ]

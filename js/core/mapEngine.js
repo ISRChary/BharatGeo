@@ -242,7 +242,7 @@ function drawTopoGenericLayer(mod, topoData, source) {
       circle.setAttribute("stroke", "#FFFFFF");
       circle.style.cursor = "pointer";
       circle.classList.add("generic-pin");
-      initZoomScalablePin(circle, item.isIsland ? 6.0 : 4.4, 1.35);
+      initZoomScalablePin(circle, item.isIsland ? 6.2 : 5.0, 1.4);
       circle.addEventListener("click", (e) => {
         if (dragMoved) return;
         e.stopPropagation();
@@ -376,13 +376,18 @@ function renderGenericModuleLayer(mod) {
       if (!rings.length) return;
 
       const polyFill = item.fillColor || fillHex;
+      const isPlateauPoly = item.isPlateau === true;
       const polyPath = document.createElementNS("http://www.w3.org/2000/svg", "path");
       polyPath.setAttribute("d", rings.join(" "));
       polyPath.setAttribute("fill", polyFill);
-      polyPath.setAttribute("fill-opacity", item.noClip ? "0.22" : (isDarkTheme ? "0.30" : "0.25"));
+      const baseOpacity = item.noClip
+        ? "0.22"
+        : (isPlateauPoly ? (isDarkTheme ? "0.21" : "0.14") : (isDarkTheme ? "0.30" : "0.23"));
+      const baseStrokeW = item.noClip ? "1.6" : (isPlateauPoly ? "1.28" : "0.95");
+      polyPath.setAttribute("fill-opacity", baseOpacity);
       polyPath.setAttribute("stroke", polyFill);
-      polyPath.setAttribute("stroke-opacity", item.noClip ? "0.9" : "0.95");
-      polyPath.setAttribute("stroke-width", item.noClip ? "1.6" : "1.8");
+      polyPath.setAttribute("stroke-opacity", item.noClip ? "0.9" : (isPlateauPoly ? "0.86" : "0.88"));
+      polyPath.setAttribute("stroke-width", baseStrokeW);
       polyPath.setAttribute("vector-effect", "non-scaling-stroke");
       if (item.noClip) polyPath.setAttribute("stroke-dasharray", "4 3");
       polyPath.setAttribute("stroke-linejoin", "round");
@@ -405,36 +410,73 @@ function renderGenericModuleLayer(mod) {
     if (clippedPolyGroup.children.length > 0) layer.appendChild(clippedPolyGroup);
     if (unclippedPolyGroup.children.length > 0) layer.appendChild(unclippedPolyGroup);
   }
+
+  const smoothLineGen = d3.line().curve(d3.curveCatmullRom.alpha(0.5));
+  const clippedLineGroup = document.createElementNS("http://www.w3.org/2000/svg", "g");
+  clippedLineGroup.setAttribute("class", "generic-line-group");
+  clippedLineGroup.setAttribute("clip-path", "url(#indiaOfficialClip)");
+  const unclippedLineGroup = document.createElementNS("http://www.w3.org/2000/svg", "g");
+  unclippedLineGroup.setAttribute("class", "generic-line-group-unclipped");
+
   items.forEach((item) => {
     if (Array.isArray(item.lineCoords) && item.lineCoords.length >= 2) {
       const linePts = item.lineCoords.map((c) => geoProjection(c)).filter(Boolean);
       if (linePts.length >= 2) {
         const hasOwnPoly = Array.isArray(item.polyCoords) && item.polyCoords.length > 0;
+        const spineD = item.noClip ? lineGen(linePts) : smoothLineGen(linePts);
+        const targetGrp = item.noClip ? unclippedLineGroup : clippedLineGroup;
+
         const linePath = document.createElementNS("http://www.w3.org/2000/svg", "path");
-        linePath.setAttribute("d", lineGen(linePts));
+        linePath.setAttribute("d", spineD);
         linePath.setAttribute("fill", "none");
         linePath.setAttribute("stroke", item.lineColor || item.fillColor || fillHex);
         linePath.setAttribute("stroke-linecap", "round");
         linePath.setAttribute("stroke-linejoin", "round");
         if (item.lineDash !== "none") {
-          linePath.setAttribute("stroke-dasharray", item.lineDash || (hasOwnPoly ? "4 3" : "5 3"));
+          linePath.setAttribute("stroke-dasharray", item.lineDash || (hasOwnPoly ? "3 2.5" : "5 3"));
         }
         linePath.setAttribute("data-module-id", mod.id);
         linePath.setAttribute("data-item-id", item.id);
-        linePath.setAttribute("data-base-sw", String(hasOwnPoly ? 1.55 : (item.lineWidth || 2.6)));
+        linePath.setAttribute("data-base-sw", String(hasOwnPoly ? 1.1 : (item.lineWidth || 2.6)));
         linePath.classList.add("zoom-scale-line", "generic-boundary-line");
-        linePath.style.opacity = hasOwnPoly ? "0.68" : "0.85";
-        linePath.style.cursor = "pointer";
+        linePath.style.opacity = hasOwnPoly ? "0.62" : "0.85";
+        linePath.style.pointerEvents = "none";
         applyZoomScaleToElement(linePath);
-        linePath.addEventListener("click", (e) => {
+        targetGrp.appendChild(linePath);
+
+        // Generous invisible hit-stroke so slender curved ridges are effortless to tap on touch screens
+        const hitLine = document.createElementNS("http://www.w3.org/2000/svg", "path");
+        hitLine.setAttribute("d", spineD);
+        hitLine.setAttribute("fill", "none");
+        hitLine.setAttribute("stroke", "transparent");
+        hitLine.setAttribute("stroke-width", "14");
+        hitLine.setAttribute("stroke-linecap", "round");
+        hitLine.setAttribute("stroke-linejoin", "round");
+        hitLine.setAttribute("vector-effect", "non-scaling-stroke");
+        hitLine.setAttribute("data-module-id", mod.id);
+        hitLine.setAttribute("data-item-id", item.id);
+        hitLine.classList.add("generic-hit-line");
+        hitLine.style.pointerEvents = "stroke";
+        hitLine.style.cursor = "pointer";
+        hitLine.addEventListener("click", (e) => {
           if (dragMoved) return;
           e.stopPropagation();
           handleFeatureTap(mod.id, item);
         });
-        layer.appendChild(linePath);
+        targetGrp.appendChild(hitLine);
       }
     }
   });
+  if (clippedLineGroup.children.length > 0) layer.appendChild(clippedLineGroup);
+  if (unclippedLineGroup.children.length > 0) layer.appendChild(unclippedLineGroup);
+
+  const pinHitGroup = document.createElementNS("http://www.w3.org/2000/svg", "g");
+  pinHitGroup.setAttribute("class", "generic-pin-hit-group");
+  const pinGroup = document.createElementNS("http://www.w3.org/2000/svg", "g");
+  pinGroup.setAttribute("class", "generic-pin-group");
+  const pinBaseR = hasPolys ? 4.6 : 7.2;
+  const pinHitBaseR = Math.max(14, pinBaseR * 1.9);
+
   items.forEach((item) => {
     const coords = getItemCoords(item);
     if (!coords) return;
@@ -442,6 +484,26 @@ function renderGenericModuleLayer(mod) {
     if (!pt) return;
     item.cx = pt[0];
     item.cy = pt[1];
+
+    const onPinClick = (e) => {
+      if (dragMoved) return;
+      e.stopPropagation();
+      handleFeatureTap(mod.id, item);
+    };
+
+    const hitCircle = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+    hitCircle.setAttribute("data-module-id", mod.id);
+    hitCircle.setAttribute("data-item-id", item.id);
+    hitCircle.setAttribute("data-base-hit-r", String(pinHitBaseR));
+    hitCircle.setAttribute("cx", item.cx);
+    hitCircle.setAttribute("cy", item.cy);
+    hitCircle.setAttribute("fill", "transparent");
+    hitCircle.style.cursor = "pointer";
+    hitCircle.style.pointerEvents = "all";
+    hitCircle.classList.add("generic-pin-hit", "zoom-scale-pin-hit");
+    applyZoomScaleToElement(hitCircle);
+    hitCircle.addEventListener("click", onPinClick);
+    pinHitGroup.appendChild(hitCircle);
 
     const circle = document.createElementNS("http://www.w3.org/2000/svg", "circle");
     circle.setAttribute("id", `shape_${item.id}`);
@@ -452,14 +514,12 @@ function renderGenericModuleLayer(mod) {
     circle.setAttribute("stroke", "#FFFFFF");
     circle.style.cursor = "pointer";
     circle.classList.add("generic-pin");
-    initZoomScalablePin(circle, hasPolys ? 5.2 : 7.2, 1.8);
-    circle.addEventListener("click", (e) => {
-      if (dragMoved) return;
-      e.stopPropagation();
-      handleFeatureTap(mod.id, item);
-    });
-    layer.appendChild(circle);
+    initZoomScalablePin(circle, pinBaseR, hasPolys ? 1.4 : 1.8);
+    circle.addEventListener("click", onPinClick);
+    pinGroup.appendChild(circle);
   });
+  if (pinHitGroup.children.length > 0) layer.appendChild(pinHitGroup);
+  if (pinGroup.children.length > 0) layer.appendChild(pinGroup);
 }
 
 function matchStateMeta(props) {
@@ -908,7 +968,7 @@ function renderStatesLayer(features) {
     const circle = document.createElementNS("http://www.w3.org/2000/svg", "circle");
     circle.setAttribute("fill", spec ? "rgba(13, 148, 136, 0.35)" : "#0D9488");
     circle.setAttribute("stroke", spec ? "#475569" : "#FFFFFF");
-    initZoomScalablePin(circle, spec ? 3.5 : 6, 1.1);
+    initZoomScalablePin(circle, spec ? 4.5 : 6.5, 1.3);
 
     const txt = document.createElementNS("http://www.w3.org/2000/svg", "text");
     const tx = spec ? spec.textOffset[0] : 0;
@@ -1557,12 +1617,22 @@ let currentMapZoomK = 1;
 
 function getZoomPinScale(k = currentMapZoomK) {
   const zoomScale = Math.max(0.8, k || 1);
-  return Math.max(0.09, 1 / Math.pow(zoomScale, 0.92));
+  // Gently grow dots on screen as the user zooms in (up to ~1.95x), matching labels so pins never turn tiny
+  const screenGrowth = Math.min(1.95, Math.pow(zoomScale, 0.28));
+  return Math.max(0.14, screenGrowth / zoomScale);
 }
 
 function getZoomLineScale(k = currentMapZoomK) {
   const zoomScale = Math.max(0.8, k || 1);
-  return Math.max(0.16, 1 / Math.pow(zoomScale, 0.72));
+  const screenGrowth = Math.min(1.5, Math.pow(zoomScale, 0.16));
+  return Math.max(0.18, screenGrowth / zoomScale);
+}
+
+function getZoomPinHitScale(k = currentMapZoomK) {
+  const zoomScale = Math.max(0.8, k || 1);
+  // Keep invisible finger-tap halos generous across every zoom level (grows up to ~1.85x on screen)
+  const screenGrowth = Math.min(1.85, Math.pow(zoomScale, 0.25));
+  return Math.max(0.16, screenGrowth / zoomScale);
 }
 
 function applyZoomScaleToElement(el, k = currentMapZoomK) {
@@ -1573,6 +1643,10 @@ function applyZoomScaleToElement(el, k = currentMapZoomK) {
     const baseSw = parseFloat(el.getAttribute("data-base-sw")) || 1.6;
     el.setAttribute("r", (baseR * s).toFixed(2));
     el.setAttribute("stroke-width", (baseSw * s).toFixed(2));
+  } else if (el.classList.contains("zoom-scale-pin-hit")) {
+    const s = getZoomPinHitScale(k);
+    const baseHitR = parseFloat(el.getAttribute("data-base-hit-r")) || 14;
+    el.setAttribute("r", (baseHitR * s).toFixed(2));
   } else if (el.classList.contains("zoom-scale-peak")) {
     const s = getZoomPinScale(k);
     const px = parseFloat(el.getAttribute("data-px"));
@@ -1609,7 +1683,7 @@ function updateLabelsForZoom(k) {
     const finalScale = Math.max(0.08, baseScale * labelFactor * fontMult);
     lbl.setAttribute("transform", `translate(${cx}, ${cy}) scale(${finalScale.toFixed(4)})`);
   });
-  document.querySelectorAll(".zoom-scale-pin, .zoom-scale-peak, .zoom-scale-line").forEach((el) => {
+  document.querySelectorAll(".zoom-scale-pin, .zoom-scale-pin-hit, .zoom-scale-peak, .zoom-scale-line").forEach((el) => {
     applyZoomScaleToElement(el, currentMapZoomK);
   });
 }
@@ -1909,19 +1983,29 @@ function resetAllMapHighlights() {
           ln.setAttribute("stroke", item.lineColor || item.fillColor || baseColor);
           ln.removeAttribute("data-active-sw");
           ln.style.display = "";
-          ln.style.opacity = hasOwnPoly ? "0.68" : "0.85";
-          ln.style.pointerEvents = "auto";
+          ln.style.opacity = hasOwnPoly ? "0.62" : "0.85";
+          ln.style.pointerEvents = "none";
           applyZoomScaleToElement(ln);
+        });
+        document.querySelectorAll(`.generic-hit-line[data-item-id="${item.id}"]`).forEach((hl) => {
+          hl.style.display = "";
+          hl.style.pointerEvents = "stroke";
+        });
+        document.querySelectorAll(`.generic-pin-hit[data-item-id="${item.id}"]`).forEach((hc) => {
+          hc.style.display = "";
+          hc.style.pointerEvents = "all";
+          applyZoomScaleToElement(hc);
         });
         document.querySelectorAll(`.generic-region-poly[data-item-id="${item.id}"]`).forEach((poly) => {
           const defFill = poly.getAttribute("data-default-fill") || item.fillColor || baseColor;
           const isOfficial = poly.getAttribute("data-is-official-topo") === "true";
+          const isPlateauPoly = item.isPlateau === true;
           poly.classList.remove("animate-success-glow", "animate-target-pulse");
           poly.setAttribute("fill", defFill);
-          poly.setAttribute("fill-opacity", isOfficial ? "0.76" : (item.noClip ? "0.22" : (isDark ? "0.30" : "0.25")));
+          poly.setAttribute("fill-opacity", isOfficial ? "0.76" : (item.noClip ? "0.22" : (isPlateauPoly ? (isDark ? "0.21" : "0.14") : (isDark ? "0.30" : "0.23"))));
           poly.setAttribute("stroke", isOfficial ? (isDark ? "#0F172A" : "#FFFFFF") : defFill);
-          poly.setAttribute("stroke-opacity", isOfficial ? "1" : (item.noClip ? "0.9" : "0.95"));
-          poly.setAttribute("stroke-width", isOfficial ? "0.75" : (item.noClip ? "1.6" : "1.8"));
+          poly.setAttribute("stroke-opacity", isOfficial ? "1" : (item.noClip ? "0.9" : (isPlateauPoly ? "0.86" : "0.88")));
+          poly.setAttribute("stroke-width", isOfficial ? "0.75" : (item.noClip ? "1.6" : (isPlateauPoly ? "1.28" : "0.95")));
           if (!isOfficial) poly.setAttribute("vector-effect", "non-scaling-stroke");
           if (item.noClip && !isOfficial) poly.setAttribute("stroke-dasharray", "4 3");
           else poly.removeAttribute("stroke-dasharray");

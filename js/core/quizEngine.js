@@ -623,6 +623,9 @@ function loadQuestion() {
           el.style.opacity = show ? "1" : "0.14";
           el.style.pointerEvents = show ? "auto" : "none";
         }
+        document.querySelectorAll(`.generic-pin-hit[data-item-id="${it.id}"]`).forEach((hc) => {
+          hc.style.pointerEvents = show ? "all" : "none";
+        });
         document.querySelectorAll(`.generic-boundary-line[data-item-id="${it.id}"]`).forEach((ln) => {
           ln.style.opacity = show ? "0.9" : "0.10";
           ln.style.pointerEvents = show ? "auto" : "none";
@@ -1329,6 +1332,12 @@ function revealSingleGenericPin(modId, target, hexColor) {
     if (el) el.style.display = item.id === target.id ? "" : "none";
     document.querySelectorAll(`.generic-boundary-line[data-item-id="${item.id}"]`).forEach((ln) => {
       ln.style.display = item.id === target.id ? "" : "none";
+    });
+    document.querySelectorAll(`.generic-hit-line[data-item-id="${item.id}"]`).forEach((hl) => {
+      hl.style.display = item.id === target.id ? "" : "none";
+    });
+    document.querySelectorAll(`.generic-pin-hit[data-item-id="${item.id}"]`).forEach((hc) => {
+      hc.style.display = item.id === target.id ? "" : "none";
     });
     document.querySelectorAll(`.generic-region-poly[data-item-id="${item.id}"]`).forEach((poly) => {
       poly.style.display = item.id === target.id ? "" : "none";

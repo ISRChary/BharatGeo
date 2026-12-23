@@ -2084,9 +2084,16 @@ function applyGenericStudyFilter(moduleId, filterKey) {
       el.style.opacity = show ? "1" : "0.14";
       el.style.pointerEvents = show ? "auto" : "none";
     }
+    document.querySelectorAll(`.generic-pin-hit[data-item-id="${item.id}"]`).forEach((hc) => {
+      hc.style.pointerEvents = show ? "all" : "none";
+    });
     document.querySelectorAll(`.generic-boundary-line[data-item-id="${item.id}"]`).forEach((ln) => {
-      ln.style.opacity = show ? "0.85" : "0.10";
-      ln.style.pointerEvents = show ? "auto" : "none";
+      const hasOwnPoly = Array.isArray(item.polyCoords) && item.polyCoords.length > 0;
+      ln.style.opacity = show ? (hasOwnPoly ? "0.62" : "0.85") : "0.08";
+      ln.style.pointerEvents = "none";
+    });
+    document.querySelectorAll(`.generic-hit-line[data-item-id="${item.id}"]`).forEach((hl) => {
+      hl.style.pointerEvents = show ? "stroke" : "none";
     });
     document.querySelectorAll(`.generic-region-poly[data-item-id="${item.id}"]`).forEach((poly) => {
       poly.style.opacity = show ? "1" : "0.08";
