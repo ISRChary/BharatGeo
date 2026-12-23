@@ -307,7 +307,51 @@ function renderGenericModuleLayer(mod) {
   const fillHex = mod.pinColor || "#0D9488";
   const items = getGenericModuleData(mod);
   const lineGen = d3.line();
+
+  if (Array.isArray(mod.backdropTopoKeys) && mod.backdropTopoKeys.length > 0 && geoPathGenerator) {
+    const allowedKeys = new Set(mod.backdropTopoKeys);
+    const paintBackdrop = (topoData) => {
+      if (!topoData || !topoData.objects || !topoData.objects.biogeo) return;
+      if (layer.querySelector(".generic-official-backdrop")) return;
+      const isDark = document.documentElement.classList.contains("dark");
+      const bgGroup = document.createElementNS("http://www.w3.org/2000/svg", "g");
+      bgGroup.setAttribute("class", "generic-official-backdrop");
+      bgGroup.setAttribute("pointer-events", "none");
+      const fc = topojson.feature(topoData, topoData.objects.biogeo);
+      fc.features.forEach((feat) => {
+        const code = feat.properties && String(feat.properties.prov_code || "");
+        if (!allowedKeys.has(code)) return;
+        const dStr = geoPathGenerator(feat);
+        if (!dStr) return;
+        const p = document.createElementNS("http://www.w3.org/2000/svg", "path");
+        p.setAttribute("d", dStr);
+        p.setAttribute("fill", isDark ? "#78350F" : "#D97706");
+        p.setAttribute("fill-opacity", isDark ? "0.22" : "0.14");
+        p.setAttribute("stroke", isDark ? "#D97706" : "#92400E");
+        p.setAttribute("stroke-opacity", "0.35");
+        p.setAttribute("stroke-width", "0.75");
+        p.setAttribute("stroke-dasharray", "3 2");
+        bgGroup.appendChild(p);
+      });
+      layer.insertBefore(bgGroup, layer.firstChild);
+    };
+    if (cachedPhysioWiiTopo) paintBackdrop(cachedPhysioWiiTopo);
+    else ensurePhysiographicTopoLoaded("wii").then(paintBackdrop).catch(() => {});
+  }
+  const computePolyBBoxArea = (item) => {
+    if (!Array.isArray(item.polyCoords) || !item.polyCoords[0] || item.polyCoords[0].length < 3) return 0;
+    let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+    item.polyCoords[0].forEach(([lon, lat]) => {
+      if (lon < minX) minX = lon;
+      if (lon > maxX) maxX = lon;
+      if (lat < minY) minY = lat;
+      if (lat > maxY) maxY = lat;
+    });
+    return Math.max(0, (maxX - minX) * (maxY - minY));
+  };
+
   const hasPolys = items.some((it) => Array.isArray(it.polyCoords) && it.polyCoords.length > 0);
+  const isDarkTheme = document.documentElement.classList.contains("dark");
   if (hasPolys) {
     const clippedPolyGroup = document.createElementNS("http://www.w3.org/2000/svg", "g");
     clippedPolyGroup.setAttribute("class", "generic-poly-group");
@@ -315,8 +359,13 @@ function renderGenericModuleLayer(mod) {
     const unclippedPolyGroup = document.createElementNS("http://www.w3.org/2000/svg", "g");
     unclippedPolyGroup.setAttribute("class", "generic-poly-group-unclipped");
 
-    items.forEach((item) => {
-      if (!Array.isArray(item.polyCoords) || !item.polyCoords.length) return;
+    // Draw larger divisions first so smaller plateaus & hill ranges sit on top and are easy to see & tap
+    const sortedPolyItems = items
+      .filter((it) => Array.isArray(it.polyCoords) && it.polyCoords.length > 0)
+      .slice()
+      .sort((a, b) => computePolyBBoxArea(b) - computePolyBBoxArea(a));
+
+    sortedPolyItems.forEach((item, zIdx) => {
       const rings = item.polyCoords
         .map((ring) => {
           if (!Array.isArray(ring) || ring.length < 3) return "";
@@ -330,14 +379,17 @@ function renderGenericModuleLayer(mod) {
       const polyPath = document.createElementNS("http://www.w3.org/2000/svg", "path");
       polyPath.setAttribute("d", rings.join(" "));
       polyPath.setAttribute("fill", polyFill);
-      polyPath.setAttribute("fill-opacity", item.noClip ? "0.22" : "0.46");
+      polyPath.setAttribute("fill-opacity", item.noClip ? "0.22" : (isDarkTheme ? "0.30" : "0.25"));
       polyPath.setAttribute("stroke", polyFill);
-      polyPath.setAttribute("stroke-width", item.noClip ? "1.5" : "0.95");
+      polyPath.setAttribute("stroke-opacity", item.noClip ? "0.9" : "0.95");
+      polyPath.setAttribute("stroke-width", item.noClip ? "1.6" : "1.8");
+      polyPath.setAttribute("vector-effect", "non-scaling-stroke");
       if (item.noClip) polyPath.setAttribute("stroke-dasharray", "4 3");
       polyPath.setAttribute("stroke-linejoin", "round");
       polyPath.setAttribute("data-module-id", mod.id);
       polyPath.setAttribute("data-item-id", item.id);
       polyPath.setAttribute("data-default-fill", polyFill);
+      polyPath.setAttribute("data-z-order", String(zIdx));
       polyPath.classList.add("generic-region-poly");
       polyPath.style.cursor = "pointer";
       polyPath.style.transition = "fill-opacity 0.18s ease, opacity 0.18s ease";
@@ -357,20 +409,21 @@ function renderGenericModuleLayer(mod) {
     if (Array.isArray(item.lineCoords) && item.lineCoords.length >= 2) {
       const linePts = item.lineCoords.map((c) => geoProjection(c)).filter(Boolean);
       if (linePts.length >= 2) {
+        const hasOwnPoly = Array.isArray(item.polyCoords) && item.polyCoords.length > 0;
         const linePath = document.createElementNS("http://www.w3.org/2000/svg", "path");
         linePath.setAttribute("d", lineGen(linePts));
         linePath.setAttribute("fill", "none");
-        linePath.setAttribute("stroke", item.lineColor || fillHex);
+        linePath.setAttribute("stroke", item.lineColor || item.fillColor || fillHex);
         linePath.setAttribute("stroke-linecap", "round");
         linePath.setAttribute("stroke-linejoin", "round");
         if (item.lineDash !== "none") {
-          linePath.setAttribute("stroke-dasharray", item.lineDash || "5 3");
+          linePath.setAttribute("stroke-dasharray", item.lineDash || (hasOwnPoly ? "4 3" : "5 3"));
         }
         linePath.setAttribute("data-module-id", mod.id);
         linePath.setAttribute("data-item-id", item.id);
-        linePath.setAttribute("data-base-sw", String(item.lineWidth || 2.6));
+        linePath.setAttribute("data-base-sw", String(hasOwnPoly ? 1.55 : (item.lineWidth || 2.6)));
         linePath.classList.add("zoom-scale-line", "generic-boundary-line");
-        linePath.style.opacity = "0.85";
+        linePath.style.opacity = hasOwnPoly ? "0.68" : "0.85";
         linePath.style.cursor = "pointer";
         applyZoomScaleToElement(linePath);
         linePath.addEventListener("click", (e) => {
@@ -395,11 +448,11 @@ function renderGenericModuleLayer(mod) {
     circle.setAttribute("data-module-id", mod.id);
     circle.setAttribute("cx", item.cx);
     circle.setAttribute("cy", item.cy);
-    circle.setAttribute("fill", item.fillColor || fillHex);
+    circle.setAttribute("fill", item.fillColor || item.lineColor || fillHex);
     circle.setAttribute("stroke", "#FFFFFF");
     circle.style.cursor = "pointer";
     circle.classList.add("generic-pin");
-    initZoomScalablePin(circle, hasPolys ? 5.5 : 7, 1.6);
+    initZoomScalablePin(circle, hasPolys ? 5.2 : 7.2, 1.8);
     circle.addEventListener("click", (e) => {
       if (dragMoved) return;
       e.stopPropagation();
@@ -1566,19 +1619,82 @@ function setupD3Zoom() {
   const zoomGroup = d3.select("#mapZoomGroup");
   currentMapZoomK = 1;
 
+  let downX = 0;
+  let downY = 0;
+  let startK = 1;
+  let exceededDragThreshold = false;
+  let dragResetTimer = null;
+
+  const getPointerXY = (src) => {
+    if (!src) return null;
+    if (src.touches && src.touches.length > 0) {
+      return { x: src.touches[0].clientX, y: src.touches[0].clientY };
+    }
+    if (src.changedTouches && src.changedTouches.length > 0) {
+      return { x: src.changedTouches[0].clientX, y: src.changedTouches[0].clientY };
+    }
+    if (typeof src.clientX === "number" && typeof src.clientY === "number") {
+      return { x: src.clientX, y: src.clientY };
+    }
+    return null;
+  };
+
   d3ZoomBehavior = d3.zoom()
     .scaleExtent([1, 14])
-    .on("start", () => { dragMoved = false; })
+    .clickDistance(8)
+    .filter((event) => {
+      if (event.type === "dblclick") return false;
+      return (!event.ctrlKey || event.type === "wheel") && !event.button;
+    })
+    .on("start", (event) => {
+      if (dragResetTimer) {
+        clearTimeout(dragResetTimer);
+        dragResetTimer = null;
+      }
+      dragMoved = false;
+      exceededDragThreshold = false;
+      startK = event.transform ? event.transform.k : 1;
+      const pt = getPointerXY(event.sourceEvent);
+      if (pt) {
+        downX = pt.x;
+        downY = pt.y;
+      }
+    })
     .on("zoom", (event) => {
-      if (event.sourceEvent) dragMoved = true;
+      if (event.sourceEvent) {
+        const src = event.sourceEvent;
+        const isWheel = src.type === "wheel";
+        const isPinch = !!(src.touches && src.touches.length >= 2);
+        const scaleChanged = Math.abs((event.transform ? event.transform.k : 1) - startK) > 0.015;
+        if (isWheel || isPinch || scaleChanged) {
+          exceededDragThreshold = true;
+          dragMoved = true;
+        } else if (!exceededDragThreshold) {
+          const pt = getPointerXY(src);
+          if (pt && Math.hypot(pt.x - downX, pt.y - downY) > 8) {
+            exceededDragThreshold = true;
+            dragMoved = true;
+          }
+        }
+        // Ignore sub-8px finger wobble during taps so clicks always open details smoothly
+        if (!exceededDragThreshold) return;
+      }
       zoomGroup.attr("transform", event.transform);
       updateLabelsForZoom(event.transform.k);
     })
     .on("end", () => {
-      setTimeout(() => { dragMoved = false; }, 60);
+      if (dragMoved) {
+        dragResetTimer = setTimeout(() => {
+          dragMoved = false;
+          dragResetTimer = null;
+        }, 80);
+      } else {
+        dragMoved = false;
+      }
     });
 
   svg.call(d3ZoomBehavior);
+  svg.on("dblclick.zoom", null);
 }
 
 function zoomMapBy(factor) {
@@ -1782,17 +1898,18 @@ function resetAllMapHighlights() {
         if (el) {
           el.classList.remove("animate-target-pulse");
           el.removeAttribute("data-active-r");
-          el.setAttribute("fill", item.fillColor || baseColor);
+          el.setAttribute("fill", item.fillColor || item.lineColor || baseColor);
           el.style.display = "";
           el.style.opacity = "1";
           el.style.pointerEvents = "auto";
           applyZoomScaleToElement(el);
         }
         document.querySelectorAll(`.generic-boundary-line[data-item-id="${item.id}"]`).forEach((ln) => {
-          ln.setAttribute("stroke", item.lineColor || baseColor);
+          const hasOwnPoly = Array.isArray(item.polyCoords) && item.polyCoords.length > 0;
+          ln.setAttribute("stroke", item.lineColor || item.fillColor || baseColor);
           ln.removeAttribute("data-active-sw");
           ln.style.display = "";
-          ln.style.opacity = "0.85";
+          ln.style.opacity = hasOwnPoly ? "0.68" : "0.85";
           ln.style.pointerEvents = "auto";
           applyZoomScaleToElement(ln);
         });
@@ -1801,9 +1918,11 @@ function resetAllMapHighlights() {
           const isOfficial = poly.getAttribute("data-is-official-topo") === "true";
           poly.classList.remove("animate-success-glow", "animate-target-pulse");
           poly.setAttribute("fill", defFill);
-          poly.setAttribute("fill-opacity", isOfficial ? "0.76" : (item.noClip ? "0.22" : "0.46"));
+          poly.setAttribute("fill-opacity", isOfficial ? "0.76" : (item.noClip ? "0.22" : (isDark ? "0.30" : "0.25")));
           poly.setAttribute("stroke", isOfficial ? (isDark ? "#0F172A" : "#FFFFFF") : defFill);
-          poly.setAttribute("stroke-width", isOfficial ? "0.75" : (item.noClip ? "1.5" : "0.95"));
+          poly.setAttribute("stroke-opacity", isOfficial ? "1" : (item.noClip ? "0.9" : "0.95"));
+          poly.setAttribute("stroke-width", isOfficial ? "0.75" : (item.noClip ? "1.6" : "1.8"));
+          if (!isOfficial) poly.setAttribute("vector-effect", "non-scaling-stroke");
           if (item.noClip && !isOfficial) poly.setAttribute("stroke-dasharray", "4 3");
           else poly.removeAttribute("stroke-dasharray");
           poly.style.display = "";
@@ -1811,6 +1930,16 @@ function resetAllMapHighlights() {
           poly.style.pointerEvents = "auto";
         });
       });
+      // Restore area-based z-order so small hills always stay clickable above huge plateaus
+      const modLayer = document.getElementById(`${mod.id}Layer`);
+      if (modLayer) {
+        modLayer.querySelectorAll(".generic-poly-group, .generic-poly-group-unclipped").forEach((grp) => {
+          const kids = Array.from(grp.children);
+          if (kids.length < 2 || !kids[0].hasAttribute("data-z-order")) return;
+          kids.sort((a, b) => (parseInt(a.getAttribute("data-z-order"), 10) || 0) - (parseInt(b.getAttribute("data-z-order"), 10) || 0));
+          kids.forEach((k) => grp.appendChild(k));
+        });
+      }
       if (typeof currentSession !== "undefined" && currentSession.mode === "quiz") {
         const keepVisible = mod.id === currentSession.moduleId && isGenericPointQuizMode(currentSession.subMode);
         const layerEl = document.getElementById(`${mod.id}Layer`);

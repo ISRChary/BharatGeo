@@ -30,6 +30,7 @@ const ATLAS_PILL_STYLES = {
   glaciers: "border-cyan-500 dark:border-cyan-700 bg-cyan-50 dark:bg-cyan-950/60 text-cyan-800 dark:text-cyan-200",
   physiographic: "border-teal-500 dark:border-teal-700 bg-teal-50 dark:bg-teal-950/60 text-teal-800 dark:text-teal-200",
   mountains: "border-amber-500 dark:border-amber-700 bg-amber-50 dark:bg-amber-950/60 text-amber-800 dark:text-amber-200",
+  plateaus: "border-stone-500 dark:border-stone-700 bg-stone-100 dark:bg-stone-900/70 text-stone-800 dark:text-stone-200",
   lakes: "border-cyan-400 dark:border-cyan-700 bg-cyan-50 dark:bg-cyan-950/60 text-cyan-800 dark:text-cyan-200",
   reserves: "border-emerald-400 dark:border-emerald-700 bg-emerald-50 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-200",
   indus_valley: "border-yellow-500 dark:border-yellow-700 bg-yellow-50 dark:bg-yellow-950/60 text-yellow-800 dark:text-yellow-200"
@@ -638,7 +639,7 @@ function loadQuestion() {
       }
     } else if (sub === "point_identify") {
       mcqBox.className = "grid grid-cols-2 gap-2";
-      const featureNoun = mod.id === "glaciers" ? "Glacier" : mod.id === "physiographic" ? "Division" : (q.category || "Point");
+      const featureNoun = mod.id === "glaciers" ? "Glacier" : mod.id === "physiographic" ? "Division" : mod.id === "plateaus" ? (q.isPlateau ? "Plateau" : "Hill Range") : (q.category || "Point");
       document.getElementById("promptLabel").textContent = `${mod.icon || "🔍"} Identify Highlighted ${featureNoun}`;
       document.getElementById("promptTarget").textContent = `Which ${featureNoun.toLowerCase()} is highlighted in amber?`;
       getGenericModuleData(mod).forEach((it) => {
@@ -1550,6 +1551,14 @@ function showQuestionHint() {
       q.elevation ? `Elev: ${q.elevation}` : "",
       q.extent ? `Extent: ${q.extent}` : "",
       q.keyFeatures ? `Features: ${q.keyFeatures}` : ""
+    ].filter(Boolean);
+    hintEl.textContent = `💡 ${parts.join(" • ")}`;
+  } else if (q.rockType && q.highestPeak) {
+    const parts = [
+      `Rocks: ${q.rockType}`,
+      q.elevation ? `Elev: ${q.elevation}` : "",
+      q.rivers ? `Rivers: ${q.rivers}` : "",
+      q.highestPeak ? `Peak: ${q.highestPeak}` : ""
     ].filter(Boolean);
     hintEl.textContent = `💡 ${parts.join(" • ")}`;
   } else {

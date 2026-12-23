@@ -465,7 +465,7 @@ function getGenericQuizTarget(modId) {
   if (typeof genericQuizTargetByModule === "object" && genericQuizTargetByModule && genericQuizTargetByModule[modId]) {
     return genericQuizTargetByModule[modId];
   }
-  return (modId === "maritime_channels" || modId === "glaciers" || modId === "physiographic") ? "points" : "state";
+  return (modId === "maritime_channels" || modId === "glaciers" || modId === "physiographic" || modId === "plateaus") ? "points" : "state";
 }
 
 function updateGenericTargetToggleButtons(target) {
@@ -1626,6 +1626,7 @@ function renderGenericList() {
       const hay = [
         item.name, item.officialCode, item.officialZone, item.state, item.region, item.category,
         item.macroDivision, item.formation, item.extent, item.keyFeatures,
+        item.highestPeak, item.rockType, item.rivers,
         item.river, item.species, item.type, item.drawnBy,
         item.year, item.guardingForce, item.statesCrossed,
         item.separates, item.connects, item.waterBody, item.width,
@@ -1666,10 +1667,10 @@ function renderGenericList() {
       applyGenericItemImage(thumbImg, item, mod);
       thumbWrap.appendChild(thumbImg);
       leftWrap.appendChild(thumbWrap);
-    } else if (item.fillColor) {
+    } else if (item.fillColor || item.lineColor) {
       const swatch = document.createElement("span");
       swatch.className = "w-4 h-4 rounded-md shrink-0 border border-white/80 dark:border-slate-700 shadow-xs";
-      swatch.style.backgroundColor = item.fillColor;
+      swatch.style.backgroundColor = item.fillColor || item.lineColor;
       leftWrap.appendChild(swatch);
     }
 
@@ -1774,6 +1775,9 @@ function renderGenericList() {
       ].filter(Boolean).join("");
 
       const extraDetailsHtml = [
+        item.highestPeak ? `<p class="text-slate-700 dark:text-slate-200"><strong>⛰️ Highest Peak:</strong> ${escapeHtml(item.highestPeak)}</p>` : "",
+        item.rockType ? `<p class="text-slate-700 dark:text-slate-200"><strong>🪨 Geology / Rocks:</strong> ${escapeHtml(item.rockType)}</p>` : "",
+        item.rivers ? `<p class="text-slate-700 dark:text-slate-200"><strong>🌊 Key Rivers:</strong> ${escapeHtml(item.rivers)}</p>` : "",
         item.formation ? `<p class="text-slate-700 dark:text-slate-200"><strong>🪨 Formation:</strong> ${escapeHtml(item.formation)}</p>` : "",
         item.keyFeatures ? `<p class="text-slate-700 dark:text-slate-200"><strong>✨ Key Features:</strong> ${escapeHtml(item.keyFeatures)}</p>` : "",
         item.district ? `<p class="text-slate-700 dark:text-slate-200"><strong>📍 District:</strong> ${escapeHtml(item.district)}</p>` : "",
@@ -2248,6 +2252,9 @@ function openBottomSheet(category, item) {
     }
 
     const factParts = [
+      item.highestPeak ? `⛰️ Highest Peak: ${item.highestPeak}` : "",
+      item.rockType ? `🪨 Rocks: ${item.rockType}` : "",
+      item.rivers ? `🌊 Rivers: ${item.rivers}` : "",
       item.formation ? `🪨 Formation: ${item.formation}` : "",
       item.keyFeatures ? `✨ Key Features: ${item.keyFeatures}` : "",
       item.district ? `📍 District: ${item.district}` : "",
