@@ -59,7 +59,7 @@ let expandedEmblemIds = new Set();
 let expandedCapitalIds = new Set();
 let expandedTribeIds = new Set();
 let expandedDistrictStateIds = new Set();
-let genericQuizTargetByModule = { maritime_channels: "points", glaciers: "points" };
+let genericQuizTargetByModule = { maritime_channels: "points", glaciers: "points", physiographic: "points" };
 let currentSheetEmblem = null;
 
 let emblemImgUrlCache = {};
@@ -116,7 +116,7 @@ function loadAppPrefs() {
       if (validIds.length > 0) selectedDistrictStateIds = new Set(validIds);
     }
     if (p.genericQuizTargetByModule && typeof p.genericQuizTargetByModule === "object") {
-      genericQuizTargetByModule = Object.assign({ maritime_channels: "points", glaciers: "points" }, p.genericQuizTargetByModule);
+      genericQuizTargetByModule = Object.assign({ maritime_channels: "points", glaciers: "points", physiographic: "points" }, p.genericQuizTargetByModule);
     }
     if (typeof p.homeDivisionFilter === "string") homeDivisionFilter = p.homeDivisionFilter;
     if (typeof p.emblemsListFilter === "string") emblemsListFilter = p.emblemsListFilter;
@@ -138,7 +138,9 @@ function collectOfflineAssetUrls() {
     "assets/vendor/d3.v7.min.js",
     "assets/vendor/topojson-client.min.js",
     "assets/maps/india.json",
-    "assets/maps/countries-50m.json"
+    "assets/maps/countries-50m.json",
+    "assets/maps/physiographic_wii.json",
+    "assets/maps/physiographic_nbss.json"
   ]);
   if (typeof document !== "undefined") {
     document.querySelectorAll("script[src], link[rel='stylesheet'][href]").forEach((el) => {

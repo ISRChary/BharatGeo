@@ -93,7 +93,32 @@ const MODULES_CONFIG = [
       { key: "benchmark", label: "🔬 Benchmark / Retreat", field: "isBenchmark", value: true }
     ]
   },
-  { id: "physiographic", division: "div_physical", title: "Physiographic Divisions", subtitle: "Mountains, Plains, Plateaus, Deserts & Islands", icon: "🗾", color: "from-teal-600 to-cyan-700", count: 12, xpReward: 20, active: false },
+  {
+    id: "physiographic",
+    division: "div_physical",
+    title: "Physiographic Divisions",
+    subtitle: "Official WII (26 Provinces) & ICAR-NBSS&LUP (20 Regions) • Exact GIS Boundaries",
+    icon: "🗾",
+    color: "from-teal-600 to-cyan-700",
+    count: PHYSIOGRAPHIC_DATA.length,
+    xpReward: 25,
+    active: true,
+    dataVar: "PHYSIOGRAPHIC_DATA",
+    prelimsVar: "PHYSIOGRAPHIC_PRELIMS_QS",
+    pinColor: "#0D9488",
+    hasDirectory: true,
+    topoUrl: "assets/maps/physiographic_wii.json",
+    topoObject: "biogeo",
+    topoKeyField: "prov_code",
+    studyFilters: [
+      { key: "mountains", label: "🏔️ Northern Mountains (6)", field: "category", value: "Northern Mountains" },
+      { key: "plains", label: "🌾 Northern Plains (4)", field: "category", value: "Northern Plains" },
+      { key: "plateau", label: "🪨 Peninsular & NE Hills (8)", field: "category", value: "Peninsular & NE Hills" },
+      { key: "desert", label: "🏜️ Indian Desert (2)", field: "category", value: "Indian Desert" },
+      { key: "coast", label: "🌊 Coastal Plains (3)", field: "category", value: "Coastal Plains" },
+      { key: "islands", label: "🏝️ Islands (3)", field: "category", value: "The Islands" }
+    ]
+  },
   { id: "mountains", division: "div_physical", title: "Mountain Ranges", subtitle: "Ranges & Summits (K2 to Anamudi)", icon: "⛰️", color: "from-amber-600 to-orange-600", count: MOUNTAINS_DATA.length, xpReward: 20, active: true },
   { id: "passes", division: "div_physical", title: "Mountain Passes", subtitle: "Himalayan & Western Ghats Passes", icon: "🛤️", color: "from-stone-600 to-amber-700", count: 36, xpReward: 25, active: false },
   { id: "plateaus", division: "div_physical", title: "Plateaus & Hills", subtitle: "Deccan, Malwa, Chota Nagpur & Purvanchal", icon: "🪨", color: "from-stone-600 to-neutral-700", count: 16, xpReward: 20, active: false },

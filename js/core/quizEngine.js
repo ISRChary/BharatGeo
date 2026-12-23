@@ -28,6 +28,7 @@ const ATLAS_PILL_STYLES = {
   tribes_pvtg: "border-pink-400 dark:border-pink-700 bg-pink-50 dark:bg-pink-950/60 text-pink-800 dark:text-pink-200",
   rivers: "border-blue-400 dark:border-blue-700 bg-blue-50 dark:bg-blue-950/60 text-blue-800 dark:text-blue-200",
   glaciers: "border-cyan-500 dark:border-cyan-700 bg-cyan-50 dark:bg-cyan-950/60 text-cyan-800 dark:text-cyan-200",
+  physiographic: "border-teal-500 dark:border-teal-700 bg-teal-50 dark:bg-teal-950/60 text-teal-800 dark:text-teal-200",
   mountains: "border-amber-500 dark:border-amber-700 bg-amber-50 dark:bg-amber-950/60 text-amber-800 dark:text-amber-200",
   lakes: "border-cyan-400 dark:border-cyan-700 bg-cyan-50 dark:bg-cyan-950/60 text-cyan-800 dark:text-cyan-200",
   reserves: "border-emerald-400 dark:border-emerald-700 bg-emerald-50 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-200",
@@ -425,6 +426,11 @@ async function startModuleQuiz() {
   }
 
   currentSession.questions = questions;
+  if (modId === "physiographic" && typeof activePhysioSource !== "undefined" && activePhysioSource !== "wii") {
+    activePhysioSource = "wii";
+    const phLayer = document.getElementById("physiographicLayer");
+    if (phLayer) phLayer.innerHTML = "";
+  }
   switchView("workspaceView");
   hideAllStudyBars();
   if (modId !== "districts") resetMapTransform();
@@ -501,6 +507,9 @@ function loadQuestion() {
         if (el) el.style.opacity = keep ? "1" : "0.18";
         document.querySelectorAll(`.generic-boundary-line[data-item-id="${it.id}"]`).forEach((ln) => {
           ln.style.opacity = keep ? "1" : "0.12";
+        });
+        document.querySelectorAll(`.generic-region-poly[data-item-id="${it.id}"]`).forEach((poly) => {
+          poly.style.opacity = keep ? "1" : "0.08";
         });
       });
       q.items.forEach((it) => highlightFeatureOnMap(modId, it, "#F59E0B", false));
@@ -617,6 +626,10 @@ function loadQuestion() {
           ln.style.opacity = show ? "0.9" : "0.10";
           ln.style.pointerEvents = show ? "auto" : "none";
         });
+        document.querySelectorAll(`.generic-region-poly[data-item-id="${it.id}"]`).forEach((poly) => {
+          poly.style.opacity = show ? "0.9" : "0.08";
+          poly.style.pointerEvents = show ? "auto" : "none";
+        });
       });
       if ((q.stateId === "AN" || q.stateId === "LD") && currentSession.scope !== "all" && scopedPool.every((p) => p.stateId === q.stateId)) {
         focusRegion(q.cx, q.cy, 2.3);
@@ -625,7 +638,7 @@ function loadQuestion() {
       }
     } else if (sub === "point_identify") {
       mcqBox.className = "grid grid-cols-2 gap-2";
-      const featureNoun = mod.id === "glaciers" ? "Glacier" : (q.category || "Point");
+      const featureNoun = mod.id === "glaciers" ? "Glacier" : mod.id === "physiographic" ? "Division" : (q.category || "Point");
       document.getElementById("promptLabel").textContent = `${mod.icon || "🔍"} Identify Highlighted ${featureNoun}`;
       document.getElementById("promptTarget").textContent = `Which ${featureNoun.toLowerCase()} is highlighted in amber?`;
       getGenericModuleData(mod).forEach((it) => {
@@ -636,10 +649,14 @@ function loadQuestion() {
         document.querySelectorAll(`.generic-boundary-line[data-item-id="${it.id}"]`).forEach((ln) => {
           ln.style.opacity = isTarget ? "1" : (inScope ? "0.28" : "0.08");
         });
+        document.querySelectorAll(`.generic-region-poly[data-item-id="${it.id}"]`).forEach((poly) => {
+          poly.style.opacity = isTarget ? "1" : (inScope ? "0.20" : "0.06");
+        });
       });
       highlightFeatureOnMap(modId, q, "#F59E0B", true);
       if (q.cx && q.cy) {
-        focusRegion(q.cx, q.cy, (q.stateId === "AN" || q.stateId === "LD") ? 2.6 : 1.7);
+        const z = q.topoKey ? (q.isIsland ? 2.4 : 1.45) : (Array.isArray(q.polyCoords) ? (q.noClip ? 2.2 : 1.45) : ((q.stateId === "AN" || q.stateId === "LD") ? 2.6 : 1.7));
+        focusRegion(q.cx, q.cy, z);
       }
       const sameCatPool = scopedPool.filter((it) => q.category && it.category === q.category);
       const mcqPool = sameCatPool.length >= 4 ? sameCatPool : (scopedPool.length >= 4 ? scopedPool : getGenericModuleData(mod));
@@ -1312,6 +1329,9 @@ function revealSingleGenericPin(modId, target, hexColor) {
     document.querySelectorAll(`.generic-boundary-line[data-item-id="${item.id}"]`).forEach((ln) => {
       ln.style.display = item.id === target.id ? "" : "none";
     });
+    document.querySelectorAll(`.generic-region-poly[data-item-id="${item.id}"]`).forEach((poly) => {
+      poly.style.display = item.id === target.id ? "" : "none";
+    });
   });
   layerEl.classList.remove("hidden");
   highlightFeatureOnMap(modId, target, hexColor, true);
@@ -1522,6 +1542,14 @@ function showQuestionHint() {
       q.river ? `Feeds: ${q.river}` : "",
       !isStateMcq ? `District: ${q.district}` : "",
       q.elevation ? `Elev: ${q.elevation}` : ""
+    ].filter(Boolean);
+    hintEl.textContent = `💡 ${parts.join(" • ")}`;
+  } else if (q.macroDivision && q.keyFeatures) {
+    const parts = [
+      q.formation ? `Formation: ${q.formation}` : "",
+      q.elevation ? `Elev: ${q.elevation}` : "",
+      q.extent ? `Extent: ${q.extent}` : "",
+      q.keyFeatures ? `Features: ${q.keyFeatures}` : ""
     ].filter(Boolean);
     hintEl.textContent = `💡 ${parts.join(" • ")}`;
   } else {

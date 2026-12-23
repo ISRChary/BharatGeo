@@ -1,0 +1,820 @@
+// =========================================================================
+// PHYSIOGRAPHIC DIVISIONS OF INDIA (OFFICIAL WII & ICAR-NBSS&LUP GIS DATA)
+// Primary polygons: assets/maps/physiographic_wii.json (26 official provinces,
+//   Wildlife Institute of India / MoEFCC, CC-BY-4.0)
+// Alternate layer: assets/maps/physiographic_nbss.json (20 official regions,
+//   ICAR-NBSS&LUP Agro-Ecological / Physiographic Map, CC-BY-4.0)
+// Official 2024–25 Coastline Revision (Survey of India / MHA):
+//   Total coastline = 11,098.81 km | Total islands = 1,389 (1,298 offshore + 91 inshore)
+// =========================================================================
+
+const PHYSIOGRAPHIC_DATA = [
+  // -----------------------------------------------------------------------
+  // 1. NORTHERN MOUNTAINS — TRANS-HIMALAYA & HIMALAYA (6 Official Provinces)
+  // -----------------------------------------------------------------------
+  {
+    id: "PH_WII_1A",
+    topoKey: "1A",
+    name: "Trans-Himalaya: Ladakh Mountains",
+    officialCode: "WII 1A",
+    officialZone: "Trans-Himalaya",
+    stateId: "LA",
+    state: "Ladakh / Jammu and Kashmir",
+    region: "Northern",
+    category: "Northern Mountains",
+    macroDivision: "The Northern & North-Eastern Mountains",
+    formation: "Tethyan Sedimentary & Batholith Arcs (Pre-Himalayan Rain-Shadow)",
+    elevation: "3,000 – 8,611 m (K2, Karakoram)",
+    extent: "109,643 km² • Karakoram, Ladakh & Zanskar ranges",
+    keyFeatures: "K2 / Godwin-Austen (8,611 m), Siachen Glacier, Nubra–Shyok valleys, Zanskar gorge, Indus Suture Zone, cold high-altitude desert, Snow Leopard & Kiang habitat",
+    coords: [75.74, 35.14],
+    fillColor: "#0F766E",
+    isYoungFold: true,
+    fact: "Official WII Province 1A spanning the Karakoram, Ladakh, and Zanskar mountain arcs of Ladakh and northern J&K. Formed north of the Indus–Tsangpo Suture Zone before the main Himalayan uplift, creating an extreme cold arid rain-shadow region with rugged glaciated crests.",
+    upscNote: "Trans-Himalayan ranges N➔S (classic Prelims sequence): Karakoram — Ladakh — Zanskar — (Great Himalaya). The Indus flows NW between Ladakh and Zanskar ranges before cutting a deep gorge near Bunji. Contains India's highest peak K2 (8,611 m) and Siachen Glacier (76 km)."
+  },
+  {
+    id: "PH_WII_1B",
+    topoKey: "1B",
+    name: "Trans-Himalaya: Tibetan Plateau (Aksai Chin & Changthang)",
+    officialCode: "WII 1B",
+    officialZone: "Trans-Himalaya",
+    stateId: "LA",
+    state: "Ladakh",
+    region: "Northern",
+    category: "Northern Mountains",
+    macroDivision: "The Northern & North-Eastern Mountains",
+    formation: "Elevated Tectonic Plateau (Eastern Ladakh / Aksai Chin)",
+    elevation: "4,200 – 5,800 m",
+    extent: "75,169 km² • Changthang, Depsang, Aksai Chin & Pangong basin",
+    keyFeatures: "Aksai Chin & Depsang Plains, Pangong Tso, Tso Moriri (Ramsar), Tso Kar (Ramsar), Hanle Dark Sky Reserve, Black-necked Crane & Changthangi Pashmina goats",
+    coords: [79.06, 33.90],
+    fillColor: "#115E59",
+    isYoungFold: true,
+    fact: "Official WII Province 1B representing India's portion of the vast Tibetan Plateau across eastern Ladakh (Changthang, Soda/Depsang Plains, and Aksai Chin). Dominated by flat-to-rolling endorheic cold desert basins dotted with brackish glacial lakes above 4,200 m.",
+    upscNote: "Key Prelims distinction: Unlike glaciated peaks of Ladakh Mountains (1A), 1B is a high-altitude plateau with inland drainage (Pangong Tso, Tso Moriri, Tso Kar Ramsar wetland). Hanle (Ladakh) hosts India's first Dark Sky Reserve and the Himalayan Chandra Telescope."
+  },
+  {
+    id: "PH_WII_2A",
+    topoKey: "2A",
+    name: "Himalaya: North-West (Kashmir & Pir Panjal)",
+    officialCode: "WII 2A",
+    officialZone: "Himalaya",
+    stateId: "JK",
+    state: "Jammu and Kashmir / Himachal Pradesh",
+    region: "Northern",
+    category: "Northern Mountains",
+    macroDivision: "The Northern & North-Eastern Mountains",
+    formation: "Cenozoic Fold Mountains (Great, Lesser & Shiwalik Belts)",
+    elevation: "300 – 7,135 m (Nun-Kun)",
+    extent: "70,057 km² • Vale of Kashmir, Pir Panjal, Dhauladhar & Jammu Shiwaliks",
+    keyFeatures: "Karewas (lacustrine deposits for Zafran saffron!), Dal & Wular Lakes, Jhelum meanders (Srinagar), Zoji La & Banihal passes, Duns (Jammu/Udhampur), Hangul (Dachigam)",
+    coords: [75.62, 33.24],
+    fillColor: "#0D9488",
+    isYoungFold: true,
+    fact: "Official WII Province 2A covering the Kashmir Valley, Pir Panjal Range, Jammu Shiwaliks, and western Himachal slopes (Chamba/Dhauladhar). Uniquely features the wide structural intermontane Vale of Kashmir between the Great Himalaya (north) and Pir Panjal (south).",
+    upscNote: "NCERT MUST-KNOW: Karewas are thick glacial-clay and moraine deposits embedded in the Kashmir Valley — uniquely famous for cultivating Zafran (GI-tagged Kashmiri Saffron), almonds, and walnuts! Also note Jhelum unusually forms youthful-stage meanders near Srinagar due to the flat former lakebed."
+  },
+  {
+    id: "PH_WII_2B",
+    topoKey: "2B",
+    name: "Himalaya: West (Himachal & Uttarakhand)",
+    officialCode: "WII 2B",
+    officialZone: "Himalaya",
+    stateId: "UK",
+    state: "Uttarakhand / Himachal Pradesh",
+    region: "Northern",
+    category: "Northern Mountains",
+    macroDivision: "The Northern & North-Eastern Mountains",
+    formation: "Cenozoic Fold Mountains (Himadri, Himachal & Shiwalik Zones)",
+    elevation: "400 – 7,816 m (Nanda Devi)",
+    extent: "51,747 km² • Kullu–Kinnaur–Garhwal–Kumaon Himalayas",
+    keyFeatures: "Nanda Devi (7,816 m), Gangotri & Yamunotri glaciers, Panch Prayag, Dehradun & Kotli Duns, Bugyals (alpine meadows), Valley of Flowers (UNESCO), Bhotia transhumance",
+    coords: [79.00, 30.52],
+    fillColor: "#14B8A6",
+    isYoungFold: true,
+    fact: "Official WII Province 2B spanning Himachal (Beas–Sutlej) and Uttarakhand (Garhwal–Kumaon) from the Ravi river to the Kali river (Nepal border). Displays all three classic parallel Himalayan belts: Great Himalaya (Himadri), Lesser Himalaya (Nag Tibba, Mussoorie), and Shiwaliks.",
+    upscNote: "Contains classic longitudinal valleys called 'Duns' (Dehradun — 35–45 km long, Kotli Dun, Patli Dun) and rich alpine summer pastures called 'Bugyals'. Remember the Panch Prayag confluences of Alaknanda N➔S: Vishnuprayag — Nandaprayag — Karnaprayag — Rudraprayag — Devprayag."
+  },
+  {
+    id: "PH_WII_2C",
+    topoKey: "2C",
+    name: "Himalaya: Central (Sikkim & Darjiling)",
+    officialCode: "WII 2C",
+    officialZone: "Himalaya",
+    stateId: "SK",
+    state: "Sikkim / West Bengal (Darjiling)",
+    region: "North-Eastern",
+    category: "Northern Mountains",
+    macroDivision: "The Northern & North-Eastern Mountains",
+    formation: "Steep Young Fold Mountains (Absence of Shiwaliks → Duars)",
+    elevation: "300 – 8,586 m (Kanchenjunga)",
+    extent: "5,549 km² • Sikkim & Darjiling hills (Teesta basin)",
+    keyFeatures: "Kanchenjunga (8,586 m — highest peak in uncontested India!), Teesta gorge, Duar formations (no Shiwaliks!), Nathu La & Jelep La, Lepcha/Bhutia, Red Panda & Rhododendrons",
+    coords: [88.44, 27.28],
+    fillColor: "#0891B2",
+    isYoungFold: true,
+    fact: "Official WII Province 2C covering the narrow, extraordinarily steep Sikkim and Darjiling Himalayas anchored by the Teesta river basin and flanked by Nepal (west) and Bhutan (east). Climbs from tropical foothills to 8,586 m at Kanchenjunga in under 120 km.",
+    upscNote: "CLASSIC NCERT TRAP: Shiwalik formations are ABSENT in the Darjiling and Sikkim Himalayas! In their place lie fertile 'Duar formations' (used for tea plantations). Unlike NW Himalayas, ranges here trend largely east–west. Kanchenjunga Biosphere Reserve is India's only 'Mixed' UNESCO World Heritage Site."
+  },
+  {
+    id: "PH_WII_2D",
+    topoKey: "2D",
+    name: "Himalaya: East (Arunachal Pradesh)",
+    officialCode: "WII 2D",
+    officialZone: "Himalaya",
+    stateId: "AR",
+    state: "Arunachal Pradesh",
+    region: "North-Eastern",
+    category: "Northern Mountains",
+    macroDivision: "The Northern & North-Eastern Mountains",
+    formation: "SW–NE Fold Mountains Ending at Eastern Syntaxial Bend",
+    elevation: "200 – 7,060 m (Kangto)",
+    extent: "85,629 km² • East of Bhutan to Diphu Pass & Namcha Barwa bend",
+    keyFeatures: "Dafla–Miri–Abor–Mishmi hills (W➔E), Siang/Dihang, Subansiri, Kameng, Dibang & Lohit gorges, Namdapha NP, highest hydropower potential in India",
+    coords: [94.68, 28.04],
+    fillColor: "#0E7490",
+    isYoungFold: true,
+    fact: "Official WII Province 2D extending east of Bhutan to Diphu Pass (Myanmar tri-junction). Swings NE toward the Eastern Syntaxial Bend around Namcha Barwa where the Brahmaputra (Yarlung Tsangpo) plunges southward into India through the deep Dihang/Siang gorge.",
+    upscNote: "Classic W➔E Foothill Sequence (UPSC Prelims favourite): Dafla Hills — Miri Hills — Abor Hills — Mishmi Hills (named after resident tribes practising Jhumming). Steep rainfall and perennial rivers give Arunachal Pradesh the highest hydroelectric potential in India."
+  },
+
+  // -----------------------------------------------------------------------
+  // 2. NORTHERN PLAINS — ALLUVIAL & SEMI-ARID PLAINS (4 Official Provinces)
+  // -----------------------------------------------------------------------
+  {
+    id: "PH_WII_4A",
+    topoKey: "4A",
+    name: "Punjab & Haryana Plains (Indus Doabs)",
+    officialCode: "WII 4A",
+    officialZone: "Semi-Arid",
+    stateId: "PB",
+    state: "Punjab / Haryana / Chandigarh / Delhi",
+    region: "Northern",
+    category: "Northern Plains",
+    macroDivision: "The Northern Plains",
+    formation: "Quaternary Alluvial Fill (Indus–Sutlej–Ghaggar–Yamuna)",
+    elevation: "180 – 300 m",
+    extent: "123,534 km² • Western Indo-Gangetic Plains & Delhi–Ambala Divide",
+    keyFeatures: "Bist Doab (Beas–Sutlej), Bari Doab (Beas–Ravi), Bet (Khadar), Dhaya bluffs, Chos gullies (Hoshiarpur), Harike Wetland, Ambala–Delhi Water Divide",
+    coords: [75.99, 30.08],
+    fillColor: "#65A30D",
+    isAlluvial: true,
+    fact: "Official WII Province 4A encompassing the western semi-arid alluvial plains of Punjab, Haryana, Chandigarh, and northern Delhi. Built by the Indus tributaries (Ravi, Beas, Sutlej) and Ghaggar–Yamuna, forming India's wheat–rice Green Revolution heartland.",
+    upscNote: "Know the classic Doabs & Punjab micro-relief: Bist Doab (Beas–Sutlej), Bari Doab (Beas–Ravi), Bet = annually flooded fertile Khadar, Chos = seasonal gullied streams descending from Shiwaliks in Hoshiarpur. The Ambala–Delhi ridge separates the Indus (west) and Ganga (east) basins."
+  },
+  {
+    id: "PH_WII_7A",
+    topoKey: "7A",
+    name: "Upper Gangetic Plain (incl. Bhabar & Tarai)",
+    officialCode: "WII 7A",
+    officialZone: "Gangetic Plain",
+    stateId: "UP",
+    state: "Uttar Pradesh / Uttarakhand (foothills)",
+    region: "Northern",
+    category: "Northern Plains",
+    macroDivision: "The Northern Plains",
+    formation: "Deep Pleistocene–Holocene Alluvial Foredeep (1,000–2,000 m)",
+    elevation: "100 – 320 m",
+    extent: "206,819 km² • Yamuna to eastern UP (Rohilkhand, Doab & Awadh)",
+    keyFeatures: "Bhabar (8–10 km porous boulders) & Tarai (10–20 km marshy belt), Ganga–Yamuna Doab, Rohilkhand & Awadh plains, Bhangar (kankar) vs Khadar, Dudhwa & Pilibhit TRs",
+    coords: [80.57, 27.42],
+    fillColor: "#4ADE80",
+    isAlluvial: true,
+    fact: "Official WII Province 7A spanning the Upper & Central Gangetic Plain across Uttar Pradesh and the Shiwalik foothill margin of Uttarakhand. Incorporates the porous Bhabar belt, marshy Tarai grasslands (Dudhwa, Pilibhit, Valmiki edge), Ganga–Yamuna Doab, Rohilkhand, and Awadh plains.",
+    upscNote: "NCERT N➔S Plain Cross-Section: Shiwaliks → Bhabar (streams disappear underground in pebbles!) → Tarai (re-emerge as marshes/tall grasslands) → Bhangar (old alluvium with kankar nodules) → Khadar (annually renewed fertile silt). Over-irrigation causes saline-alkaline Reh / Usar / Kallar soils."
+  },
+  {
+    id: "PH_WII_7B",
+    topoKey: "7B",
+    name: "Lower Gangetic Plain & Sundarbans Delta",
+    officialCode: "WII 7B",
+    officialZone: "Gangetic Plain",
+    stateId: "WB",
+    state: "Bihar / West Bengal / Jharkhand (east edge)",
+    region: "Eastern",
+    category: "Northern Plains",
+    macroDivision: "The Northern Plains",
+    formation: "Humid Alluvial Megafans & Active Tide-Dominated Delta",
+    elevation: "0 – 100 m (Sundarbans mudflats at MSL)",
+    extent: "149,056 km² • Bihar (Middle Ganga), WB Plain & Sundarbans Delta",
+    keyFeatures: "Kosi megafan ('Sorrow of Bihar'), Kanwar Taal ox-bow, Chaurs/Tals/Diaras, Barind Tract, Rarh Plain, East Kolkata Wetlands (Beels), Sundarbans Mangroves (world's largest delta)",
+    coords: [86.67, 24.99],
+    fillColor: "#16A34A",
+    isAlluvial: true,
+    fact: "Official WII Province 7B covering the humid Middle and Lower Gangetic Plains from eastern UP/Bihar through West Bengal down to the Bay of Bengal. Includes the shifting Kosi megafan, the Rajmahal–Garo (Malda) Gap, old Barind clay terraces, and the active Sundarbans tide-dominated delta.",
+    upscNote: "Know the wetland terms: Bihar has Chaurs/Tals (flood depressions) and Diaras (floodplain sandbars); Bengal has Beels (East Kolkata Wetlands Ramsar) and Chars (deltaic islands). Sundarbans is a triple crown site: UNESCO World Heritage, Biosphere Reserve & Ramsar Wetland!"
+  },
+  {
+    id: "PH_WII_9A",
+    topoKey: "9A",
+    name: "Brahmaputra Valley (Assam Plain)",
+    officialCode: "WII 9A",
+    officialZone: "North-East",
+    stateId: "AS",
+    state: "Assam / Arunachal foothills",
+    region: "North-Eastern",
+    category: "Northern Plains",
+    macroDivision: "The Northern Plains",
+    formation: "Narrow Tectonic Foredeep Filled by Himalayan Silt",
+    elevation: "30 – 130 m",
+    extent: "68,488 km² • Sadiya to Dhubri (~720 km long, 60–90 km wide)",
+    keyFeatures: "Braided Brahmaputra channel, Majuli (world's largest inhabited river island!), Chars/Chapories, Kaziranga, Manas & Orang floodplains, One-horned Rhino",
+    coords: [92.82, 26.61],
+    fillColor: "#15803D",
+    isAlluvial: true,
+    fact: "Official WII Province 9A tracing the narrow (~60–90 km wide) alluvial valley of the Brahmaputra wedged tightly between the Eastern Himalayas (north) and the Meghalaya–Karbi–Naga highlands (south). Gentle WSW slope from Sadiya (~130 m) to Dhubri (~30 m) produces heavy braiding and seasonal flooding.",
+    upscNote: "Majuli (Assam) became India's first river-island district (2016) though severe bank erosion continues to shrink it. Watch the sharp bend at Dhubri around the Garo Hills where the Brahmaputra enters Bangladesh as the Jamuna."
+  },
+
+  // -----------------------------------------------------------------------
+  // 3. PENINSULAR PLATEAU, GHATS & NE HILLS (8 Official Provinces)
+  // -----------------------------------------------------------------------
+  {
+    id: "PH_WII_4B",
+    topoKey: "4B",
+    name: "Aravalli Range & Gujarat–Rajputana Uplands",
+    officialCode: "WII 4B",
+    officialZone: "Semi-Arid",
+    stateId: "RJ",
+    state: "Rajasthan / Gujarat / Madhya Pradesh (west) / Haryana",
+    region: "Western",
+    category: "Peninsular & NE Hills",
+    macroDivision: "The Peninsular Plateau",
+    formation: "Archaean Relict Fold Range (Aravalli) + Kathiawar Basalt & Gujarat Plains",
+    elevation: "0 – 1,722 m (Guru Shikhar, Mt. Abu)",
+    extent: "421,858 km² • Aravalli, Mewar–Malwa west edge, Kathiawar & Gujarat Plains",
+    keyFeatures: "Guru Shikhar (1,722 m), Delhi Ridge (Raisina Hill), Great Boundary Fault, Girnar Hills (Asiatic Lion!), Gulf of Khambhat (11 m tide), Mahi (crosses Tropic twice!)",
+    coords: [74.62, 24.29],
+    fillColor: "#CA8A04",
+    isPlateau: true,
+    fact: "Official WII Province 4B — India's second-largest province — spanning from the Delhi Ridge southwest along the ancient Aravalli Range through eastern Rajasthan, western MP, and Gujarat's alluvial plains & Kathiawar (Saurashtra) peninsula (including Gir Forest).",
+    upscNote: "HIGH-YIELD TRAPS: (1) Aravallis run PARALLEL to the SW Monsoon Arabian Sea branch, explaining Rajasthan's low rainfall. (2) Mahi River drains this upland and crosses the Tropic of Cancer TWICE. (3) Gir (Kathiawar) is the world's only wild habitat of the Asiatic Lion."
+  },
+  {
+    id: "PH_WII_6A",
+    topoKey: "6A",
+    name: "Central Highlands (Malwa, Bundelkhand & Vindhya–Satpura)",
+    officialCode: "WII 6A",
+    officialZone: "Deccan Peninsula",
+    stateId: "MP",
+    state: "Madhya Pradesh / UP (south) / Chhattisgarh (north)",
+    region: "Central",
+    category: "Peninsular & NE Hills",
+    macroDivision: "The Peninsular Plateau",
+    formation: "Deccan Basalt (Malwa), Bundelkhand Gneiss & Horst–Graben Rifts",
+    elevation: "250 – 1,350 m (Dhupgarh, Mahadeo)",
+    extent: "241,861 km² • Malwa, Bundelkhand, Baghelkhand, Vindhya, Narmada–Tapi & Satpura",
+    keyFeatures: "Chambal ravines (badlands), Panna diamonds, Ken–Betwa interlink, Dhupgarh (1,350 m), Amarkantak radial drainage (Narmada & Son), Narmada & Tapi west-flowing rift valleys",
+    coords: [79.52, 23.38],
+    fillColor: "#EA580C",
+    isPlateau: true,
+    fact: "Official WII Province 6A covering the Central Highlands core across Madhya Pradesh, southern UP (Bundelkhand), and northern Chhattisgarh. Combines basaltic Malwa plateau, granite Bundelkhand, sandstone Vindhya–Kaimur escarpments, Satpura block mountains, and the Narmada–Tapi fault grabens.",
+    upscNote: "PYQ Classic N➔S order: Vindhya — Narmada Rift — Satpura — Tapi Rift — Ajanta/Deccan. Satpura sub-ranges W➔E: Rajpipla — Gawilgarh — Mahadeo (Dhupgarh 1,350 m) — Maikal (Amarkantak radial source of Narmada, Son & Johilla). Both Narmada & Tapi form estuaries (not deltas!)."
+  },
+  {
+    id: "PH_WII_6B",
+    topoKey: "6B",
+    name: "Chhota Nagpur Plateau ('Ruhr of India')",
+    officialCode: "WII 6B",
+    officialZone: "Deccan Peninsula",
+    stateId: "JH",
+    state: "Jharkhand / Chhattisgarh / Odisha / WB (west)",
+    region: "Eastern",
+    category: "Peninsular & NE Hills",
+    macroDivision: "The Peninsular Plateau",
+    formation: "Archaean Gneiss, Gondwana Coal Rift & Rajmahal Basalt Traps",
+    elevation: "300 – 1,365 m (Parasnath Hill)",
+    extent: "178,998 km² • Jharkhand, northern Odisha, western WB & NE Chhattisgarh",
+    keyFeatures: "Ranchi, Hazaribagh & Koderma plateaus, Patlands (mesas), Rajmahal Hills, Damodar Rift (Jharia/Bokaro/Raniganj coal!), Singhbhum Iron & Jaduguda Uranium",
+    coords: [85.02, 22.93],
+    fillColor: "#B45309",
+    isPlateau: true,
+    fact: "Official WII Province 6B covering the mineral-rich northeastern core of the Peninsular Shield across Jharkhand and adjoining parts of Odisha, West Bengal, Bihar, and Chhattisgarh. Anchored by the faulted Damodar coal trough and flat-topped lateritic Patlands.",
+    upscNote: "Damodar River flows in a rift valley separating Hazaribagh/Koderma (north) from Ranchi Plateau (south). Rajmahal Hills (NE corner) are Cretaceous lava traps marking the western edge of the Malda (Garo–Rajmahal) Gap. Nicknamed the 'Ruhr of India' for coal–iron concentration."
+  },
+  {
+    id: "PH_WII_6C",
+    topoKey: "6C",
+    name: "Eastern Highlands (Dandakaranya & Eastern Ghats)",
+    officialCode: "WII 6C",
+    officialZone: "Deccan Peninsula",
+    stateId: "CG",
+    state: "Chhattisgarh / Odisha / Andhra Pradesh / Telangana",
+    region: "Eastern",
+    category: "Peninsular & NE Hills",
+    macroDivision: "The Peninsular Plateau",
+    formation: "Archaean Bastar Craton, Gondwana Basins & Eroded Eastern Ghats",
+    elevation: "200 – 1,690 m (Arma Konda / Jindhagada)",
+    extent: "208,122 km² • Bastar–Koraput (Dandakaranya), Garhjat & Northern Eastern Ghats",
+    keyFeatures: "Chhattisgarh 'Rice Bowl' (Mahanadi), Bailadila iron ore, Abujhmarh hills, Chitrakote Falls (Indravati), Mahendragiri (1,501 m), Deomali (1,672 m) & Jindhagada (1,690 m)",
+    coords: [82.57, 19.77],
+    fillColor: "#9A3412",
+    isPlateau: true,
+    fact: "Official WII Province 6C encompassing the forested Dandakaranya (Bastar–Koraput) Plateau, upper Mahanadi–Chhattisgarh basin margins, and the discontinuous, deeply dissected northern Eastern Ghats running parallel to Odisha and Andhra Pradesh.",
+    upscNote: "UPSC Peak Trap: NCERT traditionally names Mahendragiri (1,501 m, Odisha) as the Eastern Ghats' highest peak, whereas modern surveys list Jindhagada / Arma Konda (1,680–1,690 m, AP) and Deomali (1,672 m, Odisha) — know ALL three!"
+  },
+  {
+    id: "PH_WII_6D",
+    topoKey: "6D",
+    name: "Deccan Central Plateau (Deccan Trap & Telangana)",
+    officialCode: "WII 6D",
+    officialZone: "Deccan Peninsula",
+    stateId: "MH",
+    state: "Maharashtra / Telangana / Karnataka (north)",
+    region: "Western",
+    category: "Peninsular & NE Hills",
+    macroDivision: "The Peninsular Plateau",
+    formation: "Late Cretaceous Reunion-Hotspot Flood Basalt + Archaean Gneiss",
+    elevation: "300 – 900 m (plateau interior)",
+    extent: "412,686 km² • Maharashtra Plateau, Vidarbha, Marathwada & Telangana",
+    keyFeatures: "Step-like Deccan basalt ('Traps'), Regur black cotton soil, Godavari & Bhima–Krishna basins, Ajanta/Balaghat/Harishchandra spurs, Lonar Crater Lake (Buldhana)",
+    coords: [77.44, 18.93],
+    fillColor: "#F97316",
+    isPlateau: true,
+    fact: "Official WII Province 6D — India's second-most expansive interior province — occupying the vast Maharashtra Deccan Trap basalt plateau (including Marathwada & Vidarbha), northern Karnataka, and the crystalline Telangana plateau across the Godavari and upper Krishna basins.",
+    upscNote: "Formed ~66 Ma as the Indian Plate passed over the Reunion Mantle Plume, stacking flat basaltic lava terraces up to 2 km thick that weather into moisture-retaining black cotton (regur) soil. Contains Lonar Lake — a rare meteorite impact crater in basalt."
+  },
+  {
+    id: "PH_WII_6E",
+    topoKey: "6E",
+    name: "Deccan South (Karnataka Plateau, Rayalaseema & TN Uplands)",
+    officialCode: "WII 6E",
+    officialZone: "Deccan Peninsula",
+    stateId: "KA",
+    state: "Karnataka / Tamil Nadu / Andhra Pradesh",
+    region: "Southern",
+    category: "Peninsular & NE Hills",
+    macroDivision: "The Peninsular Plateau",
+    formation: "Archaean Dharwar Craton (Peninsular Gneiss & Schist Belts)",
+    elevation: "200 – 1,000 m (eastern rain-shadow plateau)",
+    extent: "342,626 km² • Mysore/Karnataka Maidan, Rayalaseema, Nallamala & TN Uplands",
+    keyFeatures: "Malnad vs Maidan, Cauvery, Pennar & Tungabhadra basins, Dharwar gold (Kolar/Hutti) & iron, Shevaroy, Javadi, Palkonda & Nallamala hill chains, rain-shadow semi-arid belt",
+    coords: [77.71, 13.53],
+    fillColor: "#F59E0B",
+    isPlateau: true,
+    fact: "Official WII Province 6E covering the oldest rigid crystalline block of Peninsular India: Karnataka's rolling Maidan plateau, Andhra's Rayalaseema (Nallamala–Velikonda–Palkonda), and interior Tamil Nadu uplands (Coimbatore, Kongunad, Javadi–Shevaroy–Pachamalai hills).",
+    upscNote: "Classic rain-shadow effect: Lying directly east of the Western Ghats, interior Karnataka, Rayalaseema, and TN uplands get scanty SW Monsoon rain; Tamil Nadu instead gets most rain from the Retreating (NE) Monsoon (Oct–Dec). Southern Eastern Ghats are broken into isolated hills (Nallamala–Palkonda–Javadi–Shevaroy)."
+  },
+  {
+    id: "PH_WII_5B",
+    topoKey: "5B",
+    name: "Western Ghats: Mountains (Sahyadri–Nilgiri–Anaimalai)",
+    officialCode: "WII 5B",
+    officialZone: "Western Ghats",
+    stateId: "KA",
+    state: "Maharashtra / Goa / Karnataka / Kerala / Tamil Nadu / Gujarat",
+    region: "Southern",
+    category: "Peninsular & NE Hills",
+    macroDivision: "The Peninsular Plateau",
+    formation: "Elevated Western Fault-Scarp Edge of Deccan Block (~1,600 km)",
+    elevation: "600 – 2,695 m (Anamudi — highest in Peninsular India!)",
+    extent: "65,869 km² • UNESCO Biodiversity Hotspot (Sahyadri, Nilgiri, Anaimalai, Cardamom)",
+    keyFeatures: "Anamudi (2,695 m), Doddabetta (2,637 m, Nilgiri knot), Kalsubai (1,646 m), Thal/Bhor/Palghat/Shencottah passes, Shola grasslands, Lion-tailed Macaque & Nilgiri Tahr",
+    coords: [75.15, 13.40],
+    fillColor: "#BE123C",
+    isPlateau: true,
+    fact: "Official WII Province 5B isolating the continuous 1,600-km mountain crest of the Western Ghats (Sahyadri) from the Tapi valley south to Kanyakumari. Geologically NOT true fold mountains, but the steep faulted western escarpment edge of the tilted Peninsular Plateau.",
+    upscNote: "MUST-KNOW PASSES (N➔S): Thal Ghat (Mumbai–Nashik) — Bhor Ghat (Mumbai–Pune) — Palghat / Palakkad Gap (KL–TN, between Nilgiri & Anaimalai) — Shencottah Gap (Cardamom Hills). Western & Eastern Ghats meet at the Nilgiri Hills (KA–KL–TN tri-junction)."
+  },
+  {
+    id: "PH_WII_9B",
+    topoKey: "9B",
+    name: "North-East Hills (Meghalaya Plateau & Purvanchal)",
+    officialCode: "WII 9B",
+    officialZone: "North-East",
+    stateId: "ML",
+    state: "Meghalaya / Nagaland / Manipur / Mizoram / Tripura / Assam",
+    region: "North-Eastern",
+    category: "Peninsular & NE Hills",
+    macroDivision: "The Peninsular Plateau",
+    formation: "Dual Origin: Meghalaya (Peninsular Block!) + Purvanchal (Folded Arc)",
+    elevation: "300 – 3,826 m (Mt. Saramati, Nagaland)",
+    extent: "109,159 km² • Garo–Khasi–Jaintia, Karbi-Anglong & Patkai–Naga–Manipur–Mizo hills",
+    keyFeatures: "Mawsynram & Cherrapunji, Loktak Lake (phumdis), Mizoram 'Molassis Basin', Patkai Bum, Naga Hills (Saramati), Barail Range, Living Root Bridges, Malda Gap",
+    coords: [93.10, 24.75],
+    fillColor: "#78350F",
+    isYoungFold: true,
+    fact: "Official WII Province 9B uniting the uplands south of the Brahmaputra Valley across Meghalaya, southern Assam, Nagaland, Manipur, Mizoram, and Tripura. Crucially spans TWO distinct geological units: the Meghalaya/Karbi-Anglong Block (Peninsular) and the Purvanchal Range (Arakan Yoma fold arc).",
+    upscNote: "TOP UPSC PRELIMS TRAP: Meghalaya Plateau (Garo, Khasi, Jaintia) and Karbi-Anglong are DETACHED PENINSULAR BLOCKS separated from Rajmahal Hills by the Malda Gap — NOT Himalayas! By contrast, Patkai Bum — Naga — Manipur — Mizo ('Molassis Basin') hills belong to the folded Purvanchal arc."
+  },
+
+  // -----------------------------------------------------------------------
+  // 4. THE INDIAN DESERT (2 Official Provinces)
+  // -----------------------------------------------------------------------
+  {
+    id: "PH_WII_3A",
+    topoKey: "3A",
+    name: "Desert: Thar (Marusthali & Bagar)",
+    officialCode: "WII 3A",
+    officialZone: "Desert",
+    stateId: "RJ",
+    state: "Rajasthan / Gujarat (north) / Haryana / Punjab",
+    region: "Western",
+    category: "Indian Desert",
+    macroDivision: "The Indian Desert",
+    formation: "Aeolian Arid Plain (Mesozoic Marine Transgression Basement)",
+    elevation: "100 – 350 m",
+    extent: "181,079 km² • West of the Aravalli Range (Jaisalmer–Bikaner–Jodhpur–Barmer)",
+    keyFeatures: "Marusthali (true sand dunes, barchans, 'Dhrians') vs Bagar (semi-arid steppe), Luni inland river, Sambhar/Didwana playas, Akal Wood Fossils, Great Indian Bustard (DNP)",
+    coords: [72.64, 27.33],
+    fillColor: "#EAB308",
+    isArid: true,
+    fact: "Official WII Province 3A covering India's hot sandy desert west of the Aravalli Range (<150 mm annual rainfall in western core). Divided into Marusthali (shifting barchans, longitudinal dunes & mushroom rocks) and the eastern semi-arid Bagar belt with salty playa lakes.",
+    upscNote: "NCERT Evidence of Mesozoic Sea: Akal Wood Fossil Park (Jaisalmer) and marine beds show Thar lay beneath the sea ~180 Ma! Only major river is Luni (ephemeral inland drainage vanishing in Rann of Kutch). Indira Gandhi Canal transformed Sri Ganganagar & Hanumangarh into irrigated granaries."
+  },
+  {
+    id: "PH_WII_3B",
+    topoKey: "3B",
+    name: "Desert: Kachchh (Great & Little Rann)",
+    officialCode: "WII 3B",
+    officialZone: "Desert",
+    stateId: "GJ",
+    state: "Gujarat",
+    region: "Western",
+    category: "Indian Desert",
+    macroDivision: "The Indian Desert",
+    formation: "Seasonal Saline Mudflat & Tectonic Rift Graben (Kutch Faults)",
+    elevation: "0 – 458 m (Kalo Dungar)",
+    extent: "37,085 km² • Great Rann, Little Rann, Banni grasslands & Kutch mainland",
+    keyFeatures: "India's largest seasonal salt marsh, Banni grasslands, Wild Ass Sanctuary (Little Rann — Ghudkhur!), Dholavira (UNESCO Harappan!), Flamingo City, Sir Creek & high seismicity (Zone V)",
+    coords: [69.94, 23.69],
+    fillColor: "#D97706",
+    isArid: true,
+    fact: "Official WII Province 3B separating the unique saline desert of Kachchh (Gujarat) from the sandy Thar (3A). Comprises the Great Rann (north), Little Rann (east, where Luni, Banas & Rupen drain inland), Banni tropical grasslands, and raised rocky islands ('Bets') like Khadir Bet (Dholavira).",
+    upscNote: "Lies in Seismic Zone V (active Allah Bund & Kutch Mainland Faults — site of the 2001 Bhuj earthquake). Houses India's ONLY population of Indian Wild Ass (Khur/Ghudkhur) in the Little Rann and the famous Banni Buffalo / nomadic Maldhari grasslands."
+  },
+
+  // -----------------------------------------------------------------------
+  // 5. COASTAL PLAINS & MALABAR (3 Official Provinces)
+  // -----------------------------------------------------------------------
+  {
+    id: "PH_WII_5A",
+    topoKey: "5A",
+    name: "Malabar & Konkan Sub-Ghats Plains",
+    officialCode: "WII 5A",
+    officialZone: "Western Ghats",
+    stateId: "KL",
+    state: "Kerala / Karnataka / Goa / Maharashtra",
+    region: "Southern",
+    category: "Coastal Plains",
+    macroDivision: "The Coastal Plains",
+    formation: "Narrow Submergent Lateritic Foot-Slope & Kayal Plain",
+    elevation: "0 – 150 m (Kuttanad below sea level!)",
+    extent: "66,491 km² • Humid plains west of the Western Ghats escarpment",
+    keyFeatures: "Konkan (Daman–Goa), Kanara (Goa–Mangaluru) & Malabar (KL) lowland belts, Kayals (Vembanad, Ashtamudi), Kuttanad below-sea-level farming (GIAHS), laterite soils, spices & cashews",
+    coords: [74.35, 14.80],
+    fillColor: "#0EA5E9",
+    isCoast: true,
+    fact: "Official WII Province 5A spanning the lush, high-rainfall alluvial-lateritic lowland belt sandwiched between the Arabian Sea coast (8A) and the towering Western Ghats scarp (5B) from Gujarat/Maharashtra through Goa, Karnataka, and Kerala down to Kanyakumari.",
+    upscNote: "Encompasses the inland backs of Konkan, Kanara (Kannad), and Malabar plains. Kuttanad (Alappuzha, Kerala) is India's only below-sea-level paddy-farming system (FAO GIAHS site). Rich lateritic caps in Konkan–Goa yield world-famous Alphonso mangoes and cashews."
+  },
+  {
+    id: "PH_WII_8A",
+    topoKey: "8A",
+    name: "West Coast (Submergent Shoreline & Estuaries)",
+    officialCode: "WII 8A",
+    officialZone: "Coasts",
+    stateId: "MH",
+    state: "Gujarat / DNH&DD / Maharashtra / Goa / Karnataka / Kerala",
+    region: "Western",
+    category: "Coastal Plains",
+    macroDivision: "The Coastal Plains",
+    formation: "Narrow Submergent Faulted Coastline (Natural Deep Harbours)",
+    elevation: "0 – 25 m (coastal tidal zone, mudflats & estuaries)",
+    extent: "20,287 km² coastal strip • Gujarat #1 state coastline (2,340 km revised!)",
+    keyFeatures: "Natural harbours (Mumbai, JNPT, Mormugao, Kochi, Kandla), drowned valleys (rias), Gulf of Khambhat & Kutch, Monazite (Thorium) sands of Kerala, estuaries (no big deltas!)",
+    coords: [72.92, 18.85],
+    fillColor: "#0284C7",
+    isCoast: true,
+    fact: "Official WII Province 8A tracing the immediate maritime West Coast fringe from the Gulf of Kutch and Gulf of Khambhat down the Konkan, Kanara, and Malabar shores. Because it is a SUBMERGENT coastline with a narrow continental shelf, it favours deep natural harbours and swift estuaries.",
+    upscNote: "2024–25 SURVEY OF INDIA REVISION: India's total coastline jumped from 7,516.6 km to 11,098.81 km (+47.7%)! Gujarat keeps #1 State rank (2,340 km). West-flowing rivers (Narmada, Tapi, Mandovi, Sharavathi, Periyar) form estuaries — NOT deltas!"
+  },
+  {
+    id: "PH_WII_8B",
+    topoKey: "8B",
+    name: "East Coast (Northern Circar & Coromandel Plains)",
+    officialCode: "WII 8B",
+    officialZone: "Coasts",
+    stateId: "AP",
+    state: "Odisha / Andhra Pradesh / Tamil Nadu / Puducherry / WB edge",
+    region: "Eastern",
+    category: "Coastal Plains",
+    macroDivision: "The Coastal Plains",
+    formation: "Wide Emergent Alluvial Deltaic Coast (Shallow Offshore Shelf)",
+    elevation: "0 – 45 m",
+    extent: "59,227 km² • TN #2 state (1,068 km) & AP #3 (1,053.07 km) revised coastline",
+    keyFeatures: "Mahanadi, Godavari, Krishna & Cauvery deltas, Chilika (1st Ramsar), Kolleru & Pulicat lagoons, Bhitarkanika/Coringa/Pichavaram mangroves, Gahirmatha Olive Ridley rookery, NE Monsoon",
+    coords: [81.65, 16.35],
+    fillColor: "#1D4ED8",
+    isCoast: true,
+    fact: "Official WII Province 8B covering the broad, EMERGENT Eastern Coastal Plain from the Subarnarekha/Utkal plain (Odisha) through the Andhra Plain (Northern Circar — north of Pulicat Lake) and Coromandel Coast (Tamil Nadu & Puducherry — south of Pulicat Lake) down to Kanyakumari.",
+    upscNote: "2024–25 REVISION: Tamil Nadu (1,068 km) passed Andhra Pradesh (1,053.07 km) to become India's #2 coastline state (Odisha = 574.71 km). Broad emergent deltas host shallow shelves and mostly artificial ports (Chennai), except Visakhapatnam (natural landlocked harbour behind Dolphin's Nose!)."
+  },
+
+  // -----------------------------------------------------------------------
+  // 6. THE ISLANDS (3 Official Provinces)
+  // -----------------------------------------------------------------------
+  {
+    id: "PH_WII_8C",
+    topoKey: "8C",
+    name: "Lakshadweep Islands (Coral Atolls)",
+    officialCode: "WII 8C",
+    officialZone: "Coasts",
+    stateId: "LD",
+    state: "Lakshadweep",
+    region: "Arabian Sea",
+    category: "The Islands",
+    macroDivision: "The Islands",
+    formation: "Coral Atolls & Reefs on Submerged Chagos–Laccadive Ridge",
+    elevation: "0 – 5 m (flat coral sand islands)",
+    extent: "466 km² reef/island zone (32 km² land) • 36 islands • 144.80 km coastline",
+    keyFeatures: "Coral origin (vs volcanic/tectonic A&N!), 11° Channel (Amindivi vs Cannanore), 9° Channel (Minicoy vs rest), 8° Channel (vs Maldives), Pitti Bird Sanctuary, storm beaches",
+    coords: [72.64, 10.57],
+    fillColor: "#6366F1",
+    isIsland: true,
+    fact: "Official WII Province 8C covering India's coral archipelago in the Arabian Sea (~36 islands/atolls, 10–11 inhabited) resting atop the submerged Chagos–Laccadive volcanic ridge. Built of coral limestone deposits with calm shallow western lagoons and storm-beach pebbles facing the eastern swell.",
+    upscNote: "Remember N➔S channel order: Amindivi Group — 11° Channel — Cannanore Group (Kavaratti capital) — 9° Channel — Minicoy (largest island, ~4.5 km²) — 8° Channel — Maldives. Revised 2024–25 coastline = 144.80 km."
+  },
+  {
+    id: "PH_WII_10A",
+    topoKey: "10A",
+    name: "Andaman Islands (Bay of Bengal)",
+    officialCode: "WII 10A",
+    officialZone: "Islands",
+    stateId: "AN",
+    state: "Andaman and Nicobar Islands",
+    region: "Bay of Bengal",
+    category: "The Islands",
+    macroDivision: "The Islands",
+    formation: "Elevated Submarine Mountain Arc (Arakan Yoma) + Active Volcanism",
+    elevation: "0 – 732 m (Saddle Peak, North Andaman)",
+    extent: "5,399 km² • North, Middle, South & Little Andaman (part of 3,083.50 km A&N coast)",
+    keyFeatures: "Saddle Peak (732 m), Barren Island (ONLY active volcano in India!), Narcondam (dormant), Duncan Passage (South vs Little Andaman), 10° Channel (south boundary), Sri Vijaya Puram",
+    coords: [92.77, 12.27],
+    fillColor: "#7C3AED",
+    isIsland: true,
+    fact: "Official WII Province 10A spanning the northern group of the Bay of Bengal archipelago (North, Middle, South, and Little Andaman, plus Ritchie's Archipelago and volcanic Barren & Narcondam islands). Represents emerged peaks of the submerged southern continuation of Myanmar's Arakan Yoma arc.",
+    upscNote: "Updated Capital Name: Sri Vijaya Puram (formerly Port Blair, renamed Sep 2024!). Revised 2024–25 Survey of India records put A&N at India's #1 longest coastline overall (3,083.50 km) and India's recalculated total islands at 1,389 (1,298 offshore + 91 inshore). Houses Jarawa, Onge, Sentinelese & Great Andamanese PVTGs."
+  },
+  {
+    id: "PH_WII_10B",
+    topoKey: "10B",
+    name: "Nicobar Islands (Great & Car Nicobar)",
+    officialCode: "WII 10B",
+    officialZone: "Islands",
+    stateId: "AN",
+    state: "Andaman and Nicobar Islands",
+    region: "Bay of Bengal",
+    category: "The Islands",
+    macroDivision: "The Islands",
+    formation: "Submarine Ridge Arc South of 10° Channel (Sumatra Proximity)",
+    elevation: "0 – 642 m (Mt. Thullier, Great Nicobar)",
+    extent: "1,733 km² • Car Nicobar, Little Nicobar & Great Nicobar (Indira Point 6°45'N)",
+    keyFeatures: "10° Channel (vs Little Andaman), 6° / Great Channel (vs Sumatra, Indonesia), Indira Point (southernmost point of India!), Mt. Thullier (642 m), Great Nicobar Biosphere (UNESCO MAB), Shompen PVTG",
+    coords: [93.60, 7.48],
+    fillColor: "#9333EA",
+    isIsland: true,
+    fact: "Official WII Province 10B covering the southern archipelago separated from the Andamans by the deep 10° Channel (~150 km wide). Extends south to Indira Point (Pygmalion Point, 6°45'N) on Great Nicobar — India's southernmost point, closer to Sumatra (Indonesia) than to mainland India.",
+    upscNote: "HIGH-YIELD CURRENT AFFAIRS: Great Nicobar Island hosts the Great Nicobar Biosphere Reserve (UNESCO MAB), Shompen (PVTG) & Nicobarese tribes, and the strategic Galathea Bay International Container Transshipment Port (ICTP) proposal. Remember 2004 Tsunami submerged part of Indira Point."
+  }
+];
+
+// Official ICAR-NBSS&LUP 20 Agro-Ecological / Physiographic Regions (Alternate Reference Layer)
+// Source: assets/maps/physiographic_nbss.json (CC-BY-4.0)
+const PHYSIOGRAPHIC_NBSS_META = {
+  1: { name: "AER 1: Western Himalayas (Cold Arid)", color: "#0F766E", note: "Ladakh & Lahaul–Spiti cold arid ecoregion with shallow skeletal soils & high-altitude transhumance." },
+  2: { name: "AER 2: Western Plain, Kachchh & Kathiawar", color: "#EAB308", note: "Hot arid Thar desert, Great/Little Rann of Kachchh & dry Kathiawar peninsula (<300 mm rainfall)." },
+  3: { name: "AER 3: Karnataka Plateau (incl. Rayalaseema)", color: "#F59E0B", note: "Hot arid to semi-arid rain-shadow red/black soil tract of Ballari–Anantapur–Raichur." },
+  4: { name: "AER 4: Northern Plain, Aravallis & Central Highlands", color: "#84CC16", note: "Hot semi-arid alluvium spanning Punjab, Haryana, Delhi, eastern Rajasthan & western UP." },
+  5: { name: "AER 5: Central Highlands (Malwa), Gujarat & Kathiawar", color: "#D97706", note: "Deep-to-medium black cotton soil (vertisols) across western MP (Malwa) & central Gujarat." },
+  6: { name: "AER 6: Deccan Plateau (Maharashtra, Hot Semi-Arid)", color: "#EA580C", note: "Shallow-to-deep black basaltic regur soils across Maharashtra & northern Karnataka." },
+  7: { name: "AER 7: Deccan Plateau (Telangana) & Eastern Ghats", color: "#C2410C", note: "Red & black soils of Telangana, Krishna–Godavari interior & southern Eastern Ghats flanks." },
+  8: { name: "AER 8: Eastern Ghats, TN Uplands & Karnataka", color: "#FB923C", note: "Red loamy soils of interior Tamil Nadu, Kongunad & southern Karnataka plateau." },
+  9: { name: "AER 9: Northern Plain (Hot Subhumid Dry)", color: "#4ADE80", note: "Deep fertile Ganga alluvium across central UP, Rohilkhand, Awadh & northern Bihar margin." },
+  10: { name: "AER 10: Central Highlands (Malwa & Bundelkhand)", color: "#B45309", note: "Hot subhumid Vindhyan–Satpura–Bundelkhand–Baghelkhand belt with mixed red & black soils." },
+  11: { name: "AER 11: Eastern Plateau (Chhattisgarh Basin)", color: "#9A3412", note: "Mahanadi 'Rice Bowl' & Bastar/Dandakaranya red-yellow soils in Chhattisgarh." },
+  12: { name: "AER 12: Eastern Plateau (Chotanagpur & E. Ghats)", color: "#78350F", note: "Mineral-rich red & lateritic shield covering Jharkhand, Odisha uplands & West Bengal edge." },
+  13: { name: "AER 13: Eastern Plain (Hot Subhumid Moist)", color: "#22C55E", note: "Middle Ganga plains of eastern UP & Bihar (flood-prone Kosi–Gandak–Ghaghara alluvium)." },
+  14: { name: "AER 14: Western Himalaya (Warm Subhumid to Humid)", color: "#0D9488", note: "J&K, Himachal & Uttarakhand foothills, valleys (Kashmir/Duns) & mountain brown forest soils." },
+  15: { name: "AER 15: Assam & Bengal Plain (Sundarbans & Brahmaputra)", color: "#15803D", note: "Alluvial humid-to-perhumid plains spanning West Bengal, Sundarbans delta, Assam & Tripura." },
+  16: { name: "AER 16: Eastern Himalayas (Warm Perhumid)", color: "#0E7490", note: "Sikkim, Darjiling & Arunachal Pradesh steep perhumid mountain ecosystems." },
+  17: { name: "AER 17: North-Eastern Hills (Purvanchal)", color: "#155E75", note: "Meghalaya plateau, Karbi-Anglong & Naga–Manipur–Mizo–Tripura perhumid hill tracts." },
+  18: { name: "AER 18: Eastern Coastal Plain", color: "#1D4ED8", note: "Mahanadi, Godavari, Krishna & Cauvery alluvial deltas plus coastal lagoons (Chilika–Pulicat)." },
+  19: { name: "AER 19: Western Ghats & Coastal Plain", color: "#BE123C", note: "High-rainfall hot humid-perhumid Sahyadri escarpment, Konkan, Kanara & Malabar Coast." },
+  20: { name: "AER 20: Islands (Andaman–Nicobar & Lakshadweep)", color: "#7C3AED", note: "Tropical humid-to-perhumid island ecoregions (tectonic/volcanic A&N & coral Lakshadweep)." }
+};
+
+// =========================================================================
+// 16 CURATED UPSC PRELIMS MCQs — PHYSIOGRAPHIC DIVISIONS OF INDIA
+// =========================================================================
+const PHYSIOGRAPHIC_PRELIMS_QS = [
+  {
+    id: "PHQ_1",
+    stateId: "ML",
+    question: "Which of the following hill groups is geologically a detached extension of the Peninsular Block rather than part of the young folded Purvanchal / Himalayan arc?",
+    options: [
+      "Garo, Khasi and Jaintia Hills (Meghalaya Plateau)",
+      "Patkai Bum and Naga Hills",
+      "Lushai / Mizo Hills ('Molassis Basin')",
+      "Dafla, Miri and Abor Hills"
+    ],
+    answer: "Garo, Khasi and Jaintia Hills (Meghalaya Plateau)",
+    explanation: "The Meghalaya Plateau (Garo, Khasi, Jaintia) and Assam's Karbi-Anglong belong to the ancient Peninsular Block, separated from the Rajmahal Hills by the Malda (Garo–Rajmahal) fault gap filled with Ganga–Brahmaputra alluvium."
+  },
+  {
+    id: "PHQ_2",
+    stateId: "SK",
+    question: "In which section of the Himalayas are Shiwalik formations notably absent, being replaced instead by 'Duar formations' suited for tea plantations?",
+    options: [
+      "Darjiling and Sikkim Himalayas (WII 2C)",
+      "Kashmir / North-Western Himalayas (WII 2A)",
+      "Uttarakhand (Garhwal–Kumaon) Himalayas (WII 2B)",
+      "Trans-Himalayan Ladakh Range (WII 1A)"
+    ],
+    answer: "Darjiling and Sikkim Himalayas (WII 2C)",
+    explanation: "As per NCERT Class 11 (India: Physical Environment), Shiwalik formations are absent in the Darjiling and Sikkim Himalayas; in their place lie gently sloping 'Duar formations' heavily used for tea cultivation."
+  },
+  {
+    id: "PHQ_3",
+    stateId: "UP",
+    question: "Consider the correct North-to-South sequence of geomorphic belts across the Northern Plains starting immediately south of the Shiwalik foothills:",
+    options: [
+      "Bhabar → Tarai → Bhangar / Khadar Alluvial Plain",
+      "Tarai → Bhabar → Khadar → Bhangar",
+      "Bhangar → Tarai → Bhabar → Khadar",
+      "Khadar → Bhabar → Bhangar → Tarai"
+    ],
+    answer: "Bhabar → Tarai → Bhangar / Khadar Alluvial Plain",
+    explanation: "Streams exiting the Shiwaliks first drop heavy porous boulders forming the dry Bhabar belt (8–10 km wide, streams disappear), then re-emerge in the marshy Tarai (10–20 km wide), followed southward by older Bhangar terraces and newer Khadar floodplains."
+  },
+  {
+    id: "PHQ_4",
+    stateId: "GJ",
+    question: "According to the revised 2024–25 Survey of India / MHA coastal recalculation (1:250,000 GIS), India's total coastline length and top three States by coastline length are:",
+    options: [
+      "11,098.81 km — Gujarat, Tamil Nadu, Andhra Pradesh",
+      "7,516.60 km — Gujarat, Andhra Pradesh, Tamil Nadu",
+      "9,420.50 km — Andhra Pradesh, Gujarat, Maharashtra",
+      "11,098.81 km — Gujarat, Maharashtra, Kerala"
+    ],
+    answer: "11,098.81 km — Gujarat, Tamil Nadu, Andhra Pradesh",
+    explanation: "The 2024–25 recalculation revised India's coastline to 11,098.81 km (+47.7%) and islands to 1,389. Overall #1 is A&N Islands (3,083.50 km); among States, Gujarat (2,340 km) is #1, Tamil Nadu (1,068 km) overtook Andhra Pradesh (1,053.07 km) for #2."
+  },
+  {
+    id: "PHQ_5",
+    stateId: "RJ",
+    question: "Which single physiographic factor best explains why the western margin of Rajasthan receives scanty rainfall even during the peak South-West Monsoon?",
+    options: [
+      "The Aravalli Range runs parallel to the Arabian Sea monsoon branch",
+      "The Vindhya Range blocks the Arabian Sea branch completely",
+      "The Western Ghats divert the Bay of Bengal branch westward",
+      "High altitude of the Thar Desert prevents condensation"
+    ],
+    answer: "The Aravalli Range runs parallel to the Arabian Sea monsoon branch",
+    explanation: "Because the Aravalli Range is aligned SW–NE—parallel to the direction of the Arabian Sea branch of the SW Monsoon—it fails to produce significant orographic uplift, leaving western Rajasthan arid."
+  },
+  {
+    id: "PHQ_6",
+    stateId: "JK",
+    question: "The thick lacustrine and glacial-clay formations known as 'Karewas', famed for cultivating GI-tagged Zafran saffron, are uniquely found in:",
+    options: [
+      "Kashmir Valley (WII 2A)",
+      "Kullu & Kangra Valleys (Himachal Pradesh)",
+      "Dehradun & Kotli Duns (Uttarakhand)",
+      "Teesta Gorge (Sikkim)"
+    ],
+    answer: "Kashmir Valley (WII 2A)",
+    explanation: "Karewas are unconsolidated glacial-clay and moraine deposits accumulated in an ancient lakebed in the Kashmir Valley (J&K), uniquely ideal for Zafran (saffron), almond, and walnut cultivation."
+  },
+  {
+    id: "PHQ_7",
+    stateId: "AN",
+    question: "The Andaman & Nicobar Islands (WII 10A/10B) and Lakshadweep Islands (WII 8C) differ fundamentally in geological origin because:",
+    options: [
+      "A&N are elevated tectonic/volcanic submarine peaks, while Lakshadweep are coral atolls",
+      "Both are purely volcanic hotspots formed by the Reunion plume",
+      "A&N are coral reefs, while Lakshadweep are granite extensions of the Western Ghats",
+      "A&N formed from Indus delta silt, while Lakshadweep formed from glacial drift"
+    ],
+    answer: "A&N are elevated tectonic/volcanic submarine peaks, while Lakshadweep are coral atolls",
+    explanation: "A&N represent elevated crests of a submerged submarine mountain chain extending Myanmar's Arakan Yoma (plus active volcano Barren Island), whereas Lakshadweep consists of 36 flat coral islands/atolls built on the submerged Chagos–Laccadive Ridge."
+  },
+  {
+    id: "PHQ_8",
+    stateId: "MP",
+    question: "Identify the correct North-to-South sequence of physical features across the Central Highlands and northern Deccan:",
+    options: [
+      "Vindhya Range → Narmada Rift → Satpura Range → Tapi Rift",
+      "Satpura Range → Narmada Rift → Vindhya Range → Tapi Rift",
+      "Vindhya Range → Tapi Rift → Satpura Range → Narmada Rift",
+      "Aravalli Range → Tapi Rift → Vindhya Range → Satpura Range"
+    ],
+    answer: "Vindhya Range → Narmada Rift → Satpura Range → Tapi Rift",
+    explanation: "Classic horst-and-graben belt: Vindhya (north) — Narmada fault trough — Satpura block mountain — Tapi fault trough — Ajanta/Deccan Plateau (south). Both Narmada and Tapi flow west and form estuaries."
+  },
+  {
+    id: "PHQ_9",
+    stateId: "KL",
+    question: "Which of the following contrasts between India's Western Coastal Plain and Eastern Coastal Plain is geographically accurate?",
+    options: [
+      "Western coast is narrower and submergent (natural harbours); Eastern coast is broader and emergent (deltas)",
+      "Western coast is broader and emergent; Eastern coast is narrow and submergent",
+      "Both coasts are dominated by large delta-building rivers",
+      "Kayals (backwater lagoons) are exclusive to the Coromandel Coast"
+    ],
+    answer: "Western coast is narrower and submergent (natural harbours); Eastern coast is broader and emergent (deltas)",
+    explanation: "The Western Coast (WII 8A) is a narrow submergent margin ideal for deep natural harbours (Mumbai, JNPT, Mormugao, Kochi), whereas the Eastern Coast (WII 8B) is a broad emergent alluvial plain dominated by Mahanadi, Godavari, Krishna & Cauvery deltas."
+  },
+  {
+    id: "PHQ_10",
+    stateId: "AR",
+    question: "Arrange the following Arunachal Himalayan foothill ranges accurately from West to East:",
+    options: [
+      "Dafla → Miri → Abor → Mishmi",
+      "Mishmi → Abor → Miri → Dafla",
+      "Abor → Dafla → Mishmi → Miri",
+      "Miri → Mishmi → Dafla → Abor"
+    ],
+    answer: "Dafla → Miri → Abor → Mishmi",
+    explanation: "Named after resident tribes, the outer Arunachal Himalayan hills run strictly West-to-East as Dafla — Miri — Abor — Mishmi before turning south into the Patkai Bum near Diphu Pass."
+  },
+  {
+    id: "PHQ_11",
+    stateId: "RJ",
+    question: "Which geological evidence cited in NCERT directly confirms that the Great Indian Desert (Thar) lay beneath a sea during the Mesozoic Era?",
+    options: [
+      "Marine deposits and the Akal Wood Fossil Park in Jaisalmer",
+      "Columnar basalt flows near Mount Abu",
+      "Active volcanic craters along the Luni basin",
+      "Thick coal seams beneath Sambhar Lake"
+    ],
+    answer: "Marine deposits and the Akal Wood Fossil Park in Jaisalmer",
+    explanation: "Wood fossils preserved at Akal Wood Fossil Park (Jaisalmer) and marine sedimentary beds prove that parts of the Thar Desert experienced marine transgression during the Mesozoic Era (~180 Ma)."
+  },
+  {
+    id: "PHQ_12",
+    stateId: "KA",
+    question: "Which pair correctly matches a Peninsular mountain peak with its hill range / highest-peak distinction?",
+    options: [
+      "Anamudi (2,695 m) — Anaimalai Hills (highest peak of Peninsular India)",
+      "Doddabetta (2,637 m) — Maikal Hills (highest peak of Satpura)",
+      "Dhupgarh (1,350 m) — Nilgiri Hills (Western–Eastern Ghats junction)",
+      "Guru Shikhar (1,722 m) — Cardamom Hills (southernmost Western Ghats)"
+    ],
+    answer: "Anamudi (2,695 m) — Anaimalai Hills (highest peak of Peninsular India)",
+    explanation: "Anamudi (2,695 m) in the Anaimalai Hills (Kerala) is the highest peak of Peninsular India. Doddabetta (2,637 m) is in the Nilgiris; Dhupgarh (1,350 m) is in Mahadeo Hills (Satpura); Guru Shikhar (1,722 m) is in the Aravallis."
+  },
+  {
+    id: "PHQ_13",
+    stateId: "NL",
+    question: "In Indian physiography, which North-Eastern state is famously described by NCERT as the 'Molassis Basin' made up of soft unconsolidated deposits?",
+    options: [
+      "Mizoram",
+      "Meghalaya",
+      "Sikkim",
+      "Assam"
+    ],
+    answer: "Mizoram",
+    explanation: "NCERT Class 11 explicitly describes Mizoram (Mizo / Lushai Hills within WII 9B) as the 'Molassis Basin' because its parallel sandstone ridges are formed largely from soft unconsolidated deposits."
+  },
+  {
+    id: "PHQ_14",
+    stateId: "KL",
+    question: "Which region on the Malabar Coast is India's only major agricultural area practising farming below mean sea level (recognised as an FAO GIAHS site)?",
+    options: [
+      "Kuttanad (Alappuzha district, Kerala)",
+      "Pichavaram (Cuddalore district, Tamil Nadu)",
+      "Sundarbans (South 24 Parganas, West Bengal)",
+      "Banni Grasslands (Kachchh, Gujarat)"
+    ],
+    answer: "Kuttanad (Alappuzha district, Kerala)",
+    explanation: "Kuttanad in Kerala's Vembanad Kayal backwater system cultivates paddy up to ~2.2 m below sea level using earthen bunds and pumps—India's lowest elevation zone and an FAO Globally Important Agricultural Heritage System."
+  },
+  {
+    id: "PHQ_15",
+    stateId: "LA",
+    question: "How does the Wildlife Institute of India (WII) official Biogeographic framework subdivide India's land and island territories?",
+    options: [
+      "10 Biogeographic Zones across 26 Provinces",
+      "6 Zones across 12 Provinces",
+      "15 Agro-Climatic Zones across 60 Sub-Regions",
+      "8 Soil Orders across 36 States"
+    ],
+    answer: "10 Biogeographic Zones across 26 Provinces",
+    explanation: "WII (MoEFCC) classifies India into 10 official Biogeographic Zones across 26 Provinces (1A–10B), used widely in UPSC Environment & Geography. Separately, ICAR-NBSS&LUP classifies 20 Agro-Ecological Regions (AER 1–20)."
+  },
+  {
+    id: "PHQ_16",
+    stateId: "MH",
+    question: "Arrange the following Western Ghats passes accurately from North to South:",
+    options: [
+      "Thal Ghat → Bhor Ghat → Palghat (Palakkad) Gap → Shencottah Gap",
+      "Bhor Ghat → Thal Ghat → Shencottah Gap → Palghat Gap",
+      "Palghat Gap → Thal Ghat → Bhor Ghat → Shencottah Gap",
+      "Thal Ghat → Palghat Gap → Bhor Ghat → Shencottah Gap"
+    ],
+    answer: "Thal Ghat → Bhor Ghat → Palghat (Palakkad) Gap → Shencottah Gap",
+    explanation: "From North to South: Thal Ghat (Mumbai–Nashik), Bhor Ghat (Mumbai–Pune), Palghat / Palakkad Gap (Nilgiri–Anaimalai, Kerala–TN), and Shencottah Gap (Cardamom Hills, Kerala–TN)."
+  }
+];

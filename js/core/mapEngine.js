@@ -112,14 +112,247 @@ function ensureGenericLayerElement(modId) {
   return layer;
 }
 
+let activePhysioSource = "wii"; // "wii" (26 provinces) | "nbss" (20 ICAR-NBSS&LUP regions)
+let cachedPhysioWiiTopo = null;
+let cachedPhysioNbssTopo = null;
+
+async function ensurePhysiographicTopoLoaded(source) {
+  const src = source === "nbss" ? "nbss" : "wii";
+  if (src === "wii" && cachedPhysioWiiTopo) return cachedPhysioWiiTopo;
+  if (src === "nbss" && cachedPhysioNbssTopo) return cachedPhysioNbssTopo;
+  const url = src === "nbss"
+    ? "assets/maps/physiographic_nbss.json"
+    : "assets/maps/physiographic_wii.json";
+  const resp = await fetch(url);
+  if (!resp.ok) throw new Error(`HTTP ${resp.status} loading ${url}`);
+  const data = await resp.json();
+  if (src === "wii") cachedPhysioWiiTopo = data;
+  else cachedPhysioNbssTopo = data;
+  return data;
+}
+
+function drawTopoGenericLayer(mod, topoData, source) {
+  const layer = ensureGenericLayerElement(mod.id);
+  if (!layer || !geoPathGenerator || !geoProjection || !topoData) return;
+  const isDark = document.documentElement.classList.contains("dark");
+  const borderCol = isDark ? "#0F172A" : "#FFFFFF";
+  layer.innerHTML = "";
+
+  const isNbss = source === "nbss";
+  const objKey = isNbss ? "agro_eco" : (mod.topoObject || "biogeo");
+  const obj = topoData.objects && topoData.objects[objKey];
+  if (!obj) return;
+  const fc = topojson.feature(topoData, obj);
+  const polyGroup = document.createElementNS("http://www.w3.org/2000/svg", "g");
+  polyGroup.setAttribute("class", "generic-poly-group");
+
+  const items = getGenericModuleData(mod);
+  const itemByKey = {};
+  if (!isNbss) {
+    items.forEach((it) => { if (it.topoKey) itemByKey[String(it.topoKey)] = it; });
+  }
+
+  fc.features.forEach((feat) => {
+    const dStr = geoPathGenerator(feat);
+    if (!dStr) return;
+
+    if (isNbss) {
+      const code = feat.properties && feat.properties.ae_regcode;
+      const meta = (typeof PHYSIOGRAPHIC_NBSS_META !== "undefined" && PHYSIOGRAPHIC_NBSS_META[code]) || null;
+      const fill = meta ? meta.color : "#0D9488";
+      const areaKm2 = feat.properties && feat.properties.area_sqkm ? Math.round(feat.properties.area_sqkm) : null;
+      const polyPath = document.createElementNS("http://www.w3.org/2000/svg", "path");
+      polyPath.setAttribute("d", dStr);
+      polyPath.setAttribute("fill", fill);
+      polyPath.setAttribute("fill-opacity", "0.78");
+      polyPath.setAttribute("stroke", borderCol);
+      polyPath.setAttribute("stroke-width", "0.75");
+      polyPath.setAttribute("stroke-linejoin", "round");
+      polyPath.setAttribute("data-module-id", mod.id);
+      polyPath.setAttribute("data-item-id", `NBSS_${code}`);
+      polyPath.setAttribute("data-default-fill", fill);
+      polyPath.classList.add("generic-region-poly", "nbss-region-poly");
+      polyPath.style.cursor = "pointer";
+      polyPath.style.transition = "fill-opacity 0.18s ease, opacity 0.18s ease";
+      polyPath.addEventListener("click", (e) => {
+        if (dragMoved) return;
+        e.stopPropagation();
+        const nbssItem = {
+          id: `NBSS_${code}`,
+          name: meta ? meta.name : (feat.properties.physio_reg || `AER ${code}`),
+          officialCode: `ICAR-NBSS AER ${code}`,
+          category: "ICAR-NBSS&LUP Agro-Ecological Region",
+          macroDivision: "Official ICAR-NBSS&LUP Physiographic Map",
+          extent: areaKm2 ? `${areaKm2.toLocaleString()} km² (official polygon area)` : "",
+          region: "All India (CC-BY-4.0)",
+          fact: meta ? meta.note : (feat.properties.physio_reg || ""),
+          upscNote: "Source: ICAR-National Bureau of Soil Survey & Land Use Planning (20 Agro-Ecological Regions integrating physiography, soils, bioclimate & growing period)."
+        };
+        if (typeof openBottomSheet === "function") openBottomSheet("nbss_region", nbssItem);
+      });
+      polyGroup.appendChild(polyPath);
+      return;
+    }
+
+    const keyVal = feat.properties ? String(feat.properties[mod.topoKeyField || "prov_code"] || "") : "";
+    const item = itemByKey[keyVal];
+    if (!item) return;
+
+    const polyFill = item.fillColor || mod.pinColor || "#0D9488";
+    const polyPath = document.createElementNS("http://www.w3.org/2000/svg", "path");
+    polyPath.setAttribute("d", dStr);
+    polyPath.setAttribute("fill", polyFill);
+    polyPath.setAttribute("fill-opacity", "0.76");
+    polyPath.setAttribute("stroke", borderCol);
+    polyPath.setAttribute("stroke-width", "0.75");
+    polyPath.setAttribute("stroke-linejoin", "round");
+    polyPath.setAttribute("data-module-id", mod.id);
+    polyPath.setAttribute("data-item-id", item.id);
+    polyPath.setAttribute("data-default-fill", polyFill);
+    polyPath.setAttribute("data-is-official-topo", "true");
+    polyPath.classList.add("generic-region-poly");
+    polyPath.style.cursor = "pointer";
+    polyPath.style.transition = "fill-opacity 0.18s ease, opacity 0.18s ease";
+    polyPath.addEventListener("click", (e) => {
+      if (dragMoved) return;
+      e.stopPropagation();
+      handleFeatureTap(mod.id, item);
+    });
+    polyGroup.appendChild(polyPath);
+  });
+
+  layer.appendChild(polyGroup);
+
+  if (!isNbss) {
+    const fillHex = mod.pinColor || "#0D9488";
+    items.forEach((item) => {
+      const coords = getItemCoords(item);
+      if (!coords) return;
+      const pt = geoProjection(coords);
+      if (!pt) return;
+      item.cx = pt[0];
+      item.cy = pt[1];
+
+      const circle = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+      circle.setAttribute("id", `shape_${item.id}`);
+      circle.setAttribute("data-module-id", mod.id);
+      circle.setAttribute("cx", item.cx);
+      circle.setAttribute("cy", item.cy);
+      circle.setAttribute("fill", item.fillColor || fillHex);
+      circle.setAttribute("stroke", "#FFFFFF");
+      circle.style.cursor = "pointer";
+      circle.classList.add("generic-pin");
+      initZoomScalablePin(circle, item.isIsland ? 6.0 : 4.4, 1.35);
+      circle.addEventListener("click", (e) => {
+        if (dragMoved) return;
+        e.stopPropagation();
+        handleFeatureTap(mod.id, item);
+      });
+      layer.appendChild(circle);
+    });
+  }
+}
+
+async function switchPhysiographicSource(source) {
+  const src = source === "nbss" ? "nbss" : "wii";
+  activePhysioSource = src;
+  const mod = getModuleConfig("physiographic");
+  if (!mod) return;
+  try {
+    const topo = await ensurePhysiographicTopoLoaded(src);
+    drawTopoGenericLayer(mod, topo, src);
+    if (typeof updatePhysioSourceToggleUI === "function") updatePhysioSourceToggleUI(src);
+    if (src === "wii" && typeof applyGenericStudyFilter === "function") {
+      applyGenericStudyFilter("physiographic", "all");
+    }
+    const layer = document.getElementById("physiographicLayer");
+    if (layer && currentSession.moduleId === "physiographic") layer.classList.remove("hidden");
+  } catch (err) {
+    showToast(`⚠️ Could not load official ${src.toUpperCase()} boundaries.`);
+  }
+}
+
 function renderGenericModuleLayer(mod) {
   if (!mod || !isGenericModule(mod) || !geoProjection) return;
   const layer = ensureGenericLayerElement(mod.id);
   if (!layer) return;
+
+  if (mod.topoUrl) {
+    const src = mod.id === "physiographic" ? activePhysioSource : "wii";
+    const cached = src === "nbss" ? cachedPhysioNbssTopo : cachedPhysioWiiTopo;
+    if (cached) {
+      drawTopoGenericLayer(mod, cached, src);
+      return;
+    }
+    layer.innerHTML = "";
+    ensurePhysiographicTopoLoaded(src)
+      .then((topo) => {
+        drawTopoGenericLayer(mod, topo, src);
+        if (currentSession && currentSession.moduleId === mod.id) {
+          layer.classList.remove("hidden");
+          if (currentSession.mode === "quiz") {
+            loadQuestion();
+          } else if (typeof applyGenericStudyFilter === "function") {
+            applyGenericStudyFilter(mod.id, "all");
+          }
+        }
+      })
+      .catch(() => {
+        if (typeof showToast === "function") showToast("⚠️ Could not load official physiographic map.");
+      });
+    return;
+  }
+
   layer.innerHTML = "";
   const fillHex = mod.pinColor || "#0D9488";
   const items = getGenericModuleData(mod);
   const lineGen = d3.line();
+  const hasPolys = items.some((it) => Array.isArray(it.polyCoords) && it.polyCoords.length > 0);
+  if (hasPolys) {
+    const clippedPolyGroup = document.createElementNS("http://www.w3.org/2000/svg", "g");
+    clippedPolyGroup.setAttribute("class", "generic-poly-group");
+    clippedPolyGroup.setAttribute("clip-path", "url(#indiaOfficialClip)");
+    const unclippedPolyGroup = document.createElementNS("http://www.w3.org/2000/svg", "g");
+    unclippedPolyGroup.setAttribute("class", "generic-poly-group-unclipped");
+
+    items.forEach((item) => {
+      if (!Array.isArray(item.polyCoords) || !item.polyCoords.length) return;
+      const rings = item.polyCoords
+        .map((ring) => {
+          if (!Array.isArray(ring) || ring.length < 3) return "";
+          const pts = ring.map((c) => geoProjection(c)).filter(Boolean);
+          return pts.length >= 3 ? `${lineGen(pts)}Z` : "";
+        })
+        .filter(Boolean);
+      if (!rings.length) return;
+
+      const polyFill = item.fillColor || fillHex;
+      const polyPath = document.createElementNS("http://www.w3.org/2000/svg", "path");
+      polyPath.setAttribute("d", rings.join(" "));
+      polyPath.setAttribute("fill", polyFill);
+      polyPath.setAttribute("fill-opacity", item.noClip ? "0.22" : "0.46");
+      polyPath.setAttribute("stroke", polyFill);
+      polyPath.setAttribute("stroke-width", item.noClip ? "1.5" : "0.95");
+      if (item.noClip) polyPath.setAttribute("stroke-dasharray", "4 3");
+      polyPath.setAttribute("stroke-linejoin", "round");
+      polyPath.setAttribute("data-module-id", mod.id);
+      polyPath.setAttribute("data-item-id", item.id);
+      polyPath.setAttribute("data-default-fill", polyFill);
+      polyPath.classList.add("generic-region-poly");
+      polyPath.style.cursor = "pointer";
+      polyPath.style.transition = "fill-opacity 0.18s ease, opacity 0.18s ease";
+      polyPath.addEventListener("click", (e) => {
+        if (dragMoved) return;
+        e.stopPropagation();
+        handleFeatureTap(mod.id, item);
+      });
+      if (item.noClip) unclippedPolyGroup.appendChild(polyPath);
+      else clippedPolyGroup.appendChild(polyPath);
+    });
+
+    if (clippedPolyGroup.children.length > 0) layer.appendChild(clippedPolyGroup);
+    if (unclippedPolyGroup.children.length > 0) layer.appendChild(unclippedPolyGroup);
+  }
   items.forEach((item) => {
     if (Array.isArray(item.lineCoords) && item.lineCoords.length >= 2) {
       const linePts = item.lineCoords.map((c) => geoProjection(c)).filter(Boolean);
@@ -162,11 +395,11 @@ function renderGenericModuleLayer(mod) {
     circle.setAttribute("data-module-id", mod.id);
     circle.setAttribute("cx", item.cx);
     circle.setAttribute("cy", item.cy);
-    circle.setAttribute("fill", fillHex);
+    circle.setAttribute("fill", item.fillColor || fillHex);
     circle.setAttribute("stroke", "#FFFFFF");
     circle.style.cursor = "pointer";
     circle.classList.add("generic-pin");
-    initZoomScalablePin(circle, 7, 1.6);
+    initZoomScalablePin(circle, hasPolys ? 5.5 : 7, 1.6);
     circle.addEventListener("click", (e) => {
       if (dragMoved) return;
       e.stopPropagation();
@@ -512,6 +745,22 @@ function renderStatesLayer(features) {
   layer.innerHTML = "";
   if (labelsLayer) labelsLayer.innerHTML = "";
   const isDark = document.documentElement.classList.contains("dark");
+  const svgEl = document.getElementById("indiaSvg");
+  let defsEl = svgEl ? svgEl.querySelector("defs") : null;
+  let indiaClipEl = null;
+  if (svgEl) {
+    if (!defsEl) {
+      defsEl = document.createElementNS("http://www.w3.org/2000/svg", "defs");
+      svgEl.insertBefore(defsEl, svgEl.firstChild);
+    }
+    indiaClipEl = document.getElementById("indiaOfficialClip");
+    if (!indiaClipEl) {
+      indiaClipEl = document.createElementNS("http://www.w3.org/2000/svg", "clipPath");
+      indiaClipEl.setAttribute("id", "indiaOfficialClip");
+      defsEl.appendChild(indiaClipEl);
+    }
+    indiaClipEl.innerHTML = "";
+  }
 
   features.forEach((feat) => {
     const st = STATES_META.find((s) => s.id === feat.properties.stateId);
@@ -519,6 +768,11 @@ function renderStatesLayer(features) {
 
     const pathD = geoPathGenerator(feat);
     if (!pathD) return;
+    if (indiaClipEl) {
+      const clipPathNode = document.createElementNS("http://www.w3.org/2000/svg", "path");
+      clipPathNode.setAttribute("d", pathD);
+      indiaClipEl.appendChild(clipPathNode);
+    }
 
     const [cx, cy] = geoPathGenerator.centroid(feat);
     const projected = geoProjection([st.lon, st.lat]);
@@ -1393,6 +1647,15 @@ function highlightFeatureOnMap(category, item, hexColor, pulse) {
           ln.style.opacity = "1";
           applyZoomScaleToElement(ln);
         });
+        document.querySelectorAll(`.generic-region-poly[data-item-id="${item.id}"]`).forEach((poly) => {
+          poly.setAttribute("fill", hexColor);
+          poly.setAttribute("fill-opacity", "0.92");
+          poly.setAttribute("stroke", "#FFFFFF");
+          poly.setAttribute("stroke-width", "2.0");
+          poly.style.opacity = "1";
+          if (poly.parentNode) poly.parentNode.appendChild(poly);
+          if (pulse) poly.classList.add("animate-success-glow");
+        });
       }
       if (pulse) el.classList.add("animate-target-pulse");
     }
@@ -1519,7 +1782,7 @@ function resetAllMapHighlights() {
         if (el) {
           el.classList.remove("animate-target-pulse");
           el.removeAttribute("data-active-r");
-          el.setAttribute("fill", baseColor);
+          el.setAttribute("fill", item.fillColor || baseColor);
           el.style.display = "";
           el.style.opacity = "1";
           el.style.pointerEvents = "auto";
@@ -1532,6 +1795,20 @@ function resetAllMapHighlights() {
           ln.style.opacity = "0.85";
           ln.style.pointerEvents = "auto";
           applyZoomScaleToElement(ln);
+        });
+        document.querySelectorAll(`.generic-region-poly[data-item-id="${item.id}"]`).forEach((poly) => {
+          const defFill = poly.getAttribute("data-default-fill") || item.fillColor || baseColor;
+          const isOfficial = poly.getAttribute("data-is-official-topo") === "true";
+          poly.classList.remove("animate-success-glow", "animate-target-pulse");
+          poly.setAttribute("fill", defFill);
+          poly.setAttribute("fill-opacity", isOfficial ? "0.76" : (item.noClip ? "0.22" : "0.46"));
+          poly.setAttribute("stroke", isOfficial ? (isDark ? "#0F172A" : "#FFFFFF") : defFill);
+          poly.setAttribute("stroke-width", isOfficial ? "0.75" : (item.noClip ? "1.5" : "0.95"));
+          if (item.noClip && !isOfficial) poly.setAttribute("stroke-dasharray", "4 3");
+          else poly.removeAttribute("stroke-dasharray");
+          poly.style.display = "";
+          poly.style.opacity = "1";
+          poly.style.pointerEvents = "auto";
         });
       });
       if (typeof currentSession !== "undefined" && currentSession.mode === "quiz") {

@@ -465,7 +465,7 @@ function getGenericQuizTarget(modId) {
   if (typeof genericQuizTargetByModule === "object" && genericQuizTargetByModule && genericQuizTargetByModule[modId]) {
     return genericQuizTargetByModule[modId];
   }
-  return (modId === "maritime_channels" || modId === "glaciers") ? "points" : "state";
+  return (modId === "maritime_channels" || modId === "glaciers" || modId === "physiographic") ? "points" : "state";
 }
 
 function updateGenericTargetToggleButtons(target) {
@@ -1599,7 +1599,10 @@ function locateGenericItemOnMap(moduleId, itemId) {
     if (item) {
       resetAllMapHighlights();
       highlightFeatureOnMap(mod.id, item, "#10B981", true);
-      if (item.cx && item.cy) focusRegion(item.cx, item.cy, item.stateId === "AN" ? 3.2 : 2.3);
+      if (item.cx && item.cy) {
+        const z = item.topoKey ? (item.isIsland ? 2.4 : 1.5) : (Array.isArray(item.polyCoords) ? (item.noClip ? 2.2 : 1.55) : (item.stateId === "AN" ? 3.2 : 2.3));
+        focusRegion(item.cx, item.cy, z);
+      }
       openBottomSheet(mod.id, item);
     }
   });
@@ -1621,7 +1624,8 @@ function renderGenericList() {
     }
     if (query) {
       const hay = [
-        item.name, item.state, item.region, item.category,
+        item.name, item.officialCode, item.officialZone, item.state, item.region, item.category,
+        item.macroDivision, item.formation, item.extent, item.keyFeatures,
         item.river, item.species, item.type, item.drawnBy,
         item.year, item.guardingForce, item.statesCrossed,
         item.separates, item.connects, item.waterBody, item.width,
@@ -1662,6 +1666,11 @@ function renderGenericList() {
       applyGenericItemImage(thumbImg, item, mod);
       thumbWrap.appendChild(thumbImg);
       leftWrap.appendChild(thumbWrap);
+    } else if (item.fillColor) {
+      const swatch = document.createElement("span");
+      swatch.className = "w-4 h-4 rounded-md shrink-0 border border-white/80 dark:border-slate-700 shadow-xs";
+      swatch.style.backgroundColor = item.fillColor;
+      leftWrap.appendChild(swatch);
     }
 
     const textWrap = document.createElement("div");
@@ -1670,6 +1679,7 @@ function renderGenericList() {
     textWrap.innerHTML = `
       <div class="flex items-center gap-1.5 flex-wrap">
         <h4 class="text-sm font-extrabold text-slate-900 dark:text-white">${escapeHtml(item.name)}</h4>
+        ${item.officialCode ? `<span class="px-2 py-0.5 rounded-full bg-slate-900 dark:bg-slate-200 text-white dark:text-slate-900 text-[10px] font-black">${escapeHtml(item.officialCode)}</span>` : ""}
         ${item.category ? `<span class="px-2 py-0.5 rounded-full bg-teal-100 dark:bg-teal-950/70 text-teal-800 dark:text-teal-300 text-[10px] font-bold">${escapeHtml(item.category)}</span>` : ""}
         ${item.glofRisk ? `<span class="px-2 py-0.5 rounded-full bg-rose-100 dark:bg-rose-950/70 text-rose-800 dark:text-rose-300 text-[10px] font-extrabold">⚠️ GLOF Watch</span>` : ""}
       </div>
@@ -1748,9 +1758,11 @@ function renderGenericList() {
       infoCol.className = "flex-1 space-y-2 w-full";
       const ll = getItemLatLon(item);
       const tagsHtml = [
+        item.macroDivision ? `<span class="px-2 py-0.5 rounded-lg bg-teal-50 dark:bg-teal-950/60 text-teal-800 dark:text-teal-300 font-bold">🗾 ${escapeHtml(item.macroDivision)}</span>` : "",
         item.year ? `<span class="px-2 py-0.5 rounded-lg bg-indigo-50 dark:bg-indigo-950/50 text-indigo-800 dark:text-indigo-300 font-bold">📅 ${escapeHtml(item.year)}</span>` : "",
         item.lengthKm ? `<span class="px-2 py-0.5 rounded-lg bg-cyan-50 dark:bg-cyan-950/50 text-cyan-800 dark:text-cyan-300 font-bold">📏 ${escapeHtml(item.lengthKm)}</span>` : "",
         item.elevation ? `<span class="px-2 py-0.5 rounded-lg bg-indigo-50 dark:bg-indigo-950/50 text-indigo-800 dark:text-indigo-300 font-bold">⛰️ ${escapeHtml(item.elevation)}</span>` : "",
+        item.extent ? `<span class="px-2 py-0.5 rounded-lg bg-cyan-50 dark:bg-cyan-950/50 text-cyan-800 dark:text-cyan-300 font-bold">📐 ${escapeHtml(item.extent)}</span>` : "",
         item.width ? `<span class="px-2 py-0.5 rounded-lg bg-cyan-50 dark:bg-cyan-950/50 text-cyan-800 dark:text-cyan-300 font-bold">📏 ${escapeHtml(item.width)}</span>` : "",
         item.waterBody ? `<span class="px-2 py-0.5 rounded-lg bg-sky-50 dark:bg-sky-950/50 text-sky-800 dark:text-sky-300 font-bold">🌊 ${escapeHtml(item.waterBody)}</span>` : "",
         item.basin ? `<span class="px-2 py-0.5 rounded-lg bg-blue-50 dark:bg-blue-950/50 text-blue-800 dark:text-blue-300 font-bold">💧 ${escapeHtml(item.basin)}</span>` : "",
@@ -1762,6 +1774,8 @@ function renderGenericList() {
       ].filter(Boolean).join("");
 
       const extraDetailsHtml = [
+        item.formation ? `<p class="text-slate-700 dark:text-slate-200"><strong>🪨 Formation:</strong> ${escapeHtml(item.formation)}</p>` : "",
+        item.keyFeatures ? `<p class="text-slate-700 dark:text-slate-200"><strong>✨ Key Features:</strong> ${escapeHtml(item.keyFeatures)}</p>` : "",
         item.district ? `<p class="text-slate-700 dark:text-slate-200"><strong>📍 District:</strong> ${escapeHtml(item.district)}</p>` : "",
         item.range ? `<p class="text-slate-700 dark:text-slate-200"><strong>🏔️ Mountain Range:</strong> ${escapeHtml(item.range)}</p>` : "",
         item.drawnBy ? `<p class="text-slate-700 dark:text-slate-200"><strong>✍️ Drawn / Signed By:</strong> ${escapeHtml(item.drawnBy)}</p>` : "",
@@ -1975,11 +1989,54 @@ function ensureGenericStudyFilterBar() {
   return bar;
 }
 
+function updatePhysioSourceToggleUI(source) {
+  const src = source === "nbss" ? "nbss" : "wii";
+  document.querySelectorAll(".physio-src-btn").forEach((btn) => {
+    const active = btn.getAttribute("data-physiosrc") === src;
+    btn.className = active
+      ? "physio-src-btn px-2.5 py-1 rounded-full text-xs font-extrabold bg-slate-900 dark:bg-white text-white dark:text-slate-900 shadow-xs"
+      : "physio-src-btn px-2.5 py-1 rounded-full text-xs font-bold bg-slate-200/80 dark:bg-slate-800 text-slate-700 dark:text-slate-300";
+  });
+  document.querySelectorAll(".gen-filter-btn").forEach((btn) => {
+    btn.classList.toggle("hidden", src === "nbss");
+  });
+  const noteEl = document.getElementById("physioSourceNote");
+  if (noteEl) {
+    noteEl.textContent = src === "nbss"
+      ? "Showing ICAR-NBSS&LUP 20 Agro-Ecological / Physiographic Regions (CC-BY-4.0) — tap any region"
+      : "Showing WII / MoEFCC 26 Official Provinces (CC-BY-4.0) — tap any region or pin";
+  }
+}
+
 function renderGenericStudyFilterBar(mod) {
   if (!mod || !Array.isArray(mod.studyFilters) || !mod.studyFilters.length) return;
   const bar = ensureGenericStudyFilterBar();
   const items = getGenericModuleData(mod);
   bar.innerHTML = "";
+
+  if (mod.id === "physiographic") {
+    const srcWrap = document.createElement("div");
+    srcWrap.className = "flex flex-wrap items-center gap-1.5 w-full pb-1";
+    [
+      { key: "wii", label: "🗺️ WII Official (26)" },
+      { key: "nbss", label: "🌾 ICAR-NBSS (20)" }
+    ].forEach((s) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "physio-src-btn";
+      btn.setAttribute("data-physiosrc", s.key);
+      btn.textContent = s.label;
+      btn.onclick = () => {
+        if (typeof switchPhysiographicSource === "function") switchPhysiographicSource(s.key);
+      };
+      srcWrap.appendChild(btn);
+    });
+    const note = document.createElement("span");
+    note.id = "physioSourceNote";
+    note.className = "text-[11px] font-semibold text-slate-500 dark:text-slate-400 pl-1";
+    srcWrap.appendChild(note);
+    bar.appendChild(srcWrap);
+  }
 
   const pills = [{ key: "all", label: `All (${items.length})` }, ...mod.studyFilters];
   pills.forEach((p) => {
@@ -1993,7 +2050,13 @@ function renderGenericStudyFilterBar(mod) {
   });
 
   bar.classList.remove("hidden");
-  applyGenericStudyFilter(mod.id, "all");
+  if (mod.id === "physiographic") {
+    const curSrc = typeof activePhysioSource !== "undefined" ? activePhysioSource : "wii";
+    updatePhysioSourceToggleUI(curSrc);
+    if (curSrc === "wii") applyGenericStudyFilter(mod.id, "all");
+  } else {
+    applyGenericStudyFilter(mod.id, "all");
+  }
 }
 
 function applyGenericStudyFilter(moduleId, filterKey) {
@@ -2020,6 +2083,10 @@ function applyGenericStudyFilter(moduleId, filterKey) {
     document.querySelectorAll(`.generic-boundary-line[data-item-id="${item.id}"]`).forEach((ln) => {
       ln.style.opacity = show ? "0.85" : "0.10";
       ln.style.pointerEvents = show ? "auto" : "none";
+    });
+    document.querySelectorAll(`.generic-region-poly[data-item-id="${item.id}"]`).forEach((poly) => {
+      poly.style.opacity = show ? "1" : "0.08";
+      poly.style.pointerEvents = show ? "auto" : "none";
     });
   });
 }
@@ -2133,17 +2200,31 @@ function openBottomSheet(category, item) {
       viewMoreBtn.innerHTML = "<span>View State Overview</span><span>▾</span>";
       viewMoreWrap.classList.remove("hidden");
     }
+  } else if (category === "nbss_region") {
+    resolvedBadge = `🌾 ${item.officialCode || "ICAR-NBSS&LUP REGION"}`;
+    subtitle = item.macroDivision || "ICAR-NBSS&LUP Official Physiographic Map (CC-BY-4.0)";
+    const tags = [
+      item.officialCode ? `<span class="px-2 py-0.5 rounded-lg bg-slate-900 dark:bg-slate-200 text-white dark:text-slate-900 text-[10px] font-black">${escapeHtml(item.officialCode)}</span>` : "",
+      item.extent ? `<span class="px-2 py-0.5 rounded-lg bg-cyan-100 dark:bg-cyan-950/70 text-cyan-800 dark:text-cyan-300 text-[10px] font-bold">📐 ${escapeHtml(item.extent)}</span>` : "",
+      `<span class="px-2 py-0.5 rounded-lg bg-emerald-100 dark:bg-emerald-950/70 text-emerald-800 dark:text-emerald-300 text-[10px] font-bold">ICAR-NBSS&LUP • CC-BY-4.0</span>`
+    ].filter(Boolean);
+    quickTags.innerHTML = tags.join("");
+    quickTags.classList.remove("hidden");
+    document.getElementById("sheetFact").textContent = [item.fact, item.upscNote ? `🎯 ${item.upscNote}` : ""].filter(Boolean).join(" — ");
   } else if (isGenericModule(category)) {
     const mod = getModuleConfig(category);
-    resolvedBadge = `${mod.icon ? mod.icon + " " : ""}${item.category || mod.title}`.toUpperCase();
+    resolvedBadge = `${mod.icon ? mod.icon + " " : ""}${item.officialCode ? item.officialCode + " • " : ""}${item.category || mod.title}`.toUpperCase();
     subtitle = [item.state, item.region].filter(Boolean).join(" • ") || mod.subtitle;
 
     const tags = [];
+    if (item.officialCode) tags.push(`<span class="px-2 py-0.5 rounded-lg bg-slate-900 dark:bg-slate-200 text-white dark:text-slate-900 text-[10px] font-black">${escapeHtml(item.officialCode)}</span>`);
     if (item.category) tags.push(`<span class="px-2 py-0.5 rounded-lg bg-teal-100 dark:bg-teal-950/70 text-teal-800 dark:text-teal-300 text-[10px] font-extrabold">${escapeHtml(item.category)}</span>`);
+    if (item.macroDivision) tags.push(`<span class="px-2 py-0.5 rounded-lg bg-teal-50 dark:bg-teal-950/60 text-teal-800 dark:text-teal-300 text-[10px] font-bold">🗾 ${escapeHtml(item.macroDivision)}</span>`);
     if (item.glofRisk) tags.push(`<span class="px-2 py-0.5 rounded-lg bg-rose-100 dark:bg-rose-950/70 text-rose-800 dark:text-rose-300 text-[10px] font-extrabold">⚠️ GLOF Watch</span>`);
     if (item.year) tags.push(`<span class="px-2 py-0.5 rounded-lg bg-indigo-100 dark:bg-indigo-950/70 text-indigo-800 dark:text-indigo-300 text-[10px] font-extrabold">📅 ${escapeHtml(item.year)}</span>`);
     if (item.lengthKm) tags.push(`<span class="px-2 py-0.5 rounded-lg bg-cyan-100 dark:bg-cyan-950/70 text-cyan-800 dark:text-cyan-300 text-[10px] font-extrabold">📏 ${escapeHtml(item.lengthKm)}</span>`);
     if (item.elevation) tags.push(`<span class="px-2 py-0.5 rounded-lg bg-indigo-100 dark:bg-indigo-950/70 text-indigo-800 dark:text-indigo-300 text-[10px] font-bold">⛰️ ${escapeHtml(item.elevation)}</span>`);
+    if (item.extent) tags.push(`<span class="px-2 py-0.5 rounded-lg bg-cyan-100 dark:bg-cyan-950/70 text-cyan-800 dark:text-cyan-300 text-[10px] font-bold">📐 ${escapeHtml(item.extent)}</span>`);
     if (item.width) tags.push(`<span class="px-2 py-0.5 rounded-lg bg-cyan-100 dark:bg-cyan-950/70 text-cyan-800 dark:text-cyan-300 text-[10px] font-extrabold">📏 ${escapeHtml(item.width)}</span>`);
     if (item.waterBody) tags.push(`<span class="px-2 py-0.5 rounded-lg bg-sky-100 dark:bg-sky-950/70 text-sky-800 dark:text-sky-300 text-[10px] font-bold">🌊 ${escapeHtml(item.waterBody)}</span>`);
     if (item.basin) tags.push(`<span class="px-2 py-0.5 rounded-lg bg-blue-100 dark:bg-blue-950/70 text-blue-800 dark:text-blue-300 text-[10px] font-bold">💧 ${escapeHtml(item.basin)}</span>`);
@@ -2167,6 +2248,8 @@ function openBottomSheet(category, item) {
     }
 
     const factParts = [
+      item.formation ? `🪨 Formation: ${item.formation}` : "",
+      item.keyFeatures ? `✨ Key Features: ${item.keyFeatures}` : "",
       item.district ? `📍 District: ${item.district}` : "",
       item.range ? `🏔️ Range: ${item.range}` : "",
       item.drawnBy ? `✍️ ${item.drawnBy}` : "",
