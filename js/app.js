@@ -23,6 +23,7 @@ document.addEventListener("DOMContentLoaded", () => {
     loadProgress();
     renderModulesGrid();
     setupPwaListener();
+    if (typeof setupBackButtonHistory === "function") setupBackButtonHistory();
     initOfficialIndiaMap().then(() => {
       // Quietly save prefs & pre-cache core offline app shell/maps in browser storage
       if (typeof saveAppPrefs === "function") saveAppPrefs();
@@ -40,6 +41,11 @@ document.addEventListener("DOMContentLoaded", () => {
     });
     document.addEventListener("keydown", (e) => {
       if (e.key === "Escape") {
+        const exitModal = document.getElementById("quizExitModal");
+        if (exitModal && !exitModal.classList.contains("hidden")) {
+          if (typeof cancelQuizExit === "function") cancelQuizExit();
+          return;
+        }
         closeEmblemLightbox();
         closeLaunchModal();
         closeApkModal();
@@ -49,6 +55,7 @@ document.addEventListener("DOMContentLoaded", () => {
         currentSession.mode === "quiz" &&
         currentSession.answeredCurrent &&
         !document.getElementById("workspaceView")?.classList.contains("hidden") &&
+        document.getElementById("quizExitModal")?.classList.contains("hidden") &&
         document.getElementById("emblemLightboxModal")?.classList.contains("hidden") &&
         document.getElementById("launchModal")?.classList.contains("hidden") &&
         document.getElementById("apkModal")?.classList.contains("hidden")

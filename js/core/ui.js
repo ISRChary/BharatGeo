@@ -183,26 +183,82 @@ function renderModulesGrid() {
   }
 }
 
-// --- View Switching & Smart Back Navigation ---
-function switchView(viewId) {
-  ["homeView", "workspaceView", "emblemsListView", "capitalsListView", "tribesListView", "districtsListView", "genericListView", "summaryView"].forEach((id) => {
+// --- View Switching, History Guard & Smart Back Navigation ---
+let _navGuardActive = false;
+let _suppressNextPop = false;
+
+function getActiveViewId() {
+  const views = ["homeView", "workspaceView", "emblemsListView", "capitalsListView", "tribesListView", "districtsListView", "genericListView", "summaryView"];
+  for (const id of views) {
     const el = document.getElementById(id);
-    if (el) el.classList.toggle("hidden", id !== viewId);
-  });
-  document.getElementById("backHomeBtn").classList.toggle("hidden", viewId === "homeView");
-  if (viewId !== "workspaceView") closeBottomSheet();
-  if (viewId === "homeView") {
-    document.getElementById("headerSubtitle").textContent = "Personal UPSC CSE India Atlas & Quiz";
+    if (el && !el.classList.contains("hidden")) return id;
   }
-  window.scrollTo({ top: 0, behavior: "instant" });
+  return "homeView";
 }
 
-function goHome() {
-  switchView("homeView");
-  renderModulesGrid();
+function isQuizActiveInWorkspace() {
+  const ws = document.getElementById("workspaceView");
+  return !!(ws && !ws.classList.contains("hidden") && typeof currentSession !== "undefined" && currentSession.mode === "quiz");
 }
 
-function handleBackNavigation() {
+function hasOpenOverlay() {
+  const ids = ["quizExitModal", "emblemLightboxModal", "launchModal", "apkModal", "studyBottomSheet"];
+  return ids.some((id) => {
+    const el = document.getElementById(id);
+    return !!(el && !el.classList.contains("hidden"));
+  });
+}
+
+function armBackGuard() {
+  if (_navGuardActive || typeof window === "undefined" || !window.history || !window.history.pushState) return;
+  try {
+    window.history.pushState({ bharatgeo: true, guard: true }, "");
+    _navGuardActive = true;
+  } catch (e) {}
+}
+
+function syncBackGuardAfterNav() {
+  const onHome = getActiveViewId() === "homeView";
+  if (!onHome || hasOpenOverlay()) {
+    armBackGuard();
+  } else if (_navGuardActive && typeof window !== "undefined" && window.history && window.history.back) {
+    _navGuardActive = false;
+    _suppressNextPop = true;
+    try { window.history.back(); } catch (e) { _suppressNextPop = false; }
+  }
+}
+
+function openQuizExitModal() {
+  const modal = document.getElementById("quizExitModal");
+  if (!modal) { performBackNavigation(false); return; }
+  const subtitle = document.getElementById("quizExitSubtitle");
+  if (subtitle && typeof currentSession !== "undefined" && Array.isArray(currentSession.questions)) {
+    const total = currentSession.questions.length || 0;
+    const cur = Math.min(total || 1, (currentSession.currentIndex || 0) + 1);
+    const mod = typeof getModuleConfig === "function" ? getModuleConfig(currentSession.moduleId) : null;
+    const modLabel = mod ? mod.title : "this quiz";
+    subtitle.textContent = total > 0
+      ? `You're on Question ${cur} of ${total} in ${modLabel}. Leaving now will discard your current quiz progress.`
+      : `Leaving ${modLabel} now will discard your current quiz progress.`;
+  }
+  modal.classList.remove("hidden");
+  armBackGuard();
+}
+
+function cancelQuizExit() {
+  const modal = document.getElementById("quizExitModal");
+  if (modal) modal.classList.add("hidden");
+  if (isQuizActiveInWorkspace() || getActiveViewId() !== "homeView") armBackGuard();
+}
+
+function confirmQuizExit() {
+  const modal = document.getElementById("quizExitModal");
+  if (modal) modal.classList.add("hidden");
+  performBackNavigation(false);
+  syncBackGuardAfterNav();
+}
+
+function performBackNavigation(fromPopState = false) {
   const inWorkspace = !document.getElementById("workspaceView").classList.contains("hidden");
   const inSummary = !document.getElementById("summaryView").classList.contains("hidden");
 
@@ -217,7 +273,74 @@ function handleBackNavigation() {
       return;
     }
   }
-  goHome();
+  goHome(fromPopState);
+}
+
+function handleHardwareBack() {
+  const isOpen = (id) => {
+    const el = document.getElementById(id);
+    return !!(el && !el.classList.contains("hidden"));
+  };
+  if (isOpen("quizExitModal")) { cancelQuizExit(); return; }
+  if (isOpen("emblemLightboxModal")) { closeEmblemLightbox(); armBackGuard(); return; }
+  if (isOpen("launchModal")) { closeLaunchModal(); if (getActiveViewId() !== "homeView") armBackGuard(); return; }
+  if (isOpen("apkModal")) { closeApkModal(); if (getActiveViewId() !== "homeView") armBackGuard(); return; }
+  if (isOpen("studyBottomSheet")) { closeBottomSheet(); armBackGuard(); return; }
+  if (isQuizActiveInWorkspace()) { openQuizExitModal(); return; }
+  if (getActiveViewId() !== "homeView") {
+    performBackNavigation(true);
+    if (getActiveViewId() !== "homeView") armBackGuard();
+  }
+}
+
+function setupBackButtonHistory() {
+  if (typeof window === "undefined" || !window.history || !window.history.replaceState) return;
+  try {
+    if (!window.history.state || !window.history.state.bharatgeo) {
+      window.history.replaceState({ bharatgeo: true, base: true }, "");
+    }
+  } catch (e) {}
+  window.addEventListener("popstate", () => {
+    if (_suppressNextPop) {
+      _suppressNextPop = false;
+      return;
+    }
+    _navGuardActive = false;
+    handleHardwareBack();
+  });
+}
+
+function switchView(viewId, fromPopState = false) {
+  ["homeView", "workspaceView", "emblemsListView", "capitalsListView", "tribesListView", "districtsListView", "genericListView", "summaryView"].forEach((id) => {
+    const el = document.getElementById(id);
+    if (el) el.classList.toggle("hidden", id !== viewId);
+  });
+  document.getElementById("backHomeBtn").classList.toggle("hidden", viewId === "homeView");
+  if (viewId !== "workspaceView") closeBottomSheet();
+  if (viewId === "homeView") {
+    document.getElementById("headerSubtitle").textContent = "Personal UPSC CSE India Atlas & Quiz";
+    if (!fromPopState && _navGuardActive && !hasOpenOverlay() && typeof window !== "undefined" && window.history && window.history.back) {
+      _navGuardActive = false;
+      _suppressNextPop = true;
+      try { window.history.back(); } catch (e) { _suppressNextPop = false; }
+    }
+  } else {
+    armBackGuard();
+  }
+  window.scrollTo({ top: 0, behavior: "instant" });
+}
+
+function goHome(fromPopState = false) {
+  switchView("homeView", fromPopState);
+  renderModulesGrid();
+}
+
+function handleBackNavigation() {
+  if (isQuizActiveInWorkspace()) {
+    openQuizExitModal();
+    return;
+  }
+  performBackNavigation(false);
 }
 
 function openActiveModuleDirectory() {
@@ -459,13 +582,14 @@ function openModuleModal(moduleId, opts = {}) {
     : "📖 Study Map";
 
   document.getElementById("launchModal").classList.remove("hidden");
+  armBackGuard();
 }
 
 function getGenericQuizTarget(modId) {
   if (typeof genericQuizTargetByModule === "object" && genericQuizTargetByModule && genericQuizTargetByModule[modId]) {
     return genericQuizTargetByModule[modId];
   }
-  return (modId === "maritime_channels" || modId === "glaciers" || modId === "physiographic" || modId === "plateaus") ? "points" : "state";
+  return (modId === "maritime_channels" || modId === "glaciers" || modId === "physiographic" || modId === "plateaus" || modId === "cities" || modId === "dams") ? "points" : "state";
 }
 
 function updateGenericTargetToggleButtons(target) {
@@ -1402,30 +1526,100 @@ function makeGenericPlaceholderSvg(item, mod) {
 }
 
 let lightboxGalleryState = null;
+const _loadedGenericImgUrls = new Set();
+const _genericImgQueue = [];
+let _genericImgActive = 0;
+let _genericImgReqSeq = 0;
+const MAX_CONCURRENT_GENERIC_IMGS = 2;
 
-function applyGenericItemImage(imgEl, item, mod, slideIdx = 0) {
+function _drainGenericImgQueue() {
+  while (_genericImgActive < MAX_CONCURRENT_GENERIC_IMGS && _genericImgQueue.length > 0) {
+    const job = _genericImgQueue.shift();
+    if (!job || !job.imgEl) continue;
+    // Skip stale jobs if the DOM element was recycled or asked for a different image
+    if (job.imgEl.getAttribute("data-img-req-id") !== job.reqId) continue;
+
+    if (job.step >= job.chain.length) {
+      job.imgEl.src = job.placeholder;
+      continue;
+    }
+
+    const url = job.chain[job.step];
+    if (_loadedGenericImgUrls.has(url)) {
+      job.imgEl.src = url;
+      continue;
+    }
+
+    _genericImgActive += 1;
+    const loader = new Image();
+    loader.onload = () => {
+      _genericImgActive = Math.max(0, _genericImgActive - 1);
+      _loadedGenericImgUrls.add(url);
+      if (job.imgEl.getAttribute("data-img-req-id") === job.reqId) {
+        job.imgEl.src = url;
+      }
+      setTimeout(_drainGenericImgQueue, 40);
+    };
+    loader.onerror = () => {
+      _genericImgActive = Math.max(0, _genericImgActive - 1);
+      if (job.imgEl.getAttribute("data-img-req-id") === job.reqId) {
+        if (job.retries < 3) {
+          job.retries += 1;
+          const delayMs = job.retries * 450;
+          setTimeout(() => {
+            if (job.imgEl.getAttribute("data-img-req-id") !== job.reqId) return;
+            if (job.priority) _genericImgQueue.unshift(job);
+            else _genericImgQueue.push(job);
+            _drainGenericImgQueue();
+          }, delayMs);
+        } else {
+          job.step += 1;
+          job.retries = 0;
+          if (job.step < job.chain.length) {
+            if (job.priority) _genericImgQueue.unshift(job);
+            else _genericImgQueue.push(job);
+          } else {
+            job.imgEl.src = job.placeholder;
+          }
+        }
+      }
+      setTimeout(_drainGenericImgQueue, 90);
+    };
+    loader.src = url;
+  }
+}
+
+function applyGenericItemImage(imgEl, item, mod, slideIdx = 0, priority = false) {
   if (!imgEl || !item) return;
   const gallery = Array.isArray(item.gallery) && item.gallery.length ? item.gallery : null;
   const slide = gallery ? gallery[Math.max(0, Math.min(slideIdx, gallery.length - 1))] : null;
   imgEl.alt = (slide && slide.caption) || item.name || "Atlas Item";
+
   const chain = [];
   if (slide && slide.img) chain.push(slide.img);
   if (item.localImg && (!slide || slide.img !== item.localImg)) chain.push(item.localImg);
   if (item.img) chain.push(item.img);
   if (item.fallbackImg) chain.push(item.fallbackImg);
-  chain.push(makeGenericPlaceholderSvg(item, mod));
+  const placeholder = makeGenericPlaceholderSvg(item, mod);
 
-  let step = 0;
-  imgEl.onerror = () => {
-    step += 1;
-    if (step < chain.length) {
-      imgEl.src = chain[step];
-    } else {
-      imgEl.onerror = null;
-      imgEl.src = makeGenericPlaceholderSvg(item, mod);
-    }
-  };
-  imgEl.src = chain[0];
+  const reqId = String(++_genericImgReqSeq);
+  imgEl.setAttribute("data-img-req-id", reqId);
+  imgEl.onerror = null;
+
+  // Instant fast-path only if the requested primary image (chain[0]) is already loaded
+  if (chain.length && _loadedGenericImgUrls.has(chain[0])) {
+    imgEl.src = chain[0];
+    return;
+  }
+
+  // Show clean placeholder while queued so cards never display broken-image icons
+  imgEl.src = placeholder;
+  if (!chain.length) return;
+
+  const job = { imgEl, reqId, chain, placeholder, step: 0, retries: 0, priority: !!priority };
+  if (priority) _genericImgQueue.unshift(job);
+  else _genericImgQueue.push(job);
+  _drainGenericImgQueue();
 }
 
 function renderLightboxGallerySlide() {
@@ -1435,7 +1629,7 @@ function renderLightboxGallerySlide() {
   const safeIdx = ((idx % gallery.length) + gallery.length) % gallery.length;
   lightboxGalleryState.idx = safeIdx;
 
-  applyGenericItemImage(document.getElementById("lightboxEmblemImg"), item, mod, safeIdx);
+  applyGenericItemImage(document.getElementById("lightboxEmblemImg"), item, mod, safeIdx, true);
   document.getElementById("lightboxEmblemTitle").textContent = item.name || "Atlas Feature";
   const slideCaption = gallery[safeIdx] && gallery[safeIdx].caption ? gallery[safeIdx].caption : "";
   const baseSub = [item.state, item.category, item.region].filter(Boolean).join(" • ");
@@ -1547,7 +1741,12 @@ function openGenericListView(moduleId) {
   document.getElementById("genericListQuizBtn").onclick = () => openModuleModal(moduleId);
 
   const searchEl = document.getElementById("genericListSearch");
-  if (searchEl) searchEl.value = "";
+  if (searchEl) {
+    searchEl.value = "";
+    searchEl.placeholder = moduleId === "dams"
+      ? "Search dam, river, basin, state, Telangana, minor, Kaleshwaram, IWT, DRIP..."
+      : "Search name, state, category, separates, connects, fact or UPSC note...";
+  }
 
   switchView("genericListView");
   renderGenericListFilters();
@@ -1627,7 +1826,9 @@ function renderGenericList() {
         item.name, item.officialCode, item.officialZone, item.state, item.region, item.category,
         item.macroDivision, item.formation, item.extent, item.keyFeatures,
         item.highestPeak, item.rockType, item.rivers,
+        item.nickname, item.unescoTag, item.swachhTag, item.corridorTag, item.metroPop,
         item.river, item.species, item.type, item.drawnBy,
+        item.damType, item.heightM, item.capacity, item.statesBenefited,
         item.year, item.guardingForce, item.statesCrossed,
         item.separates, item.connects, item.waterBody, item.width,
         item.status, item.lengthKm, item.district, item.range,
@@ -1639,12 +1840,49 @@ function renderGenericList() {
   }).sort((a, b) => String(a.name || "").localeCompare(String(b.name || "")));
 
   container.innerHTML = "";
+
+  // Dedicated Minor Dams & Projects spotlight strip (mainly Telangana) inside Dams directory
+  if (mod.id === "dams" && !query) {
+    const tsMinorCnt = items.filter((it) => it.category === "Telangana Minor & Medium").length;
+    const allMinorCnt = items.filter((it) => it.isMinorProject).length;
+    const disputeCnt = items.filter((it) => it.disputedOrIwt).length;
+    const strip = document.createElement("div");
+    strip.className = "bg-gradient-to-br from-emerald-900 via-teal-900 to-cyan-950 text-white rounded-3xl p-3.5 shadow-sm border border-emerald-700/40 space-y-2.5";
+    strip.innerHTML = `
+      <div class="flex items-center justify-between gap-2">
+        <div>
+          <span class="text-[10px] font-black uppercase tracking-wider text-emerald-300">💧 Dedicated Minor & Medium Section</span>
+          <h3 class="text-sm font-black leading-tight mt-0.5">Minor Dams & Projects — Telangana & All States</h3>
+        </div>
+        <span class="px-2 py-0.5 rounded-full bg-white/15 text-[10px] font-extrabold shrink-0">${allMinorCnt} Projects</span>
+      </div>
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+        <button type="button" onclick="setGenericListFilter('ts_minor')" class="rounded-2xl p-2.5 text-left border transition ${genericListFilter === "ts_minor" ? "bg-emerald-500 border-emerald-300 text-white shadow" : "bg-white/10 hover:bg-white/20 border-white/15 text-white"}">
+          <div class="text-xs font-black">🏛️ Telangana Minor & Med</div>
+          <div class="text-[10px] text-white/85 font-semibold mt-0.5">${tsMinorCnt} dams • Kakatiya, Manair, Nizam</div>
+        </button>
+        <button type="button" onclick="setGenericListFilter('all_minor')" class="rounded-2xl p-2.5 text-left border transition ${genericListFilter === "all_minor" ? "bg-amber-500 border-amber-300 text-white shadow" : "bg-white/10 hover:bg-white/20 border-white/15 text-white"}">
+          <div class="text-xs font-black">🔧 All-State Minor & Med</div>
+          <div class="text-[10px] text-white/85 font-semibold mt-0.5">${allMinorCnt} dams • TS, AP, KA, KL, TN, MH, MP, OD…</div>
+        </button>
+        <button type="button" onclick="setGenericListFilter('disputes')" class="rounded-2xl p-2.5 text-left border transition ${genericListFilter === "disputes" ? "bg-rose-500 border-rose-300 text-white shadow" : "bg-white/10 hover:bg-white/20 border-white/15 text-white"}">
+          <div class="text-xs font-black">⚠️ Disputes, IWT & NDSA</div>
+          <div class="text-[10px] text-white/85 font-semibold mt-0.5">${disputeCnt} flashpoints • IWT 2025, Medigadda</div>
+        </button>
+      </div>
+    `;
+    container.appendChild(strip);
+  }
+
   if (!filtered.length) {
-    container.innerHTML = `<div class="p-6 text-center text-xs font-bold text-slate-500 bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800">No matching items found.</div>`;
+    const emptyEl = document.createElement("div");
+    emptyEl.className = "p-6 text-center text-xs font-bold text-slate-500 bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800";
+    emptyEl.textContent = "No matching items found.";
+    container.appendChild(emptyEl);
     return;
   }
 
-  filtered.forEach((item) => {
+  const renderGenericCard = (item) => {
     const isExpanded = expandedGenericIds.has(item.id);
     const hasImg = hasItemImage(item);
     const card = document.createElement("div");
@@ -1676,13 +1914,17 @@ function renderGenericList() {
 
     const textWrap = document.createElement("div");
     textWrap.className = "min-w-0 space-y-0.5";
-    const subParts = [item.district ? item.district.split("(")[0].trim() : "", item.state, item.lengthKm || item.region].filter(Boolean).join(" • ");
+    const subParts = [item.river ? item.river.split("(")[0].trim() : "", item.district ? item.district.split("(")[0].trim() : "", item.state, item.lengthKm || item.region].filter(Boolean).join(" • ");
     textWrap.innerHTML = `
       <div class="flex items-center gap-1.5 flex-wrap">
         <h4 class="text-sm font-extrabold text-slate-900 dark:text-white">${escapeHtml(item.name)}</h4>
         ${item.officialCode ? `<span class="px-2 py-0.5 rounded-full bg-slate-900 dark:bg-slate-200 text-white dark:text-slate-900 text-[10px] font-black">${escapeHtml(item.officialCode)}</span>` : ""}
         ${item.category ? `<span class="px-2 py-0.5 rounded-full bg-teal-100 dark:bg-teal-950/70 text-teal-800 dark:text-teal-300 text-[10px] font-bold">${escapeHtml(item.category)}</span>` : ""}
         ${item.glofRisk ? `<span class="px-2 py-0.5 rounded-full bg-rose-100 dark:bg-rose-950/70 text-rose-800 dark:text-rose-300 text-[10px] font-extrabold">⚠️ GLOF Watch</span>` : ""}
+        ${item.disputedOrIwt ? `<span class="px-2 py-0.5 rounded-full bg-rose-100 dark:bg-rose-950/70 text-rose-800 dark:text-rose-300 text-[10px] font-extrabold">⚠️ Dispute/IWT</span>` : ""}
+        ${item.recentUpdate ? `<span class="px-2 py-0.5 rounded-full bg-amber-100 dark:bg-amber-950/70 text-amber-800 dark:text-amber-300 text-[10px] font-extrabold">🆕 2024–26</span>` : ""}
+        ${item.dripProject ? `<span class="px-2 py-0.5 rounded-full bg-sky-100 dark:bg-sky-950/70 text-sky-800 dark:text-sky-300 text-[10px] font-extrabold">🛡️ DRIP</span>` : ""}
+        ${item.isMinorProject ? `<span class="px-2 py-0.5 rounded-full bg-emerald-100 dark:bg-emerald-950/70 text-emerald-800 dark:text-emerald-300 text-[10px] font-extrabold">🔧 Minor/Med</span>` : ""}
       </div>
       <p class="text-[11px] text-slate-500 dark:text-slate-400 truncate">${escapeHtml(subParts || mod.title)}</p>
     `;
@@ -1714,7 +1956,7 @@ function renderGenericList() {
         imgBox.onclick = (e) => { e.stopPropagation(); openGenericItemLightbox(item, mod, activeSlideIdx); };
         const bigImg = document.createElement("img");
         bigImg.className = "w-full h-full object-cover rounded-xl";
-        applyGenericItemImage(bigImg, item, mod, 0);
+        applyGenericItemImage(bigImg, item, mod, 0, true);
         imgBox.appendChild(bigImg);
 
         const zoomHint = document.createElement("span");
@@ -1735,12 +1977,12 @@ function renderGenericList() {
             tBtn.className = `w-10 h-10 rounded-lg overflow-hidden border-2 transition p-0.5 bg-white ${gIdx === 0 ? "border-teal-500 ring-1 ring-teal-400" : "border-slate-200 dark:border-slate-700 opacity-75 hover:opacity-100"}`;
             const tImg = document.createElement("img");
             tImg.className = "w-full h-full object-cover rounded";
-            applyGenericItemImage(tImg, item, mod, gIdx);
+            applyGenericItemImage(tImg, item, mod, gIdx, true);
             tBtn.appendChild(tImg);
             tBtn.onclick = (e) => {
               e.stopPropagation();
               activeSlideIdx = gIdx;
-              applyGenericItemImage(bigImg, item, mod, gIdx);
+              applyGenericItemImage(bigImg, item, mod, gIdx, true);
               zoomHint.textContent = `🔍 ${gIdx + 1}/${gList.length}`;
               thumbBtns.forEach((b, bIdx) => {
                 b.className = `w-10 h-10 rounded-lg overflow-hidden border-2 transition p-0.5 bg-white ${bIdx === gIdx ? "border-teal-500 ring-1 ring-teal-400" : "border-slate-200 dark:border-slate-700 opacity-75 hover:opacity-100"}`;
@@ -1761,6 +2003,8 @@ function renderGenericList() {
       const tagsHtml = [
         item.macroDivision ? `<span class="px-2 py-0.5 rounded-lg bg-teal-50 dark:bg-teal-950/60 text-teal-800 dark:text-teal-300 font-bold">🗾 ${escapeHtml(item.macroDivision)}</span>` : "",
         item.year ? `<span class="px-2 py-0.5 rounded-lg bg-indigo-50 dark:bg-indigo-950/50 text-indigo-800 dark:text-indigo-300 font-bold">📅 ${escapeHtml(item.year)}</span>` : "",
+        item.heightM ? `<span class="px-2 py-0.5 rounded-lg bg-cyan-50 dark:bg-cyan-950/50 text-cyan-800 dark:text-cyan-300 font-bold">📏 ${escapeHtml(item.heightM)}</span>` : "",
+        item.capacity ? `<span class="px-2 py-0.5 rounded-lg bg-emerald-50 dark:bg-emerald-950/50 text-emerald-800 dark:text-emerald-300 font-bold">⚡ ${escapeHtml(item.capacity)}</span>` : "",
         item.lengthKm ? `<span class="px-2 py-0.5 rounded-lg bg-cyan-50 dark:bg-cyan-950/50 text-cyan-800 dark:text-cyan-300 font-bold">📏 ${escapeHtml(item.lengthKm)}</span>` : "",
         item.elevation ? `<span class="px-2 py-0.5 rounded-lg bg-indigo-50 dark:bg-indigo-950/50 text-indigo-800 dark:text-indigo-300 font-bold">⛰️ ${escapeHtml(item.elevation)}</span>` : "",
         item.extent ? `<span class="px-2 py-0.5 rounded-lg bg-cyan-50 dark:bg-cyan-950/50 text-cyan-800 dark:text-cyan-300 font-bold">📐 ${escapeHtml(item.extent)}</span>` : "",
@@ -1768,6 +2012,9 @@ function renderGenericList() {
         item.waterBody ? `<span class="px-2 py-0.5 rounded-lg bg-sky-50 dark:bg-sky-950/50 text-sky-800 dark:text-sky-300 font-bold">🌊 ${escapeHtml(item.waterBody)}</span>` : "",
         item.basin ? `<span class="px-2 py-0.5 rounded-lg bg-blue-50 dark:bg-blue-950/50 text-blue-800 dark:text-blue-300 font-bold">💧 ${escapeHtml(item.basin)}</span>` : "",
         item.guardingForce ? `<span class="px-2 py-0.5 rounded-lg bg-emerald-50 dark:bg-emerald-950/50 text-emerald-800 dark:text-emerald-300 font-bold">🛡️ ${escapeHtml(item.guardingForce)}</span>` : "",
+        item.swachhTag ? `<span class="px-2 py-0.5 rounded-lg bg-emerald-50 dark:bg-emerald-950/50 text-emerald-800 dark:text-emerald-300 font-bold">✨ ${escapeHtml(item.swachhTag)}</span>` : "",
+        item.unescoTag ? `<span class="px-2 py-0.5 rounded-lg bg-purple-50 dark:bg-purple-950/50 text-purple-800 dark:text-purple-300 font-bold">🏛️ ${escapeHtml(item.unescoTag)}</span>` : "",
+        item.metroPop ? `<span class="px-2 py-0.5 rounded-lg bg-indigo-50 dark:bg-indigo-950/50 text-indigo-800 dark:text-indigo-300 font-bold">👥 ${escapeHtml(item.metroPop)}</span>` : "",
         item.status ? `<span class="px-2 py-0.5 rounded-lg bg-amber-50 dark:bg-amber-950/50 text-amber-800 dark:text-amber-300 font-bold">⚖️ ${escapeHtml(item.status)}</span>` : "",
         item.region ? `<span class="px-2 py-0.5 rounded-lg bg-slate-100 dark:bg-slate-800 font-bold">🗺️ ${escapeHtml(item.region)}</span>` : "",
         item.river ? `<span class="px-2 py-0.5 rounded-lg bg-sky-50 dark:bg-sky-950/50 text-sky-800 dark:text-sky-300 font-bold">🌊 ${escapeHtml(item.river)}</span>` : "",
@@ -1775,6 +2022,10 @@ function renderGenericList() {
       ].filter(Boolean).join("");
 
       const extraDetailsHtml = [
+        item.damType ? `<p class="text-slate-700 dark:text-slate-200"><strong>🏗️ Structure Type:</strong> ${escapeHtml(item.damType)}</p>` : "",
+        item.statesBenefited ? `<p class="text-slate-700 dark:text-slate-200"><strong>🗺️ States Benefited:</strong> ${escapeHtml(item.statesBenefited)}</p>` : "",
+        item.nickname ? `<p class="text-slate-700 dark:text-slate-200"><strong>🏷️ Epithet / Known As:</strong> ${escapeHtml(item.nickname)}</p>` : "",
+        item.corridorTag ? `<p class="text-slate-700 dark:text-slate-200"><strong>🏭 Strategic / Corridor Hub:</strong> ${escapeHtml(item.corridorTag)}</p>` : "",
         item.highestPeak ? `<p class="text-slate-700 dark:text-slate-200"><strong>⛰️ Highest Peak:</strong> ${escapeHtml(item.highestPeak)}</p>` : "",
         item.rockType ? `<p class="text-slate-700 dark:text-slate-200"><strong>🪨 Geology / Rocks:</strong> ${escapeHtml(item.rockType)}</p>` : "",
         item.rivers ? `<p class="text-slate-700 dark:text-slate-200"><strong>🌊 Key Rivers:</strong> ${escapeHtml(item.rivers)}</p>` : "",
@@ -1810,8 +2061,32 @@ function renderGenericList() {
       card.appendChild(body);
     }
 
-    container.appendChild(card);
-  });
+    return card;
+  };
+
+  if (mod.id === "dams" && genericListFilter === "all_minor" && !query) {
+    const groups = [
+      { title: "🏛️ Telangana Minor & Medium Projects", badge: "Priority Focus", list: filtered.filter((x) => x.category === "Telangana Minor & Medium") },
+      { title: "🌴 Minor & Medium — South & West States", badge: "AP • KA • KL • TN • MH • RJ", list: filtered.filter((x) => x.category === "Minor & Medium (South & West)") },
+      { title: "🌳 Minor & Medium — Central, East, North & NE", badge: "MP • CG • OD • JH • UP • NL", list: filtered.filter((x) => x.category === "Minor & Medium (Central, East & NE)") }
+    ];
+    groups.forEach((g) => {
+      if (!g.list.length) return;
+      const gWrap = document.createElement("div");
+      gWrap.className = "space-y-2";
+      gWrap.innerHTML = `
+        <div class="flex items-center justify-between px-1 pt-1">
+          <h3 class="text-xs font-black uppercase tracking-wider text-slate-600 dark:text-slate-300">${g.title} (${g.list.length})</h3>
+          <span class="px-2 py-0.5 rounded-full bg-slate-200/70 dark:bg-slate-800 text-[10px] font-extrabold text-slate-600 dark:text-slate-300">${g.badge}</span>
+        </div>
+      `;
+      g.list.forEach((item) => gWrap.appendChild(renderGenericCard(item)));
+      container.appendChild(gWrap);
+    });
+    return;
+  }
+
+  filtered.forEach((item) => container.appendChild(renderGenericCard(item)));
 }
 
 // =========================================================================
@@ -2232,7 +2507,13 @@ function openBottomSheet(category, item) {
     if (item.category) tags.push(`<span class="px-2 py-0.5 rounded-lg bg-teal-100 dark:bg-teal-950/70 text-teal-800 dark:text-teal-300 text-[10px] font-extrabold">${escapeHtml(item.category)}</span>`);
     if (item.macroDivision) tags.push(`<span class="px-2 py-0.5 rounded-lg bg-teal-50 dark:bg-teal-950/60 text-teal-800 dark:text-teal-300 text-[10px] font-bold">🗾 ${escapeHtml(item.macroDivision)}</span>`);
     if (item.glofRisk) tags.push(`<span class="px-2 py-0.5 rounded-lg bg-rose-100 dark:bg-rose-950/70 text-rose-800 dark:text-rose-300 text-[10px] font-extrabold">⚠️ GLOF Watch</span>`);
+    if (item.disputedOrIwt) tags.push(`<span class="px-2 py-0.5 rounded-lg bg-rose-100 dark:bg-rose-950/70 text-rose-800 dark:text-rose-300 text-[10px] font-extrabold">⚠️ Dispute/IWT</span>`);
+    if (item.recentUpdate) tags.push(`<span class="px-2 py-0.5 rounded-lg bg-amber-100 dark:bg-amber-950/70 text-amber-800 dark:text-amber-300 text-[10px] font-extrabold">🆕 2024–26</span>`);
+    if (item.dripProject) tags.push(`<span class="px-2 py-0.5 rounded-lg bg-sky-100 dark:bg-sky-950/70 text-sky-800 dark:text-sky-300 text-[10px] font-extrabold">🛡️ DRIP</span>`);
+    if (item.isMinorProject) tags.push(`<span class="px-2 py-0.5 rounded-lg bg-emerald-100 dark:bg-emerald-950/70 text-emerald-800 dark:text-emerald-300 text-[10px] font-extrabold">🔧 Minor/Med</span>`);
     if (item.year) tags.push(`<span class="px-2 py-0.5 rounded-lg bg-indigo-100 dark:bg-indigo-950/70 text-indigo-800 dark:text-indigo-300 text-[10px] font-extrabold">📅 ${escapeHtml(item.year)}</span>`);
+    if (item.heightM) tags.push(`<span class="px-2 py-0.5 rounded-lg bg-cyan-100 dark:bg-cyan-950/70 text-cyan-800 dark:text-cyan-300 text-[10px] font-extrabold">📏 ${escapeHtml(item.heightM)}</span>`);
+    if (item.capacity) tags.push(`<span class="px-2 py-0.5 rounded-lg bg-emerald-100 dark:bg-emerald-950/70 text-emerald-800 dark:text-emerald-300 text-[10px] font-extrabold">⚡ ${escapeHtml(item.capacity)}</span>`);
     if (item.lengthKm) tags.push(`<span class="px-2 py-0.5 rounded-lg bg-cyan-100 dark:bg-cyan-950/70 text-cyan-800 dark:text-cyan-300 text-[10px] font-extrabold">📏 ${escapeHtml(item.lengthKm)}</span>`);
     if (item.elevation) tags.push(`<span class="px-2 py-0.5 rounded-lg bg-indigo-100 dark:bg-indigo-950/70 text-indigo-800 dark:text-indigo-300 text-[10px] font-bold">⛰️ ${escapeHtml(item.elevation)}</span>`);
     if (item.extent) tags.push(`<span class="px-2 py-0.5 rounded-lg bg-cyan-100 dark:bg-cyan-950/70 text-cyan-800 dark:text-cyan-300 text-[10px] font-bold">📐 ${escapeHtml(item.extent)}</span>`);
@@ -2240,6 +2521,9 @@ function openBottomSheet(category, item) {
     if (item.waterBody) tags.push(`<span class="px-2 py-0.5 rounded-lg bg-sky-100 dark:bg-sky-950/70 text-sky-800 dark:text-sky-300 text-[10px] font-bold">🌊 ${escapeHtml(item.waterBody)}</span>`);
     if (item.basin) tags.push(`<span class="px-2 py-0.5 rounded-lg bg-blue-100 dark:bg-blue-950/70 text-blue-800 dark:text-blue-300 text-[10px] font-bold">💧 ${escapeHtml(item.basin)}</span>`);
     if (item.guardingForce) tags.push(`<span class="px-2 py-0.5 rounded-lg bg-emerald-100 dark:bg-emerald-950/70 text-emerald-800 dark:text-emerald-300 text-[10px] font-extrabold">🛡️ ${escapeHtml(item.guardingForce)}</span>`);
+    if (item.swachhTag) tags.push(`<span class="px-2 py-0.5 rounded-lg bg-emerald-100 dark:bg-emerald-950/70 text-emerald-800 dark:text-emerald-300 text-[10px] font-extrabold">✨ ${escapeHtml(item.swachhTag)}</span>`);
+    if (item.unescoTag) tags.push(`<span class="px-2 py-0.5 rounded-lg bg-purple-100 dark:bg-purple-950/70 text-purple-800 dark:text-purple-300 text-[10px] font-extrabold">🏛️ ${escapeHtml(item.unescoTag)}</span>`);
+    if (item.metroPop) tags.push(`<span class="px-2 py-0.5 rounded-lg bg-indigo-100 dark:bg-indigo-950/70 text-indigo-800 dark:text-indigo-300 text-[10px] font-bold">👥 ${escapeHtml(item.metroPop)}</span>`);
     if (item.region) tags.push(`<span class="px-2 py-0.5 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 text-[10px] font-bold">🗺️ ${escapeHtml(item.region)}</span>`);
     if (item.river) tags.push(`<span class="px-2 py-0.5 rounded-lg bg-sky-100 dark:bg-sky-950/70 text-sky-800 dark:text-sky-300 text-[10px] font-bold">🌊 ${escapeHtml(item.river)}</span>`);
     if (item.species) tags.push(`<span class="px-2 py-0.5 rounded-lg bg-emerald-100 dark:bg-emerald-950/70 text-emerald-800 dark:text-emerald-300 text-[10px] font-bold">🐾 ${escapeHtml(item.species)}</span>`);
@@ -2251,7 +2535,7 @@ function openBottomSheet(category, item) {
     if (hasItemImage(item)) {
       currentSheetGenericItem = { item, mod };
       emblemBox.classList.remove("hidden");
-      applyGenericItemImage(document.getElementById("sheetEmblemImg"), item, mod, 0);
+      applyGenericItemImage(document.getElementById("sheetEmblemImg"), item, mod, 0, true);
       if (sheetGalleryBadge && Array.isArray(item.gallery) && item.gallery.length > 1) {
         sheetGalleryBadge.textContent = `📷 ${item.gallery.length}`;
         sheetGalleryBadge.classList.remove("hidden");
@@ -2259,6 +2543,10 @@ function openBottomSheet(category, item) {
     }
 
     const factParts = [
+      item.damType ? `🏗️ ${item.damType}` : "",
+      item.statesBenefited ? `🗺️ Beneficiaries: ${item.statesBenefited}` : "",
+      item.nickname ? `🏷️ Known as: ${item.nickname}` : "",
+      item.corridorTag ? `🏭 ${item.corridorTag}` : "",
       item.highestPeak ? `⛰️ Highest Peak: ${item.highestPeak}` : "",
       item.rockType ? `🪨 Rocks: ${item.rockType}` : "",
       item.rivers ? `🌊 Rivers: ${item.rivers}` : "",
@@ -2287,6 +2575,7 @@ function openBottomSheet(category, item) {
   document.getElementById("sheetTitle").textContent = title;
   document.getElementById("sheetSubtitle").textContent = subtitle;
   document.getElementById("studyBottomSheet").classList.remove("hidden");
+  armBackGuard();
 }
 
 function trTag(cond, text, cls) {
@@ -2322,6 +2611,7 @@ function openEmblemLightbox(emb, hideName = false) {
     document.getElementById("lightboxEmblemSymbols").textContent = emb.keySymbols || "";
   }
   modal.classList.remove("hidden");
+  armBackGuard();
 }
 
 function closeEmblemLightbox() {

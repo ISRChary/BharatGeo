@@ -33,11 +33,11 @@ const DAMS_DATA = [
 ];
 ```
 
-## 3. Curriculum Progress Checklist (15 / 53 Active)
-- **Political (7/10):** `[x] states` `[x] capitals_quiz` `[x] emblems` `[x] districts` `[x] intl_borders` `[x] maritime_channels` `[x] tribes_pvtg` | `[ ] state_details` `[ ] cities` `[ ] tropic_cancer`
+## 3. Curriculum Progress Checklist (17 / 53 Active)
+- **Political (8/10):** `[x] states` `[x] capitals_quiz` `[x] emblems` `[x] districts` `[x] cities` `[x] intl_borders` `[x] maritime_channels` `[x] tribes_pvtg` | `[ ] state_details` `[ ] tropic_cancer`
 - **Physical (6/12):** `[x] rivers` `[x] glaciers` `[x] physiographic` `[x] mountains` `[x] plateaus` `[x] lakes` | `[ ] river_confluences` `[ ] passes` `[ ] waterfalls` `[ ] coastal_plains` `[ ] soils` `[ ] monsoon_climate`
 - **Ecology (1/9):** `[x] reserves` | `[ ] elephant_reserves` `[ ] national_parks` `[ ] biosphere` `[ ] ramsar (103 in Oct 2026)` `[ ] bird_sanctuaries` `[ ] mangroves` `[ ] coral_reefs` `[ ] species_news`
-- **Resources (0/13):** `[ ] dams` `[ ] nuclear_plants` `[ ] renewable_parks` `[ ] sea_ports` `[ ] waterways` `[ ] airports` `[ ] industrial_corridors` `[ ] critical_minerals` `[ ] coal_mines` `[ ] iron_mines` `[ ] bauxite_mines` `[ ] manganese_mines` `[ ] oil_refineries`
+- **Resources (1/13):** `[x] dams` | `[ ] nuclear_plants` `[ ] renewable_parks` `[ ] sea_ports` `[ ] waterways` `[ ] airports` `[ ] industrial_corridors` `[ ] critical_minerals` `[ ] coal_mines` `[ ] iron_mines` `[ ] bauxite_mines` `[ ] manganese_mines` `[ ] oil_refineries`
 - **History (1/9):** `[x] indus_valley` | `[ ] heritage_sites` `[ ] dances` `[ ] gi_tags` `[ ] mahajanapadas` `[ ] ashoka_edicts` `[ ] temple_arch` `[ ] stone_age` `[ ] geological`
 
 ## 4. Prompt Template for Adding Any New Module

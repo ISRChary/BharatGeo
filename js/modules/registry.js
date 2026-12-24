@@ -13,7 +13,28 @@ const MODULES_CONFIG = [
   { id: "capitals_quiz", division: "div_political", title: "Capitals & High Courts", subtitle: "2026 Capitals, Dual Seats & Courts", icon: "🏛️", color: "from-amber-600 to-yellow-600", count: CAPITALS_DATA.length, xpReward: 15, active: true, directDirectory: "capitals" },
   { id: "emblems", division: "div_political", title: "Emblems", subtitle: "Official State & UT Seals (NLC Bharat)", icon: "🦁", color: "from-orange-600 to-red-600", count: EMBLEMS_DATA.length, xpReward: 20, active: true, directDirectory: "emblems" },
   { id: "districts", division: "div_political", title: "Districts", subtitle: "36 States & UTs • 723 Districts, Regions & Multi-State Quiz", icon: "🏘️", color: "from-indigo-600 to-violet-600", count: DISTRICT_TOTAL_MAPPED, xpReward: 20, active: true, directDirectory: "districts" },
-  { id: "cities", division: "div_political", title: "Cities", subtitle: "Major Metros & Smart Urban Centers", icon: "🏙️", color: "from-slate-600 to-zinc-700", count: 50, xpReward: 15, active: false },
+  {
+    id: "cities",
+    division: "div_political",
+    title: "Cities",
+    subtitle: "54 Major Cities • Dual Photos, UNESCO Creative/Heritage, Swachh 2025-26 & NICDC Hubs",
+    icon: "🏙️",
+    color: "from-slate-600 to-zinc-700",
+    count: CITIES_DATA.length,
+    xpReward: 25,
+    active: true,
+    dataVar: "CITIES_DATA",
+    prelimsVar: "CITIES_PRELIMS_QS",
+    pinColor: "#4F46E5",
+    hasDirectory: true,
+    studyFilters: [
+      { key: "metros", label: "🌆 Tier-1 Metros (10)", field: "category", value: "Tier-1 Metros & NCR" },
+      { key: "smart", label: "✨ Smart & Clean (12)", field: "category", value: "Smart, Clean & Corridor Hubs" },
+      { key: "heritage", label: "🏛️ Heritage & UNESCO (12)", field: "category", value: "Heritage, Culture & UNESCO Cities" },
+      { key: "industrial", label: "🏭 Industrial & Port (12)", field: "category", value: "Industrial, Port & Economic Centers" },
+      { key: "ne_islands", label: "🏔️ Himalayan, NE & Islands (8)", field: "category", value: "Himalayan, North-East & Island Gateways" }
+    ]
+  },
   { id: "tropic_cancer", division: "div_political", title: "Tropic of Cancer & IST", subtitle: "8 Tropic & 5 IST States (82°30'E)", icon: "☀️", color: "from-amber-500 to-orange-600", count: 13, xpReward: 15, active: false },
   {
     id: "intl_borders",
@@ -162,7 +183,34 @@ const MODULES_CONFIG = [
   { id: "species_news", division: "div_nature", title: "Endangered Species & Habitats", subtitle: "Cheetah (Kuno), GIB, Dugong, Hangul & Gharial", icon: "🐆", color: "from-amber-600 to-emerald-700", count: 24, xpReward: 25, active: false },
 
   // 4. Resources, Mining & Infrastructure (13 modules)
-  { id: "dams", division: "div_resources", title: "Dams & River Projects", subtitle: "Hydroelectric & Multipurpose Projects", icon: "🚧", color: "from-cyan-700 to-teal-700", count: 38, xpReward: 20, active: false },
+  {
+    id: "dams",
+    division: "div_resources",
+    title: "Dams & River Projects",
+    subtitle: "95 Major, Hydro, Lift & Minor/Medium Dams (Incl. 25 Telangana Minor/Med) • Photos, IWT, DRIP & NDSA 2026",
+    icon: "🚧",
+    color: "from-cyan-700 to-teal-700",
+    count: DAMS_DATA.length,
+    xpReward: 25,
+    active: true,
+    dataVar: "DAMS_DATA",
+    prelimsVar: "DAMS_PRELIMS_QS",
+    pinColor: "#0284C7",
+    hasDirectory: true,
+    studyFilters: [
+      { key: "major", label: "🏗️ Major Multipurpose (22)", field: "category", value: "Major Multipurpose & Gravity" },
+      { key: "himalayan", label: "🏔️ Himalayan, IWT & NE (14)", field: "category", value: "Himalayan, IWT & NE Hydro" },
+      { key: "lift", label: "🔗 Interlinking & Lift (10)", field: "category", value: "Interlinking, Barrages & Lift" },
+      { key: "ts_minor", label: "🏛️ Telangana Minor/Med (25)", field: "category", value: "Telangana Minor & Medium" },
+      { key: "sw_minor", label: "🌴 Minor/Med: South & West (12)", field: "category", value: "Minor & Medium (South & West)" },
+      { key: "ce_minor", label: "🌳 Minor/Med: Central/East/NE (12)", field: "category", value: "Minor & Medium (Central, East & NE)" },
+      { key: "all_minor", label: "🔧 All Minor & Medium (49)", field: "isMinorProject", value: true },
+      { key: "telangana_all", label: "💧 All Telangana (33)", field: "isTelangana", value: true },
+      { key: "disputes", label: "⚠️ Disputes / IWT (24)", field: "disputedOrIwt", value: true },
+      { key: "recent", label: "🆕 2024–26 Updates (22)", field: "recentUpdate", value: true },
+      { key: "drip", label: "🛡️ DRIP II–III (7)", field: "dripProject", value: true }
+    ]
+  },
   { id: "nuclear_plants", division: "div_resources", title: "Nuclear Power Plants", subtitle: "Atomic Energy & Reactor Stations", icon: "⚛️", color: "from-purple-600 to-fuchsia-700", count: 10, xpReward: 20, active: false },
   { id: "renewable_parks", division: "div_resources", title: "Mega Solar & Wind Parks", subtitle: "Bhadla, Khavda, Pavagada & Muppandal", icon: "⚡", color: "from-yellow-500 to-amber-600", count: 16, xpReward: 20, active: false },
   { id: "sea_ports", division: "div_resources", title: "Major Sea Ports", subtitle: "13 Major Ports & Vadhavan / Galathea", icon: "⚓", color: "from-blue-700 to-indigo-700", count: 15, xpReward: 20, active: false },

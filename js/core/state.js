@@ -59,7 +59,7 @@ let expandedEmblemIds = new Set();
 let expandedCapitalIds = new Set();
 let expandedTribeIds = new Set();
 let expandedDistrictStateIds = new Set();
-let genericQuizTargetByModule = { maritime_channels: "points", glaciers: "points", physiographic: "points", plateaus: "points" };
+let genericQuizTargetByModule = { maritime_channels: "points", glaciers: "points", physiographic: "points", plateaus: "points", cities: "points", dams: "points" };
 let currentSheetEmblem = null;
 
 let emblemImgUrlCache = {};
@@ -116,7 +116,7 @@ function loadAppPrefs() {
       if (validIds.length > 0) selectedDistrictStateIds = new Set(validIds);
     }
     if (p.genericQuizTargetByModule && typeof p.genericQuizTargetByModule === "object") {
-      genericQuizTargetByModule = Object.assign({ maritime_channels: "points", glaciers: "points", physiographic: "points", plateaus: "points" }, p.genericQuizTargetByModule);
+      genericQuizTargetByModule = Object.assign({ maritime_channels: "points", glaciers: "points", physiographic: "points", plateaus: "points", cities: "points", dams: "points" }, p.genericQuizTargetByModule);
     }
     if (typeof p.homeDivisionFilter === "string") homeDivisionFilter = p.homeDivisionFilter;
     if (typeof p.emblemsListFilter === "string") emblemsListFilter = p.emblemsListFilter;
@@ -191,13 +191,18 @@ async function warmOfflineBrowserStorage(onProgress) {
   const urls = collectOfflineAssetUrls();
   let savedCount = 0;
   if ("caches" in window) {
-    const cache = await caches.open("bharatgeo-pro-cache-v1");
-    const batchSize = 8;
+    const cache = await caches.open("bharatgeo-pro-cache-v2");
+    const batchSize = 2;
     for (let i = 0; i < urls.length; i += batchSize) {
       const batch = urls.slice(i, i + batchSize);
       await Promise.all(batch.map(async (u) => {
         try {
-          const res = await fetch(u, { cache: "no-cache" });
+          const hit = await cache.match(u);
+          if (hit) {
+            savedCount += 1;
+            return;
+          }
+          const res = await fetch(u, { cache: "default" });
           if (res && res.ok) {
             await cache.put(u, res.clone());
             savedCount += 1;
@@ -206,6 +211,9 @@ async function warmOfflineBrowserStorage(onProgress) {
       }));
       if (typeof onProgress === "function") {
         onProgress(Math.min(i + batch.length, urls.length), urls.length, savedCount);
+      }
+      if (i + batchSize < urls.length) {
+        await new Promise((r) => setTimeout(r, 150));
       }
     }
   }

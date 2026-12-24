@@ -9,6 +9,8 @@
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
   <meta http-equiv="Pragma" content="no-cache" />
   <meta http-equiv="Expires" content="0" />
+  <link rel="icon" type="image/png" href="assets/images/app_icon.png" />
+  <link rel="apple-touch-icon" href="assets/images/app_icon.png" />
   <title>BharatGeo PRO — UPSC CSE India Atlas &amp; Quiz</title>
 
   <!-- Core Libraries (100% Local-first vendor bundle for offline laptop & Android APK) -->
@@ -42,9 +44,7 @@
       <button id="backHomeBtn" onclick="handleBackNavigation()" class="hidden p-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition" aria-label="Go Back">
         <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
       </button>
-      <div class="w-9 h-9 rounded-2xl bg-gradient-to-br from-teal-600 via-emerald-600 to-cyan-700 flex items-center justify-center text-white font-black text-base shadow-sm shrink-0">
-        🇮🇳
-      </div>
+      <img src="assets/images/app_icon.png" alt="BharatGeo PRO" class="w-9 h-9 rounded-2xl shadow-sm shrink-0 object-cover" />
       <div class="min-w-0">
         <div class="flex items-center gap-1.5">
           <h1 class="text-sm sm:text-base font-extrabold tracking-tight truncate">BharatGeo</h1>
@@ -257,6 +257,8 @@
           <g id="tribesLayer" class="hidden"></g>
           <g id="maritime_channelsLayer" class="hidden"></g>
           <g id="glaciersLayer" class="hidden"></g>
+          <g id="citiesLayer" class="hidden"></g>
+          <g id="damsLayer" class="hidden"></g>
         </g>
       </svg>
 
@@ -626,6 +628,29 @@
     </div>
   </div>
 
+  <!-- MODAL 5: CONFIRM QUIZ EXIT POPUP -->
+  <div id="quizExitModal" class="hidden fixed inset-0 z-50 bg-black/65 backdrop-blur-xs flex items-center justify-center p-4" onclick="cancelQuizExit()">
+    <div class="bg-white dark:bg-slate-900 w-full max-w-sm rounded-3xl border border-slate-200 dark:border-slate-800 p-5 shadow-2xl space-y-4 text-center" onclick="event.stopPropagation()">
+      <div class="w-12 h-12 mx-auto rounded-2xl bg-amber-100 dark:bg-amber-950/70 text-amber-600 dark:text-amber-300 flex items-center justify-center text-2xl shadow-xs">
+        🚪
+      </div>
+      <div class="space-y-1">
+        <h3 class="text-lg font-black text-slate-900 dark:text-white">Exit Quiz?</h3>
+        <p id="quizExitSubtitle" class="text-xs font-semibold text-slate-500 dark:text-slate-400 leading-relaxed">
+          Your current quiz progress won't be saved if you leave now.
+        </p>
+      </div>
+      <div class="flex gap-2.5 pt-1">
+        <button type="button" id="quizExitCancelBtn" onclick="cancelQuizExit()" class="flex-1 py-2.5 rounded-2xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-extrabold shadow transition">
+          Keep Playing
+        </button>
+        <button type="button" id="quizExitConfirmBtn" onclick="confirmQuizExit()" class="flex-1 py-2.5 rounded-2xl bg-rose-50 hover:bg-rose-100 dark:bg-rose-950/60 dark:hover:bg-rose-900/70 border border-rose-200 dark:border-rose-800 text-rose-700 dark:text-rose-300 text-xs font-extrabold transition">
+          Exit Quiz
+        </button>
+      </div>
+    </div>
+  </div>
+
   <!-- TOAST FEEDBACK BANNER -->
   <div id="toastBanner" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-2xl bg-slate-900/95 dark:bg-white/95 text-white dark:text-slate-900 text-xs font-extrabold shadow-xl max-w-[90vw] text-center"></div>
 
@@ -646,13 +671,15 @@
   <script src="js/modules/glaciers.js?v=20261222b"></script>
   <script src="js/modules/physiographic.js?v=20261223c"></script>
   <script src="js/modules/plateaus.js?v=20261223g"></script>
-  <script src="js/modules/registry.js?v=20261223g"></script>
+  <script src="js/modules/cities.js?v=20261223k"></script>
+  <script src="js/modules/dams.js?v=20261224a"></script>
+  <script src="js/modules/registry.js?v=20261224a"></script>
 
   <!-- CORE ENGINE FILES -->
-  <script src="js/core/state.js?v=20261223e"></script>
+  <script src="js/core/state.js?v=20261224a"></script>
   <script src="js/core/mapEngine.js?v=20261223h"></script>
-  <script src="js/core/ui.js?v=20261223h"></script>
-  <script src="js/core/quizEngine.js?v=20261223h"></script>
-  <script src="js/app.js?v=20261222e"></script>
+  <script src="js/core/ui.js?v=20261224a"></script>
+  <script src="js/core/quizEngine.js?v=20261224a"></script>
+  <script src="js/app.js?v=20261223i"></script>
 </body>
 </html>
