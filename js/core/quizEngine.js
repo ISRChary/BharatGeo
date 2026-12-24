@@ -1287,6 +1287,14 @@ function handleFeatureTap(layerCategory, item) {
       return;
     }
     resetAllMapHighlights();
+    if (
+      typeof activeGenericStudyFilterByModule === "object" &&
+      activeGenericStudyFilterByModule[currentSession.moduleId] &&
+      activeGenericStudyFilterByModule[currentSession.moduleId] !== "all" &&
+      typeof applyGenericStudyFilter === "function"
+    ) {
+      applyGenericStudyFilter(currentSession.moduleId, activeGenericStudyFilterByModule[currentSession.moduleId]);
+    }
     highlightFeatureOnMap(layerCategory, item, "#F59E0B", false);
     openBottomSheet(layerCategory, item);
     return;

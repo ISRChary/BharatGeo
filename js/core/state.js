@@ -191,7 +191,7 @@ async function warmOfflineBrowserStorage(onProgress) {
   const urls = collectOfflineAssetUrls();
   let savedCount = 0;
   if ("caches" in window) {
-    const cache = await caches.open("bharatgeo-pro-cache-v2");
+    const cache = await caches.open("bharatgeo-pro-cache-v3");
     const batchSize = 2;
     for (let i = 0; i < urls.length; i += batchSize) {
       const batch = urls.slice(i, i + batchSize);

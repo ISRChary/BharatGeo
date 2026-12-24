@@ -2160,7 +2160,12 @@ function renderGenericList() {
 // =========================================================================
 // STUDY MODE OVERLAY FILTERS (STATES, CAPITALS, TRIBES)
 // =========================================================================
-function applyStatesStudyFilter(filterKey) {
+let activeStatesStudyFilter = "all";
+let activeCapitalsStudyFilter = "all";
+let activeTribesStudyFilter = "all";
+
+function applyStatesStudyFilter(filterKey, skipReset = false) {
+  activeStatesStudyFilter = filterKey || "all";
   document.querySelectorAll(".st-filter-btn").forEach((btn) => {
     const active = btn.getAttribute("data-stfilter") === filterKey;
     btn.className = active
@@ -2168,7 +2173,7 @@ function applyStatesStudyFilter(filterKey) {
       : "st-filter-btn px-2.5 py-1 rounded-full text-xs font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300";
   });
 
-  resetAllMapHighlights();
+  if (!skipReset) resetAllMapHighlights();
   if (filterKey === "all") return;
 
   const tropicEl = document.getElementById("tropicCancerPath");
@@ -2195,7 +2200,8 @@ function applyStatesStudyFilter(filterKey) {
   });
 }
 
-function applyCapitalsStudyFilter(filterKey) {
+function applyCapitalsStudyFilter(filterKey, skipReset = false) {
+  activeCapitalsStudyFilter = filterKey || "all";
   document.querySelectorAll(".cap-filter-btn").forEach((btn) => {
     const active = btn.getAttribute("data-capfilter") === filterKey;
     btn.className = active
@@ -2203,7 +2209,7 @@ function applyCapitalsStudyFilter(filterKey) {
       : "cap-filter-btn px-2.5 py-1 rounded-full text-xs font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300";
   });
 
-  resetAllMapHighlights();
+  if (!skipReset) resetAllMapHighlights();
   if (filterKey === "all") return;
 
   if (filterKey === "tropic") {
@@ -2226,6 +2232,7 @@ function applyCapitalsStudyFilter(filterKey) {
 }
 
 function applyTribesStudyFilter(filterKey) {
+  activeTribesStudyFilter = filterKey || "all";
   document.querySelectorAll(".tr-filter-btn").forEach((btn) => {
     const active = btn.getAttribute("data-trfilter") === filterKey;
     btn.className = active
@@ -2242,7 +2249,8 @@ function applyTribesStudyFilter(filterKey) {
     if (filterKey === "an") show = tr.stateId === "AN";
     if (filterKey === "fra") show = tr.fraHabitat;
     if (filterKey === "sixth") show = tr.sixthSchedule;
-    el.style.opacity = show ? "1" : "0.14";
+    el.style.display = show ? "" : "none";
+    el.style.opacity = show ? "1" : "0";
     el.style.pointerEvents = show ? "auto" : "none";
   });
 }
@@ -2406,9 +2414,12 @@ function renderGenericStudyFilterBar(mod) {
   }
 }
 
+const activeGenericStudyFilterByModule = {};
+
 function applyGenericStudyFilter(moduleId, filterKey) {
   const mod = getModuleConfig(moduleId);
   if (!mod) return;
+  activeGenericStudyFilterByModule[moduleId] = filterKey || "all";
   document.querySelectorAll(".gen-filter-btn").forEach((btn) => {
     const active = btn.getAttribute("data-genfilter") === filterKey;
     btn.className = active
@@ -2424,22 +2435,27 @@ function applyGenericStudyFilter(moduleId, filterKey) {
     const show = !filterObj || matchesGenericFilter(item, filterObj);
     const el = document.getElementById(`shape_${item.id}`);
     if (el) {
-      el.style.opacity = show ? "1" : "0.14";
+      el.style.display = show ? "" : "none";
+      el.style.opacity = show ? "1" : "0";
       el.style.pointerEvents = show ? "auto" : "none";
     }
     document.querySelectorAll(`.generic-pin-hit[data-item-id="${item.id}"]`).forEach((hc) => {
+      hc.style.display = show ? "" : "none";
       hc.style.pointerEvents = show ? "all" : "none";
     });
     document.querySelectorAll(`.generic-boundary-line[data-item-id="${item.id}"]`).forEach((ln) => {
       const hasOwnPoly = Array.isArray(item.polyCoords) && item.polyCoords.length > 0;
-      ln.style.opacity = show ? (hasOwnPoly ? "0.62" : "0.85") : "0.08";
+      ln.style.display = show ? "" : "none";
+      ln.style.opacity = show ? (hasOwnPoly ? "0.62" : "0.85") : "0";
       ln.style.pointerEvents = "none";
     });
     document.querySelectorAll(`.generic-hit-line[data-item-id="${item.id}"]`).forEach((hl) => {
+      hl.style.display = show ? "" : "none";
       hl.style.pointerEvents = show ? "stroke" : "none";
     });
     document.querySelectorAll(`.generic-region-poly[data-item-id="${item.id}"]`).forEach((poly) => {
-      poly.style.opacity = show ? "1" : "0.08";
+      poly.style.display = show ? "" : "none";
+      poly.style.opacity = show ? "1" : "0";
       poly.style.pointerEvents = show ? "auto" : "none";
     });
   });

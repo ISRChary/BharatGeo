@@ -1948,7 +1948,9 @@ function resetAllMapHighlights() {
       el.classList.remove("animate-target-pulse");
       el.removeAttribute("data-active-r");
       el.setAttribute("fill", tr.isPVTG ? "#E11D48" : "#D97706");
+      el.style.display = "";
       el.style.opacity = "1";
+      el.style.pointerEvents = "auto";
       applyZoomScaleToElement(el);
     }
   });
@@ -2030,6 +2032,23 @@ function resetAllMapHighlights() {
         if (layerEl && !keepVisible) layerEl.classList.add("hidden");
       }
     });
+  }
+  if (typeof currentSession !== "undefined" && currentSession.mode === "study") {
+    const modId = currentSession.moduleId;
+    if (modId === "states" && typeof activeStatesStudyFilter !== "undefined" && activeStatesStudyFilter !== "all" && typeof applyStatesStudyFilter === "function") {
+      applyStatesStudyFilter(activeStatesStudyFilter, true);
+    } else if (modId === "capitals_quiz" && typeof activeCapitalsStudyFilter !== "undefined" && activeCapitalsStudyFilter !== "all" && typeof applyCapitalsStudyFilter === "function") {
+      applyCapitalsStudyFilter(activeCapitalsStudyFilter, true);
+    } else if (modId === "tribes_pvtg" && typeof activeTribesStudyFilter !== "undefined" && activeTribesStudyFilter !== "all" && typeof applyTribesStudyFilter === "function") {
+      applyTribesStudyFilter(activeTribesStudyFilter);
+    } else if (
+      typeof activeGenericStudyFilterByModule === "object" &&
+      activeGenericStudyFilterByModule[modId] &&
+      activeGenericStudyFilterByModule[modId] !== "all" &&
+      typeof applyGenericStudyFilter === "function"
+    ) {
+      applyGenericStudyFilter(modId, activeGenericStudyFilterByModule[modId]);
+    }
   }
 }
 
