@@ -1530,14 +1530,55 @@ const _loadedGenericImgUrls = new Set();
 const _genericImgQueue = [];
 let _genericImgActive = 0;
 let _genericImgReqSeq = 0;
-const MAX_CONCURRENT_GENERIC_IMGS = 2;
+let _genericImgObserver = null;
+const MAX_CONCURRENT_GENERIC_IMGS = 3;
+
+function clearDetachedGenericImgJobs() {
+  for (let i = _genericImgQueue.length - 1; i >= 0; i--) {
+    const j = _genericImgQueue[i];
+    if (!j || !j.imgEl || (!j.priority && !j.imgEl.isConnected)) {
+      _genericImgQueue.splice(i, 1);
+    }
+  }
+}
+
+function observeGenericCardImage(imgEl, item, mod) {
+  if (!imgEl || !item) return;
+  const primaryUrl = item.localImg || item.img || item.fallbackImg || "";
+  if (primaryUrl && _loadedGenericImgUrls.has(primaryUrl)) {
+    applyGenericItemImage(imgEl, item, mod, 0, false);
+    return;
+  }
+  imgEl.alt = item.name || "Atlas Item";
+  imgEl.src = makeGenericPlaceholderSvg(item, mod);
+  if (typeof IntersectionObserver === "undefined") {
+    applyGenericItemImage(imgEl, item, mod, 0, false);
+    return;
+  }
+  if (!_genericImgObserver) {
+    _genericImgObserver = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (!entry.isIntersecting) return;
+        const el = entry.target;
+        _genericImgObserver.unobserve(el);
+        if (el._genImgMeta && el.isConnected) {
+          applyGenericItemImage(el, el._genImgMeta.item, el._genImgMeta.mod, 0, false);
+          el._genImgMeta = null;
+        }
+      });
+    }, { rootMargin: "160px 0px" });
+  }
+  imgEl._genImgMeta = { item, mod };
+  _genericImgObserver.observe(imgEl);
+}
 
 function _drainGenericImgQueue() {
   while (_genericImgActive < MAX_CONCURRENT_GENERIC_IMGS && _genericImgQueue.length > 0) {
     const job = _genericImgQueue.shift();
     if (!job || !job.imgEl) continue;
-    // Skip stale jobs if the DOM element was recycled or asked for a different image
+    // Skip stale or detached jobs so switching directories loads the visible module immediately
     if (job.imgEl.getAttribute("data-img-req-id") !== job.reqId) continue;
+    if (!job.priority && !job.imgEl.isConnected) continue;
 
     if (job.step >= job.chain.length) {
       job.imgEl.src = job.placeholder;
@@ -1558,16 +1599,18 @@ function _drainGenericImgQueue() {
       if (job.imgEl.getAttribute("data-img-req-id") === job.reqId) {
         job.imgEl.src = url;
       }
-      setTimeout(_drainGenericImgQueue, 40);
+      setTimeout(_drainGenericImgQueue, 30);
     };
     loader.onerror = () => {
       _genericImgActive = Math.max(0, _genericImgActive - 1);
-      if (job.imgEl.getAttribute("data-img-req-id") === job.reqId) {
+      const stillValid = job.imgEl.getAttribute("data-img-req-id") === job.reqId && (job.priority || job.imgEl.isConnected);
+      if (stillValid) {
         if (job.retries < 3) {
           job.retries += 1;
-          const delayMs = job.retries * 450;
+          const delayMs = job.retries * 500;
           setTimeout(() => {
             if (job.imgEl.getAttribute("data-img-req-id") !== job.reqId) return;
+            if (!job.priority && !job.imgEl.isConnected) return;
             if (job.priority) _genericImgQueue.unshift(job);
             else _genericImgQueue.push(job);
             _drainGenericImgQueue();
@@ -1583,7 +1626,7 @@ function _drainGenericImgQueue() {
           }
         }
       }
-      setTimeout(_drainGenericImgQueue, 90);
+      setTimeout(_drainGenericImgQueue, 80);
     };
     loader.src = url;
   }
@@ -1843,6 +1886,8 @@ function renderGenericList() {
   }).sort((a, b) => String(a.name || "").localeCompare(String(b.name || "")));
 
   container.innerHTML = "";
+  if (_genericImgObserver) _genericImgObserver.disconnect();
+  clearDetachedGenericImgJobs();
 
   // Dedicated Minor Dams & Projects spotlight strip (mainly Telangana) inside Dams directory
   if (mod.id === "dams" && !query) {
@@ -1937,8 +1982,7 @@ function renderGenericList() {
       thumbWrap.className = "w-12 h-12 rounded-xl bg-white border border-slate-200 dark:border-slate-700 p-0.5 flex items-center justify-center shrink-0 overflow-hidden";
       const thumbImg = document.createElement("img");
       thumbImg.className = "w-full h-full object-cover rounded-lg";
-      thumbImg.loading = "lazy";
-      applyGenericItemImage(thumbImg, item, mod);
+      observeGenericCardImage(thumbImg, item, mod);
       thumbWrap.appendChild(thumbImg);
       leftWrap.appendChild(thumbWrap);
     } else if (item.fillColor || item.lineColor) {
