@@ -35,7 +35,8 @@ const ATLAS_PILL_STYLES = {
   reserves: "border-emerald-400 dark:border-emerald-700 bg-emerald-50 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-200",
   indus_valley: "border-yellow-500 dark:border-yellow-700 bg-yellow-50 dark:bg-yellow-950/60 text-yellow-800 dark:text-yellow-200",
   cities: "border-indigo-500 dark:border-indigo-700 bg-indigo-50 dark:bg-indigo-950/60 text-indigo-800 dark:text-indigo-200",
-  dams: "border-sky-500 dark:border-sky-700 bg-sky-50 dark:bg-sky-950/60 text-sky-800 dark:text-sky-200"
+  dams: "border-sky-500 dark:border-sky-700 bg-sky-50 dark:bg-sky-950/60 text-sky-800 dark:text-sky-200",
+  sea_ports: "border-blue-600 dark:border-blue-700 bg-blue-50 dark:bg-blue-950/60 text-blue-800 dark:text-blue-200"
 };
 
 function renderAtlasLayerBar() {
@@ -54,6 +55,7 @@ function renderAtlasLayerBar() {
       : mod.id === "indus_valley" ? "Indus Valley"
       : mod.id === "mountains" ? "Mountains"
       : mod.id === "dams" ? "Dams & Projects"
+      : mod.id === "sea_ports" ? "Sea Ports"
       : mod.title;
 
     const activeCls = ATLAS_PILL_STYLES[mod.id] || "border-teal-400 dark:border-teal-700 bg-teal-50 dark:bg-teal-950/60 text-teal-800 dark:text-teal-200";
@@ -645,7 +647,7 @@ function loadQuestion() {
       }
     } else if (sub === "point_identify") {
       mcqBox.className = "grid grid-cols-2 gap-2";
-      const featureNoun = mod.id === "glaciers" ? "Glacier" : mod.id === "physiographic" ? "Division" : mod.id === "plateaus" ? (q.isPlateau ? "Plateau" : "Hill Range") : mod.id === "cities" ? "City" : mod.id === "dams" ? "Dam / Project" : (q.category || "Point");
+      const featureNoun = mod.id === "glaciers" ? "Glacier" : mod.id === "physiographic" ? "Division" : mod.id === "plateaus" ? (q.isPlateau ? "Plateau" : "Hill Range") : mod.id === "cities" ? "City" : mod.id === "dams" ? "Dam / Project" : mod.id === "sea_ports" ? "Sea Port" : (q.category || "Point");
       document.getElementById("promptLabel").textContent = `${mod.icon || "🔍"} Identify Highlighted ${featureNoun}`;
       document.getElementById("promptTarget").textContent = `Which ${featureNoun.toLowerCase()} is highlighted in amber?`;
       getGenericModuleData(mod).forEach((it) => {
@@ -1590,6 +1592,16 @@ function showQuestionHint() {
       q.heightM ? `Height/Spec: ${q.heightM}` : "",
       q.capacity ? `Capacity: ${q.capacity}` : "",
       !isStateMcq && q.district ? `District: ${q.district}` : ""
+    ].filter(Boolean);
+    hintEl.textContent = `💡 ${parts.join(" • ")}`;
+  } else if (q.harborType) {
+    const parts = [
+      q.coast ? `${q.coast}` : "",
+      `Type: ${q.harborType}`,
+      q.draftM ? `Draft: ${q.draftM}` : "",
+      q.specialty ? `Focus: ${q.specialty}` : "",
+      q.greenH2Hub ? "Green H2 Hub" : "",
+      q.transshipment ? "Transshipment Hub" : ""
     ].filter(Boolean);
     hintEl.textContent = `💡 ${parts.join(" • ")}`;
   } else {

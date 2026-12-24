@@ -589,7 +589,7 @@ function getGenericQuizTarget(modId) {
   if (typeof genericQuizTargetByModule === "object" && genericQuizTargetByModule && genericQuizTargetByModule[modId]) {
     return genericQuizTargetByModule[modId];
   }
-  return (modId === "maritime_channels" || modId === "glaciers" || modId === "physiographic" || modId === "plateaus" || modId === "cities" || modId === "dams") ? "points" : "state";
+  return (modId === "maritime_channels" || modId === "glaciers" || modId === "physiographic" || modId === "plateaus" || modId === "cities" || modId === "dams" || modId === "sea_ports") ? "points" : "state";
 }
 
 function updateGenericTargetToggleButtons(target) {
@@ -1745,6 +1745,8 @@ function openGenericListView(moduleId) {
     searchEl.value = "";
     searchEl.placeholder = moduleId === "dams"
       ? "Search dam, river, basin, state, Telangana, minor, Kaleshwaram, IWT, DRIP..."
+      : moduleId === "sea_ports"
+      ? "Search port, state, UT, West/East coast, Mundra, Vizhinjam, Vadhavan, Green H2, LNG..."
       : "Search name, state, category, separates, connects, fact or UPSC note...";
   }
 
@@ -1829,6 +1831,7 @@ function renderGenericList() {
         item.nickname, item.unescoTag, item.swachhTag, item.corridorTag, item.metroPop,
         item.river, item.species, item.type, item.drawnBy,
         item.damType, item.heightM, item.capacity, item.statesBenefited,
+        item.harborType, item.authority, item.coast, item.cargoFY26, item.draftM, item.specialty,
         item.year, item.guardingForce, item.statesCrossed,
         item.separates, item.connects, item.waterBody, item.width,
         item.status, item.lengthKm, item.district, item.range,
@@ -1868,6 +1871,39 @@ function renderGenericList() {
         <button type="button" onclick="setGenericListFilter('disputes')" class="rounded-2xl p-2.5 text-left border transition ${genericListFilter === "disputes" ? "bg-rose-500 border-rose-300 text-white shadow" : "bg-white/10 hover:bg-white/20 border-white/15 text-white"}">
           <div class="text-xs font-black">⚠️ Disputes, IWT & NDSA</div>
           <div class="text-[10px] text-white/85 font-semibold mt-0.5">${disputeCnt} flashpoints • IWT 2025, Medigadda</div>
+        </button>
+      </div>
+    `;
+    container.appendChild(strip);
+  }
+
+  // Dedicated Major vs Minor Sea Ports spotlight strip (MoPSW Dec 2026 stats)
+  if (mod.id === "sea_ports" && !query) {
+    const majorCnt = items.filter((it) => it.isMajor).length;
+    const minorCnt = items.filter((it) => it.isMinorPort).length;
+    const h2Cnt = items.filter((it) => it.greenH2Hub).length;
+    const strip = document.createElement("div");
+    strip.className = "bg-gradient-to-br from-blue-950 via-indigo-950 to-slate-900 text-white rounded-3xl p-3.5 shadow-sm border border-blue-700/40 space-y-2.5";
+    strip.innerHTML = `
+      <div class="flex items-center justify-between gap-2">
+        <div>
+          <span class="text-[10px] font-black uppercase tracking-wider text-cyan-300">⚓ MoPSW FY 2025–26 • ~11,098 km Coastline</span>
+          <h3 class="text-sm font-black leading-tight mt-0.5">Major (915.17 MT) & Non-Major Ports (1,668 MT Total)</h3>
+        </div>
+        <span class="px-2 py-0.5 rounded-full bg-white/15 text-[10px] font-extrabold shrink-0">9 States • 4 UTs</span>
+      </div>
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+        <button type="button" onclick="setGenericListFilter('major')" class="rounded-2xl p-2.5 text-left border transition ${genericListFilter === "major" ? "bg-blue-600 border-blue-300 text-white shadow" : "bg-white/10 hover:bg-white/20 border-white/15 text-white"}">
+          <div class="text-xs font-black">⚓ Major & Mega Ports</div>
+          <div class="text-[10px] text-white/85 font-semibold mt-0.5">${majorCnt} ports • 12 Op + Haldia + Vadhavan + Galathea</div>
+        </button>
+        <button type="button" onclick="setGenericListFilter('all_minor')" class="rounded-2xl p-2.5 text-left border transition ${genericListFilter === "all_minor" ? "bg-cyan-600 border-cyan-300 text-white shadow" : "bg-white/10 hover:bg-white/20 border-white/15 text-white"}">
+          <div class="text-xs font-black">🔧 Minor / Non-Major Ports</div>
+          <div class="text-[10px] text-white/85 font-semibold mt-0.5">${minorCnt} ports • West, East & Island UTs</div>
+        </button>
+        <button type="button" onclick="setGenericListFilter('green_h2')" class="rounded-2xl p-2.5 text-left border transition ${genericListFilter === "green_h2" ? "bg-emerald-600 border-emerald-300 text-white shadow" : "bg-white/10 hover:bg-white/20 border-white/15 text-white"}">
+          <div class="text-xs font-black">⚡ Green Hydrogen Hubs</div>
+          <div class="text-[10px] text-white/85 font-semibold mt-0.5">${h2Cnt} hubs • Kandla, Paradip, VOC</div>
         </button>
       </div>
     `;
@@ -1914,12 +1950,16 @@ function renderGenericList() {
 
     const textWrap = document.createElement("div");
     textWrap.className = "min-w-0 space-y-0.5";
-    const subParts = [item.river ? item.river.split("(")[0].trim() : "", item.district ? item.district.split("(")[0].trim() : "", item.state, item.lengthKm || item.region].filter(Boolean).join(" • ");
+    const subParts = [item.coast || "", item.river ? item.river.split("(")[0].trim() : "", item.district ? item.district.split("(")[0].trim() : "", item.state, item.lengthKm || item.region].filter(Boolean).join(" • ");
     textWrap.innerHTML = `
       <div class="flex items-center gap-1.5 flex-wrap">
         <h4 class="text-sm font-extrabold text-slate-900 dark:text-white">${escapeHtml(item.name)}</h4>
         ${item.officialCode ? `<span class="px-2 py-0.5 rounded-full bg-slate-900 dark:bg-slate-200 text-white dark:text-slate-900 text-[10px] font-black">${escapeHtml(item.officialCode)}</span>` : ""}
         ${item.category ? `<span class="px-2 py-0.5 rounded-full bg-teal-100 dark:bg-teal-950/70 text-teal-800 dark:text-teal-300 text-[10px] font-bold">${escapeHtml(item.category)}</span>` : ""}
+        ${item.isMajor ? `<span class="px-2 py-0.5 rounded-full bg-blue-100 dark:bg-blue-950/70 text-blue-800 dark:text-blue-300 text-[10px] font-extrabold">⚓ Major</span>` : ""}
+        ${item.isMinorPort ? `<span class="px-2 py-0.5 rounded-full bg-cyan-100 dark:bg-cyan-950/70 text-cyan-800 dark:text-cyan-300 text-[10px] font-extrabold">🔧 Minor/Non-Major</span>` : ""}
+        ${item.greenH2Hub ? `<span class="px-2 py-0.5 rounded-full bg-emerald-100 dark:bg-emerald-950/70 text-emerald-800 dark:text-emerald-300 text-[10px] font-extrabold">⚡ Green H2 Hub</span>` : ""}
+        ${item.transshipment ? `<span class="px-2 py-0.5 rounded-full bg-purple-100 dark:bg-purple-950/70 text-purple-800 dark:text-purple-300 text-[10px] font-extrabold">🔄 Transshipment</span>` : ""}
         ${item.glofRisk ? `<span class="px-2 py-0.5 rounded-full bg-rose-100 dark:bg-rose-950/70 text-rose-800 dark:text-rose-300 text-[10px] font-extrabold">⚠️ GLOF Watch</span>` : ""}
         ${item.disputedOrIwt ? `<span class="px-2 py-0.5 rounded-full bg-rose-100 dark:bg-rose-950/70 text-rose-800 dark:text-rose-300 text-[10px] font-extrabold">⚠️ Dispute/IWT</span>` : ""}
         ${item.recentUpdate ? `<span class="px-2 py-0.5 rounded-full bg-amber-100 dark:bg-amber-950/70 text-amber-800 dark:text-amber-300 text-[10px] font-extrabold">🆕 2024–26</span>` : ""}
@@ -2002,6 +2042,9 @@ function renderGenericList() {
       const ll = getItemLatLon(item);
       const tagsHtml = [
         item.macroDivision ? `<span class="px-2 py-0.5 rounded-lg bg-teal-50 dark:bg-teal-950/60 text-teal-800 dark:text-teal-300 font-bold">🗾 ${escapeHtml(item.macroDivision)}</span>` : "",
+        item.coast ? `<span class="px-2 py-0.5 rounded-lg bg-blue-50 dark:bg-blue-950/60 text-blue-800 dark:text-blue-300 font-bold">🧭 ${escapeHtml(item.coast)}</span>` : "",
+        item.draftM ? `<span class="px-2 py-0.5 rounded-lg bg-cyan-50 dark:bg-cyan-950/60 text-cyan-800 dark:text-cyan-300 font-bold">📐 Draft: ${escapeHtml(item.draftM)}</span>` : "",
+        item.cargoFY26 ? `<span class="px-2 py-0.5 rounded-lg bg-emerald-50 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300 font-bold">📦 ${escapeHtml(item.cargoFY26)}</span>` : "",
         item.year ? `<span class="px-2 py-0.5 rounded-lg bg-indigo-50 dark:bg-indigo-950/50 text-indigo-800 dark:text-indigo-300 font-bold">📅 ${escapeHtml(item.year)}</span>` : "",
         item.heightM ? `<span class="px-2 py-0.5 rounded-lg bg-cyan-50 dark:bg-cyan-950/50 text-cyan-800 dark:text-cyan-300 font-bold">📏 ${escapeHtml(item.heightM)}</span>` : "",
         item.capacity ? `<span class="px-2 py-0.5 rounded-lg bg-emerald-50 dark:bg-emerald-950/50 text-emerald-800 dark:text-emerald-300 font-bold">⚡ ${escapeHtml(item.capacity)}</span>` : "",
@@ -2022,6 +2065,9 @@ function renderGenericList() {
       ].filter(Boolean).join("");
 
       const extraDetailsHtml = [
+        item.harborType ? `<p class="text-slate-700 dark:text-slate-200"><strong>⚓ Harbour Type:</strong> ${escapeHtml(item.harborType)}</p>` : "",
+        item.authority ? `<p class="text-slate-700 dark:text-slate-200"><strong>🏛️ Port Authority / Board:</strong> ${escapeHtml(item.authority)}</p>` : "",
+        item.specialty ? `<p class="text-slate-700 dark:text-slate-200"><strong>🚢 Specialty Cargo / Role:</strong> ${escapeHtml(item.specialty)}</p>` : "",
         item.damType ? `<p class="text-slate-700 dark:text-slate-200"><strong>🏗️ Structure Type:</strong> ${escapeHtml(item.damType)}</p>` : "",
         item.statesBenefited ? `<p class="text-slate-700 dark:text-slate-200"><strong>🗺️ States Benefited:</strong> ${escapeHtml(item.statesBenefited)}</p>` : "",
         item.nickname ? `<p class="text-slate-700 dark:text-slate-200"><strong>🏷️ Epithet / Known As:</strong> ${escapeHtml(item.nickname)}</p>` : "",
@@ -2069,6 +2115,28 @@ function renderGenericList() {
       { title: "🏛️ Telangana Minor & Medium Projects", badge: "Priority Focus", list: filtered.filter((x) => x.category === "Telangana Minor & Medium") },
       { title: "🌴 Minor & Medium — South & West States", badge: "AP • KA • KL • TN • MH • RJ", list: filtered.filter((x) => x.category === "Minor & Medium (South & West)") },
       { title: "🌳 Minor & Medium — Central, East, North & NE", badge: "MP • CG • OD • JH • UP • NL", list: filtered.filter((x) => x.category === "Minor & Medium (Central, East & NE)") }
+    ];
+    groups.forEach((g) => {
+      if (!g.list.length) return;
+      const gWrap = document.createElement("div");
+      gWrap.className = "space-y-2";
+      gWrap.innerHTML = `
+        <div class="flex items-center justify-between px-1 pt-1">
+          <h3 class="text-xs font-black uppercase tracking-wider text-slate-600 dark:text-slate-300">${g.title} (${g.list.length})</h3>
+          <span class="px-2 py-0.5 rounded-full bg-slate-200/70 dark:bg-slate-800 text-[10px] font-extrabold text-slate-600 dark:text-slate-300">${g.badge}</span>
+        </div>
+      `;
+      g.list.forEach((item) => gWrap.appendChild(renderGenericCard(item)));
+      container.appendChild(gWrap);
+    });
+    return;
+  }
+
+  if (mod.id === "sea_ports" && genericListFilter === "all_minor" && !query) {
+    const groups = [
+      { title: "⛵ Minor & Non-Major — West Coast States", badge: "GJ • MH • GA • KA • KL", list: filtered.filter((x) => x.category === "Minor Ports — West Coast") },
+      { title: "🚢 Minor & Non-Major — East Coast States", badge: "TN • AP • OD • WB", list: filtered.filter((x) => x.category === "Minor Ports — East Coast") },
+      { title: "🏛️ Minor & Non-Major — Coastal & Island UTs", badge: "PY • DD • LD • A&N", list: filtered.filter((x) => x.category === "Minor Ports — Islands & UTs") }
     ];
     groups.forEach((g) => {
       if (!g.list.length) return;
@@ -2511,6 +2579,13 @@ function openBottomSheet(category, item) {
     if (item.recentUpdate) tags.push(`<span class="px-2 py-0.5 rounded-lg bg-amber-100 dark:bg-amber-950/70 text-amber-800 dark:text-amber-300 text-[10px] font-extrabold">🆕 2024–26</span>`);
     if (item.dripProject) tags.push(`<span class="px-2 py-0.5 rounded-lg bg-sky-100 dark:bg-sky-950/70 text-sky-800 dark:text-sky-300 text-[10px] font-extrabold">🛡️ DRIP</span>`);
     if (item.isMinorProject) tags.push(`<span class="px-2 py-0.5 rounded-lg bg-emerald-100 dark:bg-emerald-950/70 text-emerald-800 dark:text-emerald-300 text-[10px] font-extrabold">🔧 Minor/Med</span>`);
+    if (item.isMajor) tags.push(`<span class="px-2 py-0.5 rounded-lg bg-blue-100 dark:bg-blue-950/70 text-blue-800 dark:text-blue-300 text-[10px] font-extrabold">⚓ Major</span>`);
+    if (item.isMinorPort) tags.push(`<span class="px-2 py-0.5 rounded-lg bg-cyan-100 dark:bg-cyan-950/70 text-cyan-800 dark:text-cyan-300 text-[10px] font-extrabold">🔧 Minor/Non-Major</span>`);
+    if (item.greenH2Hub) tags.push(`<span class="px-2 py-0.5 rounded-lg bg-emerald-100 dark:bg-emerald-950/70 text-emerald-800 dark:text-emerald-300 text-[10px] font-extrabold">⚡ Green H2 Hub</span>`);
+    if (item.transshipment) tags.push(`<span class="px-2 py-0.5 rounded-lg bg-purple-100 dark:bg-purple-950/70 text-purple-800 dark:text-purple-300 text-[10px] font-extrabold">🔄 Transshipment</span>`);
+    if (item.coast) tags.push(`<span class="px-2 py-0.5 rounded-lg bg-blue-50 dark:bg-blue-950/60 text-blue-800 dark:text-blue-300 text-[10px] font-bold">🧭 ${escapeHtml(item.coast)}</span>`);
+    if (item.draftM) tags.push(`<span class="px-2 py-0.5 rounded-lg bg-cyan-100 dark:bg-cyan-950/70 text-cyan-800 dark:text-cyan-300 text-[10px] font-extrabold">📐 ${escapeHtml(item.draftM)}</span>`);
+    if (item.cargoFY26) tags.push(`<span class="px-2 py-0.5 rounded-lg bg-emerald-100 dark:bg-emerald-950/70 text-emerald-800 dark:text-emerald-300 text-[10px] font-extrabold">📦 ${escapeHtml(item.cargoFY26)}</span>`);
     if (item.year) tags.push(`<span class="px-2 py-0.5 rounded-lg bg-indigo-100 dark:bg-indigo-950/70 text-indigo-800 dark:text-indigo-300 text-[10px] font-extrabold">📅 ${escapeHtml(item.year)}</span>`);
     if (item.heightM) tags.push(`<span class="px-2 py-0.5 rounded-lg bg-cyan-100 dark:bg-cyan-950/70 text-cyan-800 dark:text-cyan-300 text-[10px] font-extrabold">📏 ${escapeHtml(item.heightM)}</span>`);
     if (item.capacity) tags.push(`<span class="px-2 py-0.5 rounded-lg bg-emerald-100 dark:bg-emerald-950/70 text-emerald-800 dark:text-emerald-300 text-[10px] font-extrabold">⚡ ${escapeHtml(item.capacity)}</span>`);
@@ -2543,6 +2618,9 @@ function openBottomSheet(category, item) {
     }
 
     const factParts = [
+      item.harborType ? `⚓ ${item.harborType}` : "",
+      item.authority ? `🏛️ ${item.authority}` : "",
+      item.specialty ? `🚢 ${item.specialty}` : "",
       item.damType ? `🏗️ ${item.damType}` : "",
       item.statesBenefited ? `🗺️ Beneficiaries: ${item.statesBenefited}` : "",
       item.nickname ? `🏷️ Known as: ${item.nickname}` : "",
