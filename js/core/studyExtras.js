@@ -377,8 +377,11 @@ function renderDailyAtlasSpotlight(stepOffset = 0) {
           ${countdown}
         </div>
         <div class="flex items-center gap-1.5 shrink-0">
-          <button type="button" onclick="openRevisionHub()" title="Open Saved pins, Notes, Anki CSV & Print Sheet" class="px-2 py-1 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-[10px] font-extrabold active:scale-95 transition shrink-0">
-            📚 Hub
+          <button type="button" onclick="launchRandomModuleQuiz()" title="Jump into a random active module quiz" class="px-2 py-1 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-[10px] font-extrabold active:scale-95 transition shrink-0">
+            ⚡ Random
+          </button>
+          <button type="button" id="homeHubBadgeBtn" onclick="openRevisionHub()" title="Open Saved pins, Notes, Cards, Anki CSV & Print Sheet" class="px-2 py-1 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-[10px] font-extrabold active:scale-95 transition shrink-0">
+            📚 Hub${getHubItemCountLabel()}
           </button>
           <button type="button" onclick="renderDailyAtlasSpotlight(1)" title="Show another atlas pointer" class="px-2 py-1 rounded-xl bg-white/80 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-[10px] font-extrabold text-slate-700 dark:text-slate-200 hover:border-amber-400 active:scale-95 transition shrink-0">
             🎲 Next
@@ -1043,6 +1046,26 @@ function renderRevisionFlashcard() {
         <button type="button" onclick="navRevisionFlashcard(1)" class="py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-extrabold">Next ▶</button>
       </div>
     </div>`;
+}
+
+function getHubItemCountLabel() {
+  const saved = typeof loadAtlasBookmarks === "function" ? loadAtlasBookmarks().length : 0;
+  const notes = typeof loadAtlasNotes === "function" ? Object.keys(loadAtlasNotes()).length : 0;
+  const total = saved + notes;
+  return total > 0 ? ` (${total})` : "";
+}
+
+function refreshHomeHubBadge() {
+  const btn = document.getElementById("homeHubBadgeBtn");
+  if (btn) btn.textContent = `📚 Hub${getHubItemCountLabel()}`;
+}
+
+function launchRandomModuleQuiz() {
+  if (typeof getMasterActiveModules !== "function" || typeof openModuleModal !== "function") return;
+  const mods = getMasterActiveModules();
+  if (!mods.length) return;
+  const pick = mods[Math.floor(Math.random() * mods.length)];
+  openModuleModal(pick.id);
 }
 
 function initStudyExtras() {
