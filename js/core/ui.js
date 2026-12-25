@@ -63,6 +63,15 @@ function renderHomeDivisionFilters() {
   });
 }
 
+// In-memory only (not persisted) so all Home headings start closed on launch/refresh
+const expandedHomeDivisions = new Set();
+
+function toggleHomeDivision(divId) {
+  if (expandedHomeDivisions.has(divId)) expandedHomeDivisions.delete(divId);
+  else expandedHomeDivisions.add(divId);
+  renderModulesGrid();
+}
+
 function renderModulesGrid() {
   const container = document.getElementById("modulesGrid");
   const headingEl = document.getElementById("totalModulesHeading");
@@ -95,26 +104,47 @@ function renderModulesGrid() {
     if (!divModules.length) return;
     renderedCount += divModules.length;
 
-    const sectionEl = document.createElement("div");
-    sectionEl.className = "space-y-2.5";
+    const readyInDiv = divModules.filter((m) => m.active === true).length;
+    const isExpanded = Boolean(query) || expandedHomeDivisions.has(div.id);
 
-    const headerEl = document.createElement("div");
-    headerEl.className = "px-1 space-y-0.5";
-    headerEl.innerHTML = `
-      <div class="flex items-center justify-between gap-2">
-        <h4 class="text-sm sm:text-base font-black text-slate-900 dark:text-white flex items-center gap-2">
-          <span class="text-base">${div.icon}</span>
-          <span>${div.title}</span>
-        </h4>
-        <span class="px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-[10px] font-bold text-slate-500 dark:text-slate-400">
+    const sectionEl = document.createElement("div");
+    sectionEl.className = "bg-white/80 dark:bg-slate-900/70 rounded-3xl border border-slate-200/90 dark:border-slate-800 shadow-xs overflow-hidden transition";
+
+    const headerBtn = document.createElement("button");
+    headerBtn.type = "button";
+    headerBtn.setAttribute("aria-expanded", String(isExpanded));
+    headerBtn.setAttribute("data-div-toggle", div.id);
+    headerBtn.onclick = () => toggleHomeDivision(div.id);
+    headerBtn.className = "w-full p-3.5 sm:p-4 flex items-center justify-between gap-3 text-left hover:bg-slate-50 dark:hover:bg-slate-800/60 transition";
+    headerBtn.innerHTML = `
+      <div class="min-w-0 flex items-center gap-3">
+        <div class="w-10 h-10 rounded-2xl bg-slate-100 dark:bg-slate-800 border border-slate-200/80 dark:border-slate-700 flex items-center justify-center text-lg shrink-0">
+          ${div.icon}
+        </div>
+        <div class="min-w-0 space-y-0.5">
+          <div class="flex items-center gap-2 flex-wrap">
+            <h4 class="text-sm sm:text-base font-black text-slate-900 dark:text-white leading-tight">${div.title}</h4>
+            <span class="px-2 py-0.5 rounded-full bg-teal-50 dark:bg-teal-950/60 text-teal-700 dark:text-teal-300 border border-teal-200/60 dark:border-teal-800/50 text-[10px] font-extrabold shrink-0">
+              ${readyInDiv}/${divModules.length} ready
+            </span>
+          </div>
+          <p class="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400 truncate">${div.subtitle}</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-2 shrink-0">
+        <span class="hidden sm:inline px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-[10px] font-bold text-slate-500 dark:text-slate-400">
           ${divModules.length} modules
         </span>
+        <span class="w-7 h-7 rounded-xl bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-slate-500 dark:text-slate-400 text-xs font-black transition-transform duration-200 ${isExpanded ? "rotate-180" : ""}">
+          ▾
+        </span>
       </div>
-      <p class="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400">${div.subtitle}</p>
     `;
 
     const cardsGrid = document.createElement("div");
-    cardsGrid.className = "grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3";
+    cardsGrid.className = isExpanded
+      ? "grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 px-3.5 pb-3.5 pt-2 border-t border-slate-100 dark:border-slate-800/80"
+      : "hidden";
 
     divModules.forEach((mod) => {
       const isReady = mod.active === true;
@@ -173,7 +203,7 @@ function renderModulesGrid() {
       cardsGrid.appendChild(card);
     });
 
-    sectionEl.appendChild(headerEl);
+    sectionEl.appendChild(headerBtn);
     sectionEl.appendChild(cardsGrid);
     container.appendChild(sectionEl);
   });
