@@ -59,7 +59,7 @@ let expandedEmblemIds = new Set();
 let expandedCapitalIds = new Set();
 let expandedTribeIds = new Set();
 let expandedDistrictStateIds = new Set();
-let genericQuizTargetByModule = { maritime_channels: "points", glaciers: "points", physiographic: "points", plateaus: "points", cities: "points", dams: "points", sea_ports: "points" };
+let genericQuizTargetByModule = { maritime_channels: "points", glaciers: "points", physiographic: "points", plateaus: "points", cities: "points", dams: "points", sea_ports: "points", river_confluences: "points" };
 let currentSheetEmblem = null;
 
 let emblemImgUrlCache = {};
@@ -116,7 +116,7 @@ function loadAppPrefs() {
       if (validIds.length > 0) selectedDistrictStateIds = new Set(validIds);
     }
     if (p.genericQuizTargetByModule && typeof p.genericQuizTargetByModule === "object") {
-      genericQuizTargetByModule = Object.assign({ maritime_channels: "points", glaciers: "points", physiographic: "points", plateaus: "points", cities: "points", dams: "points", sea_ports: "points" }, p.genericQuizTargetByModule);
+      genericQuizTargetByModule = Object.assign({ maritime_channels: "points", glaciers: "points", physiographic: "points", plateaus: "points", cities: "points", dams: "points", sea_ports: "points", river_confluences: "points" }, p.genericQuizTargetByModule);
     }
     if (typeof p.homeDivisionFilter === "string") homeDivisionFilter = p.homeDivisionFilter;
     if (typeof p.emblemsListFilter === "string") emblemsListFilter = p.emblemsListFilter;

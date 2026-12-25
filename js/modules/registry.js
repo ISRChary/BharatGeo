@@ -88,7 +88,31 @@ const MODULES_CONFIG = [
 
   // 2. Physical Geography (12 modules)
   { id: "rivers", division: "div_physical", title: "Rivers", subtitle: "Himalayan & Peninsular River Basins", icon: "🌊", color: "from-blue-600 to-cyan-600", count: RIVERS_DATA.length, xpReward: 20, active: true },
-  { id: "river_confluences", division: "div_physical", title: "Panch Prayag & Confluences", subtitle: "Devprayag, Triveni & Tributary Junctions", icon: "🔱", color: "from-sky-600 to-indigo-600", count: 15, xpReward: 20, active: false },
+  {
+    id: "river_confluences",
+    division: "div_physical",
+    title: "Panch Prayag & Confluences",
+    subtitle: "36 Sacred Sangams & Tributary Junctions • Detailed River Routes & Photos",
+    icon: "🔱",
+    color: "from-sky-600 to-indigo-600",
+    count: RIVER_CONFLUENCES_DATA.length,
+    xpReward: 25,
+    active: true,
+    dataVar: "RIVER_CONFLUENCES_DATA",
+    prelimsVar: "RIVER_CONFLUENCES_PRELIMS_QS",
+    pinColor: "#0284C7",
+    hasDirectory: true,
+    studyFilters: [
+      { key: "panch_prayag_cat", label: "🔱 Panch Prayag & Headstreams (7)", field: "category", value: "Panch Prayag & Headstreams" },
+      { key: "only_panch", label: "🧭 Core Panch Prayag N→S (5)", field: "isPanchPrayag", value: true },
+      { key: "ganga_yamuna", label: "🕉️ Ganga–Yamuna Sangams (10)", field: "category", value: "Ganga–Yamuna & Sacred Sangams" },
+      { key: "indus_panchnad", label: "❄️ Indus & Panchnad (6)", field: "category", value: "Indus & Punjab Panchnad" },
+      { key: "brahmaputra_ne", label: "🌿 Brahmaputra & NE (4)", field: "category", value: "Brahmaputra & North-East" },
+      { key: "peninsular", label: "🌴 Peninsular Sangams (9)", field: "category", value: "Peninsular Sacred Sangams" },
+      { key: "triveni", label: "✨ Triveni / Multi-River (9)", field: "isTriveni", value: true },
+      { key: "recent", label: "🆕 2025–26 Updates (14)", field: "recentUpdate", exists: true }
+    ]
+  },
   {
     id: "glaciers",
     division: "div_physical",

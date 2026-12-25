@@ -33,9 +33,9 @@ const DAMS_DATA = [
 ];
 ```
 
-## 3. Curriculum Progress Checklist (18 / 53 Active)
+## 3. Curriculum Progress Checklist (19 / 53 Active)
 - **Political (8/10):** `[x] states` `[x] capitals_quiz` `[x] emblems` `[x] districts` `[x] cities` `[x] intl_borders` `[x] maritime_channels` `[x] tribes_pvtg` | `[ ] state_details` `[ ] tropic_cancer`
-- **Physical (6/12):** `[x] rivers` `[x] glaciers` `[x] physiographic` `[x] mountains` `[x] plateaus` `[x] lakes` | `[ ] river_confluences` `[ ] passes` `[ ] waterfalls` `[ ] coastal_plains` `[ ] soils` `[ ] monsoon_climate`
+- **Physical (7/12):** `[x] rivers` `[x] river_confluences` `[x] glaciers` `[x] physiographic` `[x] mountains` `[x] plateaus` `[x] lakes` | `[ ] passes` `[ ] waterfalls` `[ ] coastal_plains` `[ ] soils` `[ ] monsoon_climate`
 - **Ecology (1/9):** `[x] reserves` | `[ ] elephant_reserves` `[ ] national_parks` `[ ] biosphere` `[ ] ramsar (103 in Oct 2026)` `[ ] bird_sanctuaries` `[ ] mangroves` `[ ] coral_reefs` `[ ] species_news`
 - **Resources (2/13):** `[x] dams` `[x] sea_ports` | `[ ] nuclear_plants` `[ ] renewable_parks` `[ ] waterways` `[ ] airports` `[ ] industrial_corridors` `[ ] critical_minerals` `[ ] coal_mines` `[ ] iron_mines` `[ ] bauxite_mines` `[ ] manganese_mines` `[ ] oil_refineries`
 - **History (1/9):** `[x] indus_valley` | `[ ] heritage_sites` `[ ] dances` `[ ] gi_tags` `[ ] mahajanapadas` `[ ] ashoka_edicts` `[ ] temple_arch` `[ ] stone_age` `[ ] geological`

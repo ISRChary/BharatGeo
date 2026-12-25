@@ -36,7 +36,8 @@ const ATLAS_PILL_STYLES = {
   indus_valley: "border-yellow-500 dark:border-yellow-700 bg-yellow-50 dark:bg-yellow-950/60 text-yellow-800 dark:text-yellow-200",
   cities: "border-indigo-500 dark:border-indigo-700 bg-indigo-50 dark:bg-indigo-950/60 text-indigo-800 dark:text-indigo-200",
   dams: "border-sky-500 dark:border-sky-700 bg-sky-50 dark:bg-sky-950/60 text-sky-800 dark:text-sky-200",
-  sea_ports: "border-blue-600 dark:border-blue-700 bg-blue-50 dark:bg-blue-950/60 text-blue-800 dark:text-blue-200"
+  sea_ports: "border-blue-600 dark:border-blue-700 bg-blue-50 dark:bg-blue-950/60 text-blue-800 dark:text-blue-200",
+  river_confluences: "border-sky-600 dark:border-sky-700 bg-sky-50 dark:bg-sky-950/60 text-sky-800 dark:text-sky-200"
 };
 
 function renderAtlasLayerBar() {
@@ -56,6 +57,7 @@ function renderAtlasLayerBar() {
       : mod.id === "mountains" ? "Mountains"
       : mod.id === "dams" ? "Dams & Projects"
       : mod.id === "sea_ports" ? "Sea Ports"
+      : mod.id === "river_confluences" ? "Prayags & Sangams"
       : mod.title;
 
     const activeCls = ATLAS_PILL_STYLES[mod.id] || "border-teal-400 dark:border-teal-700 bg-teal-50 dark:bg-teal-950/60 text-teal-800 dark:text-teal-200";
@@ -647,7 +649,7 @@ function loadQuestion() {
       }
     } else if (sub === "point_identify") {
       mcqBox.className = "grid grid-cols-2 gap-2";
-      const featureNoun = mod.id === "glaciers" ? "Glacier" : mod.id === "physiographic" ? "Division" : mod.id === "plateaus" ? (q.isPlateau ? "Plateau" : "Hill Range") : mod.id === "cities" ? "City" : mod.id === "dams" ? "Dam / Project" : mod.id === "sea_ports" ? "Sea Port" : (q.category || "Point");
+      const featureNoun = mod.id === "glaciers" ? "Glacier" : mod.id === "physiographic" ? "Division" : mod.id === "plateaus" ? (q.isPlateau ? "Plateau" : "Hill Range") : mod.id === "cities" ? "City" : mod.id === "dams" ? "Dam / Project" : mod.id === "sea_ports" ? "Sea Port" : mod.id === "river_confluences" ? (q.isPanchPrayag ? "Panch Prayag" : "Confluence / Sangam") : (q.category || "Point");
       document.getElementById("promptLabel").textContent = `${mod.icon || "🔍"} Identify Highlighted ${featureNoun}`;
       document.getElementById("promptTarget").textContent = `Which ${featureNoun.toLowerCase()} is highlighted in amber?`;
       getGenericModuleData(mod).forEach((it) => {
@@ -664,7 +666,7 @@ function loadQuestion() {
       });
       highlightFeatureOnMap(modId, q, "#F59E0B", true);
       if (q.cx && q.cy) {
-        const z = q.topoKey ? (q.isIsland ? 2.4 : 1.45) : (Array.isArray(q.polyCoords) ? (q.noClip ? 2.2 : 1.45) : ((q.stateId === "AN" || q.stateId === "LD") ? 2.6 : 1.7));
+        const z = q.topoKey ? (q.isIsland ? 2.4 : 1.45) : (Array.isArray(q.polyCoords) ? (q.noClip ? 2.2 : 1.45) : (q.isPanchPrayag ? 4.4 : ((q.stateId === "AN" || q.stateId === "LD") ? 2.6 : 1.9)));
         focusRegion(q.cx, q.cy, z);
       }
       const sameCatPool = scopedPool.filter((it) => q.category && it.category === q.category);
@@ -1550,6 +1552,17 @@ function showQuestionHint() {
     } else {
       hintEl.textContent = `💡 ${q.state ? `State: ${q.state}` : ""}${q.stateRegion ? ` (${q.stateRegion} India)` : ""}${coordStr}${q.upscNote ? ` • ${q.upscNote}` : ""}`;
     }
+  } else if (q.riversMeeting) {
+    const isStateMcq = currentSession.subMode === "item_to_state";
+    const parts = [
+      `Rivers: ${q.riversMeeting}`,
+      q.resultingRiver ? `Forms: ${q.resultingRiver}` : "",
+      q.basin ? `Basin: ${q.basin}` : "",
+      q.elevation ? `Elev: ${q.elevation}` : "",
+      !isStateMcq && q.district ? `District: ${q.district}` : "",
+      q.prayagOrder ? `Panch Prayag #${q.prayagOrder} (N→S)` : ""
+    ].filter(Boolean);
+    hintEl.textContent = `💡 ${parts.join(" • ")}`;
   } else if (q.separates || q.connects) {
     const parts = [
       q.separates ? `Separates: ${q.separates}` : "",

@@ -411,6 +411,97 @@ function renderGenericModuleLayer(mod) {
     if (unclippedPolyGroup.children.length > 0) layer.appendChild(unclippedPolyGroup);
   }
 
+  // Background real-GIS river network for river_confluences (Natural Earth 10m + OSM Garhwal Panch Prayag)
+  if (mod.id === "river_confluences" && !layer.querySelector(".confluence-bg-rivers")) {
+    const bgGrp = document.createElementNS("http://www.w3.org/2000/svg", "g");
+    bgGrp.setAttribute("class", "confluence-bg-rivers");
+    bgGrp.style.pointerEvents = "none";
+    layer.insertBefore(bgGrp, layer.firstChild);
+
+    const drawBgRivers = (data) => {
+      if (!data || !Array.isArray(data.rivers) || !geoProjection) return;
+      bgGrp.innerHTML = "";
+      const isDark = document.documentElement.classList.contains("dark");
+      const neClipped = document.createElementNS("http://www.w3.org/2000/svg", "g");
+      neClipped.setAttribute("clip-path", "url(#indiaOfficialClip)");
+      const neOuter = document.createElementNS("http://www.w3.org/2000/svg", "g");
+      const detailGrp = document.createElementNS("http://www.w3.org/2000/svg", "g");
+      detailGrp.setAttribute("clip-path", "url(#indiaOfficialClip)");
+
+      data.rivers.forEach((rv) => {
+        if (!Array.isArray(rv.segs)) return;
+        const isDetail = rv.detail === true;
+        rv.segs.forEach((seg) => {
+          if (!Array.isArray(seg) || seg.length < 2) return;
+          const pts = seg.map((c) => geoProjection(c)).filter(Boolean);
+          if (pts.length < 2) return;
+          const dStr = lineGen(pts);
+          if (!dStr) return;
+
+          if (isDetail) {
+            const p = document.createElementNS("http://www.w3.org/2000/svg", "path");
+            p.setAttribute("d", dStr);
+            p.setAttribute("fill", "none");
+            p.setAttribute("stroke", isDark ? "#38BDF8" : "#0284C7");
+            p.setAttribute("stroke-linecap", "round");
+            p.setAttribute("stroke-linejoin", "round");
+            p.setAttribute("data-base-sw", "1.1");
+            p.classList.add("zoom-scale-line");
+            p.style.opacity = isDark ? "0.52" : "0.42";
+            applyZoomScaleToElement(p);
+            detailGrp.appendChild(p);
+          } else {
+            const pIn = document.createElementNS("http://www.w3.org/2000/svg", "path");
+            pIn.setAttribute("d", dStr);
+            pIn.setAttribute("fill", "none");
+            pIn.setAttribute("stroke", isDark ? "#38BDF8" : "#0EA5E9");
+            pIn.setAttribute("stroke-linecap", "round");
+            pIn.setAttribute("stroke-linejoin", "round");
+            pIn.setAttribute("data-base-sw", rv.rank <= 2 ? "1.35" : "0.9");
+            pIn.classList.add("zoom-scale-line");
+            pIn.style.opacity = isDark ? "0.34" : "0.30";
+            applyZoomScaleToElement(pIn);
+            neClipped.appendChild(pIn);
+
+            const pOut = document.createElementNS("http://www.w3.org/2000/svg", "path");
+            pOut.setAttribute("d", dStr);
+            pOut.setAttribute("fill", "none");
+            pOut.setAttribute("stroke", isDark ? "#64748B" : "#94A3B8");
+            pOut.setAttribute("stroke-linecap", "round");
+            pOut.setAttribute("stroke-linejoin", "round");
+            pOut.setAttribute("data-base-sw", "0.75");
+            pOut.classList.add("zoom-scale-line");
+            pOut.style.opacity = isDark ? "0.20" : "0.18";
+            applyZoomScaleToElement(pOut);
+            neOuter.appendChild(pOut);
+          }
+        });
+      });
+
+      bgGrp.appendChild(neOuter);
+      bgGrp.appendChild(neClipped);
+      bgGrp.appendChild(detailGrp);
+    };
+
+    if (window._confluenceBgRiversCache) {
+      drawBgRivers(window._confluenceBgRiversCache);
+    } else if (!window._confluenceBgRiversLoading) {
+      window._confluenceBgRiversLoading = true;
+      fetch("assets/maps/confluence_rivers.json")
+        .then((r) => (r.ok ? r.json() : null))
+        .then((json) => {
+          window._confluenceBgRiversLoading = false;
+          if (json) {
+            window._confluenceBgRiversCache = json;
+            drawBgRivers(json);
+          }
+        })
+        .catch(() => {
+          window._confluenceBgRiversLoading = false;
+        });
+    }
+  }
+
   const smoothLineGen = d3.line().curve(d3.curveCatmullRom.alpha(0.5));
   const clippedLineGroup = document.createElementNS("http://www.w3.org/2000/svg", "g");
   clippedLineGroup.setAttribute("class", "generic-line-group");
@@ -465,6 +556,68 @@ function renderGenericModuleLayer(mod) {
         });
         targetGrp.appendChild(hitLine);
       }
+    }
+
+    // Multi-branch converging river routes (used by river_confluences)
+    if (Array.isArray(item.routePaths) && item.routePaths.length > 0) {
+      item.routePaths.forEach((rp) => {
+        if (!rp || !Array.isArray(rp.coords) || rp.coords.length < 2) return;
+        const rPts = rp.coords.map((c) => geoProjection(c)).filter(Boolean);
+        if (rPts.length < 2) return;
+        const useSmooth = rp.smooth !== false;
+        const rD = useSmooth ? smoothLineGen(rPts) : lineGen(rPts);
+        if (!rD) return;
+        const rpNoClip = rp.noClip === true || item.noClip === true;
+        const targetGrp = rpNoClip ? unclippedLineGroup : clippedLineGroup;
+        const strokeCol = rp.color || item.lineColor || item.fillColor || fillHex;
+        const baseSw = rp.width || 2.6;
+        const baseOp = rp.opacity != null ? String(rp.opacity) : "0.90";
+
+        const rpPath = document.createElementNS("http://www.w3.org/2000/svg", "path");
+        rpPath.setAttribute("d", rD);
+        rpPath.setAttribute("fill", "none");
+        rpPath.setAttribute("stroke", strokeCol);
+        rpPath.setAttribute("stroke-linecap", "round");
+        rpPath.setAttribute("stroke-linejoin", "round");
+        if (rp.dash && rp.dash !== "none") {
+          rpPath.setAttribute("stroke-dasharray", rp.dash);
+        }
+        rpPath.setAttribute("data-module-id", mod.id);
+        rpPath.setAttribute("data-item-id", item.id);
+        rpPath.setAttribute("data-default-stroke", strokeCol);
+        rpPath.setAttribute("data-default-opacity", baseOp);
+        rpPath.setAttribute("data-base-sw", String(baseSw));
+        rpPath.classList.add("zoom-scale-line", "generic-boundary-line");
+        rpPath.style.opacity = baseOp;
+        rpPath.style.pointerEvents = "none";
+        if (rp.name) {
+          const titleEl = document.createElementNS("http://www.w3.org/2000/svg", "title");
+          titleEl.textContent = `${rp.name} → ${item.name}`;
+          rpPath.appendChild(titleEl);
+        }
+        applyZoomScaleToElement(rpPath);
+        targetGrp.appendChild(rpPath);
+
+        const hitLine = document.createElementNS("http://www.w3.org/2000/svg", "path");
+        hitLine.setAttribute("d", rD);
+        hitLine.setAttribute("fill", "none");
+        hitLine.setAttribute("stroke", "transparent");
+        hitLine.setAttribute("stroke-width", "12");
+        hitLine.setAttribute("stroke-linecap", "round");
+        hitLine.setAttribute("stroke-linejoin", "round");
+        hitLine.setAttribute("vector-effect", "non-scaling-stroke");
+        hitLine.setAttribute("data-module-id", mod.id);
+        hitLine.setAttribute("data-item-id", item.id);
+        hitLine.classList.add("generic-hit-line");
+        hitLine.style.pointerEvents = "stroke";
+        hitLine.style.cursor = "pointer";
+        hitLine.addEventListener("click", (e) => {
+          if (dragMoved) return;
+          e.stopPropagation();
+          handleFeatureTap(mod.id, item);
+        });
+        targetGrp.appendChild(hitLine);
+      });
     }
   });
   if (clippedLineGroup.children.length > 0) layer.appendChild(clippedLineGroup);
@@ -1982,10 +2135,10 @@ function resetAllMapHighlights() {
         }
         document.querySelectorAll(`.generic-boundary-line[data-item-id="${item.id}"]`).forEach((ln) => {
           const hasOwnPoly = Array.isArray(item.polyCoords) && item.polyCoords.length > 0;
-          ln.setAttribute("stroke", item.lineColor || item.fillColor || baseColor);
+          ln.setAttribute("stroke", ln.getAttribute("data-default-stroke") || item.lineColor || item.fillColor || baseColor);
           ln.removeAttribute("data-active-sw");
           ln.style.display = "";
-          ln.style.opacity = hasOwnPoly ? "0.62" : "0.85";
+          ln.style.opacity = ln.getAttribute("data-default-opacity") || (hasOwnPoly ? "0.62" : "0.85");
           ln.style.pointerEvents = "none";
           applyZoomScaleToElement(ln);
         });

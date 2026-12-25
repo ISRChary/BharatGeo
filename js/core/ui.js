@@ -589,7 +589,7 @@ function getGenericQuizTarget(modId) {
   if (typeof genericQuizTargetByModule === "object" && genericQuizTargetByModule && genericQuizTargetByModule[modId]) {
     return genericQuizTargetByModule[modId];
   }
-  return (modId === "maritime_channels" || modId === "glaciers" || modId === "physiographic" || modId === "plateaus" || modId === "cities" || modId === "dams" || modId === "sea_ports") ? "points" : "state";
+  return (modId === "maritime_channels" || modId === "glaciers" || modId === "physiographic" || modId === "plateaus" || modId === "cities" || modId === "dams" || modId === "sea_ports" || modId === "river_confluences") ? "points" : "state";
 }
 
 function updateGenericTargetToggleButtons(target) {
@@ -1790,6 +1790,8 @@ function openGenericListView(moduleId) {
       ? "Search dam, river, basin, state, Telangana, minor, Kaleshwaram, IWT, DRIP..."
       : moduleId === "sea_ports"
       ? "Search port, state, UT, West/East coast, Mundra, Vizhinjam, Vadhavan, Green H2, LNG..."
+      : moduleId === "river_confluences"
+      ? "Search prayag, sangam, river (Alaknanda, Bhagirathi, Yamuna, Krishna...), Maha Kumbh, district..."
       : "Search name, state, category, separates, connects, fact or UPSC note...";
   }
 
@@ -1844,7 +1846,9 @@ function locateGenericItemOnMap(moduleId, itemId) {
       resetAllMapHighlights();
       highlightFeatureOnMap(mod.id, item, "#10B981", true);
       if (item.cx && item.cy) {
-        const z = item.topoKey ? (item.isIsland ? 2.4 : 1.5) : (Array.isArray(item.polyCoords) ? (item.noClip ? 2.2 : 1.55) : (item.stateId === "AN" ? 3.2 : 2.3));
+        const z = item.topoKey
+          ? (item.isIsland ? 2.4 : 1.5)
+          : (Array.isArray(item.polyCoords) ? (item.noClip ? 2.2 : 1.55) : (item.isPanchPrayag ? 4.6 : (item.category === "Panch Prayag & Headstreams" ? 4.0 : (item.stateId === "AN" ? 3.2 : 2.3))));
         focusRegion(item.cx, item.cy, z);
       }
       openBottomSheet(mod.id, item);
@@ -1871,6 +1875,7 @@ function renderGenericList() {
         item.name, item.officialCode, item.officialZone, item.state, item.region, item.category,
         item.macroDivision, item.formation, item.extent, item.keyFeatures,
         item.highestPeak, item.rockType, item.rivers,
+        item.riversMeeting, item.resultingRiver, item.prayagOrder ? `prayag ${item.prayagOrder}` : "",
         item.nickname, item.unescoTag, item.swachhTag, item.corridorTag, item.metroPop,
         item.river, item.species, item.type, item.drawnBy,
         item.damType, item.heightM, item.capacity, item.statesBenefited,
@@ -1883,7 +1888,14 @@ function renderGenericList() {
       if (!hay.includes(query)) return false;
     }
     return true;
-  }).sort((a, b) => String(a.name || "").localeCompare(String(b.name || "")));
+  }).sort((a, b) => {
+    if (mod.id === "river_confluences" && (genericListFilter === "only_panch" || genericListFilter === "panch_prayag_cat")) {
+      const ao = a.prayagOrder || 99;
+      const bo = b.prayagOrder || 99;
+      if (ao !== bo) return ao - bo;
+    }
+    return String(a.name || "").localeCompare(String(b.name || ""));
+  });
 
   container.innerHTML = "";
   if (_genericImgObserver) _genericImgObserver.disconnect();
@@ -1955,6 +1967,40 @@ function renderGenericList() {
     container.appendChild(strip);
   }
 
+  // Dedicated Panch Prayag N->S Order & Detailed Routes Spotlight Card
+  if (mod.id === "river_confluences" && !query) {
+    const ppCnt = items.filter((it) => it.category === "Panch Prayag & Headstreams").length;
+    const trivCnt = items.filter((it) => it.isTriveni).length;
+    const penCnt = items.filter((it) => it.category === "Peninsular Sacred Sangams").length;
+    const strip = document.createElement("div");
+    strip.className = "bg-gradient-to-br from-sky-950 via-indigo-950 to-slate-900 text-white rounded-3xl p-3.5 shadow-sm border border-sky-700/40 space-y-2.5";
+    strip.innerHTML = `
+      <div class="flex items-center justify-between gap-2">
+        <div>
+          <span class="text-[10px] font-black uppercase tracking-wider text-sky-300">🔱 Real OSM Garhwal + Natural Earth 10m River Routes</span>
+          <h3 class="text-sm font-black leading-tight mt-0.5">Panch Prayag N→S: Vishnu → Nanda → Karna → Rudra → Devprayag</h3>
+        </div>
+        <span class="px-2 py-0.5 rounded-full bg-white/15 text-[10px] font-extrabold shrink-0">36 Confluences</span>
+      </div>
+      <p class="text-[10px] text-sky-100/90 leading-snug">Memory trick: <strong>V-N-K-R-D</strong> along Alaknanda — Dhauliganga • Nandakini • Pindar • Mandakini • Bhagirathi (= Ganga). Zoom into Uttarakhand on Study Map for crisp river valleys!</p>
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+        <button type="button" onclick="setGenericListFilter('panch_prayag_cat')" class="rounded-2xl p-2.5 text-left border transition ${genericListFilter === "panch_prayag_cat" || genericListFilter === "only_panch" ? "bg-sky-500 border-sky-300 text-white shadow" : "bg-white/10 hover:bg-white/20 border-white/15 text-white"}">
+          <div class="text-xs font-black">🔱 Panch Prayag & Headstreams</div>
+          <div class="text-[10px] text-white/85 font-semibold mt-0.5">${ppCnt} sites • Real OSM valleys</div>
+        </button>
+        <button type="button" onclick="setGenericListFilter('triveni')" class="rounded-2xl p-2.5 text-left border transition ${genericListFilter === "triveni" ? "bg-amber-500 border-amber-300 text-white shadow" : "bg-white/10 hover:bg-white/20 border-white/15 text-white"}">
+          <div class="text-xs font-black">✨ Triveni & 5-River Sangams</div>
+          <div class="text-[10px] text-white/85 font-semibold mt-0.5">${trivCnt} sites • Maha Kumbh 2025, Pachnada</div>
+        </button>
+        <button type="button" onclick="setGenericListFilter('peninsular')" class="rounded-2xl p-2.5 text-left border transition ${genericListFilter === "peninsular" ? "bg-emerald-600 border-emerald-300 text-white shadow" : "bg-white/10 hover:bg-white/20 border-white/15 text-white"}">
+          <div class="text-xs font-black">🌴 Peninsular Sacred Sangams</div>
+          <div class="text-[10px] text-white/85 font-semibold mt-0.5">${penCnt} sites • Kaleshwaram, Sangameshwaram</div>
+        </button>
+      </div>
+    `;
+    container.appendChild(strip);
+  }
+
   if (!filtered.length) {
     const emptyEl = document.createElement("div");
     emptyEl.className = "p-6 text-center text-xs font-bold text-slate-500 bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800";
@@ -1994,10 +2040,12 @@ function renderGenericList() {
 
     const textWrap = document.createElement("div");
     textWrap.className = "min-w-0 space-y-0.5";
-    const subParts = [item.coast || "", item.river ? item.river.split("(")[0].trim() : "", item.district ? item.district.split("(")[0].trim() : "", item.state, item.lengthKm || item.region].filter(Boolean).join(" • ");
+    const subParts = [item.riversMeeting || "", item.coast || "", item.river ? item.river.split("(")[0].trim() : "", item.district ? item.district.split("(")[0].trim() : "", item.state, item.lengthKm || item.region].filter(Boolean).join(" • ");
     textWrap.innerHTML = `
       <div class="flex items-center gap-1.5 flex-wrap">
         <h4 class="text-sm font-extrabold text-slate-900 dark:text-white">${escapeHtml(item.name)}</h4>
+        ${item.prayagOrder ? `<span class="px-2 py-0.5 rounded-full bg-sky-600 text-white text-[10px] font-black">🔱 Prayag #${escapeHtml(String(item.prayagOrder))}</span>` : ""}
+        ${item.isTriveni ? `<span class="px-2 py-0.5 rounded-full bg-amber-100 dark:bg-amber-950/70 text-amber-800 dark:text-amber-300 text-[10px] font-extrabold">✨ Triveni / Multi-River</span>` : ""}
         ${item.officialCode ? `<span class="px-2 py-0.5 rounded-full bg-slate-900 dark:bg-slate-200 text-white dark:text-slate-900 text-[10px] font-black">${escapeHtml(item.officialCode)}</span>` : ""}
         ${item.category ? `<span class="px-2 py-0.5 rounded-full bg-teal-100 dark:bg-teal-950/70 text-teal-800 dark:text-teal-300 text-[10px] font-bold">${escapeHtml(item.category)}</span>` : ""}
         ${item.isMajor ? `<span class="px-2 py-0.5 rounded-full bg-blue-100 dark:bg-blue-950/70 text-blue-800 dark:text-blue-300 text-[10px] font-extrabold">⚓ Major</span>` : ""}
@@ -2108,7 +2156,14 @@ function renderGenericList() {
         ll ? `<span class="px-2 py-0.5 rounded-lg bg-amber-50 dark:bg-amber-950/50 text-amber-800 dark:text-amber-300 font-bold">📍 ${ll.lat.toFixed(2)}°N, ${ll.lon.toFixed(2)}°E</span>` : ""
       ].filter(Boolean).join("");
 
+      const routeLegendHtml = Array.isArray(item.routePaths) && item.routePaths.length
+        ? `<div class="flex flex-wrap items-center gap-1.5 pt-0.5"><span class="text-[10px] font-black uppercase tracking-wide text-slate-500 dark:text-slate-400">Map Routes:</span>${item.routePaths.map((rp) => `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-[10px] font-bold text-slate-700 dark:text-slate-200"><span class="w-2.5 h-2.5 rounded-full inline-block" style="background:${escapeHtml(rp.color || "#0284C7")}"></span>${escapeHtml(rp.name || "Branch")}</span>`).join("")}</div>`
+        : "";
+
       const extraDetailsHtml = [
+        item.riversMeeting ? `<p class="text-slate-700 dark:text-slate-200"><strong>🔱 Rivers Meeting:</strong> ${escapeHtml(item.riversMeeting)}${item.resultingRiver ? ` <span class="text-teal-700 dark:text-teal-300 font-bold">➔ ${escapeHtml(item.resultingRiver)}</span>` : ""}</p>` : "",
+        item.recentUpdate ? `<p class="text-amber-800 dark:text-amber-200 bg-amber-50/80 dark:bg-amber-950/30 px-2.5 py-1.5 rounded-xl border border-amber-200/70 dark:border-amber-800/50"><strong>🆕 2024–26 Update:</strong> ${escapeHtml(item.recentUpdate)}</p>` : "",
+        routeLegendHtml,
         item.harborType ? `<p class="text-slate-700 dark:text-slate-200"><strong>⚓ Harbour Type:</strong> ${escapeHtml(item.harborType)}</p>` : "",
         item.authority ? `<p class="text-slate-700 dark:text-slate-200"><strong>🏛️ Port Authority / Board:</strong> ${escapeHtml(item.authority)}</p>` : "",
         item.specialty ? `<p class="text-slate-700 dark:text-slate-200"><strong>🚢 Specialty Cargo / Role:</strong> ${escapeHtml(item.specialty)}</p>` : "",
@@ -2490,7 +2545,7 @@ function applyGenericStudyFilter(moduleId, filterKey) {
     document.querySelectorAll(`.generic-boundary-line[data-item-id="${item.id}"]`).forEach((ln) => {
       const hasOwnPoly = Array.isArray(item.polyCoords) && item.polyCoords.length > 0;
       ln.style.display = show ? "" : "none";
-      ln.style.opacity = show ? (hasOwnPoly ? "0.62" : "0.85") : "0";
+      ln.style.opacity = show ? (ln.getAttribute("data-default-opacity") || (hasOwnPoly ? "0.62" : "0.85")) : "0";
       ln.style.pointerEvents = "none";
     });
     document.querySelectorAll(`.generic-hit-line[data-item-id="${item.id}"]`).forEach((hl) => {
@@ -2633,6 +2688,8 @@ function openBottomSheet(category, item) {
     const tags = [];
     if (item.officialCode) tags.push(`<span class="px-2 py-0.5 rounded-lg bg-slate-900 dark:bg-slate-200 text-white dark:text-slate-900 text-[10px] font-black">${escapeHtml(item.officialCode)}</span>`);
     if (item.category) tags.push(`<span class="px-2 py-0.5 rounded-lg bg-teal-100 dark:bg-teal-950/70 text-teal-800 dark:text-teal-300 text-[10px] font-extrabold">${escapeHtml(item.category)}</span>`);
+    if (item.prayagOrder) tags.push(`<span class="px-2 py-0.5 rounded-lg bg-sky-600 text-white text-[10px] font-black">🔱 Prayag #${escapeHtml(String(item.prayagOrder))} (N→S)</span>`);
+    if (item.isTriveni) tags.push(`<span class="px-2 py-0.5 rounded-lg bg-amber-100 dark:bg-amber-950/70 text-amber-800 dark:text-amber-300 text-[10px] font-extrabold">✨ Triveni / Multi-River</span>`);
     if (item.macroDivision) tags.push(`<span class="px-2 py-0.5 rounded-lg bg-teal-50 dark:bg-teal-950/60 text-teal-800 dark:text-teal-300 text-[10px] font-bold">🗾 ${escapeHtml(item.macroDivision)}</span>`);
     if (item.glofRisk) tags.push(`<span class="px-2 py-0.5 rounded-lg bg-rose-100 dark:bg-rose-950/70 text-rose-800 dark:text-rose-300 text-[10px] font-extrabold">⚠️ GLOF Watch</span>`);
     if (item.disputedOrIwt) tags.push(`<span class="px-2 py-0.5 rounded-lg bg-rose-100 dark:bg-rose-950/70 text-rose-800 dark:text-rose-300 text-[10px] font-extrabold">⚠️ Dispute/IWT</span>`);
@@ -2662,6 +2719,11 @@ function openBottomSheet(category, item) {
     if (item.region) tags.push(`<span class="px-2 py-0.5 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 text-[10px] font-bold">🗺️ ${escapeHtml(item.region)}</span>`);
     if (item.river) tags.push(`<span class="px-2 py-0.5 rounded-lg bg-sky-100 dark:bg-sky-950/70 text-sky-800 dark:text-sky-300 text-[10px] font-bold">🌊 ${escapeHtml(item.river)}</span>`);
     if (item.species) tags.push(`<span class="px-2 py-0.5 rounded-lg bg-emerald-100 dark:bg-emerald-950/70 text-emerald-800 dark:text-emerald-300 text-[10px] font-bold">🐾 ${escapeHtml(item.species)}</span>`);
+    if (Array.isArray(item.routePaths) && item.routePaths.length) {
+      item.routePaths.forEach((rp) => {
+        tags.push(`<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-slate-200 text-[10px] font-bold"><span class="w-2 h-2 rounded-full inline-block" style="background:${escapeHtml(rp.color || "#0284C7")}"></span>${escapeHtml(rp.name || "Branch")}</span>`);
+      });
+    }
     if (tags.length) {
       quickTags.innerHTML = tags.join("");
       quickTags.classList.remove("hidden");
@@ -2678,6 +2740,8 @@ function openBottomSheet(category, item) {
     }
 
     const factParts = [
+      item.riversMeeting ? `🔱 ${item.riversMeeting}${item.resultingRiver ? ` ➔ ${item.resultingRiver}` : ""}` : "",
+      item.recentUpdate ? `🆕 ${item.recentUpdate}` : "",
       item.harborType ? `⚓ ${item.harborType}` : "",
       item.authority ? `🏛️ ${item.authority}` : "",
       item.specialty ? `🚢 ${item.specialty}` : "",
