@@ -626,7 +626,7 @@ function getGenericQuizTarget(modId) {
   if (typeof genericQuizTargetByModule === "object" && genericQuizTargetByModule && genericQuizTargetByModule[modId]) {
     return genericQuizTargetByModule[modId];
   }
-  return (modId === "maritime_channels" || modId === "glaciers" || modId === "physiographic" || modId === "plateaus" || modId === "cities" || modId === "dams" || modId === "sea_ports" || modId === "river_confluences") ? "points" : "state";
+  return (modId === "maritime_channels" || modId === "glaciers" || modId === "physiographic" || modId === "plateaus" || modId === "cities" || modId === "dams" || modId === "sea_ports" || modId === "river_confluences" || modId === "ramsar") ? "points" : "state";
 }
 
 function updateGenericTargetToggleButtons(target) {
@@ -1829,6 +1829,8 @@ function openGenericListView(moduleId) {
       ? "Search port, state, UT, West/East coast, Mundra, Vizhinjam, Vadhavan, Green H2, LNG..."
       : moduleId === "river_confluences"
       ? "Search prayag, sangam, river (Alaknanda, Bhagirathi, Yamuna, Krishna...), Maha Kumbh, district..."
+      : moduleId === "ramsar"
+      ? "Search wetland, state (Tamil Nadu, UP, Bihar...), animal/bird (flamingos, dolphin, crane...), Montreux, Sukhna, Sauj..."
       : "Search name, state, category, separates, connects, fact or UPSC note...";
   }
 
@@ -1912,6 +1914,7 @@ function renderGenericList() {
         item.name, item.officialCode, item.officialZone, item.state, item.region, item.category,
         item.macroDivision, item.formation, item.extent, item.keyFeatures,
         item.highestPeak, item.rockType, item.rivers,
+        item.wetlandType, item.designated, item.areaLabel, item.montreuxRecord === "current" ? "montreux record" : (item.montreuxRecord === "removed" ? "montreux removed restored" : ""),
         item.riversMeeting, item.resultingRiver, item.prayagOrder ? `prayag ${item.prayagOrder}` : "",
         item.nickname, item.unescoTag, item.swachhTag, item.corridorTag, item.metroPop,
         item.river, item.species, item.type, item.drawnBy,
@@ -2038,6 +2041,41 @@ function renderGenericList() {
     container.appendChild(strip);
   }
 
+  // Dedicated Ramsar Wetlands Oct 2026 Spotlight Card
+  if (mod.id === "ramsar" && !query) {
+    const newCnt = items.filter((it) => it.isNew2025_2026).length;
+    const mrCnt = items.filter((it) => it.isMontreuxCurrent).length;
+    const tnCnt = items.filter((it) => it.stateId === "TN").length;
+    const upCnt = items.filter((it) => it.stateId === "UP").length;
+    const strip = document.createElement("div");
+    strip.className = "bg-gradient-to-br from-emerald-950 via-teal-950 to-slate-900 text-white rounded-3xl p-3.5 shadow-sm border border-emerald-700/40 space-y-2.5";
+    strip.innerHTML = `
+      <div class="flex items-center justify-between gap-2">
+        <div>
+          <span class="text-[10px] font-black uppercase tracking-wider text-emerald-300">🌾 PIB / Ramsar.org • 15 Oct 2026 • ~13.88 Lakh ha</span>
+          <h3 class="text-sm font-black leading-tight mt-0.5">103 Ramsar Sites across 28 States &amp; UTs</h3>
+        </div>
+        <span class="px-2 py-0.5 rounded-full bg-white/15 text-[10px] font-extrabold shrink-0">Largest: Sundarban</span>
+      </div>
+      <p class="text-[10px] text-emerald-100/90 leading-snug">Latest (15 Oct 2026): <strong>Sauj Jheel (UP)</strong> &amp; <strong>Sukhna Lake (Chandigarh)</strong>. Zero sites yet in TS, NL, ML, DL, PY, D&amp;D, A&amp;N, LD. Montreux: Keoladeo &amp; Loktak (Chilika removed 2002).</p>
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+        <button type="button" onclick="setGenericListFilter('new_25_26')" class="rounded-2xl p-2.5 text-left border transition ${genericListFilter === "new_25_26" ? "bg-amber-500 border-amber-300 text-white shadow" : "bg-white/10 hover:bg-white/20 border-white/15 text-white"}">
+          <div class="text-xs font-black">🆕 2025–26 Additions</div>
+          <div class="text-[10px] text-white/85 font-semibold mt-0.5">${newCnt} sites • Glaw, Kopra, Sukhna, Sauj</div>
+        </button>
+        <button type="button" onclick="setGenericListFilter('montreux')" class="rounded-2xl p-2.5 text-left border transition ${genericListFilter === "montreux" ? "bg-rose-600 border-rose-300 text-white shadow" : "bg-white/10 hover:bg-white/20 border-white/15 text-white"}">
+          <div class="text-xs font-black">🚨 Montreux Record</div>
+          <div class="text-[10px] text-white/85 font-semibold mt-0.5">${mrCnt} current • Keoladeo &amp; Loktak</div>
+        </button>
+        <button type="button" onclick="setGenericListFilter('tn')" class="rounded-2xl p-2.5 text-left border transition ${genericListFilter === "tn" ? "bg-emerald-600 border-emerald-300 text-white shadow" : "bg-white/10 hover:bg-white/20 border-white/15 text-white"}">
+          <div class="text-xs font-black">🏆 Top States: TN #1, UP #2</div>
+          <div class="text-[10px] text-white/85 font-semibold mt-0.5">Tamil Nadu (${tnCnt}) • Uttar Pradesh (${upCnt})</div>
+        </button>
+      </div>
+    `;
+    container.appendChild(strip);
+  }
+
   if (!filtered.length) {
     const emptyEl = document.createElement("div");
     emptyEl.className = "p-6 text-center text-xs font-bold text-slate-500 bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800";
@@ -2077,10 +2115,13 @@ function renderGenericList() {
 
     const textWrap = document.createElement("div");
     textWrap.className = "min-w-0 space-y-0.5";
-    const subParts = [item.riversMeeting || "", item.coast || "", item.river ? item.river.split("(")[0].trim() : "", item.district ? item.district.split("(")[0].trim() : "", item.state, item.lengthKm || item.region].filter(Boolean).join(" • ");
+    const subParts = [item.wetlandType ? item.species?.split(",").slice(0, 2).join(", ").trim() : "", item.riversMeeting || "", item.coast || "", item.river ? item.river.split("(")[0].trim() : "", item.district ? item.district.split("(")[0].trim() : "", item.state, item.lengthKm || item.region].filter(Boolean).join(" • ");
     textWrap.innerHTML = `
       <div class="flex items-center gap-1.5 flex-wrap">
         <h4 class="text-sm font-extrabold text-slate-900 dark:text-white">${escapeHtml(item.name)}</h4>
+        ${item.ramsarNo ? `<span class="px-1.5 py-0.5 rounded-full bg-slate-900 dark:bg-slate-200 text-white dark:text-slate-900 text-[10px] font-black">#${escapeHtml(String(item.ramsarNo))}</span>` : ""}
+        ${item.montreuxRecord === "current" ? `<span class="px-2 py-0.5 rounded-full bg-rose-600 text-white text-[10px] font-black">🚨 Montreux Record</span>` : ""}
+        ${item.montreuxRecord === "removed" ? `<span class="px-2 py-0.5 rounded-full bg-emerald-600 text-white text-[10px] font-black">✅ Ex-Montreux (2002)</span>` : ""}
         ${item.prayagOrder ? `<span class="px-2 py-0.5 rounded-full bg-sky-600 text-white text-[10px] font-black">🔱 Prayag #${escapeHtml(String(item.prayagOrder))}</span>` : ""}
         ${item.isTriveni ? `<span class="px-2 py-0.5 rounded-full bg-amber-100 dark:bg-amber-950/70 text-amber-800 dark:text-amber-300 text-[10px] font-extrabold">✨ Triveni / Multi-River</span>` : ""}
         ${item.officialCode ? `<span class="px-2 py-0.5 rounded-full bg-slate-900 dark:bg-slate-200 text-white dark:text-slate-900 text-[10px] font-black">${escapeHtml(item.officialCode)}</span>` : ""}
@@ -2170,11 +2211,13 @@ function renderGenericList() {
       infoCol.className = "flex-1 space-y-2 w-full";
       const ll = getItemLatLon(item);
       const tagsHtml = [
+        item.designated ? `<span class="px-2 py-0.5 rounded-lg bg-indigo-50 dark:bg-indigo-950/60 text-indigo-800 dark:text-indigo-300 font-bold">📅 ${escapeHtml(item.designated)}</span>` : "",
+        item.areaLabel ? `<span class="px-2 py-0.5 rounded-lg bg-cyan-50 dark:bg-cyan-950/60 text-cyan-800 dark:text-cyan-300 font-bold">📐 ${escapeHtml(item.areaLabel)}</span>` : "",
         item.macroDivision ? `<span class="px-2 py-0.5 rounded-lg bg-teal-50 dark:bg-teal-950/60 text-teal-800 dark:text-teal-300 font-bold">🗾 ${escapeHtml(item.macroDivision)}</span>` : "",
         item.coast ? `<span class="px-2 py-0.5 rounded-lg bg-blue-50 dark:bg-blue-950/60 text-blue-800 dark:text-blue-300 font-bold">🧭 ${escapeHtml(item.coast)}</span>` : "",
         item.draftM ? `<span class="px-2 py-0.5 rounded-lg bg-cyan-50 dark:bg-cyan-950/60 text-cyan-800 dark:text-cyan-300 font-bold">📐 Draft: ${escapeHtml(item.draftM)}</span>` : "",
         item.cargoFY26 ? `<span class="px-2 py-0.5 rounded-lg bg-emerald-50 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300 font-bold">📦 ${escapeHtml(item.cargoFY26)}</span>` : "",
-        item.year ? `<span class="px-2 py-0.5 rounded-lg bg-indigo-50 dark:bg-indigo-950/50 text-indigo-800 dark:text-indigo-300 font-bold">📅 ${escapeHtml(item.year)}</span>` : "",
+        !item.designated && item.year ? `<span class="px-2 py-0.5 rounded-lg bg-indigo-50 dark:bg-indigo-950/50 text-indigo-800 dark:text-indigo-300 font-bold">📅 ${escapeHtml(item.year)}</span>` : "",
         item.heightM ? `<span class="px-2 py-0.5 rounded-lg bg-cyan-50 dark:bg-cyan-950/50 text-cyan-800 dark:text-cyan-300 font-bold">📏 ${escapeHtml(item.heightM)}</span>` : "",
         item.capacity ? `<span class="px-2 py-0.5 rounded-lg bg-emerald-50 dark:bg-emerald-950/50 text-emerald-800 dark:text-emerald-300 font-bold">⚡ ${escapeHtml(item.capacity)}</span>` : "",
         item.lengthKm ? `<span class="px-2 py-0.5 rounded-lg bg-cyan-50 dark:bg-cyan-950/50 text-cyan-800 dark:text-cyan-300 font-bold">📏 ${escapeHtml(item.lengthKm)}</span>` : "",
@@ -2198,6 +2241,7 @@ function renderGenericList() {
         : "";
 
       const extraDetailsHtml = [
+        item.species ? `<p class="text-emerald-900 dark:text-emerald-200 bg-emerald-50/75 dark:bg-emerald-950/30 px-2.5 py-1.5 rounded-xl border border-emerald-200/70 dark:border-emerald-800/50"><strong>🐾 Famous Fauna / Birds:</strong> ${escapeHtml(item.species)}</p>` : "",
         item.riversMeeting ? `<p class="text-slate-700 dark:text-slate-200"><strong>🔱 Rivers Meeting:</strong> ${escapeHtml(item.riversMeeting)}${item.resultingRiver ? ` <span class="text-teal-700 dark:text-teal-300 font-bold">➔ ${escapeHtml(item.resultingRiver)}</span>` : ""}</p>` : "",
         item.recentUpdate ? `<p class="text-amber-800 dark:text-amber-200 bg-amber-50/80 dark:bg-amber-950/30 px-2.5 py-1.5 rounded-xl border border-amber-200/70 dark:border-amber-800/50"><strong>🆕 2024–26 Update:</strong> ${escapeHtml(item.recentUpdate)}</p>` : "",
         routeLegendHtml,
@@ -2725,6 +2769,11 @@ function openBottomSheet(category, item) {
     const tags = [];
     if (item.officialCode) tags.push(`<span class="px-2 py-0.5 rounded-lg bg-slate-900 dark:bg-slate-200 text-white dark:text-slate-900 text-[10px] font-black">${escapeHtml(item.officialCode)}</span>`);
     if (item.category) tags.push(`<span class="px-2 py-0.5 rounded-lg bg-teal-100 dark:bg-teal-950/70 text-teal-800 dark:text-teal-300 text-[10px] font-extrabold">${escapeHtml(item.category)}</span>`);
+    if (item.ramsarNo) tags.push(`<span class="px-2 py-0.5 rounded-lg bg-slate-900 dark:bg-slate-200 text-white dark:text-slate-900 text-[10px] font-black">#${escapeHtml(String(item.ramsarNo))}</span>`);
+    if (item.montreuxRecord === "current") tags.push(`<span class="px-2 py-0.5 rounded-lg bg-rose-600 text-white text-[10px] font-black">🚨 Montreux Record</span>`);
+    if (item.montreuxRecord === "removed") tags.push(`<span class="px-2 py-0.5 rounded-lg bg-emerald-600 text-white text-[10px] font-black">✅ Ex-Montreux (2002)</span>`);
+    if (item.designated) tags.push(`<span class="px-2 py-0.5 rounded-lg bg-indigo-100 dark:bg-indigo-950/70 text-indigo-800 dark:text-indigo-300 text-[10px] font-extrabold">📅 ${escapeHtml(item.designated)}</span>`);
+    if (item.areaLabel) tags.push(`<span class="px-2 py-0.5 rounded-lg bg-cyan-100 dark:bg-cyan-950/70 text-cyan-800 dark:text-cyan-300 text-[10px] font-extrabold">📐 ${escapeHtml(item.areaLabel)}</span>`);
     if (item.prayagOrder) tags.push(`<span class="px-2 py-0.5 rounded-lg bg-sky-600 text-white text-[10px] font-black">🔱 Prayag #${escapeHtml(String(item.prayagOrder))} (N→S)</span>`);
     if (item.isTriveni) tags.push(`<span class="px-2 py-0.5 rounded-lg bg-amber-100 dark:bg-amber-950/70 text-amber-800 dark:text-amber-300 text-[10px] font-extrabold">✨ Triveni / Multi-River</span>`);
     if (item.macroDivision) tags.push(`<span class="px-2 py-0.5 rounded-lg bg-teal-50 dark:bg-teal-950/60 text-teal-800 dark:text-teal-300 text-[10px] font-bold">🗾 ${escapeHtml(item.macroDivision)}</span>`);
@@ -2740,7 +2789,7 @@ function openBottomSheet(category, item) {
     if (item.coast) tags.push(`<span class="px-2 py-0.5 rounded-lg bg-blue-50 dark:bg-blue-950/60 text-blue-800 dark:text-blue-300 text-[10px] font-bold">🧭 ${escapeHtml(item.coast)}</span>`);
     if (item.draftM) tags.push(`<span class="px-2 py-0.5 rounded-lg bg-cyan-100 dark:bg-cyan-950/70 text-cyan-800 dark:text-cyan-300 text-[10px] font-extrabold">📐 ${escapeHtml(item.draftM)}</span>`);
     if (item.cargoFY26) tags.push(`<span class="px-2 py-0.5 rounded-lg bg-emerald-100 dark:bg-emerald-950/70 text-emerald-800 dark:text-emerald-300 text-[10px] font-extrabold">📦 ${escapeHtml(item.cargoFY26)}</span>`);
-    if (item.year) tags.push(`<span class="px-2 py-0.5 rounded-lg bg-indigo-100 dark:bg-indigo-950/70 text-indigo-800 dark:text-indigo-300 text-[10px] font-extrabold">📅 ${escapeHtml(item.year)}</span>`);
+    if (!item.designated && item.year) tags.push(`<span class="px-2 py-0.5 rounded-lg bg-indigo-100 dark:bg-indigo-950/70 text-indigo-800 dark:text-indigo-300 text-[10px] font-extrabold">📅 ${escapeHtml(item.year)}</span>`);
     if (item.heightM) tags.push(`<span class="px-2 py-0.5 rounded-lg bg-cyan-100 dark:bg-cyan-950/70 text-cyan-800 dark:text-cyan-300 text-[10px] font-extrabold">📏 ${escapeHtml(item.heightM)}</span>`);
     if (item.capacity) tags.push(`<span class="px-2 py-0.5 rounded-lg bg-emerald-100 dark:bg-emerald-950/70 text-emerald-800 dark:text-emerald-300 text-[10px] font-extrabold">⚡ ${escapeHtml(item.capacity)}</span>`);
     if (item.lengthKm) tags.push(`<span class="px-2 py-0.5 rounded-lg bg-cyan-100 dark:bg-cyan-950/70 text-cyan-800 dark:text-cyan-300 text-[10px] font-extrabold">📏 ${escapeHtml(item.lengthKm)}</span>`);

@@ -154,6 +154,7 @@ function getMasterShortLabel(mod) {
     cities: "Cities",
     dams: "Dams & Projects",
     sea_ports: "Sea Ports",
+    ramsar: "Ramsar Wetlands",
     indus_valley: "Indus Valley"
   };
   return map[mod.id] || mod.title;
@@ -185,6 +186,7 @@ function buildMasterClue(modId, item) {
   if (modId === "mountains") return `Type: ${item.type} • Elevation: ${item.elevation} • ${item.fact || ""}`;
   if (modId === "lakes") return `${item.type} • ${item.fact || ""}`;
   if (modId === "reserves") return `Flagship fauna: ${item.species} • ${item.fact || ""}`;
+  if (modId === "ramsar") return `${item.wetlandType || item.category} • Basin: ${item.basin || "—"} • Famous Fauna: ${item.species || "—"} • Designated: ${item.designated || "—"}`;
   if (modId === "tribes_pvtg") return `${item.isPVTG ? "PVTG" : "Scheduled Tribe"} • Language: ${item.language || "—"} • ${item.fact || ""}`;
   if (modId === "river_confluences") return `Rivers meeting: ${item.riversMeeting}${item.resultingRiver ? ` → Forms ${item.resultingRiver}` : ""} • Basin: ${item.basin || ""}`;
   if (modId === "glaciers") return `Range: ${item.range} • Feeds: ${item.river || "—"} • Length: ${item.lengthKm || "—"}`;

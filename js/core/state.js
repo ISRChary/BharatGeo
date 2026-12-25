@@ -59,7 +59,7 @@ let expandedEmblemIds = new Set();
 let expandedCapitalIds = new Set();
 let expandedTribeIds = new Set();
 let expandedDistrictStateIds = new Set();
-let genericQuizTargetByModule = { maritime_channels: "points", glaciers: "points", physiographic: "points", plateaus: "points", cities: "points", dams: "points", sea_ports: "points", river_confluences: "points" };
+let genericQuizTargetByModule = { maritime_channels: "points", glaciers: "points", physiographic: "points", plateaus: "points", cities: "points", dams: "points", sea_ports: "points", river_confluences: "points", ramsar: "points" };
 let masterQuizModules = null;
 let masterQuizMode = "mix";
 let masterQuizLength = 25;
@@ -124,7 +124,7 @@ function loadAppPrefs() {
       if (validIds.length > 0) selectedDistrictStateIds = new Set(validIds);
     }
     if (p.genericQuizTargetByModule && typeof p.genericQuizTargetByModule === "object") {
-      genericQuizTargetByModule = Object.assign({ maritime_channels: "points", glaciers: "points", physiographic: "points", plateaus: "points", cities: "points", dams: "points", sea_ports: "points", river_confluences: "points" }, p.genericQuizTargetByModule);
+      genericQuizTargetByModule = Object.assign({ maritime_channels: "points", glaciers: "points", physiographic: "points", plateaus: "points", cities: "points", dams: "points", sea_ports: "points", river_confluences: "points", ramsar: "points" }, p.genericQuizTargetByModule);
     }
     if (Array.isArray(p.masterQuizModules) && p.masterQuizModules.length > 0) {
       masterQuizModules = new Set(p.masterQuizModules);
