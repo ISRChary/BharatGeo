@@ -454,6 +454,25 @@ function handleQuizKeyboardShortcuts(e) {
   const tag = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : "";
   if (tag === "input" || tag === "textarea" || tag === "select") return;
 
+  const revModalOpen = document.getElementById("revisionHubModal");
+  if (revModalOpen && !revModalOpen.classList.contains("hidden") && typeof _fcActive !== "undefined" && _fcActive && _fcDeck.length) {
+    if (e.key === " " || e.key === "Enter") {
+      e.preventDefault();
+      flipRevisionFlashcard();
+      return;
+    }
+    if (e.key === "ArrowRight") {
+      e.preventDefault();
+      navRevisionFlashcard(1);
+      return;
+    }
+    if (e.key === "ArrowLeft") {
+      e.preventDefault();
+      navRevisionFlashcard(-1);
+      return;
+    }
+  }
+
   if (e.key === "/") {
     const home = document.getElementById("homeView");
     const search = document.getElementById("homeModuleSearch");
@@ -550,6 +569,7 @@ function toggleCurrentSheetBookmark() {
   saveAtlasBookmarks(list);
   updateSheetBookmarkButton();
   renderBookmarkedItemsBar();
+  if (typeof refreshHomeHubBadge === "function") refreshHomeHubBadge();
 }
 
 function removeAtlasBookmark(modId, itemId) {
@@ -557,6 +577,7 @@ function removeAtlasBookmark(modId, itemId) {
   saveAtlasBookmarks(list);
   updateSheetBookmarkButton();
   renderBookmarkedItemsBar();
+  if (typeof refreshHomeHubBadge === "function") refreshHomeHubBadge();
 }
 
 function renderBookmarkedItemsBar() {
@@ -632,6 +653,7 @@ function saveCurrentSheetNote(val) {
   try {
     localStorage.setItem(NOTES_KEY, JSON.stringify(notes));
   } catch (e) { /* ignore quota errors */ }
+  if (typeof refreshHomeHubBadge === "function") refreshHomeHubBadge();
   const badge = document.getElementById("sheetNoteSavedBadge");
   if (badge) {
     badge.classList.remove("hidden");
@@ -843,10 +865,12 @@ function deleteRevisionNote(modId, itemId) {
   if (_activeSheetBookmarkRef && _activeSheetBookmarkRef.modId === modId && String(_activeSheetBookmarkRef.itemId) === String(itemId)) {
     loadCurrentSheetNote();
   }
+  if (typeof refreshHomeHubBadge === "function") refreshHomeHubBadge();
   renderRevisionHubList();
 }
 
 function renderRevisionHubList() {
+  _fcActive = false;
   const listEl = document.getElementById("revisionHubList");
   const subEl = document.getElementById("revisionHubSubtitle");
   if (!listEl) return;
@@ -854,8 +878,13 @@ function renderRevisionHubList() {
   const q = (document.getElementById("revisionHubSearch")?.value || "").trim().toLowerCase();
   const savedCount = loadAtlasBookmarks().length;
   const noteCount = Object.keys(loadAtlasNotes()).length;
+  const weakCount = (typeof userProgress !== "undefined" && userProgress.weakSpots)
+    ? Object.values(userProgress.weakSpots).reduce((sum, a) => sum + (Array.isArray(a) ? a.length : 0), 0)
+    : 0;
+  const xpVal = (typeof userProgress !== "undefined" && typeof userProgress.xp === "number") ? userProgress.xp : 0;
+  const streakVal = (typeof userProgress !== "undefined" && typeof userProgress.dailyStreak === "number") ? userProgress.dailyStreak : 1;
   if (subEl) {
-    subEl.textContent = `${savedCount} saved · ${noteCount} note${noteCount === 1 ? "" : "s"} · Export Anki CSV or printable PDF`;
+    subEl.textContent = `${savedCount} saved · ${noteCount} note${noteCount === 1 ? "" : "s"} · ${weakCount} weak · ${xpVal} XP · 🔥 ${streakVal}d`;
   }
 
   let rows = collectRevisionEntries(_revisionHubTab);
@@ -978,6 +1007,7 @@ function openPrintableRevisionSheet() {
 let _fcDeck = [];
 let _fcIdx = 0;
 let _fcFlipped = false;
+let _fcActive = false;
 
 function startRevisionFlashcards() {
   const scope = document.getElementById("revisionExportScope")?.value || "hub";
@@ -989,6 +1019,7 @@ function startRevisionFlashcards() {
   _fcDeck = rows.slice();
   _fcIdx = 0;
   _fcFlipped = false;
+  _fcActive = true;
   renderRevisionFlashcard();
 }
 
