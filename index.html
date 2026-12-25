@@ -131,10 +131,16 @@
     <section class="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 p-3.5 shadow-xs space-y-2.5">
       <div class="relative">
         <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-sm">🔍</span>
-        <input id="homeModuleSearch" type="text" oninput="renderModulesGrid()" placeholder="Search 53 UPSC CSE modules (States, Capitals, Emblems, Tribes, Ramsar, Passes...)" class="w-full pl-9 pr-3 py-2 text-xs sm:text-sm rounded-2xl bg-slate-100 dark:bg-slate-800/90 border border-slate-200 dark:border-slate-700 focus:outline-none focus:border-teal-500 transition" />
+        <input id="homeModuleSearch" type="text" oninput="renderModulesGrid(); if (window.renderGlobalAtlasSearch) renderGlobalAtlasSearch();" placeholder="Search 20 active modules & 800+ features (e.g. Loktak, Devprayag, Siachen, Kandla...)" class="w-full pl-9 pr-3 py-2 text-xs sm:text-sm rounded-2xl bg-slate-100 dark:bg-slate-800/90 border border-slate-200 dark:border-slate-700 focus:outline-none focus:border-teal-500 transition" />
       </div>
       <div id="homeDivisionFilters" class="flex gap-1.5 overflow-x-auto no-scrollbar pb-0.5"></div>
+      <div id="globalAtlasSearchResults" class="hidden space-y-1.5 pt-1"></div>
     </section>
+
+    <!-- Daily UPSC Pointer, Weak-Spots & Bookmarks Bars -->
+    <section id="dailyAtlasSpotlightCard" class="hidden"></section>
+    <section id="weakSpotsQuickBar" class="hidden"></section>
+    <section id="bookmarkedItemsBar" class="hidden"></section>
 
     <!-- Curriculum Modules Grid -->
     <section class="space-y-4 pb-8">
@@ -597,7 +603,10 @@
             <p id="sheetSubtitle" class="text-xs font-bold text-teal-600 dark:text-teal-400 mt-0.5">Capital: Mumbai • Western India</p>
           </div>
         </div>
-        <button onclick="closeBottomSheet()" class="p-2 rounded-full bg-slate-100 dark:bg-slate-800 text-xs font-bold shrink-0">✕</button>
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button id="sheetBookmarkBtn" type="button" onclick="toggleCurrentSheetBookmark()" title="Bookmark for quick revision" class="px-2.5 py-1.5 rounded-full bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-extrabold text-slate-600 dark:text-slate-300 hover:border-amber-400 transition">☆ Save</button>
+          <button onclick="closeBottomSheet()" class="p-2 rounded-full bg-slate-100 dark:bg-slate-800 text-xs font-bold">✕</button>
+        </div>
       </div>
 
       <div id="sheetQuickTags" class="hidden flex flex-wrap gap-1.5"></div>
@@ -608,6 +617,17 @@
         <button id="sheetViewMoreBtn" onclick="toggleSheetViewMore()" class="text-xs font-extrabold text-orange-600 dark:text-orange-400 hover:underline flex items-center gap-1">
           <span>View More Details</span><span>▾</span>
         </button>
+      </div>
+
+      <div id="sheetNoteSection" class="pt-2 border-t border-slate-200/80 dark:border-slate-800 space-y-1.5">
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-[10px] font-black uppercase tracking-wider text-slate-500 dark:text-slate-400">📝 Personal Note</span>
+          <div class="flex items-center gap-2">
+            <span id="sheetNoteSavedBadge" class="hidden text-[10px] font-bold text-emerald-600 dark:text-emerald-400">Saved</span>
+            <button type="button" onclick="copyCurrentSheetFact()" class="px-2 py-0.5 rounded-lg bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-[10px] font-extrabold text-slate-600 dark:text-slate-300 hover:border-teal-400 transition">📋 Copy Fact</button>
+          </div>
+        </div>
+        <textarea id="sheetPersonalNote" rows="2" oninput="saveCurrentSheetNote(this.value)" placeholder="Add your own mnemonic, PYQ year, or mains point (auto-saved offline)..." class="w-full px-3 py-1.5 text-xs rounded-xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 focus:outline-none focus:border-teal-500 resize-none transition"></textarea>
       </div>
     </div>
   </div>
@@ -637,10 +657,63 @@
           <p class="font-extrabold text-slate-900 dark:text-white">2. Local Disk Bundle &amp; Android APK</p>
           <p>Local assets in <code class="font-mono">assets/</code> work 100% offline and wrap directly with Capacitor (<code class="font-mono">npx cap add android</code>).</p>
         </div>
+        <div class="p-3 rounded-2xl bg-indigo-50/70 dark:bg-indigo-950/35 border border-indigo-200 dark:border-indigo-800/80 space-y-2">
+          <p class="font-extrabold text-indigo-900 dark:text-indigo-200">3. Progress Backup &amp; Restore (JSON)</p>
+          <p id="backupRestoreStatus" class="text-[11px] leading-snug text-slate-600 dark:text-slate-300">Export or restore XP, Mastery %, Streak, Weak Spots &amp; Quiz preferences between laptop and Android APK.</p>
+          <div class="grid grid-cols-2 gap-2">
+            <button type="button" onclick="exportBharatGeoBackup()" class="py-2 px-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold text-[11px] shadow transition">
+              ⬇️ Export JSON
+            </button>
+            <label class="py-2 px-2 rounded-xl bg-white dark:bg-slate-900 hover:bg-slate-100 dark:hover:bg-slate-800 border border-indigo-300 dark:border-indigo-700 text-indigo-800 dark:text-indigo-200 font-extrabold text-[11px] text-center cursor-pointer shadow-xs transition">
+              ⬆️ Import JSON
+              <input id="importBackupFileInput" type="file" accept=".json,application/json" onchange="importBharatGeoBackup(event)" class="hidden" />
+            </label>
+          </div>
+        </div>
       </div>
       <div class="flex gap-2">
         <button id="pwaInstallBtn" onclick="triggerPwaInstall()" class="hidden flex-1 py-3 rounded-2xl bg-emerald-600 text-white font-extrabold text-xs shadow">📲 Install WebAPK</button>
         <button onclick="closeApkModal()" class="flex-1 py-3 rounded-2xl bg-teal-600 text-white font-extrabold text-xs shadow hover:bg-teal-700 transition">Got It</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 3B: REVISION HUB (NOTES, BOOKMARKS, ANKI CSV & PRINT SHEET) -->
+  <div id="revisionHubModal" class="hidden fixed inset-0 z-40 bg-black/55 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white dark:bg-slate-900 w-full max-w-lg max-h-[88dvh] rounded-t-3xl sm:rounded-3xl border border-slate-200 dark:border-slate-800 p-4 sm:p-5 flex flex-col gap-3 shadow-2xl">
+      <div class="flex items-center justify-between gap-2">
+        <div>
+          <h3 class="text-base sm:text-lg font-black">📚 Revision Hub</h3>
+          <p id="revisionHubSubtitle" class="text-[11px] text-slate-500 dark:text-slate-400">Saved pins, personal notes &amp; 1-tap Anki/PDF export</p>
+        </div>
+        <button type="button" onclick="closeRevisionHub()" class="p-2 rounded-full bg-slate-100 dark:bg-slate-800 text-xs font-bold">✕</button>
+      </div>
+
+      <div class="flex items-center gap-1.5 flex-wrap">
+        <button type="button" id="revTabAll" onclick="setRevisionHubTab('all')" class="px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-teal-600 text-white">All</button>
+        <button type="button" id="revTabSaved" onclick="setRevisionHubTab('saved')" class="px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">★ Saved</button>
+        <button type="button" id="revTabNotes" onclick="setRevisionHubTab('notes')" class="px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">📝 Notes</button>
+        <button type="button" id="revTabWeak" onclick="setRevisionHubTab('weak')" class="px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">🔁 Weak Spots</button>
+      </div>
+
+      <input id="revisionHubSearch" type="text" oninput="renderRevisionHubList()" placeholder="Filter your saved pins, notes, or weak spots..." class="w-full px-3 py-1.5 text-xs rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:border-teal-500" />
+
+      <div id="revisionHubList" class="flex-1 overflow-y-auto space-y-2 pr-0.5 min-h-[140px]"></div>
+
+      <div class="pt-2 border-t border-slate-200 dark:border-slate-800 space-y-2">
+        <div class="flex items-center justify-between gap-2 text-[11px]">
+          <span class="font-bold text-slate-500 dark:text-slate-400">Export scope:</span>
+          <select id="revisionExportScope" class="px-2.5 py-1 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-[11px] font-bold">
+            <option value="hub">Saved + Notes</option>
+            <option value="weak">Weak Spots</option>
+            <option value="all_atlas">Full Atlas (All 20 Modules)</option>
+          </select>
+        </div>
+        <div class="grid grid-cols-3 gap-2">
+          <button type="button" onclick="startRevisionFlashcards()" class="py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-extrabold shadow transition">🃏 Cards</button>
+          <button type="button" onclick="exportAnkiCsv()" class="py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-extrabold shadow transition">📇 Anki CSV</button>
+          <button type="button" onclick="openPrintableRevisionSheet()" class="py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold shadow transition">🖨️ Print PDF</button>
+        </div>
       </div>
     </div>
   </div>
@@ -801,6 +874,7 @@
   <script src="js/core/ui.js?v=20261225d"></script>
   <script src="js/core/quizEngine.js?v=20261225d"></script>
   <script src="js/core/masterQuiz.js?v=20261225d"></script>
+  <script src="js/core/studyExtras.js?v=20261225j"></script>
   <script src="js/app.js?v=20261224f"></script>
 </body>
 </html>
