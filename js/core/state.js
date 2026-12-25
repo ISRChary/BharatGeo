@@ -60,6 +60,10 @@ let expandedCapitalIds = new Set();
 let expandedTribeIds = new Set();
 let expandedDistrictStateIds = new Set();
 let genericQuizTargetByModule = { maritime_channels: "points", glaciers: "points", physiographic: "points", plateaus: "points", cities: "points", dams: "points", sea_ports: "points", river_confluences: "points" };
+let masterQuizModules = null;
+let masterQuizMode = "mix";
+let masterQuizLength = 25;
+let masterQuizUpscMarking = true;
 let currentSheetEmblem = null;
 
 let emblemImgUrlCache = {};
@@ -84,6 +88,10 @@ function saveAppPrefs() {
       activeDistrictStateId: activeDistrictState ? activeDistrictState.id : "TS",
       selectedDistrictStateIds: Array.from(selectedDistrictStateIds || []),
       genericQuizTargetByModule,
+      masterQuizModules: masterQuizModules instanceof Set ? Array.from(masterQuizModules) : null,
+      masterQuizMode,
+      masterQuizLength,
+      masterQuizUpscMarking,
       homeDivisionFilter,
       emblemsListFilter,
       capitalsListFilter,
@@ -118,6 +126,12 @@ function loadAppPrefs() {
     if (p.genericQuizTargetByModule && typeof p.genericQuizTargetByModule === "object") {
       genericQuizTargetByModule = Object.assign({ maritime_channels: "points", glaciers: "points", physiographic: "points", plateaus: "points", cities: "points", dams: "points", sea_ports: "points", river_confluences: "points" }, p.genericQuizTargetByModule);
     }
+    if (Array.isArray(p.masterQuizModules) && p.masterQuizModules.length > 0) {
+      masterQuizModules = new Set(p.masterQuizModules);
+    }
+    if (typeof p.masterQuizMode === "string") masterQuizMode = p.masterQuizMode;
+    if (typeof p.masterQuizLength === "number") masterQuizLength = p.masterQuizLength;
+    if (typeof p.masterQuizUpscMarking === "boolean") masterQuizUpscMarking = p.masterQuizUpscMarking;
     if (typeof p.homeDivisionFilter === "string") homeDivisionFilter = p.homeDivisionFilter;
     if (typeof p.emblemsListFilter === "string") emblemsListFilter = p.emblemsListFilter;
     if (typeof p.capitalsListFilter === "string") capitalsListFilter = p.capitalsListFilter;

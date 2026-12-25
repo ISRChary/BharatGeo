@@ -102,10 +102,10 @@
               <span>🧭</span>
               <span>Explore Full Atlas</span>
             </button>
-            <label class="flex-1 sm:flex-none px-3 py-2 rounded-2xl bg-white/10 hover:bg-white/20 border border-white/20 text-white font-semibold text-[11px] cursor-pointer text-center transition">
-              <span>📂 Custom GeoJSON</span>
-              <input type="file" accept=".json,.geojson,.topojson" onchange="handleCustomMapUpload(event)" class="hidden" />
-            </label>
+            <button type="button" onclick="openMasterQuizModal()" class="flex-1 sm:flex-none px-4 py-2.5 rounded-2xl bg-gradient-to-r from-amber-400 via-orange-500 to-rose-500 hover:brightness-105 text-slate-950 sm:text-white font-extrabold text-xs sm:text-sm shadow-lg shadow-orange-950/30 border border-amber-200/50 transition flex items-center justify-center gap-1.5">
+              <span>🏆</span>
+              <span>Master Quiz</span>
+            </button>
           </div>
         </div>
 
@@ -168,6 +168,27 @@
           <button id="skipQuestionBtn" onclick="skipCurrentQuestion()" class="px-2.5 py-1 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 text-xs font-bold hover:opacity-90 transition">
             Skip ⏭️
           </button>
+        </div>
+      </div>
+
+      <!-- Master Quiz Live Meta Bar (source module, mode, hearts, UPSC score, Rapid Fire timer) -->
+      <div id="masterQuizMetaBar" class="hidden space-y-1.5 pt-0.5">
+        <div class="flex flex-wrap items-center justify-between gap-1.5">
+          <div class="flex flex-wrap items-center gap-1.5">
+            <span id="masterSourceBadge" class="px-2 py-0.5 rounded-full bg-indigo-100 dark:bg-indigo-950/70 text-indigo-800 dark:text-indigo-200 text-[10px] font-black">📚 Mixed</span>
+            <span id="masterModeChip" class="px-2 py-0.5 rounded-full bg-amber-100 dark:bg-amber-950/70 text-amber-800 dark:text-amber-200 text-[10px] font-extrabold">Grand Mix</span>
+            <span id="masterLivesChip" class="hidden px-2 py-0.5 rounded-full bg-rose-100 dark:bg-rose-950/70 text-rose-700 dark:text-rose-200 text-[10px] font-black tracking-wide">❤️❤️❤️</span>
+            <span id="masterUpscScoreChip" class="hidden px-2 py-0.5 rounded-full bg-emerald-100 dark:bg-emerald-950/70 text-emerald-800 dark:text-emerald-200 text-[10px] font-black">UPSC: 0.00</span>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <span id="masterTimerChip" class="hidden px-2 py-0.5 rounded-full bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-[10px] font-black tabular-nums">⏱️ 15s</span>
+            <button type="button" onclick="openMasterQuizModal(true)" class="px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-[10px] font-extrabold transition" title="Change selected modules or mode">
+              ⚙️ Modules
+            </button>
+          </div>
+        </div>
+        <div id="masterTimerTrack" class="hidden w-full h-1.5 rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden">
+          <div id="masterTimerFill" class="h-full rounded-full bg-gradient-to-r from-emerald-500 via-amber-400 to-rose-500 transition-[width] duration-200" style="width: 100%"></div>
         </div>
       </div>
 
@@ -458,6 +479,19 @@
           <div class="text-[10px] font-bold text-slate-500 uppercase">XP Earned</div>
         </div>
       </div>
+      <div id="masterSummaryPanel" class="hidden text-left space-y-3 pt-1">
+        <div id="masterSummaryExtras" class="grid grid-cols-2 sm:grid-cols-3 gap-2"></div>
+        <div class="space-y-1.5">
+          <div class="flex items-center justify-between px-0.5">
+            <h4 class="text-[11px] font-black uppercase tracking-wider text-slate-500 dark:text-slate-400">Module Breakdown</h4>
+            <span class="text-[10px] font-bold text-slate-400">Weakest first</span>
+          </div>
+          <div id="masterSummaryBreakdown" class="space-y-1.5 max-h-52 overflow-y-auto pr-1"></div>
+        </div>
+        <button id="masterPracticeWeakestBtn" type="button" onclick="practiceWeakestMasterModule()" class="hidden w-full py-2.5 rounded-2xl bg-amber-50 dark:bg-amber-950/40 border border-amber-300 dark:border-amber-700 text-amber-800 dark:text-amber-200 text-xs font-extrabold hover:opacity-90 transition">
+          🎯 Practice Weakest Module
+        </button>
+      </div>
       <div class="flex gap-2.5 pt-2">
         <button id="summaryBackBtn" onclick="handleBackNavigation()" class="flex-1 py-3 rounded-2xl bg-slate-100 dark:bg-slate-800 font-extrabold text-sm hover:opacity-90 transition">
           All Modules
@@ -653,6 +687,86 @@
     </div>
   </div>
 
+  <!-- MODAL 6: MASTER QUIZ ARENA LAUNCHER -->
+  <div id="masterQuizModal" class="hidden fixed inset-0 z-40 bg-black/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4" onclick="closeMasterQuizModal()">
+    <div class="bg-white dark:bg-slate-900 w-full max-w-2xl rounded-t-3xl sm:rounded-3xl border border-slate-200 dark:border-slate-800 overflow-hidden shadow-2xl max-h-[92dvh] flex flex-col" onclick="event.stopPropagation()">
+      <!-- Obsidian-Amber Header Banner -->
+      <div class="bg-gradient-to-br from-slate-900 via-indigo-950 to-teal-950 text-white p-4 sm:p-5 flex items-start justify-between gap-3 shrink-0">
+        <div class="space-y-1">
+          <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-amber-400/20 border border-amber-300/40 text-amber-200 text-[10px] font-black tracking-wider">
+            <span>🏆</span>
+            <span>ALL-INDIA MASTER QUIZ ARENA</span>
+          </div>
+          <h3 class="text-lg sm:text-xl font-black tracking-tight">Cross-Module UPSC Challenge</h3>
+          <p id="masterQuizLiveSubtitle" class="text-[11px] sm:text-xs text-teal-100/85 font-semibold">Select any combination of modules, mode &amp; marking format</p>
+        </div>
+        <button type="button" onclick="closeMasterQuizModal()" class="w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 text-white text-sm font-bold flex items-center justify-center shrink-0 transition" aria-label="Close Master Quiz">✕</button>
+      </div>
+
+      <!-- Scrollable Config Body -->
+      <div class="p-4 sm:p-5 space-y-4 overflow-y-auto flex-1">
+        <!-- Module Selection (Explore Full Atlas style) -->
+        <div class="space-y-2 rounded-2xl bg-slate-50 dark:bg-slate-800/45 border border-slate-200 dark:border-slate-800 p-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <p class="text-[11px] font-black uppercase tracking-wider text-slate-700 dark:text-slate-200">Select Modules</p>
+              <span id="masterModuleCountBadge" class="px-2 py-0.5 rounded-full bg-teal-100 dark:bg-teal-950/70 text-teal-800 dark:text-teal-200 text-[10px] font-black">19 / 19</span>
+            </div>
+            <div class="flex flex-wrap items-center gap-1">
+              <button type="button" onclick="setMasterQuizPreset('all')" class="px-2 py-0.5 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-[10px] font-extrabold text-slate-700 dark:text-slate-200 hover:border-teal-500 transition">All</button>
+              <button type="button" onclick="setMasterQuizPreset('prelims')" class="px-2 py-0.5 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-[10px] font-extrabold text-amber-700 dark:text-amber-300 hover:border-amber-500 transition">Prelims (14)</button>
+              <button type="button" onclick="setMasterQuizPreset('div_political')" class="px-2 py-0.5 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-[10px] font-extrabold text-slate-700 dark:text-slate-200 hover:border-indigo-400 transition">Political</button>
+              <button type="button" onclick="setMasterQuizPreset('div_physical')" class="px-2 py-0.5 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-[10px] font-extrabold text-slate-700 dark:text-slate-200 hover:border-sky-400 transition">Physical</button>
+              <button type="button" onclick="setMasterQuizPreset('div_nature')" class="px-2 py-0.5 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-[10px] font-extrabold text-slate-700 dark:text-slate-200 hover:border-emerald-400 transition">Ecology</button>
+              <button type="button" onclick="setMasterQuizPreset('div_resources')" class="px-2 py-0.5 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-[10px] font-extrabold text-slate-700 dark:text-slate-200 hover:border-cyan-400 transition">Resources</button>
+              <button type="button" onclick="setMasterQuizPreset('div_history')" class="px-2 py-0.5 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-[10px] font-extrabold text-slate-700 dark:text-slate-200 hover:border-yellow-400 transition">History</button>
+              <button type="button" onclick="setMasterQuizPreset('none')" class="px-2 py-0.5 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-[10px] font-extrabold text-rose-600 dark:text-rose-400 hover:border-rose-400 transition">Clear</button>
+            </div>
+          </div>
+          <div id="masterQuizModulesGrid" class="flex flex-wrap gap-1.5 max-h-44 overflow-y-auto pr-1 pt-0.5"></div>
+        </div>
+
+        <!-- 6 Quiz Modes -->
+        <div class="space-y-1.5">
+          <p class="text-[11px] font-black uppercase tracking-wider text-slate-500 dark:text-slate-400">Choose Quiz Mode</p>
+          <div id="masterQuizModeGrid" class="grid grid-cols-2 sm:grid-cols-3 gap-2"></div>
+        </div>
+
+        <!-- Length + UPSC Marking -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div id="masterLengthWrap" class="space-y-1.5">
+            <p class="text-[11px] font-black uppercase tracking-wider text-slate-500 dark:text-slate-400">Quiz Length</p>
+            <div id="masterLengthGrid" class="flex flex-wrap gap-1.5"></div>
+          </div>
+          <div class="space-y-1.5">
+            <p class="text-[11px] font-black uppercase tracking-wider text-slate-500 dark:text-slate-400">Scoring Rules</p>
+            <button id="masterUpscMarkingBtn" type="button" onclick="toggleMasterUpscMarking()" class="w-full px-3 py-2 rounded-xl border-2 border-emerald-500 bg-emerald-50/70 dark:bg-emerald-950/40 text-left transition flex items-center justify-between gap-2">
+              <div>
+                <div class="text-xs font-extrabold text-emerald-900 dark:text-emerald-200">UPSC Marking (+2 / −0.66)</div>
+                <div id="masterUpscMarkingDesc" class="text-[10px] font-semibold text-emerald-700/85 dark:text-emerald-300/85">Active • Real Prelims negative marking</div>
+              </div>
+              <span id="masterUpscMarkingState" class="px-2 py-0.5 rounded-full bg-emerald-600 text-white text-[10px] font-black">ON</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- High-Score Strip -->
+        <div id="masterQuizRecordStrip" class="hidden flex items-center justify-between gap-2 px-3 py-2 rounded-2xl bg-amber-50/80 dark:bg-amber-950/30 border border-amber-200/80 dark:border-amber-800/60 text-[11px] font-bold text-amber-900 dark:text-amber-200"></div>
+      </div>
+
+      <!-- Sticky Footer Launch Button -->
+      <div class="p-3.5 sm:p-4 border-t border-slate-200 dark:border-slate-800 bg-white/95 dark:bg-slate-900/95 flex gap-2.5 shrink-0">
+        <button type="button" onclick="closeMasterQuizModal()" class="px-4 py-3 rounded-2xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 text-xs sm:text-sm font-extrabold hover:opacity-90 transition">
+          Cancel
+        </button>
+        <button id="masterStartBtn" type="button" onclick="startMasterQuiz()" class="flex-1 py-3 rounded-2xl bg-gradient-to-r from-amber-500 via-orange-500 to-rose-500 hover:brightness-105 text-white text-xs sm:text-sm font-black shadow-lg transition flex items-center justify-center gap-2">
+          <span>🚀</span>
+          <span id="masterStartBtnLabel">Launch Master Quiz</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
   <!-- TOAST FEEDBACK BANNER -->
   <div id="toastBanner" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-2xl bg-slate-900/95 dark:bg-white/95 text-white dark:text-slate-900 text-xs font-extrabold shadow-xl max-w-[90vw] text-center"></div>
 
@@ -680,10 +794,11 @@
   <script src="js/modules/registry.js?v=20261225a"></script>
 
   <!-- CORE ENGINE FILES -->
-  <script src="js/core/state.js?v=20261225a"></script>
-  <script src="js/core/mapEngine.js?v=20261225a"></script>
-  <script src="js/core/ui.js?v=20261225b"></script>
-  <script src="js/core/quizEngine.js?v=20261225a"></script>
+  <script src="js/core/state.js?v=20261225c"></script>
+  <script src="js/core/mapEngine.js?v=20261225c"></script>
+  <script src="js/core/ui.js?v=20261225c"></script>
+  <script src="js/core/quizEngine.js?v=20261225c"></script>
+  <script src="js/core/masterQuiz.js?v=20261225c"></script>
   <script src="js/app.js?v=20261224f"></script>
 </body>
 </html>

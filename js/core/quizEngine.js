@@ -2,7 +2,7 @@
 // UNIFIED STUDY ATLAS & MULTI-MODE UPSC QUIZ ENGINE
 // =========================================================================
 function hideAllStudyBars() {
-  ["statesStudyFilterBar", "capitalsStudyFilterBar", "tribesStudyFilterBar", "districtsStudyFilterBar", "atlasLayerBar", "genericStudyFilterBar", "quizFeedbackBar", "quizBottomDock"].forEach((id) => {
+  ["statesStudyFilterBar", "capitalsStudyFilterBar", "tribesStudyFilterBar", "districtsStudyFilterBar", "atlasLayerBar", "genericStudyFilterBar", "masterQuizMetaBar", "quizFeedbackBar", "quizBottomDock"].forEach((id) => {
     const el = document.getElementById(id);
     if (el) el.classList.add("hidden");
   });
@@ -460,6 +460,10 @@ async function startModuleQuiz() {
 }
 
 function retryCurrentQuiz() {
+  if (currentSession.moduleId === "master_quiz" && typeof startMasterQuiz === "function") {
+    startMasterQuiz();
+    return;
+  }
   startModuleQuiz();
 }
 
@@ -1266,6 +1270,10 @@ function handleFeatureTap(layerCategory, item) {
     const statesLayerEl = document.getElementById("statesLayer");
     if (statesLayerEl && statesLayerEl.classList.contains("states-non-interactive")) return;
   }
+  if (currentSession.moduleId === "master_quiz" && currentSession.mode === "quiz") {
+    if (typeof handleMasterMapTap === "function") handleMasterMapTap(layerCategory, item);
+    return;
+  }
   if (currentSession.mode === "study") {
     if ((currentSession.moduleId === "emblems" && layerCategory === "states") || layerCategory === "emblems") {
       const emb = layerCategory === "emblems" ? item : getEmblemByStateId(item.id);
@@ -1519,6 +1527,16 @@ function evaluateAnswer(isCorrect, target, userChoiceLabel, clickedBtn = null, t
 
 function goToNextQuestion() {
   if (!currentSession.answeredCurrent) return;
+  if (currentSession.moduleId === "master_quiz") {
+    const outOfLives = currentSession.masterMode === "sudden_death" && currentSession.masterLives <= 0;
+    currentSession.currentIndex += 1;
+    if (!outOfLives && currentSession.currentIndex < currentSession.questions.length) {
+      loadMasterQuestion();
+    } else {
+      finishMasterQuizSession();
+    }
+    return;
+  }
   currentSession.currentIndex += 1;
   if (currentSession.currentIndex < currentSession.questions.length) {
     loadQuestion();
@@ -1530,10 +1548,18 @@ function goToNextQuestion() {
 function skipCurrentQuestion() {
   if (currentSession.answeredCurrent) return;
   const target = currentSession.questions[currentSession.currentIndex];
+  if (currentSession.moduleId === "master_quiz" && typeof evaluateMasterAnswer === "function") {
+    evaluateMasterAnswer(false, target, "Skipped", null, null, true);
+    return;
+  }
   evaluateAnswer(false, target, "Skipped");
 }
 
 function showQuestionHint() {
+  if (currentSession.moduleId === "master_quiz" && typeof showMasterQuestionHint === "function") {
+    showMasterQuestionHint();
+    return;
+  }
   const q = currentSession.questions[currentSession.currentIndex];
   if (!q) return;
   const hintEl = document.getElementById("hintText");
@@ -1611,7 +1637,7 @@ function showQuestionHint() {
       q.basin ? `Basin: ${q.basin}` : "",
       `Type: ${q.damType}`,
       q.heightM ? `Height/Spec: ${q.heightM}` : "",
-      q.capacity ? `Capacity: ${q.capacity}` : "",
+      q.capacity ? `Cap: ${q.capacity}` : "",
       !isStateMcq && q.district ? `District: ${q.district}` : ""
     ].filter(Boolean);
     hintEl.textContent = `💡 ${parts.join(" • ")}`;
@@ -1632,6 +1658,12 @@ function showQuestionHint() {
 }
 
 function finishQuizSession() {
+  if (currentSession.moduleId === "master_quiz" && typeof finishMasterQuizSession === "function") {
+    finishMasterQuizSession();
+    return;
+  }
+  const masterPanel = document.getElementById("masterSummaryPanel");
+  if (masterPanel) masterPanel.classList.add("hidden");
   const total = currentSession.questions.length;
   const acc = Math.round((currentSession.score / Math.max(total, 1)) * 100);
   const mod = MODULES_CONFIG.find((m) => m.id === currentSession.moduleId);

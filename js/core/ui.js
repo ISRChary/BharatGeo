@@ -232,7 +232,7 @@ function isQuizActiveInWorkspace() {
 }
 
 function hasOpenOverlay() {
-  const ids = ["quizExitModal", "emblemLightboxModal", "launchModal", "apkModal", "studyBottomSheet"];
+  const ids = ["quizExitModal", "emblemLightboxModal", "launchModal", "masterQuizModal", "apkModal", "studyBottomSheet"];
   return ids.some((id) => {
     const el = document.getElementById(id);
     return !!(el && !el.classList.contains("hidden"));
@@ -266,10 +266,12 @@ function openQuizExitModal() {
     const total = currentSession.questions.length || 0;
     const cur = Math.min(total || 1, (currentSession.currentIndex || 0) + 1);
     const mod = typeof getModuleConfig === "function" ? getModuleConfig(currentSession.moduleId) : null;
-    const modLabel = mod ? mod.title : "this quiz";
-    subtitle.textContent = total > 0
-      ? `You're on Question ${cur} of ${total} in ${modLabel}. Leaving now will discard your current quiz progress.`
-      : `Leaving ${modLabel} now will discard your current quiz progress.`;
+    const modLabel = currentSession.moduleId === "master_quiz" ? "Master Quiz" : (mod ? mod.title : "this quiz");
+    subtitle.textContent = currentSession.moduleId === "master_quiz" && currentSession.masterMode === "sudden_death"
+      ? `You're on Question ${cur} (Streak ${currentSession.streak || 0}) in Master Quiz. Leaving now will discard this run.`
+      : (total > 0
+        ? `You're on Question ${cur} of ${total} in ${modLabel}. Leaving now will discard your current quiz progress.`
+        : `Leaving ${modLabel} now will discard your current quiz progress.`);
   }
   modal.classList.remove("hidden");
   armBackGuard();
@@ -284,6 +286,7 @@ function cancelQuizExit() {
 function confirmQuizExit() {
   const modal = document.getElementById("quizExitModal");
   if (modal) modal.classList.add("hidden");
+  if (typeof stopMasterTimer === "function") stopMasterTimer();
   performBackNavigation(false);
   syncBackGuardAfterNav();
 }
@@ -313,6 +316,7 @@ function handleHardwareBack() {
   };
   if (isOpen("quizExitModal")) { cancelQuizExit(); return; }
   if (isOpen("emblemLightboxModal")) { closeEmblemLightbox(); armBackGuard(); return; }
+  if (isOpen("masterQuizModal")) { if (typeof closeMasterQuizModal === "function") closeMasterQuizModal(); if (getActiveViewId() !== "homeView") armBackGuard(); return; }
   if (isOpen("launchModal")) { closeLaunchModal(); if (getActiveViewId() !== "homeView") armBackGuard(); return; }
   if (isOpen("apkModal")) { closeApkModal(); if (getActiveViewId() !== "homeView") armBackGuard(); return; }
   if (isOpen("studyBottomSheet")) { closeBottomSheet(); armBackGuard(); return; }
@@ -346,7 +350,10 @@ function switchView(viewId, fromPopState = false) {
     if (el) el.classList.toggle("hidden", id !== viewId);
   });
   document.getElementById("backHomeBtn").classList.toggle("hidden", viewId === "homeView");
-  if (viewId !== "workspaceView") closeBottomSheet();
+  if (viewId !== "workspaceView") {
+    closeBottomSheet();
+    if (typeof stopMasterTimer === "function") stopMasterTimer();
+  }
   if (viewId === "homeView") {
     document.getElementById("headerSubtitle").textContent = "Personal UPSC CSE India Atlas & Quiz";
     if (!fromPopState && _navGuardActive && !hasOpenOverlay() && typeof window !== "undefined" && window.history && window.history.back) {
