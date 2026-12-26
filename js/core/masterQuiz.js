@@ -157,6 +157,36 @@ function getMasterShortLabel(mod) {
     sea_ports: "Sea Ports",
     ramsar: "Ramsar Wetlands",
     heritage_sites: "UNESCO Sites",
+    passes: "Mountain Passes",
+    waterfalls: "Waterfalls",
+    coastal_plains: "Coasts & Islands",
+    soils: "Soils",
+    monsoon_climate: "Climate Zones",
+    biosphere: "Biosphere Res.",
+    elephant_reserves: "Elephant Res.",
+    national_parks: "National Parks",
+    bird_sanctuaries: "Bird Sanctuaries",
+    mangroves: "Mangroves",
+    coral_reefs: "Coral Reefs",
+    species_news: "Species & Habitats",
+    nuclear_plants: "Nuclear Plants",
+    renewable_parks: "Renewable Parks",
+    waterways: "Waterways",
+    airports: "Airports",
+    industrial_corridors: "Ind. Corridors",
+    critical_minerals: "Critical Minerals",
+    coal_mines: "Coalfields",
+    iron_mines: "Iron Ore",
+    bauxite_mines: "Bauxite & Copper",
+    manganese_mines: "Manganese & Mica",
+    oil_refineries: "Oil & Refineries",
+    dances: "Dances",
+    gi_tags: "GI Tags",
+    mahajanapadas: "Mahajanapadas",
+    ashoka_edicts: "Ashoka Edicts",
+    temple_arch: "Temple Arch.",
+    stone_age: "Stone Age",
+    geological: "Geo Monuments",
     indus_valley: "Indus Valley"
   };
   return map[mod.id] || mod.title;
@@ -200,6 +230,15 @@ function buildMasterClue(modId, item) {
   if (modId === "plateaus") return `${item.rockType ? `Rocks: ${item.rockType}. ` : ""}${item.highestPeak ? `Highest Peak: ${item.highestPeak}. ` : ""}${item.rivers || item.fact || ""}`;
   if (modId === "physiographic") return `${item.macroDivision ? `${item.macroDivision}. ` : ""}${item.formation ? `Formation: ${item.formation}. ` : ""}${item.keyFeatures || item.fact || ""}`;
   if (modId === "heritage_sites") return `${item.category} • ${item.siteType || "—"} • Era/Dynasty: ${item.dynasty || "—"} • Inscribed: ${item.year || "—"}`;
+  if (modId === "passes") return `Elevation: ${item.elevation || "—"} • Connects: ${item.connects || "—"} • ${item.fact || ""}`;
+  if (modId === "waterfalls") return `River: ${item.river || "—"} • Height: ${item.heightM || "—"} • ${item.fact || ""}`;
+  if (modId === "coastal_plains") return `Extent: ${item.extent || "—"} • ${item.fact || ""}`;
+  if (modId === "soils") return `Extent: ${item.extent || "—"} • ${item.fact || ""}`;
+  if (modId === "monsoon_climate") return `Status: ${item.status || "—"} • ${item.fact || ""}`;
+  if (modId === "biosphere") return `${item.isMab ? "UNESCO MAB Reserve" : "National Biosphere Reserve"} • ${item.species || item.fact || ""}`;
+  if (modId === "national_parks") return `${item.category} • ${item.species || ""} • ${item.fact || ""}`;
+  if (modId === "nuclear_plants" || modId === "renewable_parks") return `${item.category} • Capacity: ${item.capacity || "—"} • ${item.status || ""}`;
+  if (modId === "waterways") return `${item.category} • Length: ${item.lengthKm || "—"} • ${item.river || ""}`;
   if (modId === "indus_valley") return `River: ${item.river || "—"} • Excavator: ${item.excavator || "—"} • ${item.fact || ""}`;
   return item.fact || item.upscNote || "";
 }

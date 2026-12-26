@@ -1,0 +1,346 @@
+// =========================================================================
+// MEGA RENEWABLE ENERGY PARKS OF INDIA (16 PARKS — 2026 BASELINE)
+// Solar • Wind • Hybrid • Floating Solar • Pumped Storage (PSP)
+// =========================================================================
+
+const RENEWABLE_PARKS_DATA = [
+  {
+    id: "RE_KHAVDA",
+    name: "Khavda Renewable Energy Park",
+    stateId: "GJ",
+    state: "Gujarat",
+    region: "Western",
+    category: "Solar–Wind Hybrid",
+    capacity: "30,000 MW (30 GW Target; Hybrid)",
+    status: "Partially Operational / Expanding",
+    year: "2024",
+    coords: [69.7261, 24.0833],
+    localImg: "assets/images/renewable_parks/RE_KHAVDA.webp",
+    fact: "World's largest hybrid solar–wind renewable energy park, spread over ~538 sq km of barren salt flats in the Great Rann of Kutch near the India–Pakistan border. Houses multiple developers including NTPC REL (4,750 MW—largest single park under MNRE's Solar Park Scheme), Adani Green, GIPCL & GSECL.",
+    upscNote: "Uses desert wasteland to avoid agri-land conflict; strengthens grid infrastructure right along the strategic Kutch border. India ranks 3rd globally in Solar & 4th in Wind (IRENA 2026)."
+  },
+  {
+    id: "RE_BHADLA",
+    name: "Bhadla Solar Park",
+    stateId: "RJ",
+    state: "Rajasthan",
+    region: "Western",
+    category: "Mega Solar Park",
+    capacity: "2,245 MW",
+    status: "Operational (2020)",
+    year: "2020",
+    coords: [71.9158, 27.5397],
+    localImg: "assets/images/renewable_parks/RE_BHADLA.webp",
+    fact: "Spread across ~5,700 ha in the Thar Desert (Phalodi/Jodhpur region), Bhadla is India's largest fully commissioned standalone Solar Park. High solar irradiance (~5.7 kWh/m²/day) and minimal rainfall make it ideal, though frequent sandstorms necessitate robotic dry-cleaning.",
+    upscNote: "Developed in 4 phases by Rajasthan Solar Park Development Company (RSPDCL) & Saurya Urja. Often paired in MCQs with Pavagada (KA) & Kurnool (AP)."
+  },
+  {
+    id: "RE_PAVAGADA",
+    name: "Pavagada Solar Park (Shakti Sthala)",
+    stateId: "KA",
+    state: "Karnataka",
+    region: "Southern",
+    category: "Mega Solar Park",
+    capacity: "2,050 MW",
+    status: "Operational (2019)",
+    year: "2019",
+    coords: [77.2725, 14.0989],
+    localImg: "assets/images/renewable_parks/RE_PAVAGADA.webp",
+    fact: "Also known as 'Shakti Sthala', spanning ~13,000 acres in drought-prone Pavagada taluk of Tumakuru district. Pioneered an innovative land-lease model where farmers retain ownership of barren land while earning steady annual rent.",
+    upscNote: "Classic Prelims governance case study: leasing (~₹21,000/acre/year with escalation) avoided forced land acquisition and distress migration in a rain-shadow zone."
+  },
+  {
+    id: "RE_KURNOOL",
+    name: "Kurnool Ultra Mega Solar Park",
+    stateId: "AP",
+    state: "Andhra Pradesh",
+    region: "Southern",
+    category: "Mega Solar Park",
+    capacity: "1,000 MW",
+    status: "Operational (2017)",
+    year: "2017",
+    coords: [78.1742, 15.6819],
+    localImg: "assets/images/renewable_parks/RE_KURNOOL.webp",
+    fact: "Located in Gani–Sakunala villages (Orvakal mandal, Kurnool district). One of India's earliest gigawatt-scale solar parks commissioned under MNRE's Ultra Mega Solar Park scheme, jointly implemented by Andhra Pradesh Solar Power Corporation (APSPCL).",
+    upscNote: "Rayalaseema (Kurnool, Anantapur, Kadapa) forms a premier rain-shadow solar cluster due to low cloud cover east of the Western Ghats."
+  },
+  {
+    id: "RE_NP_KUNTA",
+    name: "NP Kunta Ultra Mega Solar Park (Ananthapuramu-I)",
+    stateId: "AP",
+    state: "Andhra Pradesh",
+    region: "Southern",
+    category: "Mega Solar Park",
+    capacity: "1,500 MW (Ananthapuramu-I)",
+    status: "Operational (Phases)",
+    year: "2016",
+    coords: [78.2683, 14.0278],
+    localImg: "assets/images/renewable_parks/RE_NP_KUNTA.webp",
+    fact: "Situated in Nambulapulakunta (NP Kunta) in Sri Sathya Sai / former Anantapur district—Andhra Pradesh's arid southern plateau. Developed by APSPCL with NTPC as the anchor power purchaser.",
+    upscNote: "Do not confuse NP Kunta (Ananthapuramu-I) with Kadapa (Galiveedu) or Kurnool parks—all lie inside the contiguous Rayalaseema arid belt."
+  },
+  {
+    id: "RE_REWA",
+    name: "Rewa Ultra Mega Solar Park",
+    stateId: "MP",
+    state: "Madhya Pradesh",
+    region: "Central",
+    category: "Mega Solar Park",
+    capacity: "750 MW (3×250 MW)",
+    status: "Operational (2020)",
+    year: "2020",
+    coords: [81.5317, 24.4783],
+    localImg: "assets/images/renewable_parks/RE_REWA.webp",
+    fact: "Located in Gurh tehsil of Rewa district on the Vindhyan plateau. Famous as one of India's first solar projects to achieve grid parity and supply clean electricity across state borders—24% directly to Delhi Metro Rail Corporation (DMRC)!",
+    upscNote: "World Bank-backed payment security mechanism achieved record-low tariffs (~₹2.97/kWh in 2017) and served as a case study in India's interstate open-access RE market."
+  },
+  {
+    id: "RE_FATEHGARH",
+    name: "Fatehgarh / Jaisalmer Solar Complex",
+    stateId: "RJ",
+    state: "Rajasthan",
+    region: "Western",
+    category: "Mega Solar Park",
+    capacity: "1,500 MW (Fatehgarh Park)",
+    status: "Operational / Expanding",
+    year: "2022",
+    coords: [71.1981, 26.5067],
+    localImg: "assets/images/renewable_parks/RE_FATEHGARH.webp",
+    fact: "Major ultra-mega solar park cluster anchored at Fatehgarh in Jaisalmer district along the Green Energy Corridor (GEC) interstate transmission spine evacuating desert solar power toward northern load centres.",
+    upscNote: "Remember MNRE's Green Energy Corridor (Phase I & II) links solar/wind-rich states (RJ, GJ, KA, TN, AP, MP, MH, LA) to the national grid via HVDC/765 kV lines."
+  },
+  {
+    id: "RE_DHOLERA",
+    name: "Dholera Solar Park",
+    stateId: "GJ",
+    state: "Gujarat",
+    region: "Western",
+    category: "Mega Solar Park",
+    capacity: "5,000 MW (Planned; 1 GW Phase-I)",
+    status: "Partially Operational / U/C",
+    year: "2024",
+    coords: [72.2492, 22.1864],
+    localImg: "assets/images/renewable_parks/RE_DHOLERA.webp",
+    fact: "Being developed across mudflats in the Dholera Special Investment Region (SIR) on the Gulf of Khambhat coast, Ahmedabad district. Supplies green power to Dholera's upcoming semiconductor fab and DMIC smart city node.",
+    upscNote: "Dholera uniquely pairs industrial decarbonization (DMIC + semiconductor plant) with tidal-flat solar siting—avoiding fertile agricultural land."
+  },
+  {
+    id: "RE_MUPPANDAL",
+    name: "Muppandal Wind Farm",
+    stateId: "TN",
+    state: "Tamil Nadu",
+    region: "Southern",
+    category: "Mega Wind Farm",
+    capacity: "1,500 MW",
+    status: "Operational",
+    year: "1990s",
+    coords: [77.5472, 8.2606],
+    localImg: "assets/images/renewable_parks/RE_MUPPANDAL.webp",
+    fact: "Located in Kanyakumari district near the Aralvaimozhi mountain pass in the southern Western Ghats. Funnels intense seasonal southwest & northeast monsoon winds between hills, making it India's largest commissioned standalone wind farm.",
+    upscNote: "High-yield geography concept: the Palghat Gap, Shencottah Gap, and Aralvaimozhi Pass accelerate monsoon winds via the Venturi effect—powering TN's massive wind belt."
+  },
+  {
+    id: "RE_JAISALMER_WIND",
+    name: "Jaisalmer Wind Park",
+    stateId: "RJ",
+    state: "Rajasthan",
+    region: "Western",
+    category: "Mega Wind Farm",
+    capacity: "1,064–1,600 MW",
+    status: "Operational (2012+)",
+    year: "2012",
+    coords: [70.8228, 26.8639],
+    localImg: "assets/images/renewable_parks/RE_JAISALMER_WIND.webp",
+    fact: "India's second-largest operational standalone wind park, developed largely by Suzlon Energy across Amarsagar, Soda Bandhan, and Mokhala in the Thar Desert of Jaisalmer district.",
+    upscNote: "Illustrates Rajasthan's dual solar+wind potential alongside Gujarat; strong thermal pressure lows over the Thar draw brisk summer SW winds."
+  },
+  {
+    id: "RE_BRAHMANVEL",
+    name: "Brahmanvel Wind Farm",
+    stateId: "MH",
+    state: "Maharashtra",
+    region: "Western",
+    category: "Mega Wind Farm",
+    capacity: "528 MW",
+    status: "Operational",
+    year: "2012",
+    coords: [74.1619, 21.1167],
+    localImg: "assets/images/renewable_parks/RE_BRAHMANVEL.webp",
+    fact: "Located near Sakri in Dhule district of northern Maharashtra (Satpura–Sahyadri transition uplands). India's third-largest operational standalone wind farm, developed by Parakh Agro & Suzlon.",
+    upscNote: "Top 3 operational standalone wind farms in India: Muppandal (TN, 1,500 MW) > Jaisalmer (RJ, 1,064+ MW) > Brahmanvel (MH, 528 MW)."
+  },
+  {
+    id: "RE_KUTCH_WIND",
+    name: "Kutch Wind Farm Belt",
+    stateId: "GJ",
+    state: "Gujarat",
+    region: "Western",
+    category: "Mega Wind Farm",
+    capacity: "11,500 MW (Allocated Belt)",
+    status: "Operational / Expanding",
+    year: "2014",
+    coords: [69.3653, 23.0956],
+    localImg: "assets/images/renewable_parks/RE_KUTCH_WIND.webp",
+    fact: "Sweeping coastal-to-desert wind corridor spanning Abdasa, Nakhatrana, Mandvi & Bhuj taluks in Kutch district—the heartland making Gujarat India's #1 wind-energy state in 2026 ahead of Tamil Nadu.",
+    upscNote: "NIWE (National Institute of Wind Energy, Chennai) also identifies Gulf of Khambhat (GJ) and Southern Tamil Nadu coast as India's premier Offshore Wind zones."
+  },
+  {
+    id: "RE_OMKARESHWAR",
+    name: "Omkareshwar Floating Solar Park",
+    stateId: "MP",
+    state: "Madhya Pradesh",
+    region: "Central",
+    category: "Floating Solar",
+    capacity: "600 MW (Planned; Partial Live)",
+    status: "Partially Operational",
+    year: "2024",
+    coords: [76.2244, 22.2533],
+    localImg: "assets/images/renewable_parks/RE_OMKARESHWAR.webp",
+    fact: "Built on the backwaters of the Omkareshwar Dam reservoir on the Narmada River in Khandwa district. Designed to be India's largest floating solar photovoltaic (FSPV) park, with panels naturally cooled by water for higher efficiency while cutting evaporation.",
+    upscNote: "July 2026 update: Union Cabinet approved Pradhan Mantri Surya Sarovar Yojana (PM-SSY, ₹5,070 Cr) to support 5,000 MW of Floating Solar + 10,000 MWh storage nationwide!"
+  },
+  {
+    id: "RE_RAMAGUNDAM",
+    name: "Ramagundam Floating Solar Project",
+    stateId: "TS",
+    state: "Telangana",
+    region: "Southern",
+    category: "Floating Solar",
+    capacity: "100 MW",
+    status: "Operational (July 2022)",
+    year: "2022",
+    coords: [79.4561, 18.7556],
+    localImg: "assets/images/renewable_parks/RE_RAMAGUNDAM.webp",
+    fact: "Developed by NTPC across ~500 acres of its thermal station's cooling reservoir in Peddapalli district, Telangana. When commissioned in July 2022, it became India's largest fully operational floating solar plant.",
+    upscNote: "Demonstrates smart brownfield synergy: floating solar arrays atop thermal plant reservoirs save ~32.5 lakh cubic metres of water annually from evaporation."
+  },
+  {
+    id: "RE_TEHRI_PSP",
+    name: "Tehri Pumped Storage Plant (PSP)",
+    stateId: "UK",
+    state: "Uttarakhand",
+    region: "Northern",
+    category: "Pumped Storage (PSP)",
+    capacity: "1,000 MW (4×250 MW Reversible)",
+    status: "Fully Operational (Apr 2026)",
+    year: "2026",
+    coords: [78.4806, 30.3778],
+    localImg: "assets/images/renewable_parks/RE_TEHRI_PSP.webp",
+    fact: "Built by THDCIL on the left bank of the Bhagirathi River, using Tehri Dam reservoir (upper) and Koteshwar Dam reservoir (lower). All four units became commercially operational by 12 April 2026—India's first variable-speed Pumped Storage Plant!",
+    upscNote: "Pumped Storage acts as a 'water battery': pumps water uphill using surplus daytime solar/wind, releases it during evening peak demand to stabilize the grid."
+  },
+  {
+    id: "RE_PINNAPURAM",
+    name: "Pinnapuram Integrated RE Storage Project",
+    stateId: "AP",
+    state: "Andhra Pradesh",
+    region: "Southern",
+    category: "Pumped Storage (PSP)",
+    capacity: "5,230 MW+ (Solar + Wind + 1,680 MW PSP)",
+    status: "Commissioning / Phased Ops",
+    year: "2025",
+    coords: [78.2953, 15.5247],
+    localImg: "assets/images/renewable_parks/RE_PINNAPURAM.webp",
+    fact: "Greenko's pioneering GW-scale off-stream Integrated Renewable Energy Storage Project (IREP) near Kurnool/Nandyal—hailed as the world's first & largest combining solar, wind, and 1,680 MW closed-loop pumped hydro storage (~10,800 MWh/day dispatchable power).",
+    upscNote: "Closed-loop off-stream PSP requires no natural perennial river damming, minimizing ecological impact while supplying round-the-clock (RTC) green power to green hydrogen/ammonia & industry."
+  }
+];
+
+const RENEWABLE_PARKS_PRELIMS_QS = [
+  {
+    id: "REQ_1",
+    stateId: "GJ",
+    question: "Khavda Renewable Energy Park (30 GW target), set to be the world's largest hybrid solar–wind park, is located in:",
+    options: ["Thar Desert, Rajasthan", "Great Rann of Kutch, Gujarat", "Gulf of Khambhat offshore", "Chambal Badlands, MP"],
+    answer: "Great Rann of Kutch, Gujarat",
+    explanation: "Khavda spans ~538 sq km of barren salt flats in Kutch near the India–Pakistan border and includes NTPC REL's 4,750 MW block."
+  },
+  {
+    id: "REQ_2",
+    stateId: "MP",
+    question: "Approved by the Union Cabinet on 31 July 2026, what is the target of the Pradhan Mantri Surya Sarovar Yojana (PM-SSY)?",
+    options: ["10 GW rooftop solar for schools", "5,000 MW floating solar with co-located energy storage", "3 GW tidal power in Sundarbans", "20 GW agrivoltaic pumps"],
+    answer: "5,000 MW floating solar with co-located energy storage",
+    explanation: "PM-SSY (₹5,070 Cr outlay) supports 5,000 MW of Floating Solar PV projects plus minimum 2-hour storage (10,000 MWh) across reservoirs."
+  },
+  {
+    id: "REQ_3",
+    stateId: "UK",
+    question: "Which project achieved full commissioning in April 2026 as India's FIRST variable-speed Pumped Storage Plant (PSP)?",
+    options: ["Srisailam Left Bank PSP", "Tehri PSP (1,000 MW)", "Purulia PSP", "Kadamparai PSP"],
+    answer: "Tehri PSP (1,000 MW)",
+    explanation: "THDCIL's 4×250 MW Tehri PSP links Tehri (upper) and Koteshwar (lower) reservoirs on the Bhagirathi River, fully operational on 12 April 2026."
+  },
+  {
+    id: "REQ_4",
+    stateId: "TN",
+    question: "Muppandal Wind Farm (1,500 MW) harnesses strong accelerated monsoon winds primarily because of its proximity to:",
+    options: ["Bhor Ghat Pass", "Aralvaimozhi Pass near Kanyakumari", "Zoji La", "Thal Ghat Pass"],
+    answer: "Aralvaimozhi Pass near Kanyakumari",
+    explanation: "Gaps in the southern Western Ghats (Aralvaimozhi, Shencottah, Palghat) funnel winds via the Venturi effect, boosting turbine capacity factors."
+  },
+  {
+    id: "REQ_5",
+    stateId: "MP",
+    question: "The 750 MW Rewa Ultra Mega Solar Park (Madhya Pradesh) famously supplies clean electricity directly to which out-of-state urban transit system?",
+    options: ["Mumbai Metro", "Delhi Metro Rail Corporation (DMRC)", "Bengaluru Namma Metro", "Kolkata Metro"],
+    answer: "Delhi Metro Rail Corporation (DMRC)",
+    explanation: "24% of Rewa Solar Park's generation is purchased by DMRC via interstate open access, pioneering grid-parity solar tariffs in India."
+  },
+  {
+    id: "REQ_6",
+    stateId: "TS",
+    question: "Which of the following is NOT an advantage of Floating Solar PV (e.g., Omkareshwar, Ramagundam) over ground-mounted solar?",
+    options: ["Natural water cooling boosts panel efficiency", "Reduces reservoir evaporation losses", "Eliminates land acquisition conflicts", "Requires zero mooring or aquatic ecology checks"],
+    answer: "Requires zero mooring or aquatic ecology checks",
+    explanation: "Floating solar needs robust anchoring/mooring systems against wind/wave loads and careful assessment of dissolved oxygen & submerged ecology."
+  },
+  {
+    id: "REQ_7",
+    stateId: "GJ",
+    question: "According to IRENA Renewable Energy Statistics 2026 (cited by MNRE), India ranks globally in Solar and Wind installed capacity as:",
+    options: ["1st in Solar, 2nd in Wind", "3rd in Solar, 4th in Wind", "5th in Solar, 6th in Wind", "2nd in Solar, 3rd in Wind"],
+    answer: "3rd in Solar, 4th in Wind",
+    explanation: "As of 2026 MNRE Year-End Review, India stands 3rd globally in Solar Power and 4th in Wind Power capacity."
+  },
+  {
+    id: "REQ_8",
+    stateId: "KA",
+    question: "Pavagada Solar Park ('Shakti Sthala', 2,050 MW) in Karnataka became a policy model primarily due to its:",
+    options: ["Offshore wind–solar coupling", "Long-term farmer land-lease model without permanent acquisition", "Floating arrays on Tungabhadra reservoir", "Direct hydrogen export pipeline"],
+    answer: "Long-term farmer land-lease model without permanent acquisition",
+    explanation: "Farmers retain title to arid Tumakuru land and receive steady annual escalated lease rent, preventing forced displacement."
+  },
+  {
+    id: "REQ_9",
+    stateId: "AP",
+    question: "Greenko's Pinnapuram Integrated Renewable Energy Project (IREP) is located in which state?",
+    options: ["Telangana", "Karnataka", "Andhra Pradesh", "Tamil Nadu"],
+    answer: "Andhra Pradesh",
+    explanation: "Pinnapuram (near Kurnool/Nandyal, AP) combines GW-scale solar, wind, and 1,680 MW off-stream closed-loop pumped hydro storage."
+  },
+  {
+    id: "REQ_10",
+    stateId: "RJ",
+    question: "Arrange the following mega solar parks from WEST to EAST:",
+    options: ["Khavda – Bhadla – Rewa – Kurnool", "Khavda – Bhadla – Kurnool – Rewa", "Bhadla – Khavda – Rewa – Kurnool", "Khavda – Kurnool – Bhadla – Rewa"],
+    answer: "Khavda – Bhadla – Kurnool – Rewa",
+    explanation: "Longitudes W→E: Khavda (69.7°E, GJ) < Bhadla (71.9°E, RJ) < Kurnool (78.2°E, AP) < Rewa (81.5°E, MP)."
+  },
+  {
+    id: "REQ_11",
+    stateId: "GJ",
+    question: "Under India's Panchamrit targets announced at COP26 (Glasgow), what is the non-fossil fuel electricity capacity goal for 2030?",
+    options: ["175 GW", "300 GW", "500 GW", "1,000 GW"],
+    answer: "500 GW",
+    explanation: "Panchamrit commits India to 500 GW non-fossil capacity by 2030, 50% energy from renewables, 1 Bt CO2 reduction, 45% intensity drop, and Net Zero by 2070."
+  },
+  {
+    id: "REQ_12",
+    stateId: "TN",
+    question: "The National Institute of Wind Energy (NIWE), which maps India's onshore and offshore wind potential, is headquartered in:",
+    options: ["Ahmedabad", "Chennai", "Pune", "Bengaluru"],
+    answer: "Chennai",
+    explanation: "NIWE (autonomous institute under MNRE) is headquartered in Chennai, Tamil Nadu."
+  }
+];

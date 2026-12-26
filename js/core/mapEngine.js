@@ -378,19 +378,25 @@ function renderGenericModuleLayer(mod) {
 
       const polyFill = item.fillColor || fillHex;
       const isPlateauPoly = item.isPlateau === true;
+      const isThematicArea = ["soils", "monsoon_climate", "coastal_plains", "mahajanapadas"].includes(mod.id);
       const polyPath = document.createElementNS("http://www.w3.org/2000/svg", "path");
       polyPath.setAttribute("d", rings.join(" "));
       polyPath.setAttribute("fill", polyFill);
       const baseOpacity = item.noClip
-        ? "0.22"
-        : (isPlateauPoly ? (isDarkTheme ? "0.21" : "0.14") : (isDarkTheme ? "0.30" : "0.23"));
-      const baseStrokeW = item.noClip ? "1.6" : (isPlateauPoly ? "1.28" : "0.95");
+        ? (isThematicArea ? "0.30" : "0.22")
+        : (isThematicArea
+            ? (isDarkTheme ? "0.48" : "0.44")
+            : (isPlateauPoly ? (isDarkTheme ? "0.21" : "0.14") : (isDarkTheme ? "0.30" : "0.23")));
+      const baseStrokeW = item.noClip ? "1.6" : (isThematicArea ? "1.1" : (isPlateauPoly ? "1.28" : "0.95"));
       polyPath.setAttribute("fill-opacity", baseOpacity);
-      polyPath.setAttribute("stroke", polyFill);
-      polyPath.setAttribute("stroke-opacity", item.noClip ? "0.9" : (isPlateauPoly ? "0.86" : "0.88"));
+      polyPath.setAttribute("stroke", isThematicArea ? (isDarkTheme ? "#0F172A" : "#FFFFFF") : polyFill);
+      polyPath.setAttribute("stroke-opacity", item.noClip ? "0.92" : (isThematicArea ? "0.85" : (isPlateauPoly ? "0.86" : "0.88")));
       polyPath.setAttribute("stroke-width", baseStrokeW);
       polyPath.setAttribute("vector-effect", "non-scaling-stroke");
-      if (item.noClip) polyPath.setAttribute("stroke-dasharray", "4 3");
+      if (item.noClip) {
+        polyPath.setAttribute("stroke", polyFill);
+        polyPath.setAttribute("stroke-dasharray", "4 3");
+      }
       polyPath.setAttribute("stroke-linejoin", "round");
       polyPath.setAttribute("data-module-id", mod.id);
       polyPath.setAttribute("data-item-id", item.id);
@@ -399,6 +405,9 @@ function renderGenericModuleLayer(mod) {
       polyPath.classList.add("generic-region-poly");
       polyPath.style.cursor = "pointer";
       polyPath.style.transition = "fill-opacity 0.18s ease, opacity 0.18s ease";
+      const tEl = document.createElementNS("http://www.w3.org/2000/svg", "title");
+      tEl.textContent = item.name;
+      polyPath.appendChild(tEl);
       polyPath.addEventListener("click", (e) => {
         if (dragMoved) return;
         e.stopPropagation();
@@ -572,7 +581,24 @@ function renderGenericModuleLayer(mod) {
         const targetGrp = rpNoClip ? unclippedLineGroup : clippedLineGroup;
         const strokeCol = rp.color || item.lineColor || item.fillColor || fillHex;
         const baseSw = rp.width || 2.6;
-        const baseOp = rp.opacity != null ? String(rp.opacity) : "0.90";
+        const baseOp = rp.opacity != null ? String(rp.opacity) : "0.92";
+
+        if (mod.id === "industrial_corridors") {
+          const haloPath = document.createElementNS("http://www.w3.org/2000/svg", "path");
+          haloPath.setAttribute("d", rD);
+          haloPath.setAttribute("fill", "none");
+          haloPath.setAttribute("stroke", isDarkTheme ? "#0F172A" : "#FFFFFF");
+          haloPath.setAttribute("stroke-linecap", "round");
+          haloPath.setAttribute("stroke-linejoin", "round");
+          haloPath.setAttribute("data-module-id", mod.id);
+          haloPath.setAttribute("data-item-id", item.id);
+          haloPath.setAttribute("data-base-sw", String(baseSw + 2.0));
+          haloPath.classList.add("zoom-scale-line", "generic-route-halo");
+          haloPath.style.opacity = isDarkTheme ? "0.65" : "0.78";
+          haloPath.style.pointerEvents = "none";
+          applyZoomScaleToElement(haloPath);
+          targetGrp.appendChild(haloPath);
+        }
 
         const rpPath = document.createElementNS("http://www.w3.org/2000/svg", "path");
         rpPath.setAttribute("d", rD);
@@ -620,6 +646,31 @@ function renderGenericModuleLayer(mod) {
         targetGrp.appendChild(hitLine);
       });
     }
+
+    // Connected corridor node city markers (used by industrial_corridors)
+    if (Array.isArray(item.nodeCoords) && item.nodeCoords.length > 0) {
+      item.nodeCoords.forEach((nc) => {
+        const pt = geoProjection([nc[0], nc[1]]);
+        if (!pt) return;
+        const nCol = item.fillColor || fillHex;
+        const dot = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+        dot.setAttribute("cx", pt[0]);
+        dot.setAttribute("cy", pt[1]);
+        dot.setAttribute("fill", "#FFFFFF");
+        dot.setAttribute("stroke", nCol);
+        dot.setAttribute("data-module-id", mod.id);
+        dot.setAttribute("data-item-id", item.id);
+        dot.classList.add("generic-route-node");
+        dot.style.pointerEvents = "none";
+        initZoomScalablePin(dot, 3.0, 1.4);
+        if (nc[2]) {
+          const nt = document.createElementNS("http://www.w3.org/2000/svg", "title");
+          nt.textContent = `${nc[2]} (${item.name})`;
+          dot.appendChild(nt);
+        }
+        unclippedLineGroup.appendChild(dot);
+      });
+    }
   });
   if (clippedLineGroup.children.length > 0) layer.appendChild(clippedLineGroup);
   if (unclippedLineGroup.children.length > 0) layer.appendChild(unclippedLineGroup);
@@ -645,32 +696,61 @@ function renderGenericModuleLayer(mod) {
       handleFeatureTap(mod.id, item);
     };
 
+    const isLinearCorridor = mod.id === "industrial_corridors" && !item.isFlagshipHub;
     const hitCircle = document.createElementNS("http://www.w3.org/2000/svg", "circle");
     hitCircle.setAttribute("data-module-id", mod.id);
     hitCircle.setAttribute("data-item-id", item.id);
-    hitCircle.setAttribute("data-base-hit-r", String(pinHitBaseR));
+    hitCircle.setAttribute("data-base-hit-r", String(item.isFlagshipHub ? 14 : pinHitBaseR));
     hitCircle.setAttribute("cx", item.cx);
     hitCircle.setAttribute("cy", item.cy);
     hitCircle.setAttribute("fill", "transparent");
     hitCircle.style.cursor = "pointer";
-    hitCircle.style.pointerEvents = "all";
+    hitCircle.style.pointerEvents = isLinearCorridor ? "none" : "all";
+    hitCircle.style.display = isLinearCorridor ? "none" : "";
     hitCircle.classList.add("generic-pin-hit", "zoom-scale-pin-hit");
     applyZoomScaleToElement(hitCircle);
     hitCircle.addEventListener("click", onPinClick);
     pinHitGroup.appendChild(hitCircle);
 
-    const circle = document.createElementNS("http://www.w3.org/2000/svg", "circle");
-    circle.setAttribute("id", `shape_${item.id}`);
-    circle.setAttribute("data-module-id", mod.id);
-    circle.setAttribute("cx", item.cx);
-    circle.setAttribute("cy", item.cy);
-    circle.setAttribute("fill", item.fillColor || item.lineColor || fillHex);
-    circle.setAttribute("stroke", "#FFFFFF");
-    circle.style.cursor = "pointer";
-    circle.classList.add("generic-pin");
-    initZoomScalablePin(circle, pinBaseR, hasPolys ? 1.4 : 1.8);
-    circle.addEventListener("click", onPinClick);
-    pinGroup.appendChild(circle);
+    if (item.isFlagshipHub) {
+      // Uniform crisp diamond hub marker (same size across Dholera, GIFT City & Dadri)
+      const sz = 5.4;
+      const diamond = document.createElementNS("http://www.w3.org/2000/svg", "rect");
+      diamond.setAttribute("id", `shape_${item.id}`);
+      diamond.setAttribute("data-module-id", mod.id);
+      diamond.setAttribute("x", String(item.cx - sz));
+      diamond.setAttribute("y", String(item.cy - sz));
+      diamond.setAttribute("width", String(sz * 2));
+      diamond.setAttribute("height", String(sz * 2));
+      diamond.setAttribute("rx", "1.4");
+      diamond.setAttribute("transform", `rotate(45 ${item.cx} ${item.cy})`);
+      diamond.setAttribute("fill", item.fillColor || fillHex);
+      diamond.setAttribute("stroke", "#FFFFFF");
+      diamond.setAttribute("stroke-width", "1.7");
+      diamond.setAttribute("vector-effect", "non-scaling-stroke");
+      diamond.style.cursor = "pointer";
+      diamond.classList.add("generic-pin");
+      const dt = document.createElementNS("http://www.w3.org/2000/svg", "title");
+      dt.textContent = item.name;
+      diamond.appendChild(dt);
+      diamond.addEventListener("click", onPinClick);
+      pinGroup.appendChild(diamond);
+    } else {
+      const circle = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+      circle.setAttribute("id", `shape_${item.id}`);
+      circle.setAttribute("data-module-id", mod.id);
+      circle.setAttribute("cx", item.cx);
+      circle.setAttribute("cy", item.cy);
+      circle.setAttribute("fill", item.fillColor || item.lineColor || fillHex);
+      circle.setAttribute("stroke", "#FFFFFF");
+      circle.style.cursor = "pointer";
+      circle.style.display = isLinearCorridor ? "none" : "";
+      circle.style.pointerEvents = isLinearCorridor ? "none" : "auto";
+      circle.classList.add("generic-pin");
+      initZoomScalablePin(circle, pinBaseR, hasPolys ? 1.4 : 1.8);
+      circle.addEventListener("click", onPinClick);
+      pinGroup.appendChild(circle);
+    }
   });
   if (pinHitGroup.children.length > 0) layer.appendChild(pinHitGroup);
   if (pinGroup.children.length > 0) layer.appendChild(pinGroup);
@@ -1994,6 +2074,19 @@ function quickFocusUT(stateId) {
   if (st && st.cx && st.cy) focusRegion(st.cx, st.cy, 3.2);
 }
 
+function quickFocusGeoBox(lon0, lat0, lon1, lat1) {
+  if (!geoProjection || !d3ZoomBehavior) return;
+  const p0 = geoProjection([lon0, lat1]);
+  const p1 = geoProjection([lon1, lat0]);
+  if (!p0 || !p1) return;
+  const cx = (p0[0] + p1[0]) / 2;
+  const cy = (p0[1] + p1[1]) / 2;
+  const bw = Math.max(40, Math.abs(p1[0] - p0[0]));
+  const bh = Math.max(40, Math.abs(p1[1] - p0[1]));
+  const k = Math.max(1.2, Math.min(4.8, Math.min(900 / bw, 680 / bh) * 0.85));
+  focusRegion(cx, cy, k);
+}
+
 function highlightFeatureOnMap(category, item, hexColor, pulse) {
   if (category === "states") {
     document.querySelectorAll(`[data-state-id="${item.id}"]`).forEach((el) => {
@@ -2195,15 +2288,16 @@ function resetAllMapHighlights() {
       if (["rivers", "mountains", "lakes", "reserves"].includes(mod.id)) return;
       const baseColor = mod.pinColor || "#0D9488";
       getGenericModuleData(mod).forEach((item) => {
+        const isLinearCorridor = mod.id === "industrial_corridors" && !item.isFlagshipHub;
         const el = document.getElementById(`shape_${item.id}`);
         if (el) {
           el.classList.remove("animate-target-pulse");
           el.removeAttribute("data-active-r");
           el.setAttribute("fill", item.fillColor || item.lineColor || baseColor);
-          el.style.display = "";
-          el.style.opacity = "1";
-          el.style.pointerEvents = "auto";
-          applyZoomScaleToElement(el);
+          el.style.display = isLinearCorridor ? "none" : "";
+          el.style.opacity = isLinearCorridor ? "0" : "1";
+          el.style.pointerEvents = isLinearCorridor ? "none" : "auto";
+          if (!item.isFlagshipHub) applyZoomScaleToElement(el);
         }
         document.querySelectorAll(`.generic-boundary-line[data-item-id="${item.id}"]`).forEach((ln) => {
           const hasOwnPoly = Array.isArray(item.polyCoords) && item.polyCoords.length > 0;
@@ -2214,25 +2308,31 @@ function resetAllMapHighlights() {
           ln.style.pointerEvents = "none";
           applyZoomScaleToElement(ln);
         });
+        document.querySelectorAll(`.generic-route-halo[data-item-id="${item.id}"], .generic-route-node[data-item-id="${item.id}"]`).forEach((el2) => {
+          el2.style.display = "";
+          el2.style.opacity = el2.classList.contains("generic-route-halo") ? (isDark ? "0.65" : "0.78") : "1";
+          if (el2.classList.contains("generic-route-halo")) applyZoomScaleToElement(el2);
+        });
         document.querySelectorAll(`.generic-hit-line[data-item-id="${item.id}"]`).forEach((hl) => {
           hl.style.display = "";
           hl.style.pointerEvents = "stroke";
         });
         document.querySelectorAll(`.generic-pin-hit[data-item-id="${item.id}"]`).forEach((hc) => {
-          hc.style.display = "";
-          hc.style.pointerEvents = "all";
+          hc.style.display = isLinearCorridor ? "none" : "";
+          hc.style.pointerEvents = isLinearCorridor ? "none" : "all";
           applyZoomScaleToElement(hc);
         });
         document.querySelectorAll(`.generic-region-poly[data-item-id="${item.id}"]`).forEach((poly) => {
           const defFill = poly.getAttribute("data-default-fill") || item.fillColor || baseColor;
           const isOfficial = poly.getAttribute("data-is-official-topo") === "true";
           const isPlateauPoly = item.isPlateau === true;
+          const isThematicArea = ["soils", "monsoon_climate", "coastal_plains", "mahajanapadas"].includes(mod.id);
           poly.classList.remove("animate-success-glow", "animate-target-pulse");
           poly.setAttribute("fill", defFill);
-          poly.setAttribute("fill-opacity", isOfficial ? "0.76" : (item.noClip ? "0.22" : (isPlateauPoly ? (isDark ? "0.21" : "0.14") : (isDark ? "0.30" : "0.23"))));
-          poly.setAttribute("stroke", isOfficial ? (isDark ? "#0F172A" : "#FFFFFF") : defFill);
-          poly.setAttribute("stroke-opacity", isOfficial ? "1" : (item.noClip ? "0.9" : (isPlateauPoly ? "0.86" : "0.88")));
-          poly.setAttribute("stroke-width", isOfficial ? "0.75" : (item.noClip ? "1.6" : (isPlateauPoly ? "1.28" : "0.95")));
+          poly.setAttribute("fill-opacity", isOfficial ? "0.76" : (item.noClip ? (isThematicArea ? "0.30" : "0.22") : (isThematicArea ? (isDark ? "0.48" : "0.44") : (isPlateauPoly ? (isDark ? "0.21" : "0.14") : (isDark ? "0.30" : "0.23")))));
+          poly.setAttribute("stroke", isOfficial ? (isDark ? "#0F172A" : "#FFFFFF") : (item.noClip ? defFill : (isThematicArea ? (isDark ? "#0F172A" : "#FFFFFF") : defFill)));
+          poly.setAttribute("stroke-opacity", isOfficial ? "1" : (item.noClip ? "0.92" : (isThematicArea ? "0.85" : (isPlateauPoly ? "0.86" : "0.88"))));
+          poly.setAttribute("stroke-width", isOfficial ? "0.75" : (item.noClip ? "1.6" : (isThematicArea ? "1.1" : (isPlateauPoly ? "1.28" : "0.95"))));
           if (!isOfficial) poly.setAttribute("vector-effect", "non-scaling-stroke");
           if (item.noClip && !isOfficial) poly.setAttribute("stroke-dasharray", "4 3");
           else poly.removeAttribute("stroke-dasharray");
@@ -2278,6 +2378,17 @@ function resetAllMapHighlights() {
 }
 
 function configureVisibleLayersForModule(moduleId) {
+  const isCorridors = moduleId === "industrial_corridors";
+  const legendEl = document.getElementById("corridorLegendPanel");
+  if (legendEl) legendEl.classList.toggle("hidden", !isCorridors);
+  const utGrp = document.getElementById("quickFocusUTGroup");
+  const corGrp = document.getElementById("quickFocusCorridorGroup");
+  if (utGrp) utGrp.classList.toggle("hidden", isCorridors);
+  if (corGrp) {
+    corGrp.classList.toggle("hidden", !isCorridors);
+    corGrp.classList.toggle("flex", isCorridors);
+  }
+
   const layerMap = {
     districts: "districtsLayer",
     rivers: "riversLayer",

@@ -2969,21 +2969,26 @@ function applyGenericStudyFilter(moduleId, filterKey) {
 
   getGenericModuleData(mod).forEach((item) => {
     const show = !filterObj || matchesGenericFilter(item, filterObj);
+    const isLinearCorridor = moduleId === "industrial_corridors" && !item.isFlagshipHub;
     const el = document.getElementById(`shape_${item.id}`);
     if (el) {
-      el.style.display = show ? "" : "none";
-      el.style.opacity = show ? "1" : "0";
-      el.style.pointerEvents = show ? "auto" : "none";
+      el.style.display = (show && !isLinearCorridor) ? "" : "none";
+      el.style.opacity = (show && !isLinearCorridor) ? "1" : "0";
+      el.style.pointerEvents = (show && !isLinearCorridor) ? "auto" : "none";
     }
     document.querySelectorAll(`.generic-pin-hit[data-item-id="${item.id}"]`).forEach((hc) => {
-      hc.style.display = show ? "" : "none";
-      hc.style.pointerEvents = show ? "all" : "none";
+      hc.style.display = (show && !isLinearCorridor) ? "" : "none";
+      hc.style.pointerEvents = (show && !isLinearCorridor) ? "all" : "none";
     });
     document.querySelectorAll(`.generic-boundary-line[data-item-id="${item.id}"]`).forEach((ln) => {
       const hasOwnPoly = Array.isArray(item.polyCoords) && item.polyCoords.length > 0;
       ln.style.display = show ? "" : "none";
       ln.style.opacity = show ? (ln.getAttribute("data-default-opacity") || (hasOwnPoly ? "0.62" : "0.85")) : "0";
       ln.style.pointerEvents = "none";
+    });
+    document.querySelectorAll(`.generic-route-halo[data-item-id="${item.id}"], .generic-route-node[data-item-id="${item.id}"]`).forEach((el2) => {
+      el2.style.display = show ? "" : "none";
+      el2.style.opacity = show ? "" : "0";
     });
     document.querySelectorAll(`.generic-hit-line[data-item-id="${item.id}"]`).forEach((hl) => {
       hl.style.display = show ? "" : "none";

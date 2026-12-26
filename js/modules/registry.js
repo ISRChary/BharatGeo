@@ -208,7 +208,28 @@ const MODULES_CONFIG = [
       { key: "ranges", label: "〰️ Ranges Only", field: "type", value: "range" }
     ]
   },
-  { id: "passes", division: "div_physical", title: "Mountain Passes", subtitle: "Himalayan & Western Ghats Passes", icon: "🛤️", color: "from-stone-600 to-amber-700", count: 36, xpReward: 25, active: false },
+  {
+    id: "passes",
+    division: "div_physical",
+    title: "Mountain Passes",
+    subtitle: "36 Trans-Himalayan, Himalayan & Western Ghats Passes • Umling La, Sela Tunnel & 16 MCQs",
+    icon: "🛤️",
+    color: "from-stone-600 to-amber-700",
+    count: PASSES_DATA.length,
+    xpReward: 25,
+    active: true,
+    dataVar: "PASSES_DATA",
+    prelimsVar: "PASSES_PRELIMS_QS",
+    pinColor: "#B45309",
+    hasDirectory: true,
+    studyFilters: [
+      { key: "trans", label: "🏔️ Trans-Himalaya & Ladakh (8)", field: "category", value: "Trans-Himalaya & Ladakh" },
+      { key: "jkhp", label: "❄️ J&K & Himachal (10)", field: "category", value: "J&K & Himachal" },
+      { key: "uk", label: "⛰️ Uttarakhand (5)", field: "category", value: "Uttarakhand" },
+      { key: "ne", label: "🌄 Sikkim & Arunachal (9)", field: "category", value: "Sikkim & Arunachal" },
+      { key: "wg", label: "🌴 Western Ghats (4)", field: "category", value: "Western Ghats" }
+    ]
+  },
   {
     id: "plateaus",
     division: "div_physical",
@@ -256,10 +277,88 @@ const MODULES_CONFIG = [
       { key: "ramsar", label: "🌾 Ramsar Sites", field: "isRamsar", value: true }
     ]
   },
-  { id: "waterfalls", division: "div_physical", title: "Waterfalls", subtitle: "Highest & Famous Cascades", icon: "🏞️", color: "from-blue-500 to-teal-500", count: 25, xpReward: 20, active: false },
-  { id: "coastal_plains", division: "div_physical", title: "Coasts & Islands", subtitle: "Konkan, Malabar, Coromandel & Archipelagos", icon: "🏝️", color: "from-teal-500 to-emerald-600", count: 14, xpReward: 20, active: false },
-  { id: "soils", division: "div_physical", title: "Soils", subtitle: "Alluvial, Black, Red, Laterite, Arid & Forest", icon: "🌱", color: "from-lime-600 to-emerald-700", count: 8, xpReward: 15, active: false },
-  { id: "monsoon_climate", division: "div_physical", title: "Climate & Rainfall Zones", subtitle: "Köppen Zones, Western Disturbances & Local Winds", icon: "🌦️", color: "from-indigo-500 to-sky-600", count: 12, xpReward: 20, active: false },
+  {
+    id: "waterfalls",
+    division: "div_physical",
+    title: "Waterfalls",
+    subtitle: "25 Highest & Famous Cascades • Kunchikal, Nohkalikai, Jog, Chitrakote & 12 MCQs",
+    icon: "🏞️",
+    color: "from-blue-500 to-teal-500",
+    count: WATERFALLS_DATA.length,
+    xpReward: 20,
+    active: true,
+    dataVar: "WATERFALLS_DATA",
+    prelimsVar: "WATERFALLS_PRELIMS_QS",
+    pinColor: "#0284C7",
+    hasDirectory: true,
+    studyFilters: [
+      { key: "highest", label: "🏆 Highest & Plunge (3)", field: "category", value: "Highest & Plunge" },
+      { key: "wg", label: "🌴 Western Ghats (6)", field: "category", value: "Western Ghats" },
+      { key: "ne", label: "🌧️ Meghalaya & NE (4)", field: "category", value: "Meghalaya & NE" },
+      { key: "ce", label: "🪨 Central & East (10)", field: "category", value: "Central & East" },
+      { key: "sw", label: "💧 South & West (2)", field: "category", value: "South & West" }
+    ]
+  },
+  {
+    id: "coastal_plains",
+    division: "div_physical",
+    title: "Coasts & Islands",
+    subtitle: "14 Coastal Stretches & Archipelagos • Revised 11,099 km Coastline, Kayals & 12 MCQs",
+    icon: "🏝️",
+    color: "from-teal-500 to-emerald-600",
+    count: COASTAL_PLAINS_DATA.length,
+    xpReward: 20,
+    active: true,
+    dataVar: "COASTAL_PLAINS_DATA",
+    prelimsVar: "COASTAL_PLAINS_PRELIMS_QS",
+    pinColor: "#0D9488",
+    hasDirectory: true,
+    studyFilters: [
+      { key: "west", label: "🌅 West Coast (6)", field: "category", value: "West Coast" },
+      { key: "east", label: "🌊 East Coast (4)", field: "category", value: "East Coast" },
+      { key: "islands", label: "🏝️ Island Groups (4)", field: "category", value: "Island Groups" }
+    ]
+  },
+  {
+    id: "soils",
+    division: "div_physical",
+    title: "Soils",
+    subtitle: "8 Official ICAR Soil Orders • Alluvial, Regur, Red, Laterite, Karewas & 12 MCQs",
+    icon: "🌱",
+    color: "from-lime-600 to-emerald-700",
+    count: SOILS_DATA.length,
+    xpReward: 15,
+    active: true,
+    dataVar: "SOILS_DATA",
+    prelimsVar: "SOILS_PRELIMS_QS",
+    pinColor: "#65A30D",
+    hasDirectory: true,
+    studyFilters: [
+      { key: "leached", label: "🧱 Leached & Specialized (2)", field: "category", value: "Leached & Specialized" },
+      { key: "problem", label: "🧂 Problem Soils (2)", field: "category", value: "Problem Soils" },
+      { key: "mtn", label: "🏔️ Mountain & Glacial (1)", field: "category", value: "Mountain & Glacial" }
+    ]
+  },
+  {
+    id: "monsoon_climate",
+    division: "div_physical",
+    title: "Climate & Rainfall Zones",
+    subtitle: "12 Köppen Zones, Rainfall Poles & Local Winds • Mawsynram, As/Amw/Dfc & 12 MCQs",
+    icon: "🌦️",
+    color: "from-indigo-500 to-sky-600",
+    count: MONSOON_CLIMATE_DATA.length,
+    xpReward: 20,
+    active: true,
+    dataVar: "MONSOON_CLIMATE_DATA",
+    prelimsVar: "MONSOON_CLIMATE_PRELIMS_QS",
+    pinColor: "#4F46E5",
+    hasDirectory: true,
+    studyFilters: [
+      { key: "koppen", label: "🌡️ Köppen Zones (7)", field: "category", value: "Köppen Zones" },
+      { key: "extremes", label: "🌧️ Rainfall Extremes (3)", field: "category", value: "Rainfall Extremes" },
+      { key: "winds", label: "💨 Local Winds & WD (2)", field: "category", value: "Local Winds & Disturbances" }
+    ]
+  },
 
   // 3. Ecology, Wildlife & Wetlands (9 modules)
   {
@@ -286,9 +385,71 @@ const MODULES_CONFIG = [
       { key: "east", label: "🌅 Eastern States (5)", field: "region", value: "Eastern" }
     ]
   },
-  { id: "elephant_reserves", division: "div_nature", title: "Elephant Reserves", subtitle: "Project Elephant Corridors", icon: "🐘", color: "from-lime-700 to-green-800", count: 33, xpReward: 20, active: false },
-  { id: "national_parks", division: "div_nature", title: "National Parks", subtitle: "Protected Wildlife Sanctuaries", icon: "🌲", color: "from-green-600 to-emerald-700", count: 106, xpReward: 20, active: false },
-  { id: "biosphere", division: "div_nature", title: "Biosphere Reserves", subtitle: "18 Reserves (12 UNESCO MAB)", icon: "🌿", color: "from-teal-600 to-green-600", count: 18, xpReward: 20, active: false },
+  {
+    id: "elephant_reserves",
+    division: "div_nature",
+    title: "Elephant Reserves",
+    subtitle: "All 33 Official Project Elephant Reserves (Incl. Terai, Agasthyamalai, Lemru) & 12 MCQs",
+    icon: "🐘",
+    color: "from-lime-700 to-green-800",
+    count: ELEPHANT_RESERVES_DATA.length,
+    xpReward: 20,
+    active: true,
+    dataVar: "ELEPHANT_RESERVES_DATA",
+    prelimsVar: "ELEPHANT_RESERVES_PRELIMS_QS",
+    pinColor: "#4D7C0F",
+    hasDirectory: true,
+    studyFilters: [
+      { key: "ne", label: "🏔️ North-Eastern (11)", field: "category", value: "North-Eastern" },
+      { key: "ec", label: "🌳 East-Central (7)", field: "category", value: "East-Central" },
+      { key: "bn", label: "🌴 Brahmagiri–Nilgiri (7)", field: "category", value: "Brahmagiri–Nilgiri" },
+      { key: "ap", label: "🐘 Anamalai–Periyar (5)", field: "category", value: "Anamalai–Periyar" },
+      { key: "nw", label: "⛰️ North-Western (3)", field: "category", value: "North-Western" }
+    ]
+  },
+  {
+    id: "national_parks",
+    division: "div_nature",
+    title: "National Parks",
+    subtitle: "All 106 Official WII National Parks • Fauna, State Counts & 16 MCQs",
+    icon: "🌲",
+    color: "from-green-600 to-emerald-700",
+    count: NATIONAL_PARKS_DATA.length,
+    xpReward: 20,
+    active: true,
+    dataVar: "NATIONAL_PARKS_DATA",
+    prelimsVar: "NATIONAL_PARKS_PRELIMS_QS",
+    pinColor: "#16A34A",
+    hasDirectory: true,
+    studyFilters: [
+      { key: "him_ne", label: "🏔️ Himalayan / NE (29)", field: "category", value: "Himalayan / NE" },
+      { key: "pen", label: "🌳 Peninsular Forest (26)", field: "category", value: "Peninsular Forest" },
+      { key: "wg", label: "🌴 Western Ghats (17)", field: "category", value: "Western Ghats" },
+      { key: "riv", label: "🌊 Riverine / Floodplain (13)", field: "category", value: "Riverine / Floodplain" },
+      { key: "isl", label: "🏝️ Island / Marine (10)", field: "category", value: "Island / Marine" },
+      { key: "arid", label: "🏜️ Arid / Grassland (6)", field: "category", value: "Arid / Grassland" },
+      { key: "trans", label: "❄️ Trans-Himalayan (3)", field: "category", value: "Trans-Himalayan" }
+    ]
+  },
+  {
+    id: "biosphere",
+    division: "div_nature",
+    title: "Biosphere Reserves",
+    subtitle: "All 18 Reserves (13 UNESCO MAB • Incl. Cold Desert Sep 2025!) & 14 MCQs",
+    icon: "🌿",
+    color: "from-teal-600 to-green-600",
+    count: BIOSPHERE_DATA.length,
+    xpReward: 20,
+    active: true,
+    dataVar: "BIOSPHERE_DATA",
+    prelimsVar: "BIOSPHERE_PRELIMS_QS",
+    pinColor: "#059669",
+    hasDirectory: true,
+    studyFilters: [
+      { key: "mab", label: "🌐 UNESCO MAB (13)", field: "isMab", value: true },
+      { key: "nat", label: "🌿 National BR (5)", field: "category", value: "National BR" }
+    ]
+  },
   {
     id: "ramsar",
     division: "div_nature",
@@ -317,10 +478,94 @@ const MODULES_CONFIG = [
       { key: "salt", label: "🧂 Salt / Alkaline (4)", field: "category", value: "Salt / Alkaline" }
     ]
   },
-  { id: "bird_sanctuaries", division: "div_nature", title: "Bird Sanctuaries", subtitle: "Central Asian Flyway Stops & IBAs", icon: "🦩", color: "from-pink-600 to-rose-600", count: 30, xpReward: 20, active: false },
-  { id: "mangroves", division: "div_nature", title: "Mangrove Ecosystems", subtitle: "Sundarbans, Bhitarkanika, Pichavaram & Coringa", icon: "🌳", color: "from-emerald-700 to-teal-900", count: 16, xpReward: 20, active: false },
-  { id: "coral_reefs", division: "div_nature", title: "Coral Reefs & Marine Parks", subtitle: "Gulf of Mannar, Kutch, Lakshadweep & A&N", icon: "🪸", color: "from-rose-500 to-cyan-600", count: 10, xpReward: 20, active: false },
-  { id: "species_news", division: "div_nature", title: "Endangered Species & Habitats", subtitle: "Cheetah (Kuno), GIB, Dugong, Hangul & Gharial", icon: "🐆", color: "from-amber-600 to-emerald-700", count: 24, xpReward: 25, active: false },
+  {
+    id: "bird_sanctuaries",
+    division: "div_nature",
+    title: "Bird Sanctuaries",
+    subtitle: "30 Major Bird Sanctuaries, IBAs & Central Asian Flyway Stops • 12 MCQs",
+    icon: "🦩",
+    color: "from-pink-600 to-rose-600",
+    count: BIRD_SANCTUARIES_DATA.length,
+    xpReward: 20,
+    active: true,
+    dataVar: "BIRD_SANCTUARIES_DATA",
+    prelimsVar: "BIRD_SANCTUARIES_PRELIMS_QS",
+    pinColor: "#E11D48",
+    hasDirectory: true,
+    studyFilters: [
+      { key: "ramsar_iba", label: "🌾 Ramsar IBAs (17)", field: "category", value: "Ramsar IBA" },
+      { key: "inland", label: "🏞️ Inland IBAs (3)", field: "category", value: "Inland IBA" },
+      { key: "coastal", label: "🏖️ Coastal IBAs (2)", field: "category", value: "Coastal IBA" },
+      { key: "estuarine", label: "🌊 Estuarine IBAs (2)", field: "category", value: "Estuarine IBA" },
+      { key: "urban", label: "🏙️ Urban IBAs (2)", field: "category", value: "Urban IBA" }
+    ]
+  },
+  {
+    id: "mangroves",
+    division: "div_nature",
+    title: "Mangrove Ecosystems",
+    subtitle: "16 Major Mangrove Clusters (ISFR 2023: 4,992 km² • WB 42%, GJ 23%) & 12 MCQs",
+    icon: "🌳",
+    color: "from-emerald-700 to-teal-900",
+    count: MANGROVES_DATA.length,
+    xpReward: 20,
+    active: true,
+    dataVar: "MANGROVES_DATA",
+    prelimsVar: "MANGROVES_PRELIMS_QS",
+    pinColor: "#0F766E",
+    hasDirectory: true,
+    studyFilters: [
+      { key: "ec_delta", label: "🌊 East Coast Delta (4)", field: "category", value: "East Coast Delta" },
+      { key: "ec_lag", label: "🏖️ East Coast Lagoon (3)", field: "category", value: "East Coast Lagoon" },
+      { key: "wc_est", label: "🌅 West Coast Estuary (4)", field: "category", value: "West Coast Estuary" },
+      { key: "wc_arid", label: "🏜️ West Coast Arid (2)", field: "category", value: "West Coast Arid" },
+      { key: "isl", label: "🏝️ Island Reef-Fringe (2)", field: "category", value: "Island Reef-Fringe" }
+    ]
+  },
+  {
+    id: "coral_reefs",
+    division: "div_nature",
+    title: "Coral Reefs & Marine Parks",
+    subtitle: "10 Coral Reefs & Marine Protected Areas • Mannar, Kutch, Lakshadweep, A&N & 12 MCQs",
+    icon: "🪸",
+    color: "from-rose-500 to-cyan-600",
+    count: CORAL_REEFS_DATA.length,
+    xpReward: 20,
+    active: true,
+    dataVar: "CORAL_REEFS_DATA",
+    prelimsVar: "CORAL_REEFS_PRELIMS_QS",
+    pinColor: "#0891B2",
+    hasDirectory: true,
+    studyFilters: [
+      { key: "fringe", label: "🪸 Fringing Reef (4)", field: "category", value: "Fringing Reef" },
+      { key: "patch", label: "🌊 Patch / Rocky (3)", field: "category", value: "Patch / Rocky Reef" },
+      { key: "atoll", label: "🏝️ Coral Atoll (1)", field: "category", value: "Coral Atoll" },
+      { key: "bank", label: "⚓ Submerged Bank (1)", field: "category", value: "Submerged Bank" }
+    ]
+  },
+  {
+    id: "species_news",
+    division: "div_nature",
+    title: "Endangered Species & Habitats",
+    subtitle: "24 Flagship Endangered Species & Habitats • Cheetah, Dugong, SPAI 2024 & 14 MCQs",
+    icon: "🐆",
+    color: "from-amber-600 to-emerald-700",
+    count: SPECIES_NEWS_DATA.length,
+    xpReward: 25,
+    active: true,
+    dataVar: "SPECIES_NEWS_DATA",
+    prelimsVar: "SPECIES_NEWS_PRELIMS_QS",
+    pinColor: "#D97706",
+    hasDirectory: true,
+    studyFilters: [
+      { key: "north", label: "❄️ Northern (5)", field: "region", value: "Northern" },
+      { key: "south", label: "🌴 Southern (5)", field: "region", value: "Southern" },
+      { key: "ne", label: "🏔️ North-Eastern (4)", field: "region", value: "North-Eastern" },
+      { key: "east", label: "🌊 Eastern (4)", field: "region", value: "Eastern" },
+      { key: "west", label: "🏜️ Western (3)", field: "region", value: "Western" },
+      { key: "central", label: "🐆 Central (3)", field: "region", value: "Central" }
+    ]
+  },
 
   // 4. Resources, Mining & Infrastructure (13 modules)
   {
@@ -351,8 +596,49 @@ const MODULES_CONFIG = [
       { key: "drip", label: "🛡️ DRIP II–III (7)", field: "dripProject", value: true }
     ]
   },
-  { id: "nuclear_plants", division: "div_resources", title: "Nuclear Power Plants", subtitle: "Atomic Energy & Reactor Stations", icon: "⚛️", color: "from-purple-600 to-fuchsia-700", count: 10, xpReward: 20, active: false },
-  { id: "renewable_parks", division: "div_resources", title: "Mega Solar & Wind Parks", subtitle: "Bhadla, Khavda, Pavagada & Muppandal", icon: "⚡", color: "from-yellow-500 to-amber-600", count: 16, xpReward: 20, active: false },
+  {
+    id: "nuclear_plants",
+    division: "div_resources",
+    title: "Nuclear Power Plants",
+    subtitle: "12 Nuclear Power Stations (24 Reactors, 8.78 GW, PFBR 2026 Criticality) & 12 MCQs",
+    icon: "⚛️",
+    color: "from-purple-600 to-fuchsia-700",
+    count: NUCLEAR_PLANTS_DATA.length,
+    xpReward: 20,
+    active: true,
+    dataVar: "NUCLEAR_PLANTS_DATA",
+    prelimsVar: "NUCLEAR_PLANTS_PRELIMS_QS",
+    pinColor: "#9333EA",
+    hasDirectory: true,
+    studyFilters: [
+      { key: "ops", label: "⚛️ Operational (7)", field: "category", value: "Operational" },
+      { key: "stage2", label: "🔬 Stage-II / PFBR (1)", field: "category", value: "Stage-II / Commissioning" },
+      { key: "uc", label: "🏗️ Under Construction (2)", field: "category", value: "Under Construction" },
+      { key: "plan", label: "📋 Approved / Planned (2)", field: "category", value: "Approved / Planned" }
+    ]
+  },
+  {
+    id: "renewable_parks",
+    division: "div_resources",
+    title: "Mega Solar & Wind Parks",
+    subtitle: "16 Mega Solar, Wind, Floating Solar & PSP Parks • Khavda 30 GW & 12 MCQs",
+    icon: "⚡",
+    color: "from-yellow-500 to-amber-600",
+    count: RENEWABLE_PARKS_DATA.length,
+    xpReward: 20,
+    active: true,
+    dataVar: "RENEWABLE_PARKS_DATA",
+    prelimsVar: "RENEWABLE_PARKS_PRELIMS_QS",
+    pinColor: "#CA8A04",
+    hasDirectory: true,
+    studyFilters: [
+      { key: "solar", label: "☀️ Mega Solar (7)", field: "category", value: "Mega Solar Park" },
+      { key: "wind", label: "💨 Mega Wind (4)", field: "category", value: "Mega Wind Farm" },
+      { key: "float", label: "💧 Floating Solar (2)", field: "category", value: "Floating Solar" },
+      { key: "psp", label: "🔋 Pumped Storage (2)", field: "category", value: "Pumped Storage (PSP)" },
+      { key: "hybrid", label: "⚡ Hybrid (1)", field: "category", value: "Solar–Wind Hybrid" }
+    ]
+  },
   {
     id: "sea_ports",
     division: "div_resources",
@@ -381,15 +667,188 @@ const MODULES_CONFIG = [
       { key: "recent", label: "🆕 2024–26 Updates (20)", field: "recentUpdate", value: true }
     ]
   },
-  { id: "waterways", division: "div_resources", title: "National Waterways", subtitle: "NW-1 to NW-6 & Multimodal Terminals", icon: "🚢", color: "from-sky-700 to-blue-800", count: 12, xpReward: 20, active: false },
-  { id: "airports", division: "div_resources", title: "Airports", subtitle: "International & Strategic Hubs", icon: "✈️", color: "from-sky-500 to-indigo-600", count: 35, xpReward: 15, active: false },
-  { id: "industrial_corridors", division: "div_resources", title: "Industrial & Defence Corridors", subtitle: "DMIC, CBIC, UP/TN Defence & Freight Corridors", icon: "🚄", color: "from-slate-700 to-indigo-800", count: 14, xpReward: 20, active: false },
-  { id: "critical_minerals", division: "div_resources", title: "Critical & Atomic Minerals", subtitle: "Lithium, Rare Earths, Monazite & Uranium", icon: "💎", color: "from-violet-600 to-purple-800", count: 18, xpReward: 25, active: false },
-  { id: "coal_mines", division: "div_resources", title: "Coal Mines", subtitle: "Gondwana & Tertiary Coalfields", icon: "⛏️", color: "from-neutral-700 to-stone-800", count: 21, xpReward: 25, active: false },
-  { id: "iron_mines", division: "div_resources", title: "Iron Ore Mines", subtitle: "Hematite & Magnetite Mineral Belts", icon: "🔩", color: "from-slate-600 to-red-800", count: 14, xpReward: 25, active: false },
-  { id: "bauxite_mines", division: "div_resources", title: "Bauxite & Copper Mines", subtitle: "Aluminium & Copper Ore Deposits", icon: "🧱", color: "from-orange-700 to-amber-800", count: 37, xpReward: 25, active: false },
-  { id: "manganese_mines", division: "div_resources", title: "Manganese & Mica Belts", subtitle: "Ferro-Alloy & Non-Metallic Belts", icon: "🔋", color: "from-emerald-700 to-zinc-700", count: 29, xpReward: 25, active: false },
-  { id: "oil_refineries", division: "div_resources", title: "Oil Fields & Refineries", subtitle: "Onshore/Offshore Basins & Refineries", icon: "🛢️", color: "from-zinc-700 to-amber-800", count: 30, xpReward: 25, active: false },
+  {
+    id: "waterways",
+    division: "div_resources",
+    title: "National Waterways",
+    subtitle: "12 National Waterways, MMTs & Strategic Links • NW-1 to NW-6, NW-97, Kaladan & 12 MCQs",
+    icon: "🚢",
+    color: "from-sky-700 to-blue-800",
+    count: WATERWAYS_DATA.length,
+    xpReward: 20,
+    active: true,
+    dataVar: "WATERWAYS_DATA",
+    prelimsVar: "WATERWAYS_PRELIMS_QS",
+    pinColor: "#0369A1",
+    hasDirectory: true,
+    studyFilters: [
+      { key: "nw", label: "🚢 National Waterways (7)", field: "category", value: "National Waterway" },
+      { key: "mmt", label: "🏗️ Multimodal Terminals (3)", field: "category", value: "Multimodal Terminal" },
+      { key: "strat", label: "🌉 Strategic Links (2)", field: "category", value: "Strategic Link" }
+    ]
+  },
+  {
+    id: "airports",
+    division: "div_resources",
+    title: "Airports",
+    subtitle: "35 International, Greenfield & Strategic Airports • Jewar DXN, Navi Mumbai, DBO & 12 MCQs",
+    icon: "✈️",
+    color: "from-sky-500 to-indigo-600",
+    count: AIRPORTS_DATA.length,
+    xpReward: 15,
+    active: true,
+    dataVar: "AIRPORTS_DATA",
+    prelimsVar: "AIRPORTS_PRELIMS_QS",
+    pinColor: "#2563EB",
+    hasDirectory: true,
+    studyFilters: [
+      { key: "metro", label: "🏙️ Tier-1 Metro (6)", field: "category", value: "Tier-1 Metro Hub" },
+      { key: "intl", label: "✈️ Major Intl (11)", field: "category", value: "Major International" },
+      { key: "greenfield", label: "🆕 Greenfield (3)", field: "category", value: "Greenfield Airport" },
+      { key: "strat", label: "🛡️ Strategic / Defence (5)", field: "category", value: "Strategic / Defence Enclave" },
+      { key: "ne", label: "🏔️ North-East (4)", field: "category", value: "North-East Gateway" },
+      { key: "reg", label: "🛫 Regional (4)", field: "category", value: "Regional Hub" }
+    ]
+  },
+  {
+    id: "industrial_corridors",
+    division: "div_resources",
+    title: "Industrial & Defence Corridors",
+    subtitle: "All 11 NICDC Corridors, 2 DFC Rail Lines, 2 Defence Corridors & 3 Flagship Hubs • 14 MCQs",
+    icon: "🚄",
+    color: "from-slate-700 to-indigo-800",
+    count: INDUSTRIAL_CORRIDORS_DATA.length,
+    xpReward: 20,
+    active: true,
+    dataVar: "INDUSTRIAL_CORRIDORS_DATA",
+    prelimsVar: "INDUSTRIAL_CORRIDORS_PRELIMS_QS",
+    pinColor: "#4338CA",
+    hasDirectory: true,
+    studyFilters: [
+      { key: "nicdc", label: "🏭 NICDC Corridors (11)", field: "category", value: "NICDC Industrial Corridor" },
+      { key: "dfc", label: "🚄 Freight Corridors (2)", field: "category", value: "Dedicated Freight Corridor" },
+      { key: "def", label: "🛡️ Defence Corridors (2)", field: "category", value: "Defence Corridor" },
+      { key: "hub", label: "◆ Flagship Hubs (3)", field: "category", value: "Flagship Industrial Hub" }
+    ]
+  },
+  {
+    id: "critical_minerals",
+    division: "div_resources",
+    title: "Critical & Atomic Minerals",
+    subtitle: "18 Strategic Lithium, Uranium, Monazite/Thorium, REE & Graphite Belts • 14 MCQs",
+    icon: "💎",
+    color: "from-violet-600 to-purple-800",
+    count: CRITICAL_MINERALS_DATA.length,
+    xpReward: 25,
+    active: true,
+    dataVar: "CRITICAL_MINERALS_DATA",
+    prelimsVar: "CRITICAL_MINERALS_PRELIMS_QS",
+    pinColor: "#7C3AED",
+    hasDirectory: true,
+    studyFilters: [
+      { key: "li", label: "🔋 Lithium & Battery (3)", field: "category", value: "Lithium & Battery" },
+      { key: "u", label: "☢️ Uranium (3)", field: "category", value: "Uranium (Atomic)" },
+      { key: "mon", label: "⚛️ Monazite / Thorium (3)", field: "category", value: "Monazite / Thorium & REE" },
+      { key: "semi", label: "💻 Graphite & Semi (2)", field: "category", value: "Graphite & Semiconductor" },
+      { key: "prec", label: "💰 Precious / Spec (2)", field: "category", value: "Precious & Specialty" }
+    ]
+  },
+  {
+    id: "coal_mines",
+    division: "div_resources",
+    title: "Coal Mines",
+    subtitle: "21 Gondwana, Tertiary & Lignite Coalfields • Gevra, Jharia, Singrauli & 12 MCQs",
+    icon: "⛏️",
+    color: "from-neutral-700 to-stone-800",
+    count: COAL_MINES_DATA.length,
+    xpReward: 25,
+    active: true,
+    dataVar: "COAL_MINES_DATA",
+    prelimsVar: "COAL_MINES_PRELIMS_QS",
+    pinColor: "#374151",
+    hasDirectory: true,
+    studyFilters: [
+      { key: "gond", label: "⛏️ Gondwana (16)", field: "category", value: "Gondwana Coalfield" },
+      { key: "tert", label: "🏔️ Tertiary (3)", field: "category", value: "Tertiary Coalfield" },
+      { key: "lig", label: "🟫 Lignite (2)", field: "category", value: "Lignite Field" }
+    ]
+  },
+  {
+    id: "iron_mines",
+    division: "div_resources",
+    title: "Iron Ore Mines",
+    subtitle: "14 Hematite & Magnetite Iron Ore Belts • Bailadila, Kudremukh, Barbil & 12 MCQs",
+    icon: "🔩",
+    color: "from-slate-600 to-red-800",
+    count: IRON_MINES_DATA.length,
+    xpReward: 25,
+    active: true,
+    dataVar: "IRON_MINES_DATA",
+    prelimsVar: "IRON_MINES_PRELIMS_QS",
+    pinColor: "#DC2626",
+    hasDirectory: true,
+    studyFilters: [
+      { key: "hem", label: "🔴 Hematite (11)", field: "category", value: "Hematite Belt" },
+      { key: "mag", label: "🧲 Magnetite (3)", field: "category", value: "Magnetite Belt" }
+    ]
+  },
+  {
+    id: "bauxite_mines",
+    division: "div_resources",
+    title: "Bauxite & Copper Mines",
+    subtitle: "37 Bauxite & Copper Mines • Panchpatmali, Khetri, Malanjkhand (UG 2025) & 12 MCQs",
+    icon: "🧱",
+    color: "from-orange-700 to-amber-800",
+    count: BAUXITE_MINES_DATA.length,
+    xpReward: 25,
+    active: true,
+    dataVar: "BAUXITE_MINES_DATA",
+    prelimsVar: "BAUXITE_MINES_PRELIMS_QS",
+    pinColor: "#C2410C",
+    hasDirectory: true,
+    studyFilters: [
+      { key: "baux", label: "🧱 Bauxite (20)", field: "category", value: "Bauxite" },
+      { key: "cu", label: "🟠 Copper (17)", field: "category", value: "Copper" }
+    ]
+  },
+  {
+    id: "manganese_mines",
+    division: "div_resources",
+    title: "Manganese & Mica Belts",
+    subtitle: "29 Manganese & Mica Belts • Balaghat, Bonai, Koderma, Nellore & 12 MCQs",
+    icon: "🔋",
+    color: "from-emerald-700 to-zinc-700",
+    count: MANGANESE_MINES_DATA.length,
+    xpReward: 25,
+    active: true,
+    dataVar: "MANGANESE_MINES_DATA",
+    prelimsVar: "MANGANESE_MINES_PRELIMS_QS",
+    pinColor: "#047857",
+    hasDirectory: true,
+    studyFilters: [
+      { key: "mn", label: "🔋 Manganese (17)", field: "category", value: "Manganese" },
+      { key: "mica", label: "✨ Mica (12)", field: "category", value: "Mica" }
+    ]
+  },
+  {
+    id: "oil_refineries",
+    division: "div_resources",
+    title: "Oil Fields & Refineries",
+    subtitle: "33 Oil/Gas Fields & Refineries (Incl. Pachpadra 2026!) • Jamnagar, KG-D6 & 12 MCQs",
+    icon: "🛢️",
+    color: "from-zinc-700 to-amber-800",
+    count: OIL_REFINERIES_DATA.length,
+    xpReward: 25,
+    active: true,
+    dataVar: "OIL_REFINERIES_DATA",
+    prelimsVar: "OIL_REFINERIES_PRELIMS_QS",
+    pinColor: "#B45309",
+    hasDirectory: true,
+    studyFilters: [
+      { key: "fields", label: "🛢️ Oil/Gas Fields (12)", field: "category", value: "Oil/Gas Field" },
+      { key: "ref", label: "🏭 Refineries (21)", field: "category", value: "Refinery" }
+    ]
+  },
 
   // 5. History, Heritage & Culture (9 modules)
   {
@@ -415,8 +874,51 @@ const MODULES_CONFIG = [
       { key: "mh", label: "🥇 Maharashtra (6)", field: "stateId", value: "MH" }
     ]
   },
-  { id: "dances", division: "div_history", title: "Classical & Folk Dances", subtitle: "8 Classical & Regional Performing Arts", icon: "💃", color: "from-pink-600 to-purple-700", count: 24, xpReward: 20, active: false },
-  { id: "gi_tags", division: "div_history", title: "GI Tags & Folk Crafts", subtitle: "Textiles, Paintings & Agricultural GIs", icon: "🎨", color: "from-fuchsia-600 to-rose-700", count: 40, xpReward: 20, active: false },
+  {
+    id: "dances",
+    division: "div_history",
+    title: "Classical & Folk Dances",
+    subtitle: "24 Classical (8 SNA), UNESCO ICH (Chhau, Garba 2023, Kalbelia) & Folk Dances • 14 MCQs",
+    icon: "💃",
+    color: "from-pink-600 to-purple-700",
+    count: DANCES_DATA.length,
+    xpReward: 20,
+    active: true,
+    dataVar: "DANCES_DATA",
+    prelimsVar: "DANCES_PRELIMS_QS",
+    pinColor: "#DB2777",
+    hasDirectory: true,
+    studyFilters: [
+      { key: "classical", label: "💃 Classical SNA (8)", field: "category", value: "Classical (SNA)" },
+      { key: "folk", label: "🥁 Folk Dances (6)", field: "category", value: "Folk Dance" },
+      { key: "tribal", label: "🌿 Tribal Dances (4)", field: "category", value: "Tribal Dance" },
+      { key: "ne", label: "🏔️ North-East (5)", field: "region", value: "North-Eastern" },
+      { key: "south", label: "🌴 Southern (6)", field: "region", value: "Southern" }
+    ]
+  },
+  {
+    id: "gi_tags",
+    division: "div_history",
+    title: "GI Tags & Folk Crafts",
+    subtitle: "40 Iconic GI Tags • Darjeeling Tea, Saffron, Gond Art, Lakadong & 14 MCQs",
+    icon: "🎨",
+    color: "from-fuchsia-600 to-rose-700",
+    count: GI_TAGS_DATA.length,
+    xpReward: 20,
+    active: true,
+    dataVar: "GI_TAGS_DATA",
+    prelimsVar: "GI_TAGS_PRELIMS_QS",
+    pinColor: "#C026D3",
+    hasDirectory: true,
+    studyFilters: [
+      { key: "textile", label: "🧵 Textiles & Silk (8)", field: "category", value: "Textile & Silk" },
+      { key: "art", label: "🎨 Paintings & Art (5)", field: "category", value: "Painting & Art" },
+      { key: "bev", label: "🍵 Agri & Beverage (4)", field: "category", value: "Agri & Beverage" },
+      { key: "fruit", label: "🥭 Fruit (3)", field: "category", value: "Agri & Fruit" },
+      { key: "spice", label: "🌶️ Spices (3)", field: "category", value: "Agri & Spice" },
+      { key: "metal", label: "🔔 Metal & Toys (2)", field: "category", value: "Metal Craft" }
+    ]
+  },
   {
     id: "indus_valley",
     division: "div_history",
@@ -440,9 +942,111 @@ const MODULES_CONFIG = [
       { key: "iconic", label: "🏛️ UNESCO / Iconic", field: "isIconic", value: true }
     ]
   },
-  { id: "mahajanapadas", division: "div_history", title: "16 Mahajanapadas & Buddhism", subtitle: "Ancient Capitals, Councils & Stupas", icon: "☸️", color: "from-orange-600 to-amber-700", count: 24, xpReward: 25, active: false },
-  { id: "ashoka_edicts", division: "div_history", title: "Ashoka's Edicts", subtitle: "Major & Minor Rock and Pillar Edicts", icon: "📜", color: "from-yellow-700 to-stone-700", count: 18, xpReward: 25, active: false },
-  { id: "temple_arch", division: "div_history", title: "Temple & Cave Architecture", subtitle: "Nagara, Dravida, Vesara & Rock-Cut Caves", icon: "🛕", color: "from-red-700 to-amber-700", count: 28, xpReward: 25, active: false },
-  { id: "stone_age", division: "div_history", title: "Stone Age & Megalithic", subtitle: "Paleolithic, Mesolithic & Neolithic Sites", icon: "🪓", color: "from-amber-800 to-stone-800", count: 25, xpReward: 25, active: false },
-  { id: "geological", division: "div_history", title: "Geological Monuments", subtitle: "GSI Geo-Heritage & Fossil Sites", icon: "🐚", color: "from-purple-600 to-indigo-700", count: 34, xpReward: 25, active: false }
+  {
+    id: "mahajanapadas",
+    division: "div_history",
+    title: "16 Mahajanapadas & Buddhism",
+    subtitle: "All 16 Mahajanapadas + 4 Buddhist Councils & Sacred Stupa Sites • 14 MCQs",
+    icon: "☸️",
+    color: "from-orange-600 to-amber-700",
+    count: MAHAJANAPADAS_DATA.length,
+    xpReward: 25,
+    active: true,
+    dataVar: "MAHAJANAPADAS_DATA",
+    prelimsVar: "MAHAJANAPADAS_PRELIMS_QS",
+    pinColor: "#EA580C",
+    hasDirectory: true,
+    studyFilters: [
+      { key: "mj", label: "🏛️ Monarchies (13)", field: "category", value: "Mahajanapada" },
+      { key: "gs", label: "🤝 Gana-Sanghas (3)", field: "category", value: "Mahajanapada (Gana-Sangha)" },
+      { key: "bc", label: "☸️ Buddhist Councils (4)", field: "category", value: "Buddhist Council" },
+      { key: "bs", label: "🛕 Sacred Sites (3)", field: "category", value: "Sacred Buddhist Site" }
+    ]
+  },
+  {
+    id: "ashoka_edicts",
+    division: "div_history",
+    title: "Ashoka's Edicts",
+    subtitle: "18 Major/Minor Rock & Pillar Edicts • Maski, Girnar, Kandahar, Sarnath & 14 MCQs",
+    icon: "📜",
+    color: "from-yellow-700 to-stone-700",
+    count: ASHOKA_EDICTS_DATA.length,
+    xpReward: 25,
+    active: true,
+    dataVar: "ASHOKA_EDICTS_DATA",
+    prelimsVar: "ASHOKA_EDICTS_PRELIMS_QS",
+    pinColor: "#A16207",
+    hasDirectory: true,
+    studyFilters: [
+      { key: "mre", label: "🪨 Major Rock (7)", field: "category", value: "Major Rock Edict" },
+      { key: "minre", label: "📜 Minor Rock (4)", field: "category", value: "Minor Rock Edict" },
+      { key: "mpe", label: "🏛️ Major Pillar (3)", field: "category", value: "Major Pillar Edict" }
+    ]
+  },
+  {
+    id: "temple_arch",
+    division: "div_history",
+    title: "Temple & Cave Architecture",
+    subtitle: "28 Nagara, Dravida, Vesara, Kalinga, Maru-Gurjara & Rock-Cut Masterpieces • 14 MCQs",
+    icon: "🛕",
+    color: "from-red-700 to-amber-700",
+    count: TEMPLE_ARCH_DATA.length,
+    xpReward: 25,
+    active: true,
+    dataVar: "TEMPLE_ARCH_DATA",
+    prelimsVar: "TEMPLE_ARCH_PRELIMS_QS",
+    pinColor: "#B91C1C",
+    hasDirectory: true,
+    studyFilters: [
+      { key: "south", label: "🛕 South India (9)", field: "region", value: "Southern" },
+      { key: "west", label: "🏛️ West India (6)", field: "region", value: "Western" },
+      { key: "north", label: "🏔️ North India (4)", field: "region", value: "Northern" },
+      { key: "east", label: "🌅 East India (4)", field: "region", value: "Eastern" },
+      { key: "central", label: "🪨 Central India (4)", field: "region", value: "Central" }
+    ]
+  },
+  {
+    id: "stone_age",
+    division: "div_history",
+    title: "Stone Age & Megalithic",
+    subtitle: "25 Paleolithic, Mesolithic, Neolithic, Megalithic & Chalcolithic Sites • 14 MCQs",
+    icon: "🪓",
+    color: "from-amber-800 to-stone-800",
+    count: STONE_AGE_DATA.length,
+    xpReward: 25,
+    active: true,
+    dataVar: "STONE_AGE_DATA",
+    prelimsVar: "STONE_AGE_PRELIMS_QS",
+    pinColor: "#92400E",
+    hasDirectory: true,
+    studyFilters: [
+      { key: "neo", label: "🌾 Neolithic (7)", field: "category", value: "Neolithic" },
+      { key: "meso", label: "🏹 Mesolithic (5)", field: "category", value: "Mesolithic" },
+      { key: "paleo", label: "🪓 Paleolithic (3)", field: "category", value: "Paleolithic" },
+      { key: "nmeg", label: "🪨 Neo–Megalithic (3)", field: "category", value: "Neolithic–Megalithic" },
+      { key: "chalco", label: "🏺 Chalcolithic (3)", field: "category", value: "Chalcolithic" }
+    ]
+  },
+  {
+    id: "geological",
+    division: "div_history",
+    title: "Geological Monuments",
+    subtitle: "34 GSI Geo-Heritage Monuments, Fossil Parks, Craters & Caves (Mawmluh GSSP) • 12 MCQs",
+    icon: "🐚",
+    color: "from-purple-600 to-indigo-700",
+    count: GEOLOGICAL_DATA.length,
+    xpReward: 25,
+    active: true,
+    dataVar: "GEOLOGICAL_DATA",
+    prelimsVar: "GEOLOGICAL_PRELIMS_QS",
+    pinColor: "#6D28D9",
+    hasDirectory: true,
+    studyFilters: [
+      { key: "fossil", label: "🦕 Fossil Parks (3)", field: "category", value: "Fossil Park (GSI)" },
+      { key: "life", label: "🐚 Early Life (2)", field: "category", value: "Early Life Fossil (GSI)" },
+      { key: "west", label: "🌋 Western (11)", field: "region", value: "Western" },
+      { key: "south", label: "🪨 Southern (10)", field: "region", value: "Southern" },
+      { key: "ne", label: "🕳️ North-East (4)", field: "region", value: "North-Eastern" }
+    ]
+  }
 ];

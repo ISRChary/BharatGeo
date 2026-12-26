@@ -94,7 +94,7 @@
             </div>
             <h2 class="text-xl sm:text-2xl font-black tracking-tight">Master India's Geography</h2>
             <p class="text-xs sm:text-sm text-teal-100/85 max-w-lg">
-              Modular UPSC CSE vector atlas covering all 28 States, 8 Union Territories, Official Emblems, Capitals, Tribes &amp; PVTGs, Districts, Rivers, Mountains, Lakes &amp; Tiger Reserves.
+              Complete 51-module UPSC CSE vector atlas across Political (8), Physical (12), Ecology (9), Resources (13) &amp; History (9) — 2,529 items &amp; 758 curated Prelims MCQs.
             </p>
           </div>
           <div class="flex sm:flex-col gap-2 shrink-0">
@@ -112,7 +112,7 @@
         <!-- 3-Column UPSC Readiness Stats Strip -->
         <div class="grid grid-cols-3 gap-2.5 pt-1">
           <div class="rounded-2xl bg-white/10 border border-white/10 px-3.5 py-2.5 backdrop-blur-xs">
-            <div id="statActiveModules" class="text-base sm:text-lg font-black text-emerald-300">21 / 51</div>
+            <div id="statActiveModules" class="text-base sm:text-lg font-black text-emerald-300">51 / 51</div>
             <div class="text-[10px] font-bold uppercase tracking-wider text-teal-100/75">Active Modules</div>
           </div>
           <div class="rounded-2xl bg-white/10 border border-white/10 px-3.5 py-2.5 backdrop-blur-xs">
@@ -131,7 +131,7 @@
     <section class="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 p-3.5 shadow-xs space-y-2.5">
       <div class="relative">
         <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-sm">🔍</span>
-        <input id="homeModuleSearch" type="text" oninput="renderModulesGrid(); if (window.renderGlobalAtlasSearch) renderGlobalAtlasSearch();" placeholder="Search 20 active modules & 800+ features (e.g. Loktak, Devprayag, Siachen, Kandla...)" class="w-full pl-9 pr-3 py-2 text-xs sm:text-sm rounded-2xl bg-slate-100 dark:bg-slate-800/90 border border-slate-200 dark:border-slate-700 focus:outline-none focus:border-teal-500 transition" />
+        <input id="homeModuleSearch" type="text" oninput="renderModulesGrid(); if (window.renderGlobalAtlasSearch) renderGlobalAtlasSearch();" placeholder="Search 51 active modules, 2,500+ features & 758 MCQs (e.g. Loktak, Sarnath, Khavda, Umling La...)" class="w-full pl-9 pr-3 py-2 text-xs sm:text-sm rounded-2xl bg-slate-100 dark:bg-slate-800/90 border border-slate-200 dark:border-slate-700 focus:outline-none focus:border-teal-500 transition" />
       </div>
       <div id="homeDivisionFilters" class="flex gap-1.5 overflow-x-auto no-scrollbar pb-0.5"></div>
       <div id="globalAtlasSearchResults" class="hidden space-y-1.5 pt-1"></div>
@@ -292,6 +292,36 @@
           <g id="damsLayer" class="hidden"></g>
           <g id="sea_portsLayer" class="hidden"></g>
           <g id="heritage_sitesLayer" class="hidden"></g>
+          <g id="passesLayer" class="hidden"></g>
+          <g id="waterfallsLayer" class="hidden"></g>
+          <g id="coastal_plainsLayer" class="hidden"></g>
+          <g id="soilsLayer" class="hidden"></g>
+          <g id="monsoon_climateLayer" class="hidden"></g>
+          <g id="biosphereLayer" class="hidden"></g>
+          <g id="elephant_reservesLayer" class="hidden"></g>
+          <g id="national_parksLayer" class="hidden"></g>
+          <g id="bird_sanctuariesLayer" class="hidden"></g>
+          <g id="mangrovesLayer" class="hidden"></g>
+          <g id="coral_reefsLayer" class="hidden"></g>
+          <g id="species_newsLayer" class="hidden"></g>
+          <g id="nuclear_plantsLayer" class="hidden"></g>
+          <g id="renewable_parksLayer" class="hidden"></g>
+          <g id="waterwaysLayer" class="hidden"></g>
+          <g id="airportsLayer" class="hidden"></g>
+          <g id="industrial_corridorsLayer" class="hidden"></g>
+          <g id="critical_mineralsLayer" class="hidden"></g>
+          <g id="coal_minesLayer" class="hidden"></g>
+          <g id="iron_minesLayer" class="hidden"></g>
+          <g id="bauxite_minesLayer" class="hidden"></g>
+          <g id="manganese_minesLayer" class="hidden"></g>
+          <g id="oil_refineriesLayer" class="hidden"></g>
+          <g id="dancesLayer" class="hidden"></g>
+          <g id="gi_tagsLayer" class="hidden"></g>
+          <g id="mahajanapadasLayer" class="hidden"></g>
+          <g id="ashoka_edictsLayer" class="hidden"></g>
+          <g id="temple_archLayer" class="hidden"></g>
+          <g id="stone_ageLayer" class="hidden"></g>
+          <g id="geologicalLayer" class="hidden"></g>
         </g>
       </svg>
 
@@ -311,13 +341,55 @@
         <button onclick="resetMapTransform()" class="w-10 h-10 rounded-2xl bg-white/95 dark:bg-slate-800/95 border border-slate-200 dark:border-slate-700 shadow-md font-bold text-sm flex items-center justify-center hover:bg-slate-100" aria-label="Reset Zoom">⟲</button>
       </div>
 
-      <!-- Quick Focus Chips (Small UTs & Regions) -->
+      <!-- Collapsible Corridor Legend (Shown ONLY on industrial_corridors) -->
+      <div id="corridorLegendPanel" class="hidden absolute left-3 top-3 z-10 max-w-[235px] sm:max-w-[265px] rounded-2xl bg-white/95 dark:bg-slate-900/95 backdrop-blur border border-slate-200 dark:border-slate-700 shadow-lg text-[10px] overflow-hidden">
+        <button type="button" onclick="const b=document.getElementById('corridorLegendBody'); const open=!b.classList.toggle('hidden'); this.querySelector('span:last-child').textContent=open?'▾':'▸';" class="w-full px-2.5 py-1.5 flex items-center justify-between gap-2 font-black text-slate-800 dark:text-slate-100 hover:bg-slate-50 dark:hover:bg-slate-800/80">
+          <span>🗺️ Corridor Legend (11 + 2 + 2)</span><span>▾</span>
+        </button>
+        <div id="corridorLegendBody" class="px-2.5 pb-2 pt-1 space-y-1.5 border-t border-slate-100 dark:border-slate-800 max-h-[210px] overflow-y-auto">
+          <div class="space-y-0.5 text-[9px] font-bold text-slate-600 dark:text-slate-300">
+            <div class="flex items-center gap-1.5"><span class="inline-block w-6 border-t-[2.5px] border-slate-700 dark:border-slate-200"></span><span>Solid = 11 NICDC Corridors</span></div>
+            <div class="flex items-center gap-1.5"><span class="inline-block w-6 border-t-[2.5px] border-dashed border-sky-600"></span><span>Dashed = 2 DFC Rail Lines</span></div>
+            <div class="flex items-center gap-1.5"><span class="inline-block w-6 border-t-[2.5px] border-dotted border-rose-600"></span><span>Dash-Dot = 2 Defence Corridors</span></div>
+            <div class="flex items-center gap-1.5"><span class="inline-block w-2.5 h-2.5 rotate-45 bg-sky-500 border border-white ml-1.5 mr-1.5"></span><span>Diamond = 3 Flagship Hubs</span></div>
+          </div>
+          <div class="grid grid-cols-2 gap-x-2 gap-y-0.5 pt-1 border-t border-slate-100 dark:border-slate-800 font-bold text-slate-700 dark:text-slate-200">
+            <span class="flex items-center gap-1"><i class="w-2.5 h-0.5 rounded bg-[#2563EB] inline-block"></i>DMIC</span>
+            <span class="flex items-center gap-1"><i class="w-2.5 h-0.5 rounded bg-[#059669] inline-block"></i>AKIC</span>
+            <span class="flex items-center gap-1"><i class="w-2.5 h-0.5 rounded bg-[#EA580C] inline-block"></i>CBIC</span>
+            <span class="flex items-center gap-1"><i class="w-2.5 h-0.5 rounded bg-[#9A3412] inline-block"></i>ECKC (Kochi)</span>
+            <span class="flex items-center gap-1"><i class="w-2.5 h-0.5 rounded bg-[#0891B2] inline-block"></i>VCIC (Vizag)</span>
+            <span class="flex items-center gap-1"><i class="w-2.5 h-0.5 rounded bg-[#D97706] inline-block"></i>OEC (Odisha)</span>
+            <span class="flex items-center gap-1"><i class="w-2.5 h-0.5 rounded bg-[#4F46E5] inline-block"></i>BMIC</span>
+            <span class="flex items-center gap-1"><i class="w-2.5 h-0.5 rounded bg-[#334155] inline-block"></i>DNIC (MP)</span>
+            <span class="flex items-center gap-1"><i class="w-2.5 h-0.5 rounded bg-[#65A30D] inline-block"></i>HNIC</span>
+            <span class="flex items-center gap-1"><i class="w-2.5 h-0.5 rounded bg-[#0F766E] inline-block"></i>HWIC</span>
+            <span class="flex items-center gap-1"><i class="w-2.5 h-0.5 rounded bg-[#CA8A04] inline-block"></i>HBIC</span>
+            <span class="flex items-center gap-1"><i class="w-2.5 h-0.5 border-t-2 border-dashed border-[#0284C7] inline-block"></i>WDFC Rail</span>
+            <span class="flex items-center gap-1"><i class="w-2.5 h-0.5 border-t-2 border-dashed border-[#16A34A] inline-block"></i>EDFC Rail</span>
+            <span class="flex items-center gap-1"><i class="w-2.5 h-0.5 border-t-2 border-dotted border-[#BE123C] inline-block"></i>UP Defence</span>
+            <span class="flex items-center gap-1 col-span-2"><i class="w-2.5 h-0.5 border-t-2 border-dotted border-[#DB2777] inline-block"></i>TN Defence (TN only)</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Quick Focus Chips (Context-aware: UTs vs Corridor Regions) -->
       <div id="quickFocusBar" class="absolute left-3 bottom-3 flex flex-wrap gap-1 max-w-[75%] z-10">
-        <button onclick="quickFocusUT('DL')" class="px-2 py-1 rounded-xl bg-white/90 dark:bg-slate-800/90 border border-slate-200 dark:border-slate-700 text-[10px] font-extrabold shadow-sm">Delhi</button>
-        <button onclick="quickFocusUT('CH')" class="px-2 py-1 rounded-xl bg-white/90 dark:bg-slate-800/90 border border-slate-200 dark:border-slate-700 text-[10px] font-extrabold shadow-sm">Chandigarh</button>
-        <button onclick="quickFocusUT('GA')" class="px-2 py-1 rounded-xl bg-white/90 dark:bg-slate-800/90 border border-slate-200 dark:border-slate-700 text-[10px] font-extrabold shadow-sm">Goa</button>
-        <button onclick="quickFocusUT('PY')" class="px-2 py-1 rounded-xl bg-white/90 dark:bg-slate-800/90 border border-slate-200 dark:border-slate-700 text-[10px] font-extrabold shadow-sm">Puducherry</button>
-        <button onclick="quickFocusUT('AN')" class="px-2 py-1 rounded-xl bg-white/90 dark:bg-slate-800/90 border border-slate-200 dark:border-slate-700 text-[10px] font-extrabold shadow-sm">Andaman</button>
+        <div id="quickFocusUTGroup" class="flex flex-wrap gap-1">
+          <button onclick="quickFocusUT('DL')" class="px-2 py-1 rounded-xl bg-white/90 dark:bg-slate-800/90 border border-slate-200 dark:border-slate-700 text-[10px] font-extrabold shadow-sm">Delhi</button>
+          <button onclick="quickFocusUT('CH')" class="px-2 py-1 rounded-xl bg-white/90 dark:bg-slate-800/90 border border-slate-200 dark:border-slate-700 text-[10px] font-extrabold shadow-sm">Chandigarh</button>
+          <button onclick="quickFocusUT('GA')" class="px-2 py-1 rounded-xl bg-white/90 dark:bg-slate-800/90 border border-slate-200 dark:border-slate-700 text-[10px] font-extrabold shadow-sm">Goa</button>
+          <button onclick="quickFocusUT('PY')" class="px-2 py-1 rounded-xl bg-white/90 dark:bg-slate-800/90 border border-slate-200 dark:border-slate-700 text-[10px] font-extrabold shadow-sm">Puducherry</button>
+          <button onclick="quickFocusUT('AN')" class="px-2 py-1 rounded-xl bg-white/90 dark:bg-slate-800/90 border border-slate-200 dark:border-slate-700 text-[10px] font-extrabold shadow-sm">Andaman</button>
+        </div>
+        <div id="quickFocusCorridorGroup" class="hidden flex-wrap gap-1">
+          <button onclick="quickFocusGeoBox(74.2,24.6,82.6,32.0)" class="px-2 py-1 rounded-xl bg-white/95 dark:bg-slate-800/95 border border-slate-200 dark:border-slate-700 text-[10px] font-extrabold shadow-sm">NCR &amp; UP</button>
+          <button onclick="quickFocusGeoBox(71.0,18.2,76.8,26.8)" class="px-2 py-1 rounded-xl bg-white/95 dark:bg-slate-800/95 border border-slate-200 dark:border-slate-700 text-[10px] font-extrabold shadow-sm">West / DMIC</button>
+          <button onclick="quickFocusGeoBox(76.5,20.5,81.0,27.0)" class="px-2 py-1 rounded-xl bg-white/95 dark:bg-slate-800/95 border border-slate-200 dark:border-slate-700 text-[10px] font-extrabold shadow-sm">Central / DNIC</button>
+          <button onclick="quickFocusGeoBox(81.5,16.8,89.0,24.2)" class="px-2 py-1 rounded-xl bg-white/95 dark:bg-slate-800/95 border border-slate-200 dark:border-slate-700 text-[10px] font-extrabold shadow-sm">East / OEC</button>
+          <button onclick="quickFocusGeoBox(76.5,13.5,81.5,21.5)" class="px-2 py-1 rounded-xl bg-white/95 dark:bg-slate-800/95 border border-slate-200 dark:border-slate-700 text-[10px] font-extrabold shadow-sm">Hyderabad</button>
+          <button onclick="quickFocusGeoBox(75.5,9.5,81.0,14.5)" class="px-2 py-1 rounded-xl bg-white/95 dark:bg-slate-800/95 border border-slate-200 dark:border-slate-700 text-[10px] font-extrabold shadow-sm">TN &amp; Kochi</button>
+        </div>
       </div>
     </div>
 
@@ -907,14 +979,44 @@
   <script src="js/modules/river_confluences.js?v=20261225a"></script>
   <script src="js/modules/ramsar.js?v=20261225d"></script>
   <script src="js/modules/heritage_sites.js?v=20261226g"></script>
-  <script src="js/modules/registry.js?v=20261226g"></script>
+  <script src="js/modules/passes.js?v=20261226z"></script>
+  <script src="js/modules/waterfalls.js?v=20261226z"></script>
+  <script src="js/modules/coastal_plains.js?v=20261226m"></script>
+  <script src="js/modules/soils.js?v=20261226m"></script>
+  <script src="js/modules/monsoon_climate.js?v=20261226m"></script>
+  <script src="js/modules/biosphere.js?v=20261226z"></script>
+  <script src="js/modules/elephant_reserves.js?v=20261226z"></script>
+  <script src="js/modules/national_parks.js?v=20261226z"></script>
+  <script src="js/modules/bird_sanctuaries.js?v=20261226z"></script>
+  <script src="js/modules/mangroves.js?v=20261226z"></script>
+  <script src="js/modules/coral_reefs.js?v=20261226z"></script>
+  <script src="js/modules/species_news.js?v=20261226z"></script>
+  <script src="js/modules/nuclear_plants.js?v=20261226z"></script>
+  <script src="js/modules/renewable_parks.js?v=20261226z"></script>
+  <script src="js/modules/waterways.js?v=20261226z"></script>
+  <script src="js/modules/airports.js?v=20261226z"></script>
+  <script src="js/modules/industrial_corridors.js?v=20261226n"></script>
+  <script src="js/modules/critical_minerals.js?v=20261226z"></script>
+  <script src="js/modules/coal_mines.js?v=20261226z"></script>
+  <script src="js/modules/iron_mines.js?v=20261226z"></script>
+  <script src="js/modules/bauxite_mines.js?v=20261226z"></script>
+  <script src="js/modules/manganese_mines.js?v=20261226z"></script>
+  <script src="js/modules/oil_refineries.js?v=20261226z"></script>
+  <script src="js/modules/dances.js?v=20261226z"></script>
+  <script src="js/modules/gi_tags.js?v=20261226z"></script>
+  <script src="js/modules/mahajanapadas.js?v=20261226m"></script>
+  <script src="js/modules/ashoka_edicts.js?v=20261226z"></script>
+  <script src="js/modules/temple_arch.js?v=20261226z"></script>
+  <script src="js/modules/stone_age.js?v=20261226z"></script>
+  <script src="js/modules/geological.js?v=20261226z"></script>
+  <script src="js/modules/registry.js?v=20261226n"></script>
 
   <!-- CORE ENGINE FILES -->
-  <script src="js/core/state.js?v=20261226g"></script>
-  <script src="js/core/mapEngine.js?v=20261226f"></script>
-  <script src="js/core/ui.js?v=20261226h"></script>
-  <script src="js/core/quizEngine.js?v=20261226a"></script>
-  <script src="js/core/masterQuiz.js?v=20261226h"></script>
+  <script src="js/core/state.js?v=20261226z"></script>
+  <script src="js/core/mapEngine.js?v=20261226n"></script>
+  <script src="js/core/ui.js?v=20261226n"></script>
+  <script src="js/core/quizEngine.js?v=20261226n"></script>
+  <script src="js/core/masterQuiz.js?v=20261226z"></script>
   <script src="js/core/studyExtras.js?v=20261226h"></script>
   <script src="js/app.js?v=20261224f"></script>
 </body>

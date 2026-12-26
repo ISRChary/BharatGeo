@@ -61,7 +61,7 @@ let expandedEmblemIds = new Set();
 let expandedCapitalIds = new Set();
 let expandedTribeIds = new Set();
 let expandedDistrictStateIds = new Set();
-let genericQuizTargetByModule = { maritime_channels: "points", glaciers: "points", physiographic: "points", plateaus: "points", cities: "points", dams: "points", sea_ports: "points", river_confluences: "points", ramsar: "points", rivers: "points", mountains: "points", lakes: "points", reserves: "points", heritage_sites: "points" };
+let genericQuizTargetByModule = { maritime_channels: "points", glaciers: "points", physiographic: "points", plateaus: "points", cities: "points", dams: "points", sea_ports: "points", river_confluences: "points", ramsar: "points", rivers: "points", mountains: "points", lakes: "points", reserves: "points", heritage_sites: "points", passes: "points", waterfalls: "points", coastal_plains: "points", soils: "points", monsoon_climate: "points", biosphere: "points", elephant_reserves: "points", national_parks: "points", bird_sanctuaries: "points", mangroves: "points", coral_reefs: "points", species_news: "points", nuclear_plants: "points", renewable_parks: "points", waterways: "points", airports: "points", industrial_corridors: "points", critical_minerals: "points", coal_mines: "points", iron_mines: "points", bauxite_mines: "points", manganese_mines: "points", oil_refineries: "points", dances: "points", gi_tags: "points", mahajanapadas: "points", ashoka_edicts: "points", temple_arch: "points", stone_age: "points", geological: "points" };
 let masterQuizModules = null;
 let masterQuizMode = "mix";
 let masterQuizLength = 25;
@@ -127,7 +127,7 @@ function loadAppPrefs() {
       if (validIds.length > 0) selectedDistrictStateIds = new Set(validIds);
     }
     if (p.genericQuizTargetByModule && typeof p.genericQuizTargetByModule === "object") {
-      genericQuizTargetByModule = Object.assign({ maritime_channels: "points", glaciers: "points", physiographic: "points", plateaus: "points", cities: "points", dams: "points", sea_ports: "points", river_confluences: "points", ramsar: "points" }, p.genericQuizTargetByModule);
+      genericQuizTargetByModule = Object.assign({ maritime_channels: "points", glaciers: "points", physiographic: "points", plateaus: "points", cities: "points", dams: "points", sea_ports: "points", river_confluences: "points", ramsar: "points", rivers: "points", mountains: "points", lakes: "points", reserves: "points", heritage_sites: "points", passes: "points", waterfalls: "points", coastal_plains: "points", soils: "points", monsoon_climate: "points", biosphere: "points", elephant_reserves: "points", national_parks: "points", bird_sanctuaries: "points", mangroves: "points", coral_reefs: "points", species_news: "points", nuclear_plants: "points", renewable_parks: "points", waterways: "points", airports: "points", industrial_corridors: "points", critical_minerals: "points", coal_mines: "points", iron_mines: "points", bauxite_mines: "points", manganese_mines: "points", oil_refineries: "points", dances: "points", gi_tags: "points", mahajanapadas: "points", ashoka_edicts: "points", temple_arch: "points", stone_age: "points", geological: "points" }, p.genericQuizTargetByModule);
     }
     if (Array.isArray(p.masterQuizModules) && p.masterQuizModules.length > 0) {
       masterQuizModules = new Set(p.masterQuizModules);
