@@ -2016,6 +2016,8 @@ function openGenericListView(moduleId) {
       ? "Search prayag, sangam, river (Alaknanda, Bhagirathi, Yamuna, Krishna...), Maha Kumbh, district..."
       : moduleId === "ramsar"
       ? "Search wetland, state (Tamil Nadu, UP, Bihar...), animal/bird (flamingos, dolphin, crane...), Montreux, Sukhna, Sauj..."
+      : moduleId === "heritage_sites"
+      ? "Search UNESCO site, state, dynasty, year, Sarnath, Maratha, Moidams, Hoysala, Cultural, Natural, Mixed..."
       : "Search name, state, category, separates, connects, fact or UPSC note...";
   }
 
@@ -2390,6 +2392,41 @@ function renderGenericList() {
     container.appendChild(strip);
   }
 
+  // Dedicated UNESCO World Heritage Sites (Dec 2026) Spotlight Card
+  if (mod.id === "heritage_sites" && !query) {
+    const cultCnt = items.filter((it) => it.category === "Cultural").length;
+    const natCnt = items.filter((it) => it.category === "Natural").length;
+    const mixCnt = items.filter((it) => it.category === "Mixed").length;
+    const recCnt = items.filter((it) => it.isRecent2021_26).length;
+    const strip = document.createElement("div");
+    strip.className = "bg-gradient-to-br from-rose-950 via-amber-950 to-slate-900 text-white rounded-3xl p-3.5 shadow-sm border border-rose-700/40 space-y-2.5";
+    strip.innerHTML = `
+      <div class="flex items-center justify-between gap-2">
+        <div>
+          <span class="text-[10px] font-black uppercase tracking-wider text-rose-300">🏛️ Official UNESCO List (Dec 2026) • #6 Globally • #2 Asia-Pacific</span>
+          <h3 class="text-sm font-black leading-tight mt-0.5">${items.length} Official Sites: ${cultCnt} Cultural • ${natCnt} Natural • ${mixCnt} Mixed</h3>
+        </div>
+        <span class="px-2 py-0.5 rounded-full bg-white/15 text-[10px] font-extrabold shrink-0">MH Leads: 6</span>
+      </div>
+      <p class="text-[10px] text-rose-100/90 leading-snug">Latest inscriptions: <strong>#45 Sarnath</strong> (Jul 2026, Busan 48th WHC) • <strong>#44 Maratha Military Landscapes</strong> (Jul 2025, 11 MH + Gingee TN) • <strong>#43 Moidams</strong> (Jul 2024, New Delhi 46th WHC).</p>
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+        <button type="button" onclick="setGenericListFilter('recent')" class="rounded-2xl p-2.5 text-left border transition ${genericListFilter === "recent" ? "bg-rose-600 border-rose-300 text-white shadow" : "bg-white/10 hover:bg-white/20 border-white/15 text-white"}">
+          <div class="text-xs font-black">🆕 2021–2026 Inscriptions</div>
+          <div class="text-[10px] text-white/85 font-semibold mt-0.5">${recCnt} sites • Sarnath, Maratha, Moidams</div>
+        </button>
+        <button type="button" onclick="setGenericListFilter('natural')" class="rounded-2xl p-2.5 text-left border transition ${genericListFilter === "natural" ? "bg-emerald-600 border-emerald-300 text-white shadow" : "bg-white/10 hover:bg-white/20 border-white/15 text-white"}">
+          <div class="text-xs font-black">🌿 Natural Heritage</div>
+          <div class="text-[10px] text-white/85 font-semibold mt-0.5">${natCnt} sites • Kaziranga, Manas, Western Ghats</div>
+        </button>
+        <button type="button" onclick="setGenericListFilter('mixed')" class="rounded-2xl p-2.5 text-left border transition ${genericListFilter === "mixed" ? "bg-amber-600 border-amber-300 text-white shadow" : "bg-white/10 hover:bg-white/20 border-white/15 text-white"}">
+          <div class="text-xs font-black">✨ Sole Mixed Site</div>
+          <div class="text-[10px] text-white/85 font-semibold mt-0.5">${mixCnt} site • Khangchendzonga NP (2016)</div>
+        </button>
+      </div>
+    `;
+    container.appendChild(strip);
+  }
+
   if (!filtered.length) {
     const emptyEl = document.createElement("div");
     emptyEl.className = "p-6 text-center text-xs font-bold text-slate-500 bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800";
@@ -2449,6 +2486,9 @@ function renderGenericList() {
         ${item.recentUpdate ? `<span class="px-2 py-0.5 rounded-full bg-amber-100 dark:bg-amber-950/70 text-amber-800 dark:text-amber-300 text-[10px] font-extrabold">🆕 2024–26</span>` : ""}
         ${item.dripProject ? `<span class="px-2 py-0.5 rounded-full bg-sky-100 dark:bg-sky-950/70 text-sky-800 dark:text-sky-300 text-[10px] font-extrabold">🛡️ DRIP</span>` : ""}
         ${item.isMinorProject ? `<span class="px-2 py-0.5 rounded-full bg-emerald-100 dark:bg-emerald-950/70 text-emerald-800 dark:text-emerald-300 text-[10px] font-extrabold">🔧 Minor/Med</span>` : ""}
+        ${item.isFirst1983 ? `<span class="px-2 py-0.5 rounded-full bg-amber-100 dark:bg-amber-950/70 text-amber-800 dark:text-amber-300 text-[10px] font-extrabold">🏆 1983 First 4</span>` : ""}
+        ${item.isRecent2021_26 ? `<span class="px-2 py-0.5 rounded-full bg-rose-600 text-white text-[10px] font-black">🆕 ${escapeHtml(String(item.year || "2021–26"))}</span>` : ""}
+        ${!item.isRecent2021_26 && item.siteType && item.year ? `<span class="px-2 py-0.5 rounded-full bg-indigo-100 dark:bg-indigo-950/70 text-indigo-800 dark:text-indigo-300 text-[10px] font-bold">📅 ${escapeHtml(String(item.year))}</span>` : ""}
       </div>
       <p class="text-[11px] text-slate-500 dark:text-slate-400 truncate">${escapeHtml(subParts || mod.title)}</p>
     `;
@@ -2531,7 +2571,9 @@ function renderGenericList() {
         item.coast ? `<span class="px-2 py-0.5 rounded-lg bg-blue-50 dark:bg-blue-950/60 text-blue-800 dark:text-blue-300 font-bold">🧭 ${escapeHtml(item.coast)}</span>` : "",
         item.draftM ? `<span class="px-2 py-0.5 rounded-lg bg-cyan-50 dark:bg-cyan-950/60 text-cyan-800 dark:text-cyan-300 font-bold">📐 Draft: ${escapeHtml(item.draftM)}</span>` : "",
         item.cargoFY26 ? `<span class="px-2 py-0.5 rounded-lg bg-emerald-50 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300 font-bold">📦 ${escapeHtml(item.cargoFY26)}</span>` : "",
-        !item.designated && item.year ? `<span class="px-2 py-0.5 rounded-lg bg-indigo-50 dark:bg-indigo-950/50 text-indigo-800 dark:text-indigo-300 font-bold">📅 ${escapeHtml(item.year)}</span>` : "",
+        !item.designated && item.year ? `<span class="px-2 py-0.5 rounded-lg bg-indigo-50 dark:bg-indigo-950/50 text-indigo-800 dark:text-indigo-300 font-bold">📅 ${escapeHtml(String(item.year))}</span>` : "",
+        item.siteType ? `<span class="px-2 py-0.5 rounded-lg bg-rose-50 dark:bg-rose-950/60 text-rose-800 dark:text-rose-300 font-bold">🏛️ ${escapeHtml(item.siteType)}</span>` : "",
+        item.dynasty ? `<span class="px-2 py-0.5 rounded-lg bg-purple-50 dark:bg-purple-950/60 text-purple-800 dark:text-purple-300 font-bold">👑 ${escapeHtml(item.dynasty)}</span>` : "",
         item.heightM ? `<span class="px-2 py-0.5 rounded-lg bg-cyan-50 dark:bg-cyan-950/50 text-cyan-800 dark:text-cyan-300 font-bold">📏 ${escapeHtml(item.heightM)}</span>` : "",
         item.capacity ? `<span class="px-2 py-0.5 rounded-lg bg-emerald-50 dark:bg-emerald-950/50 text-emerald-800 dark:text-emerald-300 font-bold">⚡ ${escapeHtml(item.capacity)}</span>` : "",
         item.lengthKm ? `<span class="px-2 py-0.5 rounded-lg bg-cyan-50 dark:bg-cyan-950/50 text-cyan-800 dark:text-cyan-300 font-bold">📏 ${escapeHtml(item.lengthKm)}</span>` : "",
@@ -3112,6 +3154,10 @@ function openBottomSheet(category, item) {
     const tags = [];
     if (item.officialCode) tags.push(`<span class="px-2 py-0.5 rounded-lg bg-slate-900 dark:bg-slate-200 text-white dark:text-slate-900 text-[10px] font-black">${escapeHtml(item.officialCode)}</span>`);
     if (item.category) tags.push(`<span class="px-2 py-0.5 rounded-lg bg-teal-100 dark:bg-teal-950/70 text-teal-800 dark:text-teal-300 text-[10px] font-extrabold">${escapeHtml(item.category)}</span>`);
+    if (item.siteType) tags.push(`<span class="px-2 py-0.5 rounded-lg bg-rose-100 dark:bg-rose-950/70 text-rose-800 dark:text-rose-300 text-[10px] font-extrabold">🏛️ ${escapeHtml(item.siteType)}</span>`);
+    if (item.isFirst1983) tags.push(`<span class="px-2 py-0.5 rounded-lg bg-amber-100 dark:bg-amber-950/70 text-amber-800 dark:text-amber-300 text-[10px] font-extrabold">🏆 First 1983</span>`);
+    if (item.isRecent2021_26) tags.push(`<span class="px-2 py-0.5 rounded-lg bg-rose-600 text-white text-[10px] font-black">🆕 2021–2026</span>`);
+    if (item.dynasty) tags.push(`<span class="px-2 py-0.5 rounded-lg bg-purple-100 dark:bg-purple-950/70 text-purple-800 dark:text-purple-300 text-[10px] font-bold">👑 ${escapeHtml(item.dynasty)}</span>`);
     if (item.ramsarNo) tags.push(`<span class="px-2 py-0.5 rounded-lg bg-slate-900 dark:bg-slate-200 text-white dark:text-slate-900 text-[10px] font-black">#${escapeHtml(String(item.ramsarNo))}</span>`);
     if (item.montreuxRecord === "current") tags.push(`<span class="px-2 py-0.5 rounded-lg bg-rose-600 text-white text-[10px] font-black">🚨 Montreux Record</span>`);
     if (item.montreuxRecord === "removed") tags.push(`<span class="px-2 py-0.5 rounded-lg bg-emerald-600 text-white text-[10px] font-black">✅ Ex-Montreux (2002)</span>`);

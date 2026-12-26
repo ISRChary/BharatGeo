@@ -392,7 +392,29 @@ const MODULES_CONFIG = [
   { id: "oil_refineries", division: "div_resources", title: "Oil Fields & Refineries", subtitle: "Onshore/Offshore Basins & Refineries", icon: "🛢️", color: "from-zinc-700 to-amber-800", count: 30, xpReward: 25, active: false },
 
   // 5. History, Heritage & Culture (9 modules)
-  { id: "heritage_sites", division: "div_history", title: "UNESCO World Heritage", subtitle: "Cultural, Natural & Mixed Sites", icon: "🏛️", color: "from-rose-600 to-amber-700", count: 44, xpReward: 20, active: false },
+  {
+    id: "heritage_sites",
+    division: "div_history",
+    title: "UNESCO World Heritage",
+    subtitle: "All 45 Official Sites (Dec 2026) • 37 Cultural, 7 Natural, 1 Mixed • #45 Sarnath (2026), Photos & 16 MCQs",
+    icon: "🏛️",
+    color: "from-rose-600 to-amber-700",
+    count: HERITAGE_SITES_DATA.length,
+    xpReward: 25,
+    active: true,
+    dataVar: "HERITAGE_SITES_DATA",
+    prelimsVar: "HERITAGE_SITES_PRELIMS_QS",
+    pinColor: "#BE123C",
+    hasDirectory: true,
+    studyFilters: [
+      { key: "cultural", label: "🏛️ Cultural (37)", field: "category", value: "Cultural" },
+      { key: "natural", label: "🌿 Natural (7)", field: "category", value: "Natural" },
+      { key: "mixed", label: "✨ Mixed (1)", field: "category", value: "Mixed" },
+      { key: "recent", label: "🆕 2021–2026 (7)", field: "isRecent2021_26", value: true },
+      { key: "first1983", label: "🏆 First 1983 (4)", field: "isFirst1983", value: true },
+      { key: "mh", label: "🥇 Maharashtra (6)", field: "stateId", value: "MH" }
+    ]
+  },
   { id: "dances", division: "div_history", title: "Classical & Folk Dances", subtitle: "8 Classical & Regional Performing Arts", icon: "💃", color: "from-pink-600 to-purple-700", count: 24, xpReward: 20, active: false },
   { id: "gi_tags", division: "div_history", title: "GI Tags & Folk Crafts", subtitle: "Textiles, Paintings & Agricultural GIs", icon: "🎨", color: "from-fuchsia-600 to-rose-700", count: 40, xpReward: 20, active: false },
   {
