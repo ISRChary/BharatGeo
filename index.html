@@ -112,7 +112,7 @@
         <!-- 3-Column UPSC Readiness Stats Strip -->
         <div class="grid grid-cols-3 gap-2.5 pt-1">
           <div class="rounded-2xl bg-white/10 border border-white/10 px-3.5 py-2.5 backdrop-blur-xs">
-            <div id="statActiveModules" class="text-base sm:text-lg font-black text-emerald-300">9 / 53</div>
+            <div id="statActiveModules" class="text-base sm:text-lg font-black text-emerald-300">20 / 51</div>
             <div class="text-[10px] font-bold uppercase tracking-wider text-teal-100/75">Active Modules</div>
           </div>
           <div class="rounded-2xl bg-white/10 border border-white/10 px-3.5 py-2.5 backdrop-blur-xs">
@@ -274,6 +274,7 @@
           <g id="physiographicLayer" class="hidden"></g>
           <g id="plateausLayer" class="hidden"></g>
           <g id="statesLabelsLayer" pointer-events="none"></g>
+          <g id="refLinesOverlayLayer" pointer-events="none"></g>
           <g id="districtsLayer" class="hidden"></g>
           <g id="districtsStateBordersLayer" class="hidden" pointer-events="none"></g>
           <g id="districtsLabelsLayer" class="hidden" pointer-events="none"></g>
@@ -334,6 +335,39 @@
         </button>
       </div>
     </div>
+  </section>
+
+  <!-- VIEW 2A: STATES & UNION TERRITORIES DIRECTORY (Merged State Details) -->
+  <section id="statesListView" class="hidden flex-1 max-w-3xl w-full mx-auto px-3 sm:px-5 py-4 space-y-4">
+    <div class="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 p-4 shadow-sm space-y-3">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+        <div>
+          <span class="px-2 py-0.5 rounded-full bg-teal-100 dark:bg-teal-950 text-teal-800 dark:text-teal-300 text-[10px] font-black tracking-wider">🗺️ POLITICAL DIRECTORY • MERGED DETAILS</span>
+          <h2 class="text-lg sm:text-xl font-black mt-1">States &amp; Union Territories</h2>
+          <p class="text-xs text-slate-500 dark:text-slate-400">28 States &amp; 8 UTs • Census, Seats, Symbols, ISFR 2023, Ramsar &amp; Tiger Reserves</p>
+        </div>
+        <div class="flex gap-2 shrink-0">
+          <button onclick="currentSession.moduleId='states'; startModuleStudy();" class="px-3 py-2 rounded-2xl bg-slate-100 dark:bg-slate-800 text-xs font-extrabold hover:opacity-90 transition">🗺️ Study Map</button>
+          <button onclick="openModuleModal('states')" class="px-3 py-2 rounded-2xl bg-teal-600 text-white text-xs font-extrabold shadow hover:bg-teal-700 transition">🚀 Quiz</button>
+        </div>
+      </div>
+
+      <input id="statesListSearch" type="text" oninput="renderStatesList()" placeholder="Search state, capital, language, Article 371, animal, bird, Ramsar or border..." class="w-full px-3 py-2 text-xs rounded-2xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:border-teal-500" />
+
+      <div class="flex flex-wrap gap-1.5">
+        <button onclick="setStatesListFilter('all')" data-stlistfilter="all" class="stlist-filter-btn px-3 py-1.5 rounded-xl bg-teal-600 text-white text-xs font-extrabold shrink-0">All (36)</button>
+        <button onclick="setStatesListFilter('State')" data-stlistfilter="State" class="stlist-filter-btn px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 text-xs font-extrabold shrink-0">States (28)</button>
+        <button onclick="setStatesListFilter('UT')" data-stlistfilter="UT" class="stlist-filter-btn px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 text-xs font-extrabold shrink-0">UTs (8)</button>
+        <button onclick="setStatesListFilter('tropic')" data-stlistfilter="tropic" class="stlist-filter-btn px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 text-xs font-extrabold shrink-0">☀️ Tropic (8)</button>
+        <button onclick="setStatesListFilter('ist')" data-stlistfilter="ist" class="stlist-filter-btn px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 text-xs font-extrabold shrink-0">🧭 IST 82°30'E (5)</button>
+        <button onclick="setStatesListFilter('coastal')" data-stlistfilter="coastal" class="stlist-filter-btn px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 text-xs font-extrabold shrink-0">🌊 Coastal (9+4)</button>
+        <button onclick="setStatesListFilter('intl')" data-stlistfilter="intl" class="stlist-filter-btn px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 text-xs font-extrabold shrink-0">🚧 Intl Borders</button>
+        <button onclick="setStatesListFilter('bicameral')" data-stlistfilter="bicameral" class="stlist-filter-btn px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 text-xs font-extrabold shrink-0">🏛️ Bicameral (6)</button>
+        <button onclick="setStatesListFilter('schedule')" data-stlistfilter="schedule" class="stlist-filter-btn px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 text-xs font-extrabold shrink-0">📜 5th / 6th Sched.</button>
+        <button onclick="setStatesListFilter('art371')" data-stlistfilter="art371" class="stlist-filter-btn px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 text-xs font-extrabold shrink-0">⚖️ Art. 371</button>
+      </div>
+    </div>
+    <div id="statesListContainer" class="space-y-2.5 pb-8"></div>
   </section>
 
   <!-- VIEW 2B: ALL EMBLEMS DIRECTORY -->
@@ -849,10 +883,10 @@
   <div id="toastBanner" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-2xl bg-slate-900/95 dark:bg-white/95 text-white dark:text-slate-900 text-xs font-extrabold shadow-xl max-w-[90vw] text-center"></div>
 
   <!-- MODULAR DATA FILES (Add new modules here as 1 line each!) -->
-  <script src="js/modules/states.js?v=20261226a"></script>
-  <script src="js/modules/capitals.js?v=20261216g"></script>
+  <script src="js/modules/states.js?v=20261226d"></script>
+  <script src="js/modules/capitals.js?v=20261226d"></script>
   <script src="js/modules/emblems.js?v=20261226c"></script>
-  <script src="js/modules/tribes.js?v=20261226a"></script>
+  <script src="js/modules/tribes.js?v=20261226d"></script>
   <script src="js/modules/rivers.js?v=20261226a"></script>
   <script src="js/modules/mountains.js?v=20261226a"></script>
   <script src="js/modules/lakes.js?v=20261226a"></script>
@@ -863,19 +897,19 @@
   <script src="js/modules/districts.js?v=20261222b"></script>
   <script src="js/modules/maritime_channels.js?v=20261226a"></script>
   <script src="js/modules/glaciers.js?v=20261222b"></script>
-  <script src="js/modules/physiographic.js?v=20261223c"></script>
-  <script src="js/modules/plateaus.js?v=20261223g"></script>
+  <script src="js/modules/physiographic.js?v=20261226d"></script>
+  <script src="js/modules/plateaus.js?v=20261226d"></script>
   <script src="js/modules/cities.js?v=20261223k"></script>
   <script src="js/modules/dams.js?v=20261226a"></script>
   <script src="js/modules/sea_ports.js?v=20261226a"></script>
   <script src="js/modules/river_confluences.js?v=20261225a"></script>
   <script src="js/modules/ramsar.js?v=20261225d"></script>
-  <script src="js/modules/registry.js?v=20261226a"></script>
+  <script src="js/modules/registry.js?v=20261226f"></script>
 
   <!-- CORE ENGINE FILES -->
-  <script src="js/core/state.js?v=20261226a"></script>
-  <script src="js/core/mapEngine.js?v=20261226b"></script>
-  <script src="js/core/ui.js?v=20261226b"></script>
+  <script src="js/core/state.js?v=20261226f"></script>
+  <script src="js/core/mapEngine.js?v=20261226f"></script>
+  <script src="js/core/ui.js?v=20261226f"></script>
   <script src="js/core/quizEngine.js?v=20261226a"></script>
   <script src="js/core/masterQuiz.js?v=20261226a"></script>
   <script src="js/core/studyExtras.js?v=20261226b"></script>

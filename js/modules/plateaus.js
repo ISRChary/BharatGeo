@@ -25,6 +25,7 @@ const PLATEAUS_DATA = [
     polyCoords: [[[73.68,24.08],[73.74,24.315],[73.8,24.55],[73.91,24.8],[74.02,25.05],[74.15,25.3],[74.28,25.55],[74.44,25.75],[74.6,25.95],[75.02,26.06],[75.35,25.88],[75.48,25.6],[75.55,25.18],[75.48,24.75],[75.48,24.75],[75.265,24.585],[75.05,24.42],[74.85,24.235],[74.65,24.05],[74.525,23.825],[74.4,23.6],[74.12,23.72],[73.9,23.9],[73.68,24.08]]],
     fillColor: "#2563EB",
     fact: "Often termed the Marwar Upland in older textbooks (though historically the Mewar region around Chittorgarh–Bhilwara–Udaipur). Slopes gently eastward from the Aravalli crest toward the Chambal basin as a rolling erosional plain.",
+    localImg: "assets/images/plateaus/PLT_MEWAR.webp",
     upscNote: "UPSC Trap: The true 'Marwar Plain' lies WEST of the Aravalli Range; the plateau upland lies EAST of it. Drained NE by the Banas River (which originates in the Aravallis near Kumbhalgarh and joins the Chambal)."
   },
   {
@@ -44,6 +45,7 @@ const PLATEAUS_DATA = [
     polyCoords: [[[75.48,24.75],[75.55,25.18],[75.48,25.6],[75.85,25.75],[76.28,25.88],[76.53,26.015],[76.78,26.15],[77.03,26.315],[77.28,26.48],[77.55,26.61],[77.82,26.74],[78.07,26.71],[78.32,26.68],[78.62,26.38],[78.48,26.05],[78.33,25.825],[78.18,25.6],[78.07,25.35],[77.96,25.1],[77.89,24.875],[77.82,24.65],[77.82,24.65],[77.55,24.685],[77.28,24.72],[76.98,24.76],[76.68,24.8],[76.38,24.81],[76.08,24.82],[75.78,24.785],[75.48,24.75],[75.48,24.75]]],
     fillColor: "#16A34A",
     fact: "Northernmost tableland of the Central Highlands spanning the lower Chambal valley between Gwalior, Morena, Shivpuri, and Kota. Thick forests cover the sandstone south while soft alluvial margins in the north are deeply trenched into dramatic gullies.",
+    localImg: "assets/images/plateaus/PLT_MADHYA_BHARAT.webp",
     upscNote: "Classic NCERT Geomorphology: Famous for the Chambal Ravines (badland topography) formed by intense gully erosion along the Chambal–Yamuna confluence zone. Contains Kuno National Park (Project Cheetah reintroduction site in Sheopur!)."
   },
   {
@@ -63,6 +65,7 @@ const PLATEAUS_DATA = [
     polyCoords: [[[74.4,23.6],[74.525,23.825],[74.65,24.05],[74.85,24.235],[75.05,24.42],[75.265,24.585],[75.48,24.75],[75.48,24.75],[75.78,24.785],[76.08,24.82],[76.38,24.81],[76.68,24.8],[76.98,24.76],[77.28,24.72],[77.55,24.685],[77.82,24.65],[77.82,24.65],[77.92,24.22],[78.12,23.85],[78.07,23.615],[78.02,23.38],[77.835,23.2],[77.65,23.02],[77.375,22.9],[77.1,22.78],[76.775,22.68],[76.45,22.58],[76.115,22.52],[75.78,22.46],[75.44,22.47],[75.1,22.48],[74.825,22.615],[74.55,22.75],[74.415,22.965],[74.28,23.18],[74.4,23.6]]],
     fillColor: "#D97706",
     fact: "Roughly triangular volcanic basalt plateau covering Indore, Ujjain, Bhopal, Dewas, and Kota/Hadoti. Slopes gently north toward the Yamuna trough, weathered into deep, moisture-retentive black cotton (regur) soil famous for soybean, wheat, and cotton.",
+    localImg: "assets/images/plateaus/PLT_MALWA.webp",
     upscNote: "Dual-Drainage Distinction: Most Malwa rivers flow northward to the Bay of Bengal (Chambal, Betwa, Ken ➔ Yamuna ➔ Ganga), while its western margin drains to the Arabian Sea via Mahi — the only Indian river that crosses the Tropic of Cancer TWICE!"
   },
   {
@@ -82,6 +85,7 @@ const PLATEAUS_DATA = [
     polyCoords: [[[77.82,24.65],[77.89,24.875],[77.96,25.1],[78.07,25.35],[78.18,25.6],[78.33,25.825],[78.48,26.05],[78.715,26.085],[78.95,26.12],[79.235,26.035],[79.52,25.95],[79.8,25.835],[80.08,25.72],[80.315,25.6],[80.55,25.48],[80.82,25.22],[80.82,25.22],[80.42,25.2],[80.02,25.02],[79.68,24.78],[79.32,24.55],[79.15,24.3],[78.9,24.125],[78.65,23.95],[78.385,23.9],[78.12,23.85],[78.12,23.85],[77.92,24.22],[77.82,24.65],[77.82,24.65]]],
     fillColor: "#9333EA",
     fact: "Deeply dissected ancient crystalline upland between the Yamuna plain (north) and Vindhyan scarps (south-east). Exhibits classic senile topography with rounded granite hillocks, thin red/mixed soils, erratic rainfall, and historic Chandela tank systems.",
+    localImg: "assets/images/plateaus/PLT_BUNDELKHAND.webp",
     upscNote: "HIGH-YIELD CURRENT AFFAIRS: Houses the Ken–Betwa River Interlinking Project (first under India's National Perspective Plan, affecting Panna Tiger Reserve) and the UP Defence Industrial Corridor node at Jhansi."
   },
   {
@@ -101,6 +105,7 @@ const PLATEAUS_DATA = [
     polyCoords: [[[80.88,24.32],[81.25,24.48],[81.465,24.55],[81.68,24.62],[82.05,24.78],[82.315,24.715],[82.58,24.65],[82.83,24.565],[83.08,24.48],[83.23,24.3],[83.38,24.12],[83.43,23.87],[83.48,23.62],[83.365,23.4],[83.25,23.18],[83.015,23.05],[82.78,22.92],[82.465,22.9],[82.15,22.88],[81.85,22.93],[81.55,22.98],[81.3,23.1],[81.05,23.22],[80.72,23.52],[80.72,23.52],[80.78,23.92],[80.88,24.32],[80.88,24.32]]],
     fillColor: "#0D9488",
     fact: "Rugged eastern extension of the Central Highlands bounded on the north by the Son fault-trough and south by the Maikal–Chhattisgarh border. Nearly horizontal sandstone/limestone strata dominate the west, shifting to granite and coal-bearing Gondwana rocks east.",
+    localImg: "assets/images/plateaus/PLT_BAGHELKHAND.webp",
     upscNote: "Acts as the crucial water divide separating the Son drainage system (Ganga basin, north) from the Mahanadi drainage system (south). Singrauli (MP/UP border) is India's 'Energy Capital' — major Gondwana coalfield and super-thermal power hub."
   },
   {
@@ -120,6 +125,7 @@ const PLATEAUS_DATA = [
     polyCoords: [[[79.15,24.3],[79.55,24.42],[79.8,24.43],[80.05,24.44],[80.285,24.41],[80.52,24.38],[80.88,24.32],[80.88,24.32],[80.78,23.92],[80.72,23.52],[80.485,23.42],[80.25,23.32],[79.965,23.27],[79.68,23.22],[79.43,23.285],[79.18,23.35],[79.0,23.485],[78.82,23.62],[78.65,23.95],[78.9,24.125],[79.15,24.3]]],
     fillColor: "#E11D48",
     fact: "Central sandstone tableland within the Vindhyan System connecting the Malwa–Deccan interior with the Rewa–Rohtas scarps. Contains Sad-bhawna Shikhar (Goodwill Peak, 752 m) in Damoh district — the highest peak of the entire Vindhya Range.",
+    localImg: "assets/images/plateaus/PLT_BHANDER.webp",
     upscNote: "W➔E Vindhyan Descending Plateau Series (UPSC map favourite): Panna Plateau — Bhander Plateau — Rewa Plateau — Rohtas (Kaimur) Plateau."
   },
   {
@@ -139,6 +145,7 @@ const PLATEAUS_DATA = [
     polyCoords: [[[79.68,24.78],[80.02,25.02],[80.42,25.2],[80.82,25.22],[81.25,25.18],[81.5,25.13],[81.75,25.08],[82.05,24.78],[82.05,24.78],[81.68,24.62],[81.465,24.55],[81.25,24.48],[80.88,24.32],[80.88,24.32],[80.52,24.38],[80.285,24.41],[80.05,24.44],[79.8,24.43],[79.55,24.42],[79.15,24.3],[79.32,24.55],[79.68,24.78]]],
     fillColor: "#0284C7",
     fact: "Paired tabular Vindhyan plateaus renowned for dramatic cliff waterfalls (Chachai, Keoti & Bahuti on Tons/Bihad tributaries), Asia's largest limestone/cement belts (Satna–Rewa), and kimberlite diamond pipes at Majhgawan (Panna).",
+    localImg: "assets/images/plateaus/PLT_REWA_PANNA.webp",
     upscNote: "Houses India's ONLY active diamond mine (Majhgawan, Panna), the iconic Rewa Ultra Mega Solar Park (750 MW), and Panna Tiger Reserve (UNESCO Biosphere Reserve). Also note IST 82°30'E passes right through Rewa/Singrauli belt."
   },
   {
@@ -158,6 +165,7 @@ const PLATEAUS_DATA = [
     polyCoords: [[[83.18,24.62],[83.217,24.772],[83.32,24.92],[83.457,25.02],[83.62,25.08],[83.803,25.093],[83.98,25.06],[84.117,24.986],[84.22,24.88],[84.275,24.752],[84.28,24.62],[84.212,24.507],[84.1,24.42],[83.935,24.381],[83.75,24.38],[83.557,24.393],[83.38,24.44],[83.254,24.517],[83.18,24.62]]],
     fillColor: "#EA580C",
     fact: "Easternmost descending plateau in the Vindhyan–Kaimur series located in southwestern Bihar between the Son River (east/south) and Karmanasa River (west). Famous for steep limestone cliffs, caves, waterfalls (Tutla Bhawani, Karkat), and historic Rohtasgarh Fort.",
+    localImg: "assets/images/plateaus/PLT_ROHTAS.webp",
     upscNote: "High-Yield Fact: Completes the classic W➔E Kaimur series: Panna → Bhander → Rewa → Rohtas! Kaimur Wildlife Sanctuary here is proposed for Bihar's second Tiger Reserve (after Valmiki TR)."
   },
   {
@@ -177,6 +185,7 @@ const PLATEAUS_DATA = [
     polyCoords: [[[75.65,34.48],[75.826,34.738],[76.12,34.95],[76.438,35.08],[76.78,35.18],[77.112,35.302],[77.45,35.42],[77.748,35.472],[78.18,35.62],[78.535,35.634],[78.88,35.58],[79.22,35.437],[79.52,35.22],[79.773,34.923],[79.85,34.687],[79.714,34.494],[79.416,34.155],[78.849,33.613],[79.37,33.267],[79.273,32.941],[79.05,32.72],[78.714,32.67],[78.42,32.58],[78.1,32.638],[77.835,32.884],[77.448,32.888],[77.12,33.05],[76.792,33.224],[76.548,33.559],[76.298,33.718],[75.989,34.047],[75.738,34.179],[75.65,34.48]]],
     fillColor: "#0891B2",
     fact: "India's highest plateau (intermontane cold desert averaging >4,200 m), stretching across Changthang, Depsang Plains, and Aksai Chin east of the Ladakh Range. Dotted with brackish high-altitude wetlands (Pangong Tso, Tso Moriri, Tso Kar).",
+    localImg: "assets/images/plateaus/PLT_LADAKH.webp",
     upscNote: "Not part of the Peninsular Block — it is a young tectonic intermontane plateau belonging to the Trans-Himalaya / Tibetan system. Hosts Hanle Dark Sky Reserve (India's 1st), Changthangi Pashmina goats, and Black-necked Crane breeding sites."
   },
 
@@ -200,6 +209,7 @@ const PLATEAUS_DATA = [
     polyCoords: [[[83.52,23.85],[83.613,24.051],[83.75,24.22],[83.949,24.351],[84.18,24.45],[84.443,24.533],[84.72,24.6],[85.016,24.67],[85.32,24.72],[85.634,24.736],[85.95,24.72],[86.27,24.665],[86.58,24.58],[86.864,24.483],[87.12,24.35],[87.336,24.169],[87.48,23.95],[87.489,23.692],[87.42,23.42],[87.294,23.143],[87.12,22.88],[86.917,22.634],[86.68,22.42],[86.403,22.247],[86.1,22.12],[85.78,22.045],[85.45,22.02],[85.112,22.047],[84.78,22.12],[84.468,22.229],[84.18,22.38],[83.929,22.572],[83.72,22.8],[83.57,23.051],[83.48,23.32],[83.469,23.591],[83.52,23.85]]],
     fillColor: "#B45309",
     fact: "India's premier mineral storehouse nicknamed the 'Ruhr of India', built mainly of Precambrian Chhotanagpur Gneiss with Gondwana coal seams trapped in the faulted Damodar rift valley. Exhibits radial drainage and flat-topped lateritic mesas called Patlands (Netarhat).",
+    localImg: "assets/images/plateaus/PLT_CHOTANAGPUR.webp",
     upscNote: "UPSC Core: Contains Jharia (prime coking coal), Bokaro, Raniganj, Iron (Singhbhum/Noamundi), Mica (Koderma), Copper (Ghatsila/Mosabani), Bauxite (Lohardaga/Netarhat Patlands), and Uranium (Jaduguda)."
   },
   {
@@ -219,6 +229,7 @@ const PLATEAUS_DATA = [
     polyCoords: [[[84.55,23.75],[84.606,23.996],[84.72,24.22],[84.882,24.364],[85.07,24.381],[85.326,24.508],[85.58,24.5],[85.816,24.437],[86.02,24.32],[86.167,24.152],[86.25,23.95],[86.235,23.714],[86.174,23.485],[86.004,23.151],[85.85,23.12],[85.626,23.021],[85.38,22.98],[85.13,23.001],[84.9,23.08],[84.725,23.211],[84.6,23.38],[84.55,23.558],[84.55,23.75]]],
     fillColor: "#7C3AED",
     fact: "Three classic stepped tablelands inside the Chota Nagpur complex: Hazaribagh and Koderma plateaus lie north of the Damodar rift valley (famous for pegmatite mica sheets & Parasnath Jain shrine), while Ranchi Plateau lies south with rolling peneplains and sharp waterfalls (Hundru, Dassam, Jonha).",
+    localImg: "assets/images/plateaus/PLT_RANCHI_HAZARIBAGH.webp",
     upscNote: "CLASSIC GEOMORPHOLOGY FACT: The Damodar River flows west-to-east through a faulted rift valley splitting Hazaribagh/Koderma (north) from Ranchi (south). Western flat-topped lava-capped mesas (Netarhat, Jamira) are called 'Patlands'."
   },
   {
@@ -238,6 +249,7 @@ const PLATEAUS_DATA = [
     polyCoords: [[[80.22,19.15],[80.32,19.485],[80.42,19.82],[80.6,20.1],[80.78,20.38],[81.03,20.53],[81.28,20.68],[81.6,20.7],[81.92,20.72],[82.235,20.6],[82.55,20.48],[82.785,20.215],[83.02,19.95],[83.1,19.615],[83.18,19.28],[83.05,18.95],[82.92,18.62],[82.65,18.37],[82.38,18.12],[82.05,17.97],[81.72,17.82],[81.45,17.735],[81.18,17.65],[80.82,17.58],[80.82,17.58],[80.685,17.8],[80.55,18.02],[80.45,18.285],[80.35,18.55],[80.285,18.85],[80.22,19.15],[80.22,19.15]]],
     fillColor: "#059669",
     fact: "Comprises the saucer-shaped Chhattisgarh Plain ('Rice Bowl of Central India') in the upper Mahanadi basin, stepping south into the deeply dissected, densely forested Dandakaranya (Bastar–Koraput) Plateau drained by the Indravati River (Chitrakote Falls — 'Niagara of India').",
+    localImg: "assets/images/plateaus/PLT_CHHATTISGARH.webp",
     upscNote: "Strategic Mineral Hub: Bailadila (Dantewada, CG) supplies ultra-high-grade hematite iron ore (~65%+ Fe) exported via Visakhapatnam Port to Japan & South Korea. Abujhmarh hosts the Maria Gond PVTG."
   },
   {
@@ -257,6 +269,7 @@ const PLATEAUS_DATA = [
     polyCoords: [[[73.68,20.15],[73.815,20.415],[73.95,20.68],[74.185,20.865],[74.42,21.05],[74.75,21.135],[75.08,21.22],[75.465,21.235],[75.85,21.25],[76.235,21.235],[76.62,21.22],[77.0,21.2],[77.38,21.18],[77.765,21.13],[78.15,21.08],[78.515,21.0],[78.88,20.92],[79.18,20.8],[79.48,20.68],[79.53,20.415],[79.58,20.15],[79.365,20.0],[79.15,19.85],[78.785,19.785],[78.42,19.72],[77.97,19.685],[77.52,19.65],[77.52,19.65],[77.57,19.35],[77.62,19.05],[77.65,18.75],[77.68,18.45],[77.615,18.15],[77.55,17.85],[77.465,17.565],[77.38,17.28],[77.38,17.28],[77.165,17.165],[76.95,17.05],[76.665,16.915],[76.38,16.78],[76.05,16.63],[75.72,16.48],[75.385,16.35],[75.05,16.22],[74.75,16.135],[74.45,16.05],[74.315,16.25],[74.18,16.45],[74.05,16.75],[73.92,17.05],[73.84,17.4],[73.76,17.75],[73.705,18.115],[73.65,18.48],[73.615,18.865],[73.58,19.25],[73.57,19.515],[73.56,19.78],[73.68,20.15]]],
     fillColor: "#DC2626",
     fact: "Formed by massive fissure eruptions as the Indian Plate drifted over the Reunion Hotspot (~66 Ma), piling horizontal basaltic lava flows up to 2 km thick in step-like 'Traps'. Deeply weathered basalt forms fertile moisture-retentive Regur (black cotton) soil.",
+    localImg: "assets/images/plateaus/PLT_MAHARASHTRA.webp",
     upscNote: "Contains Lonar Lake (Buldhana) — a Ramsar site and India's only hyper-velocity meteorite impact crater formed directly in Deccan basalt (~50,000 years ago), producing saline-alkaline water!"
   },
   {
@@ -276,6 +289,7 @@ const PLATEAUS_DATA = [
     polyCoords: [[[77.52,19.65],[77.57,19.35],[77.62,19.05],[77.65,18.75],[77.68,18.45],[77.615,18.15],[77.55,17.85],[77.465,17.565],[77.38,17.28],[77.38,17.28],[77.5,17.05],[77.62,16.82],[77.72,16.585],[77.82,16.35],[78.0,16.2],[78.18,16.05],[78.48,16.085],[78.78,16.12],[79.1,16.185],[79.42,16.25],[79.7,16.45],[79.98,16.65],[80.2,16.885],[80.42,17.12],[80.62,17.35],[80.82,17.58],[80.82,17.58],[80.685,17.8],[80.55,18.02],[80.45,18.285],[80.35,18.55],[80.285,18.85],[80.22,19.15],[79.97,19.25],[79.72,19.35],[79.385,19.435],[79.05,19.52],[78.665,19.57],[78.28,19.62],[77.9,19.635],[77.52,19.65],[77.52,19.65]]],
     fillColor: "#0284C7",
     fact: "Underlain by Archaean granite/gneiss peneplains interspersed with isolated rounded tors and historic tank chains (Kakatiya 'Chain of Tanks' / Mission Kakatiya). Along the NE Godavari valley sits a NW–SE Gondwana rift hosting major coal reserves.",
+    localImg: "assets/images/plateaus/PLT_TELANGANA.webp",
     upscNote: "UPSC Geography Link: Singareni Collieries (Kothagudem / Ramagundam / Mancherial) represent South India's only major Gondwana coal belt, sitting inside the Pranhita–Godavari valley graben!"
   },
   {
@@ -295,6 +309,7 @@ const PLATEAUS_DATA = [
     polyCoords: [[[74.45,16.05],[74.75,16.135],[75.05,16.22],[75.385,16.35],[75.72,16.48],[76.05,16.63],[76.38,16.78],[76.665,16.915],[76.95,17.05],[77.165,17.165],[77.38,17.28],[77.38,17.28],[77.5,17.05],[77.62,16.82],[77.72,16.585],[77.82,16.35],[78.0,16.2],[78.18,16.05],[78.23,15.765],[78.28,15.48],[78.265,15.15],[78.25,14.82],[78.235,14.47],[78.22,14.12],[78.2,13.785],[78.18,13.45],[78.08,13.135],[77.98,12.82],[77.8,12.55],[77.62,12.28],[77.35,12.13],[77.08,11.98],[76.78,11.95],[76.48,11.92],[76.215,12.05],[75.95,12.18],[75.715,12.43],[75.48,12.68],[75.315,12.98],[75.15,13.28],[75.035,13.615],[74.92,13.95],[74.8,14.285],[74.68,14.62],[74.6,14.97],[74.52,15.32],[74.485,15.685],[74.45,16.05],[74.45,16.05]]],
     fillColor: "#CA8A04",
     fact: "Divided geomorphologically into two contrasting tracts: 'Malnad' (humid, forested, hilly western strip hugging the Western Ghats, coffee country) and 'Maidan' (dry, rolling eastern plains with low granite hills around Ballari, Chitradurga & Bengaluru).",
+    localImg: "assets/images/plateaus/PLT_KARNATAKA.webp",
     upscNote: "Rich Dharwar mineral belt: Gold (Kolar — historically deepest, and Hutti — currently active), Magnetite iron ore (Kudremukh — closed for ecology), and Hematite (Ballari–Hosapete–Sandur)."
   },
   {
@@ -314,6 +329,7 @@ const PLATEAUS_DATA = [
     polyCoords: [[[89.95,25.42],[89.998,25.589],[90.12,25.75],[90.302,25.854],[90.52,25.92],[90.817,25.923],[91.091,25.836],[91.362,25.788],[91.547,25.937],[91.773,26.009],[92.02,25.98],[92.145,25.886],[92.385,25.708],[92.404,25.677],[92.498,25.565],[92.593,25.439],[92.62,25.32],[92.447,25.227],[92.22,25.18],[91.907,25.221],[91.68,25.18],[91.4,25.18],[91.166,25.24],[90.847,25.177],[90.58,25.18],[90.392,25.207],[90.179,25.235],[90.008,25.306],[89.95,25.42]]],
     fillColor: "#4F46E5",
     fact: "A detached northeastern block of the ancient Peninsular Shield pushed up during the Himalayan collision and severed from Jharkhand's Rajmahal Hills by a giant fault depression — the Malda Gap (Garo–Rajmahal Gap) — now filled with Ganga–Brahmaputra alluvium.",
+    localImg: "assets/images/plateaus/PLT_MEGHALAYA.webp",
     upscNote: "TOP UPSC PRELIMS TRAP: Meghalaya Plateau (Garo, Khasi, Jaintia) and Karbi-Anglong are NOT part of the Himalayas or Purvanchal! Contains coal ('rat-hole' mining issue), limestone, uranium (Domiasiat), and Mawsynram/Cherrapunji (Earth's wettest belt)."
   },
 
@@ -340,6 +356,7 @@ const PLATEAUS_DATA = [
     fillColor: "#78350F",
     lineWidth: 3.2,
     fact: "One of Earth's oldest denuded fold mountain systems terminating at Delhi's Raisina Hill (Rashtrapati Bhavan). Forms the vital ecological green wall halting eastward desert creep from the Thar and divides Bay of Bengal vs Arabian Sea drainage.",
+    localImg: "assets/images/plateaus/HL_ARAVALLI.webp",
     upscNote: "Parallel to Arabian Sea branch of SW Monsoon → low rainfall in western Rajasthan! Rich in Khetri copper, Zawar lead-zinc, Makrana marble (Taj Mahal!), and emerald/quartz. Also note 2024–25 Aravalli green-wall & mining debates."
   },
   {
@@ -362,6 +379,7 @@ const PLATEAUS_DATA = [
     fillColor: "#059669",
     lineWidth: 3.0,
     fact: "Dramatic isolated volcanic cone rising sharply above the Junagadh plain — older and taller than the nearby forested Gir Hills. Revered sacred pilgrimage massif for both Jains (Neminatha temples) and Hindus (Dattatreya).",
+    localImg: "assets/images/plateaus/HL_GIRNAR.webp",
     upscNote: "History + Geography link: Right at the foothill base of Girnar sits Ashoka's Major Rock Edict (Junagadh / Girnar) AND Rudradaman's Sanskrit Junagadh inscription recording the Sudarshana Lake dam (Mauryan/Gupta era)!"
   },
   {
@@ -384,6 +402,7 @@ const PLATEAUS_DATA = [
     fillColor: "#D97706",
     lineWidth: 3.0,
     fact: "Low dry-deciduous basaltic hills forming the watershed of seven perennial rivers in arid Saurashtra. Distinct from the higher isolated Girnar igneous massif to its north-west.",
+    localImg: "assets/images/plateaus/HL_GIR.webp",
     upscNote: "ONLY wild natural habitat of the Asiatic Lion (Panthera leo persica) on Earth! Remember Barda Wildlife Sanctuary (Porbandar) is being developed as the second home for Asiatic lions inside Gujarat."
   },
   {
@@ -406,6 +425,7 @@ const PLATEAUS_DATA = [
     fillColor: "#4338CA",
     lineWidth: 3.0,
     fact: "Western half of the Satpura horst block: Rajpipla Hills rise near the Narmada gorge (Statue of Unity / Sardar Sarovar Dam, Gujarat), continuing east across Maharashtra/MP into the Gawilgarh Hills (Melghat Tiger Reserve & Chikhaldara hill station).",
+    localImg: "assets/images/plateaus/HL_RAJPIPLA_GAWILGARH.webp",
     upscNote: "Satpura Sub-Ranges W➔E (classic UPSC sequence): Rajpipla — Gawilgarh — Mahadeo (Dhupgarh) — Maikal (Amarkantak)! Notice Burhanpur Gap between Satpura sub-ranges served as the historic 'Gateway to the Deccan'."
   },
   {
@@ -428,6 +448,7 @@ const PLATEAUS_DATA = [
     fillColor: "#BE123C",
     lineWidth: 3.2,
     fact: "Dramatic sandstone plateau-hills in central Satpura cradling Pachmarhi ('Queen of Satpura'), India's only hill station inside a UNESCO Biosphere Reserve (Pachmarhi BR, linking Satpura NP, Bori & Pachmarhi WLS).",
+    localImg: "assets/images/plateaus/HL_MAHADEO.webp",
     upscNote: "Dhupgarh (1,350 m) near Pachmarhi is the HIGHEST point of BOTH the Satpura Range and Madhya Pradesh. Houses Bhimbetka-style prehistoric rock shelters and dramatic waterfalls (Bee Falls, Rajat Prapat)."
   },
   {
@@ -450,6 +471,7 @@ const PLATEAUS_DATA = [
     fillColor: "#7E22CE",
     lineWidth: 3.2,
     fact: "Eastern crescent-shaped wall of the Satpura system linking Satpura and Vindhya trends around the Amarkantak Plateau. Covered by dense Sal forests forming the Achanakmar–Amarkantak Biosphere Reserve (UNESCO MAB).",
+    localImg: "assets/images/plateaus/HL_MAIKAL.webp",
     upscNote: "PYQ TRAP: Amarkantak is NOT at the confluence of Vindhya & Sahyadri (wrong UPSC option!); it is in the Maikal Hills (eastern Satpura). Textbook RADIAL DRAINAGE: Narmada flows west, Son flows north-east, Johilla flows north-west."
   },
   {
@@ -472,6 +494,7 @@ const PLATEAUS_DATA = [
     fillColor: "#15803D",
     lineWidth: 3.0,
     fact: "Eastern continuation of the Vindhya escarpment overlooking the steep northern wall of the Son River valley across MP, UP (Mirzapur–Sonbhadra), and SW Bihar (Kaimur–Rohtas).",
+    localImg: "assets/images/plateaus/HL_KAIMUR.webp",
     upscNote: "Classic Vindhya W➔E order: Vindhya Range — Bhander Range — Kaimur Hills! Holds Prehistoric Rock Art, Salkhan Fossil Park (Sonbhadra — 1.4-billion-year-old stromatolites!), and Chunar sandstone (Ashokan pillars!)."
   },
   {
@@ -494,6 +517,7 @@ const PLATEAUS_DATA = [
     fillColor: "#0369A1",
     lineWidth: 3.0,
     fact: "East-trending basaltic offshoot branching off the Sahyadris across northern Maharashtra — separating the Tapi–Purna valley (north) from the Godavari basin (south). Notably lies ENTIRELY within Maharashtra!",
+    localImg: "assets/images/plateaus/HL_AJANTA_SATMALA.webp",
     upscNote: "UPSC PYQ Favourite: Ajanta Caves (UNESCO, 2nd c. BCE–6th c. CE Buddhist murals) are carved into a horseshoe-shaped basalt cliff overlooking the Waghora River inside the Ajanta Range. Remember Maharashtra spurs N➔S: Satmala/Ajanta — Balaghat — Harishchandra."
   },
   {
@@ -516,6 +540,7 @@ const PLATEAUS_DATA = [
     fillColor: "#9D174D",
     lineWidth: 3.0,
     fact: "Pair of prominent oblique Deccan basalt spurs branching south-east from the Sahyadris: Harishchandra Range in the west (Konkan–Pune–Ahilyanagar) continues east-southeast as the Balaghat Range (Beed–Dharashiv–Latur).",
+    localImg: "assets/images/plateaus/HL_HARISHCHANDRA_BALAGHAT.webp",
     upscNote: "Acts as the vital water divide between the Godavari Basin (north) and the Bhima/Krishna Basin (south). Note Kalsubai (1,646 m) — Maharashtra's highest peak — stands right near the Sahyadri–Harishchandra junction."
   },
 
@@ -541,6 +566,7 @@ const PLATEAUS_DATA = [
     lineColor: "#047857",
     fillColor: "#047857",
     fact: "Block-mountain escarpment running parallel to the Arabian Sea coast, recognized as a UNESCO World Heritage Site and one of the world's 8 hottest biodiversity hotspots. Steeper on the western Konkan/Malabar side and gently terraced toward the Deccan Plateau east.",
+    localImg: "assets/images/plateaus/HL_SAHYADRI.webp",
     upscNote: "Key Passes (N to S): Thal Ghat (Mumbai–Nashik), Bhor Ghat (Mumbai–Pune), Palghat Gap (Nilgiri–Anaimalai), Shencottah Gap (Cardamom–Agasthyamalai). Gadgil & Kasturirangan Committees defined Ecologically Sensitive Areas (ESAs)."
   },
   {
@@ -563,6 +589,7 @@ const PLATEAUS_DATA = [
     fillColor: "#0F766E",
     lineWidth: 3.2,
     fact: "Horseshoe-shaped range of magnetite-iron hills rising east of Kudremukh ('Horse-face' peak, 1,894 m). Famous historically as the birthplace of Indian coffee cultivation — brought in the 17th century by Sufi saint Baba Budan from Yemen!",
+    localImg: "assets/images/plateaus/HL_BABABUDAN.webp",
     upscNote: "Highest peak of Karnataka = Mullayanagiri (1,930 m), NOT Kudremukh! Kudremukh NP hosts rare shola-grassland ecosystems and Lion-tailed Macaques; iron ore mining there was halted by Supreme Court order for biodiversity conservation."
   },
   {
@@ -585,6 +612,7 @@ const PLATEAUS_DATA = [
     fillColor: "#65A30D",
     lineWidth: 3.0,
     fact: "Vital north–south forested ridge acting as the biological corridor connecting the Western Ghats (via Nilgiri/Satymangalam) to the Eastern Ghats (via Malai Mahadeshwara & Cauvery WLS).",
+    localImg: "assets/images/plateaus/HL_BR_HILLS.webp",
     upscNote: "UPSC PYQ TRAP: BR Hills do NOT belong to the Satpura Range! They link Western & Eastern Ghats, host BRT Tiger Reserve, and are traditional home of the Soliga tribe (first community inside a Tiger Reserve to win FRA Community Forest Rights!)."
   },
   {
@@ -607,6 +635,7 @@ const PLATEAUS_DATA = [
     fillColor: "#1D4ED8",
     lineWidth: 3.4,
     fact: "Towering mountain knot where the Western and Eastern Ghats unite above the Palghat (Palakkad) Gap. Home to Ooty (Udhagamandalam), Coonoor, and shola-grassland montane forests with Neelakurinji flowers (blooming once every 12 years!).",
+    localImg: "assets/images/plateaus/HL_NILGIRI.webp",
     upscNote: "Nilgiri Biosphere Reserve (1986) was India's FIRST Biosphere Reserve (UNESCO MAB), linking Bandipur, Nagarhole, Mudumalai, Wayanad, Silent Valley & Mukurthi! Doddabetta (2,637 m) is TN's highest peak and Peninsular India's 2nd highest (after Anamudi). Home to Toda PVTG."
   },
   {
@@ -629,6 +658,7 @@ const PLATEAUS_DATA = [
     fillColor: "#B91C1C",
     lineWidth: 3.4,
     fact: "Crowning range of South India immediately south of the Palghat (Palakkad) Gap. Anamudi ('Elephant's Forehead', 2,695 m) sits inside Eravikulam National Park (Kerala) — the tri-point from which Anaimalai, Palani, and Cardamom hills radiate.",
+    localImg: "assets/images/plateaus/HL_ANAIMALAI.webp",
     upscNote: "Hosts Eravikulam NP (largest viable population of endangered Nilgiri Tahr!), Anamalai TR, Parambikulam TR, and Chinnar WLS (rare rain-shadow dry scrub forest with Grizzled Giant Squirrel)."
   },
   {
@@ -651,6 +681,7 @@ const PLATEAUS_DATA = [
     fillColor: "#9333EA",
     lineWidth: 3.0,
     fact: "Prominent eastward offshoot of the Anaimalai knot descending into Dindigul and Madurai plains. Cradles Kodaikanal ('Princess of Hill Stations') built around a star-shaped lake and rich montane shola forests.",
+    localImg: "assets/images/plateaus/HL_PALANI.webp",
     upscNote: "Note its orientation: runs almost WEST-TO-EAST perpendicular to the main N–S Western Ghats axis! Kodaikanal Solar Observatory (established 1899, IIA) is one of the world's oldest continuous solar observation archives."
   },
   {
@@ -673,6 +704,7 @@ const PLATEAUS_DATA = [
     fillColor: "#047857",
     lineWidth: 3.2,
     fact: "Southernmost major hill group north of the Shencottah Gap, named for the prized green cardamom, pepper, and coffee plantations thriving under heavy twin-monsoon rainfall (both SW & NE Monsoons!).",
+    localImg: "assets/images/plateaus/HL_CARDAMOM.webp",
     upscNote: "CLASSIC N➔S Western Ghats Sequence (South of Palghat): Anaimalai — Cardamom Hills — (Shencottah Gap) — Agasthyamalai / Mahendragiri (TN)! Hosts Periyar Tiger Reserve (KL) & Srivilliputhur–Megamalai TR (TN)."
   },
   {
@@ -695,6 +727,7 @@ const PLATEAUS_DATA = [
     fillColor: "#C2410C",
     lineWidth: 3.0,
     fact: "Southernmost high peak complex of the Western Ghats south of the Shencottah Gap, famed for extraordinary botanical endemism (~2,000+ medicinal plant species, many wild crop relatives) and the Kani tribe.",
+    localImg: "assets/images/plateaus/HL_AGASTHYAMALAI.webp",
     upscNote: "Agasthyamalai Biosphere Reserve (UNESCO MAB, 2016) unites Neyyar, Peppara, Shendurney (KL) and Kalakkad–Mundanthurai Tiger Reserve (KMTR, TN). Famous for Arogyapacha medicinal plant (historic Kani benefit-sharing model — CBD/Nagoya Protocol case study!)."
   },
   {
@@ -717,6 +750,7 @@ const PLATEAUS_DATA = [
     fillColor: "#DB2777",
     lineWidth: 2.8,
     fact: "Ancient monolithic granite hill fortress (~60 km north of Bengaluru) functioning as a miniature radial watershed hub of the southern Karnataka Maidan — birthplace of five seasonal/perennial Peninsular rivers.",
+    localImg: "assets/images/plateaus/HL_NANDI.webp",
     upscNote: "Tipu Sultan's summer fortress (Tipu's Drop cliff). Acts as a clean textbook local example of granite batholith inselberg + radial drainage (Palar & Ponnaiyar east to Bay of Bengal; Arkavathi south to Cauvery; North Pennar north!)."
   },
 
@@ -743,6 +777,7 @@ const PLATEAUS_DATA = [
     fillColor: "#BE123C",
     lineWidth: 3.0,
     fact: "Volcanic basalt hills older than the Deccan Traps (~117 Ma vs 66 Ma, linked to the Kerguelen Hotspot!), forming the abrupt northeastern elbow of the Peninsular Shield where the Ganga curves sharply southward into Bengal.",
+    localImg: "assets/images/plateaus/HL_RAJMAHAL.webp",
     upscNote: "Forms the WESTERN pillar of the Malda (Garo–Rajmahal) Fault Gap separating the Peninsular Block from the Meghalaya Plateau! Traditional homeland of Santhal & Paharia (Sauria Paharia PVTG) tribes; famous for Jurassic plant fossils."
   },
   {
@@ -765,6 +800,7 @@ const PLATEAUS_DATA = [
     fillColor: "#2563EB",
     lineWidth: 3.0,
     fact: "Cluster of ancient forested hills forming the northern rampart of the Eastern Ghats / Odisha Highlands (locally called Similipal–Meghasani–Keonjhar–Malayagiri hills). Richest iron–chromite–manganese belt in eastern India!",
+    localImg: "assets/images/plateaus/HL_GARHJAT.webp",
     upscNote: "Hosts Similipal Tiger Reserve & Biosphere Reserve (famous for melanistic/black tigers!), Keonjhar/Bonai iron ore mines, Sukinda Valley (~98% of India's chromite reserves!), and Bhitarkanika-bound Baitarani–Brahmani headwaters."
   },
   {
@@ -787,6 +823,7 @@ const PLATEAUS_DATA = [
     fillColor: "#D97706",
     lineWidth: 3.0,
     fact: "Twin iconic Eastern Ghats / Dandakaranya mineral-ecological hills: Niyamgiri holds huge bauxite caps revered as sacred ('Niyam Raja') by the Dongria Kondh PVTG; Bailadila ('Ox's Hump') holds India's finest hematite iron ore.",
+    localImg: "assets/images/plateaus/HL_NIYAMGIRI_BAILADILA.webp",
     upscNote: "Landmark Supreme Court Verdict (2013): Recognized the religious & cultural rights of the Dongria Kondh (PVTG) under the Forest Rights Act, 2006 (Gram Sabha consent), halting bauxite mining on Niyamgiri!"
   },
   {
@@ -809,6 +846,7 @@ const PLATEAUS_DATA = [
     fillColor: "#6D28D9",
     lineWidth: 3.2,
     fact: "Highest cluster of the entire Eastern Ghats straddling the Andhra–Odisha border: Arma Konda / Jindhagada (1,680–1,690 m, AP), Deomali (1,672 m, Odisha's highest peak!), and historic Mahendragiri (1,501 m, Gajapati, OD).",
+    localImg: "assets/images/plateaus/HL_MAHENDRAGIRI_JINDHAGADA.webp",
     upscNote: "HIGH-YIELD PEAK TRAP: Older NCERT notes cite Mahendragiri (1,501 m) as the Eastern Ghats' highest peak, but newer surveys establish Arma Konda / Jindhagada (1,680–1,690 m, Araku/ASR district, AP) as #1 and Deomali (1,672 m) as Odisha's #1! Also note Araku Valley GI coffee."
   },
   {
@@ -831,6 +869,7 @@ const PLATEAUS_DATA = [
     fillColor: "#0F766E",
     lineWidth: 3.2,
     fact: "Parallel north–south ridges of the Cuddapah Supergroup forming the core of the middle Eastern Ghats. Erramala ('Red Hills') sit west of Nandyal valley while forested Nallamala ('Black Hills') flank the eastern side down to the Krishna gorge.",
+    localImg: "assets/images/plateaus/HL_NALLAMALA_ERRAMALA.webp",
     upscNote: "Hosts Nagarjunasagar–Srisailam Tiger Reserve (AP) and Amrabad Tiger Reserve (TS) — together India's largest Tiger Reserve landscape by area! Traditional forest home of the Chenchu PVTG. Houses Yaganti & Belum Caves (Erramala — India's 2nd-longest cave system!)."
   },
   {
@@ -853,6 +892,7 @@ const PLATEAUS_DATA = [
     fillColor: "#C2410C",
     lineWidth: 3.0,
     fact: "Discontinuous parallel hill arcs east and south of the Pennar basin: Velikonda forms the eastern scarp facing Nellore plains, while Palkonda & Seshachalam cradle Tirupati/Tirumala and Horsley Hills (1,290 m nearby).",
+    localImg: "assets/images/plateaus/HL_VELIKONDA_PALKONDA.webp",
     upscNote: "Seshachalam Hills = Andhra's 1st Biosphere Reserve (2010), world's ONLY natural habitat of endemic Red Sanders (Pterocarpus santalinus, CITES Appendix II / IUCN Endangered!), and home to the Silathoranam natural rock arch (GSI Geo-Heritage Monument!)."
   },
   {
@@ -875,6 +915,7 @@ const PLATEAUS_DATA = [
     fillColor: "#0284C7",
     lineWidth: 3.0,
     fact: "Southernmost isolated fault-block remnants of the broken Eastern Ghats in northern Tamil Nadu: Javadi Hills (Vainu Bappu Observatory, Kavalur!), Shevaroy / Servarayan Hills (Yercaud coffee station, bauxite!), and Pachamalai ('Green Hills').",
+    localImg: "assets/images/plateaus/HL_JAVADI_SHEVAROY.webp",
     upscNote: "CLASSIC UPSC N➔S Eastern Ghats Order (memorise!): Garhjat — Mahendragiri — Nallamala — Velikonda — Palkonda/Seshachalam — Javadi — Shevaroy — Pachamalai — (merges into Nilgiris!)."
   },
 
@@ -901,6 +942,7 @@ const PLATEAUS_DATA = [
     fillColor: "#16A34A",
     lineWidth: 3.2,
     fact: "Three W➔E hill groups named after Meghalaya's matrilineal tribes (Garo — Khasi — Jaintia). Funnel-shaped southern slopes of the Khasi Hills force Bay of Bengal monsoon clouds abruptly upward, producing Mawsynram & Cherrapunji — the wettest places on Earth!",
+    localImg: "assets/images/plateaus/HL_GARO_KHASI_JAINTIA.webp",
     upscNote: "Sixth Schedule Autonomous Councils govern all three hills! Living Root Bridges (Jingkieng Jri, Khasi–Jaintia) use Ficus elastica aerial roots and are on India's UNESCO Tentative List. Nokrek (Garo) is a UNESCO MAB Biosphere Reserve."
   },
   {
@@ -923,6 +965,7 @@ const PLATEAUS_DATA = [
     fillColor: "#EA580C",
     lineWidth: 2.8,
     fact: "Isolated forested outlier of the Meghalaya–Peninsular block rising immediately south of Kaziranga National Park! Provides the critical high-ground monsoon refuge where rhinos, elephants, and swamp deer migrate during annual Brahmaputra floods.",
+    localImg: "assets/images/plateaus/HL_KARBI_MIKIR.webp",
     upscNote: "High-Yield NCERT + Ecology link: Belongs to the PENINSULAR PLATEAU (NOT Himalayas!). NH-37 / NH-715 corridor between Kaziranga and Karbi Anglong hills is a famous wildlife-crossing conservation zone."
   },
   {
@@ -945,6 +988,7 @@ const PLATEAUS_DATA = [
     fillColor: "#0E7490",
     lineWidth: 3.4,
     fact: "Four famous outer Himalayan foothill ranges of Arunachal Pradesh named after resident indigenous tribes, deeply incised by torrential north–south Himalayan rivers descending to the Assam plains.",
+    localImg: "assets/images/plateaus/HL_DAFLA_MIRI_ABOR_MISHMI.webp",
     upscNote: "MOST ASKED W➔E SEQUENCE IN UPSC: Dafla — Miri — Abor — Mishmi! Immediately east of the Mishmi Hills, the Himalayan arc bends sharply southward at the Eastern Syntaxial Bend (Namcha Barwa) into the Patkai Bum."
   },
   {
@@ -967,6 +1011,7 @@ const PLATEAUS_DATA = [
     fillColor: "#BE123C",
     lineWidth: 3.2,
     fact: "Northern spine of the Purvanchal Hills curving sharply south along the India–Myanmar border beyond the Dihang gorge. Mount Saramati (3,826 m, Kiphire district, Nagaland) crowns the entire Purvanchal range.",
+    localImg: "assets/images/plateaus/HL_PATKAI_NAGA.webp",
     upscNote: "Remember N➔S Purvanchal arc: Patkai Bum — Naga Hills — Manipur Hills — Mizo (Lushai) Hills! Note Pangsa Pass (Patkai Bum, AR) was traversed by the historic WWII Stilwell / Ledo Road connecting Assam to China via Myanmar."
   },
   {
@@ -989,6 +1034,7 @@ const PLATEAUS_DATA = [
     fillColor: "#7C3AED",
     lineWidth: 3.0,
     fact: "Key east–west structural connector (Barail Range) linking the Meghalaya block to the Naga–Manipur hills, dividing the Brahmaputra basin (north) from the Barak/Surma basin (south). Surrounds the flat Imphal Valley containing Loktak Lake.",
+    localImg: "assets/images/plateaus/HL_BARAIL_MANIPUR.webp",
     upscNote: "UNIQUE DRAINAGE: Manipur's Imphal Valley holds Loktak Lake (floating phumdis + Keibul Lamjao, world's ONLY floating NP, home to Sangai brow-antlered deer!). The Manipur River drains south into the Chindwin–Irrawaddy (Myanmar), NOT the Brahmaputra!"
   },
   {
@@ -1011,6 +1057,7 @@ const PLATEAUS_DATA = [
     fillColor: "#CA8A04",
     lineWidth: 3.0,
     fact: "Southernmost parallel north–south ridges of the Purvanchal Range descending west into Tripura's parallel hill–valley folds (Jampui Hills — Betlingchhip 930 m, Tripura's highest peak!).",
+    localImg: "assets/images/plateaus/HL_MIZO_TRIPURA.webp",
     upscNote: "DIRECT NCERT QUOTE: Mizoram is known as the 'Molassis Basin' — made up of soft unconsolidated deposits! Highest peak Phawngpui ('Blue Mountain', 2,157 m). Strategic Kaladan Multi-Modal Transit Transport Project follows the Kaladan River south into Sittwe Port (Myanmar)."
   }
 ];

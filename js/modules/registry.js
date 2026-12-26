@@ -1,5 +1,5 @@
 const MODULE_DIVISIONS = [
-  { id: "div_political", title: "Political & Administrative", shortTitle: "Political", subtitle: "States, UTs, capitals, emblems, districts, international borders, IST & tribes", icon: "🗺️" },
+  { id: "div_political", title: "Political & Administrative", shortTitle: "Political", subtitle: "Complete 8/8: States & UTs (incl. Details, Tropic & IST), Capitals & High Courts, Emblems, Districts, Cities, Borders, Channels & Tribes", icon: "🗺️" },
   { id: "div_physical", title: "Physical Geography", shortTitle: "Physical", subtitle: "Rivers, glaciers, physiographic divisions, mountains, passes, plateaus, lakes, waterfalls, coasts & soils", icon: "🏔️" },
   { id: "div_nature", title: "Ecology, Wildlife & Wetlands", shortTitle: "Ecology", subtitle: "Tiger & elephant reserves, national parks, biosphere reserves, 103 Ramsar wetlands, mangroves & coral reefs", icon: "🌿" },
   { id: "div_resources", title: "Resources, Mining & Infrastructure", shortTitle: "Resources", subtitle: "Dams, nuclear plants, ports, airports, critical minerals, coal/iron/oil, industrial corridors & waterways", icon: "🏭" },
@@ -7,10 +7,9 @@ const MODULE_DIVISIONS = [
 ];
 
 const MODULES_CONFIG = [
-  // 1. Political & Administrative (10 modules)
-  { id: "states", division: "div_political", title: "States & Union Territories", subtitle: "28 States & 8 UTs • 6 UPSC Modes & 18 Prelims MCQs", icon: "🗺️", color: "from-teal-600 to-emerald-600", count: STATES_META.length, xpReward: 15, active: true },
-  { id: "state_details", division: "div_political", title: "States Details", subtitle: "Area, Population, Density & Languages", icon: "🔎", color: "from-sky-600 to-blue-600", count: 36, xpReward: 15, active: false },
-  { id: "capitals_quiz", division: "div_political", title: "Capitals & High Courts", subtitle: "2026 Capitals, Dual Seats & Courts", icon: "🏛️", color: "from-amber-600 to-yellow-600", count: CAPITALS_DATA.length, xpReward: 15, active: true, directDirectory: "capitals" },
+  // 1. Political & Administrative (8 / 8 COMPLETE — state_details & tropic_cancer merged into states!)
+  { id: "states", division: "div_political", title: "States & Union Territories", subtitle: "28 States & 8 UTs • Details, Tropic & IST, Symbols, ISFR 2023 & 20 MCQs", icon: "🗺️", color: "from-teal-600 to-emerald-600", count: STATES_META.length, xpReward: 20, active: true, directDirectory: "states" },
+  { id: "capitals_quiz", division: "div_political", title: "Capitals & High Courts", subtitle: "2026 Capitals, 25 Official High Court Photos & 16 Prelims MCQs", icon: "🏛️", color: "from-amber-600 to-yellow-600", count: CAPITALS_DATA.length, xpReward: 15, active: true, directDirectory: "capitals" },
   { id: "emblems", division: "div_political", title: "Emblems", subtitle: "Official State & UT Seals • 16 Prelims MCQs (NLC Bharat)", icon: "🦁", color: "from-orange-600 to-red-600", count: EMBLEMS_DATA.length, xpReward: 20, active: true, directDirectory: "emblems" },
   { id: "districts", division: "div_political", title: "Districts", subtitle: "36 States & UTs • 723 Districts, Regions & Multi-State Quiz", icon: "🏘️", color: "from-indigo-600 to-violet-600", count: DISTRICT_TOTAL_MAPPED, xpReward: 20, active: true, directDirectory: "districts" },
   {
@@ -35,7 +34,6 @@ const MODULES_CONFIG = [
       { key: "ne_islands", label: "🏔️ Himalayan, NE & Islands (8)", field: "category", value: "Himalayan, North-East & Island Gateways" }
     ]
   },
-  { id: "tropic_cancer", division: "div_political", title: "Tropic of Cancer & IST", subtitle: "8 Tropic & 5 IST States (82°30'E)", icon: "☀️", color: "from-amber-500 to-orange-600", count: 13, xpReward: 15, active: false },
   {
     id: "intl_borders",
     division: "div_political",
@@ -84,7 +82,7 @@ const MODULES_CONFIG = [
       { key: "intl", label: "🚧 International (14)", field: "isInternational", value: true }
     ]
   },
-  { id: "tribes_pvtg", division: "div_political", title: "Tribes & PVTGs of India", subtitle: "All 75 Notified PVTGs (18 States + 1 UT) • FRA Habitat, PM-JANMAN & 18 MCQs", icon: "🪶", color: "from-rose-600 to-pink-700", count: TRIBES_DATA.length, xpReward: 20, active: true, directDirectory: "tribes" },
+  { id: "tribes_pvtg", division: "div_political", title: "Tribes & PVTGs of India", subtitle: "All 75 Notified PVTGs (69 Entries) • Documentary Photos & 18 MCQs", icon: "🪶", color: "from-rose-600 to-pink-700", count: TRIBES_DATA.length, xpReward: 20, active: true, directDirectory: "tribes" },
 
   // 2. Physical Geography (12 modules)
   {

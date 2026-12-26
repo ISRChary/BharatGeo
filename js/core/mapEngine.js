@@ -868,16 +868,19 @@ async function renderGraticuleAndContextLayer() {
   gratPath.setAttribute("stroke-width", "0.75");
   gratLayer.appendChild(gratPath);
 
-  // Tropic of Cancer (23.436° N) — highlightable in Study Mode
+  // Tropic of Cancer (23.436° N) & IST 82°30'E — placed on top of statesLayer so both lines cross India visibly
+  const refOverlay = document.getElementById("refLinesOverlayLayer") || gratLayer;
+  if (refOverlay !== gratLayer) refOverlay.innerHTML = "";
+
   const tropicLine = { type: "LineString", coordinates: [[60, 23.436], [105, 23.436]] };
   const tropicPath = document.createElementNS("http://www.w3.org/2000/svg", "path");
   tropicPath.setAttribute("id", "tropicCancerPath");
   tropicPath.setAttribute("d", geoPathGenerator(tropicLine));
   tropicPath.setAttribute("fill", "none");
-  tropicPath.setAttribute("stroke", isDark ? "rgba(148, 163, 184, 0.25)" : "rgba(30, 58, 138, 0.25)");
-  tropicPath.setAttribute("stroke-width", "0.85");
+  tropicPath.setAttribute("stroke", isDark ? "rgba(148, 163, 184, 0.28)" : "rgba(30, 58, 138, 0.28)");
+  tropicPath.setAttribute("stroke-width", "0.95");
   tropicPath.setAttribute("stroke-dasharray", "3 3");
-  gratLayer.appendChild(tropicPath);
+  refOverlay.appendChild(tropicPath);
 
   // IST 82°30'E Meridian (82.5° E) — highlightable in Study Mode
   const istLine = { type: "LineString", coordinates: [[82.5, 4], [82.5, 38]] };
@@ -885,10 +888,10 @@ async function renderGraticuleAndContextLayer() {
   istPath.setAttribute("id", "istMeridianPath");
   istPath.setAttribute("d", geoPathGenerator(istLine));
   istPath.setAttribute("fill", "none");
-  istPath.setAttribute("stroke", isDark ? "rgba(148, 163, 184, 0.22)" : "rgba(15, 118, 110, 0.22)");
-  istPath.setAttribute("stroke-width", "0.85");
+  istPath.setAttribute("stroke", isDark ? "rgba(148, 163, 184, 0.25)" : "rgba(15, 118, 110, 0.25)");
+  istPath.setAttribute("stroke-width", "0.95");
   istPath.setAttribute("stroke-dasharray", "4 3");
-  gratLayer.appendChild(istPath);
+  refOverlay.appendChild(istPath);
 
   // Neighbor & Marine Labels
   contextLabelsLayer.innerHTML = "";

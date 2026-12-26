@@ -159,7 +159,8 @@ function renderModulesGrid() {
           showToast(`🔒 "${mod.title}" is locked — copy js/modules/_template_module.js to build it next!`);
           return;
         }
-        if (mod.directDirectory === "emblems") openEmblemsListView();
+        if (mod.directDirectory === "states") openStatesListView();
+        else if (mod.directDirectory === "emblems") openEmblemsListView();
         else if (mod.directDirectory === "capitals") openCapitalsListView();
         else if (mod.directDirectory === "tribes") openTribesListView();
         else if (mod.directDirectory === "districts") openDistrictsListView();
@@ -218,7 +219,7 @@ let _navGuardActive = false;
 let _suppressNextPop = false;
 
 function getActiveViewId() {
-  const views = ["homeView", "workspaceView", "emblemsListView", "capitalsListView", "tribesListView", "districtsListView", "genericListView", "summaryView"];
+  const views = ["homeView", "workspaceView", "statesListView", "emblemsListView", "capitalsListView", "tribesListView", "districtsListView", "genericListView", "summaryView"];
   for (const id of views) {
     const el = document.getElementById(id);
     if (el && !el.classList.contains("hidden")) return id;
@@ -296,6 +297,7 @@ function performBackNavigation(fromPopState = false) {
   const inSummary = !document.getElementById("summaryView").classList.contains("hidden");
 
   if (inWorkspace || inSummary) {
+    if (currentSession.moduleId === "states") { openStatesListView(); return; }
     if (currentSession.moduleId === "emblems") { openEmblemsListView(); return; }
     if (currentSession.moduleId === "capitals_quiz") { openCapitalsListView(); return; }
     if (currentSession.moduleId === "tribes_pvtg") { openTribesListView(); return; }
@@ -345,7 +347,7 @@ function setupBackButtonHistory() {
 }
 
 function switchView(viewId, fromPopState = false) {
-  ["homeView", "workspaceView", "emblemsListView", "capitalsListView", "tribesListView", "districtsListView", "genericListView", "summaryView"].forEach((id) => {
+  ["homeView", "workspaceView", "statesListView", "emblemsListView", "capitalsListView", "tribesListView", "districtsListView", "genericListView", "summaryView"].forEach((id) => {
     const el = document.getElementById(id);
     if (el) el.classList.toggle("hidden", id !== viewId);
   });
@@ -381,7 +383,8 @@ function handleBackNavigation() {
 }
 
 function openActiveModuleDirectory() {
-  if (currentSession.moduleId === "emblems") openEmblemsListView();
+  if (currentSession.moduleId === "states") openStatesListView();
+  else if (currentSession.moduleId === "emblems") openEmblemsListView();
   else if (currentSession.moduleId === "capitals_quiz") openCapitalsListView();
   else if (currentSession.moduleId === "tribes_pvtg") openTribesListView();
   else if (currentSession.moduleId === "districts") openDistrictsListView();
@@ -401,7 +404,7 @@ const LAUNCH_MODES_MAP = {
     { id: "capital", icon: "🏛️", title: "Capitals", desc: "Match capital" },
     { id: "borders", icon: "🚧", title: "Border Intel", desc: "Neighbors & Intl" },
     { id: "order", icon: "🧭", title: "N-S / W-E", desc: "Arrange 4 states" },
-    { id: "prelims", icon: "🎯", title: "UPSC Prelims", desc: "18 curated MCQs" }
+    { id: "prelims", icon: "🎯", title: "UPSC Prelims", desc: "20 curated MCQs" }
   ],
   capitals_quiz: [
     { id: "state_to_cap", icon: "🏛️", title: "State ➔ Capital", desc: "Classic MCQ" },
@@ -834,6 +837,176 @@ function filterDistrictStates(val) {
 }
 
 // =========================================================================
+// DIRECTORY 0: STATES & UNION TERRITORIES (MERGED STATE DETAILS)
+// =========================================================================
+function openStatesListView() {
+  closeLaunchModal();
+  currentSession.moduleId = "states";
+  currentSession.mode = "list";
+  document.getElementById("headerSubtitle").textContent = "States & Union Territories Directory";
+  switchView("statesListView");
+  setStatesListFilter(statesListFilter || "all");
+}
+
+function setStatesListFilter(filterType) {
+  statesListFilter = filterType || "all";
+  if (typeof saveAppPrefs === "function") saveAppPrefs();
+  document.querySelectorAll(".stlist-filter-btn").forEach((btn) => {
+    const active = btn.getAttribute("data-stlistfilter") === statesListFilter;
+    btn.className = active
+      ? "stlist-filter-btn px-3 py-1.5 rounded-xl bg-teal-600 text-white text-xs font-extrabold shrink-0 transition"
+      : "stlist-filter-btn px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 text-xs font-extrabold shrink-0 hover:bg-slate-200 dark:hover:bg-slate-700 transition";
+  });
+  renderStatesList();
+}
+
+function toggleStateCardExpand(stId) {
+  if (expandedStateIds.has(stId)) expandedStateIds.delete(stId);
+  else expandedStateIds.add(stId);
+  renderStatesList();
+}
+
+function locateStateOnMap(stId) {
+  if (!mapReady) { showToast("⏳ Wait for the map to finish loading..."); return; }
+  currentSession.moduleId = "states";
+  startModuleStudy().then(() => {
+    const st = STATES_META.find((s) => s.id === stId);
+    if (st) {
+      resetAllMapHighlights();
+      highlightFeatureOnMap("states", st, "#0D9488", false);
+      focusRegion(st.cx, st.cy, st.isSmall ? 3.2 : 1.9);
+      openBottomSheet("states", st);
+    }
+  });
+}
+
+function renderStatesList() {
+  const container = document.getElementById("statesListContainer");
+  if (!container) return;
+  const query = (document.getElementById("statesListSearch")?.value || "").trim().toLowerCase();
+
+  container.innerHTML = "";
+
+  // Obsidian-Teal Spotlight Card (India 2026 Overview)
+  if (!query) {
+    const spot = document.createElement("div");
+    spot.className = "bg-gradient-to-br from-slate-950 via-teal-950 to-emerald-950 text-white rounded-3xl p-3.5 shadow-sm border border-teal-700/40 space-y-2.5";
+    spot.innerHTML = `
+      <div class="flex items-center justify-between gap-2">
+        <div>
+          <span class="text-[10px] font-black uppercase tracking-wider text-teal-300">🇮🇳 REPUBLIC OF INDIA • 32,87,263 KM² (RANK #7)</span>
+          <h3 class="text-sm font-black leading-tight mt-0.5">28 States &amp; 8 UTs • Merged Atlas &amp; Polity Details</h3>
+        </div>
+        <span class="px-2 py-0.5 rounded-full bg-white/15 text-[10px] font-extrabold shrink-0">ISFR 2023 • 25.17%</span>
+      </div>
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+        <button type="button" onclick="setStatesListFilter('tropic')" class="rounded-2xl p-2.5 text-left border transition ${statesListFilter === "tropic" ? "bg-amber-600 border-amber-300 text-white shadow" : "bg-white/10 hover:bg-white/20 border-white/15 text-white"}">
+          <div class="text-xs font-black">☀️ Tropic of Cancer (8)</div>
+          <div class="text-[10px] text-white/85 font-semibold mt-0.5">GJ → RJ → MP → CG → JH → WB → TR → MZ</div>
+        </button>
+        <button type="button" onclick="setStatesListFilter('ist')" class="rounded-2xl p-2.5 text-left border transition ${statesListFilter === "ist" ? "bg-cyan-600 border-cyan-300 text-white shadow" : "bg-white/10 hover:bg-white/20 border-white/15 text-white"}">
+          <div class="text-xs font-black">🧭 IST 82°30'E (5)</div>
+          <div class="text-[10px] text-white/85 font-semibold mt-0.5">UP → MP → CG → OD → AP (× in CG)</div>
+        </button>
+        <button type="button" onclick="setStatesListFilter('bicameral')" class="rounded-2xl p-2.5 text-left border transition ${statesListFilter === "bicameral" ? "bg-indigo-600 border-indigo-300 text-white shadow" : "bg-white/10 hover:bg-white/20 border-white/15 text-white"}">
+          <div class="text-xs font-black">🏛️ Bicameral States (6)</div>
+          <div class="text-[10px] text-white/85 font-semibold mt-0.5">UP, BR, MH, KA, AP, TS • 543 LS</div>
+        </button>
+      </div>
+      <p class="text-[10px] text-teal-100/90 leading-snug">Tropic shortest: <strong>RJ</strong> (~26 km) • longest: <strong>MP</strong> (14 dist.) • closest capital: <strong>Ranchi</strong> • <strong>Mahi River</strong> cuts Tropic twice • IST × Tropic: <strong>Koriya/Surajpur (CG)</strong> • ~2 hr lag (Guhar Moti ↔ Kibithu).</p>
+    `;
+    container.appendChild(spot);
+  }
+
+  const filtered = STATES_META.filter((st) => {
+    if (statesListFilter === "State" && st.type !== "State") return false;
+    if (statesListFilter === "UT" && st.type !== "UT") return false;
+    if (statesListFilter === "tropic" && !st.tropic) return false;
+    if (statesListFilter === "ist" && !st.ist) return false;
+    if (statesListFilter === "coastal" && !st.coastal) return false;
+    if (statesListFilter === "intl" && (!st.intlBorders || !st.intlBorders.length)) return false;
+    if (statesListFilter === "bicameral" && !st.bicameral) return false;
+    if (statesListFilter === "schedule" && !(st.scheduleArea && st.scheduleArea.includes("Schedule"))) return false;
+    if (statesListFilter === "art371" && !(st.specialProvision && st.specialProvision.includes("371"))) return false;
+    if (query) {
+      const hay = `${st.name} ${st.capital} ${st.region} ${st.officialLanguages || ""} ${st.specialProvision || ""} ${st.stateAnimal || ""} ${st.stateBird || ""} ${st.stateFlower || ""} ${st.stateTree || ""} ${(st.intlBorders || []).join(" ")} ${(st.neighbors || []).join(" ")} ${st.fact} ${st.upscNote}`.toLowerCase();
+      if (!hay.includes(query)) return false;
+    }
+    return true;
+  }).sort((a, b) => a.name.localeCompare(b.name));
+
+  if (!filtered.length) {
+    const empty = document.createElement("div");
+    empty.className = "p-6 text-center text-xs font-bold text-slate-500 bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800";
+    empty.textContent = "No matching States or Union Territories found.";
+    container.appendChild(empty);
+    return;
+  }
+
+  filtered.forEach((st) => {
+    const isExpanded = expandedStateIds.has(st.id);
+    const card = document.createElement("div");
+    card.className = "bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xs overflow-hidden";
+
+    const headerBtn = document.createElement("button");
+    headerBtn.type = "button";
+    headerBtn.className = "w-full p-3 flex items-center justify-between gap-3 text-left hover:bg-slate-50 dark:hover:bg-slate-800/50 transition";
+    headerBtn.onclick = () => toggleStateCardExpand(st.id);
+
+    const embSrc = st.localImg || `assets/images/emblems/IN.svg`;
+    headerBtn.innerHTML = `
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-11 h-11 rounded-2xl bg-slate-50 dark:bg-slate-800 border border-slate-200/80 dark:border-slate-700 p-1 flex items-center justify-center shrink-0 overflow-hidden">
+          <img src="${embSrc}" alt="${escapeHtml(st.name)} seal" loading="lazy" class="w-full h-full object-contain" onerror="this.onerror=null;this.src='assets/images/emblems/IN.svg';" />
+        </div>
+        <div class="min-w-0 space-y-0.5">
+          <div class="flex items-center gap-1.5 flex-wrap">
+            <h4 class="text-sm font-extrabold text-slate-900 dark:text-white">${escapeHtml(st.name)}</h4>
+            <span class="px-2 py-0.5 rounded-full text-[10px] font-black ${st.type === "UT" ? "bg-indigo-100 dark:bg-indigo-950/70 text-indigo-700 dark:text-indigo-300" : "bg-teal-100 dark:bg-teal-950/70 text-teal-800 dark:text-teal-300"}">${st.type === "UT" ? "UT" : "State"}</span>
+            ${st.areaRank ? `<span class="px-1.5 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 text-[10px] font-bold">Area #${st.areaRank}</span>` : ""}
+            ${st.tropic ? `<span class="px-1.5 py-0.5 rounded-full bg-amber-100 dark:bg-amber-950/70 text-amber-800 dark:text-amber-300 text-[10px] font-bold">☀️ Tropic</span>` : ""}
+            ${st.ist ? `<span class="px-1.5 py-0.5 rounded-full bg-cyan-100 dark:bg-cyan-950/70 text-cyan-800 dark:text-cyan-300 text-[10px] font-bold">🧭 IST</span>` : ""}
+          </div>
+          <p class="text-[11px] text-slate-500 dark:text-slate-400 truncate">${escapeHtml(st.capital)} • ${st.region} • Pop: ${st.pop2011 || "—"} • ${st.areaKm2.toLocaleString()} km²</p>
+        </div>
+      </div>
+      <span class="text-xs font-black text-slate-400 shrink-0">${isExpanded ? "▲" : "▼"}</span>
+    `;
+    card.appendChild(headerBtn);
+
+    if (isExpanded) {
+      const body = document.createElement("div");
+      body.className = "px-4 pb-4 pt-2.5 border-t border-slate-100 dark:border-slate-800 space-y-2.5 text-xs";
+      body.innerHTML = `
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-1.5 text-[11px]">
+          <div class="p-2 rounded-xl bg-slate-50 dark:bg-slate-800/80"><div class="text-[9px] uppercase font-bold text-slate-400">Pop / Rank</div><div class="font-extrabold">${escapeHtml(st.pop2011 || "—")} (${st.popRank || "—"})</div></div>
+          <div class="p-2 rounded-xl bg-slate-50 dark:bg-slate-800/80"><div class="text-[9px] uppercase font-bold text-slate-400">Density / km²</div><div class="font-extrabold">${st.density || "—"}</div></div>
+          <div class="p-2 rounded-xl bg-slate-50 dark:bg-slate-800/80"><div class="text-[9px] uppercase font-bold text-slate-400">Sex Ratio</div><div class="font-extrabold">${st.sexRatio || "—"} / 1000</div></div>
+          <div class="p-2 rounded-xl bg-slate-50 dark:bg-slate-800/80"><div class="text-[9px] uppercase font-bold text-slate-400">Literacy (2011)</div><div class="font-extrabold">${st.literacy ? st.literacy + "%" : "—"}</div></div>
+        </div>
+        <div class="flex flex-wrap gap-1.5 text-[10px]">
+          <span class="px-2 py-0.5 rounded-lg bg-teal-50 dark:bg-teal-950/50 text-teal-800 dark:text-teal-300 font-bold">📅 Formed: ${escapeHtml(st.formed)}</span>
+          <span class="px-2 py-0.5 rounded-lg bg-indigo-50 dark:bg-indigo-950/50 text-indigo-800 dark:text-indigo-300 font-bold">🗳️ LS ${st.lokSabha} • RS ${st.rajyaSabha} • MLA ${escapeHtml(String(st.assemblySeats))}</span>
+          <span class="px-2 py-0.5 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 font-bold">🏘️ ${st.districtCount || "—"} Districts</span>
+          <span class="px-2 py-0.5 rounded-lg bg-emerald-50 dark:bg-emerald-950/50 text-emerald-800 dark:text-emerald-300 font-bold">🌾 ${st.ramsarCount || 0} Ramsar • 🐅 ${st.tigerReserveCount || 0} TR</span>
+          ${st.coastlineKm > 0 ? `<span class="px-2 py-0.5 rounded-lg bg-sky-50 dark:bg-sky-950/50 text-sky-800 dark:text-sky-300 font-bold">🌊 Coast: ${st.coastlineKm} km</span>` : ""}
+        </div>
+        <p class="text-[11px] text-slate-600 dark:text-slate-300"><strong>Languages:</strong> ${escapeHtml(st.officialLanguages || "—")} • <strong>Special Status:</strong> ${escapeHtml(st.specialProvision || "None")}</p>
+        <p class="text-[11px] text-slate-600 dark:text-slate-300"><strong>Symbols:</strong> 🐾 ${escapeHtml(st.stateAnimal || "—")} • 🐦 ${escapeHtml(st.stateBird || "—")} • 🌸 ${escapeHtml(st.stateFlower || "—")} • 🌳 ${escapeHtml(st.stateTree || "—")}</p>
+        <p class="text-[11px] text-slate-600 dark:text-slate-300"><strong>Borders:</strong> ${st.neighbors && st.neighbors.length ? st.neighbors.join(", ") : "Island territory"}${st.intlBorders && st.intlBorders.length ? ` • <span class="text-rose-600 dark:text-rose-400 font-bold">Intl: ${st.intlBorders.join(", ")}</span>` : ""}</p>
+        <p class="text-slate-700 dark:text-slate-200 bg-teal-50/70 dark:bg-teal-950/30 p-2.5 rounded-xl border border-teal-200/70 dark:border-teal-800/60"><strong>🎯 UPSC Pointer:</strong> ${escapeHtml(st.upscNote || st.fact)}</p>
+        <div class="flex justify-end gap-2 pt-1">
+          <button type="button" onclick="openModuleModal('states')" class="px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-slate-200 text-xs font-extrabold hover:opacity-90 transition">🚀 Quiz</button>
+          <button type="button" onclick="locateStateOnMap('${st.id}')" class="px-3 py-1.5 rounded-xl bg-teal-600 text-white text-xs font-extrabold hover:bg-teal-700 transition">🗺️ Study on Map</button>
+        </div>
+      `;
+      card.appendChild(body);
+    }
+    container.appendChild(card);
+  });
+}
+
+// =========================================================================
 // DIRECTORY 1: ALL EMBLEMS LIST
 // =========================================================================
 function openEmblemsListView() {
@@ -1085,14 +1258,17 @@ function renderCapitalsList() {
     headerBtn.className = "w-full p-3.5 flex items-center justify-between gap-3 text-left hover:bg-slate-50 dark:hover:bg-slate-800/50 transition";
     headerBtn.onclick = () => toggleCapitalCardExpand(cap.id);
     headerBtn.innerHTML = `
-      <div class="min-w-0 space-y-0.5">
-        <div class="flex items-center gap-1.5 flex-wrap">
-          <h4 class="text-sm font-extrabold text-slate-900 dark:text-white">${cap.stateName}</h4>
-          <span class="px-2 py-0.5 rounded-full bg-amber-100 dark:bg-amber-950/70 text-amber-800 dark:text-amber-300 text-[10px] font-black">🏛️ ${cap.capital}</span>
-          ${cap.diffJudicial ? `<span class="px-2 py-0.5 rounded-full bg-rose-100 dark:bg-rose-950/70 text-rose-700 dark:text-rose-300 text-[10px] font-bold">⚖️ Diff. HC</span>` : ""}
-          ${cap.recentChange ? `<span class="px-2 py-0.5 rounded-full bg-teal-100 dark:bg-teal-950/70 text-teal-700 dark:text-teal-300 text-[10px] font-bold">🆕 Updated</span>` : ""}
+      <div class="flex items-center gap-3 min-w-0">
+        ${cap.localImg ? `<div class="w-12 h-12 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 overflow-hidden shrink-0" onclick="event.stopPropagation(); openGenericItemLightbox({name:'${escapeHtml(cap.hcCaption || cap.highCourt).replace(/'/g, "\\'")}',state:'${escapeHtml(cap.stateName).replace(/'/g, "\\'")}',localImg:'${cap.localImg}',fact:'${escapeHtml(cap.upscNote).replace(/'/g, "\\'")}'}, {title:'Capitals & High Courts',pinColor:'#D97706'});"><img src="${cap.localImg}" alt="${escapeHtml(cap.highCourt)}" loading="lazy" class="w-full h-full object-cover" onerror="this.parentElement.style.display='none';" /></div>` : ""}
+        <div class="min-w-0 space-y-0.5">
+          <div class="flex items-center gap-1.5 flex-wrap">
+            <h4 class="text-sm font-extrabold text-slate-900 dark:text-white">${cap.stateName}</h4>
+            <span class="px-2 py-0.5 rounded-full bg-amber-100 dark:bg-amber-950/70 text-amber-800 dark:text-amber-300 text-[10px] font-black">🏛️ ${cap.capital}</span>
+            ${cap.diffJudicial ? `<span class="px-2 py-0.5 rounded-full bg-rose-100 dark:bg-rose-950/70 text-rose-700 dark:text-rose-300 text-[10px] font-bold">⚖️ Diff. HC</span>` : ""}
+            ${cap.recentChange ? `<span class="px-2 py-0.5 rounded-full bg-teal-100 dark:bg-teal-950/70 text-teal-700 dark:text-teal-300 text-[10px] font-bold">🆕 Updated</span>` : ""}
+          </div>
+          <p class="text-[11px] text-slate-500 dark:text-slate-400 truncate">High Court: ${cap.highCourt}</p>
         </div>
-        <p class="text-[11px] text-slate-500 dark:text-slate-400 truncate">High Court: ${cap.highCourt}</p>
       </div>
       <span class="text-xs font-black text-slate-400 shrink-0">${isExpanded ? "▲" : "▼"}</span>
     `;
@@ -1102,6 +1278,7 @@ function renderCapitalsList() {
       const body = document.createElement("div");
       body.className = "px-4 pb-4 pt-2 border-t border-slate-100 dark:border-slate-800 space-y-2 text-xs";
       body.innerHTML = `
+        ${cap.localImg ? `<div class="rounded-2xl overflow-hidden border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 max-h-48 cursor-zoom-in" onclick="openGenericItemLightbox({name:'${escapeHtml(cap.hcCaption || cap.highCourt).replace(/'/g, "\\'")}',state:'${escapeHtml(cap.stateName).replace(/'/g, "\\'")}',localImg:'${cap.localImg}',fact:'${escapeHtml(cap.upscNote).replace(/'/g, "\\'")}'}, {title:'Capitals & High Courts',pinColor:'#D97706'});"><img src="${cap.localImg}" alt="${escapeHtml(cap.highCourt)}" loading="lazy" class="w-full h-44 object-cover" onerror="this.parentElement.style.display='none';" /></div>` : ""}
         <div class="flex flex-wrap gap-1.5">
           <span class="px-2.5 py-1 rounded-xl bg-slate-100 dark:bg-slate-800 font-bold">Secondary: ${cap.secondaryCapital}</span>
           <span class="px-2.5 py-1 rounded-xl bg-amber-50 dark:bg-amber-950/50 text-amber-800 dark:text-amber-300 font-bold">📍 ${cap.lat.toFixed(2)}°N, ${cap.lon.toFixed(2)}°E</span>
@@ -1192,21 +1369,24 @@ function renderTribesList() {
 
     const headerBtn = document.createElement("button");
     headerBtn.type = "button";
-    headerBtn.className = "w-full p-3.5 flex items-center justify-between gap-3 text-left hover:bg-slate-50 dark:hover:bg-slate-800/50 transition";
+    headerBtn.className = "w-full p-3 flex items-center justify-between gap-3 text-left hover:bg-slate-50 dark:hover:bg-slate-800/50 transition";
     headerBtn.onclick = () => toggleTribeCardExpand(tr.id);
     headerBtn.innerHTML = `
-      <div class="min-w-0 space-y-0.5">
-        <div class="flex items-center gap-1.5 flex-wrap">
-          <h4 class="text-sm font-extrabold text-slate-900 dark:text-white">${tr.name}</h4>
-          <span class="px-2 py-0.5 rounded-full text-[10px] font-black ${
-            tr.isPVTG
-              ? "bg-rose-100 dark:bg-rose-950/70 text-rose-700 dark:text-rose-300"
-              : "bg-amber-100 dark:bg-amber-950/70 text-amber-800 dark:text-amber-300"
-          }">${tr.isPVTG ? "🔴 Official PVTG" : "🟡 Scheduled Tribe (Non-PVTG)"}</span>
-          ${tr.fraHabitat ? `<span class="px-2 py-0.5 rounded-full bg-emerald-100 dark:bg-emerald-950/70 text-emerald-700 dark:text-emerald-300 text-[10px] font-bold">🌳 FRA Habitat</span>` : ""}
-          ${tr.inNews ? `<span class="px-2 py-0.5 rounded-full bg-sky-100 dark:bg-sky-950/70 text-sky-700 dark:text-sky-300 text-[10px] font-bold">📰 In News</span>` : ""}
+      <div class="flex items-center gap-3 min-w-0">
+        ${tr.localImg ? `<div class="w-12 h-12 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 overflow-hidden shrink-0" onclick="event.stopPropagation(); openGenericItemLightbox(TRIBES_DATA.find(x=>x.id==='${tr.id}'), {title:'Tribes & PVTGs',pinColor:'#E11D48'});"><img src="${tr.localImg}" alt="${escapeHtml(tr.name)}" loading="lazy" class="w-full h-full object-cover" onerror="this.parentElement.style.display='none';" /></div>` : ""}
+        <div class="min-w-0 space-y-0.5">
+          <div class="flex items-center gap-1.5 flex-wrap">
+            <h4 class="text-sm font-extrabold text-slate-900 dark:text-white">${tr.name}</h4>
+            <span class="px-2 py-0.5 rounded-full text-[10px] font-black ${
+              tr.isPVTG
+                ? "bg-rose-100 dark:bg-rose-950/70 text-rose-700 dark:text-rose-300"
+                : "bg-amber-100 dark:bg-amber-950/70 text-amber-800 dark:text-amber-300"
+            }">${tr.isPVTG ? "🔴 Official PVTG" : "🟡 Scheduled Tribe (Non-PVTG)"}</span>
+            ${tr.fraHabitat ? `<span class="px-2 py-0.5 rounded-full bg-emerald-100 dark:bg-emerald-950/70 text-emerald-700 dark:text-emerald-300 text-[10px] font-bold">🌳 FRA Habitat</span>` : ""}
+            ${tr.inNews ? `<span class="px-2 py-0.5 rounded-full bg-sky-100 dark:bg-sky-950/70 text-sky-700 dark:text-sky-300 text-[10px] font-bold">📰 In News</span>` : ""}
+          </div>
+          <p class="text-[11px] text-slate-500 dark:text-slate-400 truncate">${tr.state} • ${tr.language}</p>
         </div>
-        <p class="text-[11px] text-slate-500 dark:text-slate-400 truncate">${tr.state} • ${tr.language}</p>
       </div>
       <span class="text-xs font-black text-slate-400 shrink-0">${isExpanded ? "▲" : "▼"}</span>
     `;
@@ -1216,6 +1396,7 @@ function renderTribesList() {
       const body = document.createElement("div");
       body.className = "px-4 pb-4 pt-2 border-t border-slate-100 dark:border-slate-800 space-y-2 text-xs";
       body.innerHTML = `
+        ${tr.localImg ? `<div class="rounded-2xl overflow-hidden border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 max-h-48 cursor-zoom-in" onclick="openGenericItemLightbox(TRIBES_DATA.find(x=>x.id==='${tr.id}'), {title:'Tribes & PVTGs',pinColor:'#E11D48'});"><img src="${tr.localImg}" alt="${escapeHtml(tr.name)}" loading="lazy" class="w-full h-44 object-cover" onerror="this.parentElement.style.display='none';" /></div>` : ""}
         <p class="text-slate-600 dark:text-slate-300 leading-relaxed">${tr.fact}</p>
         <p class="text-slate-700 dark:text-slate-200 bg-rose-50/70 dark:bg-rose-950/30 p-2.5 rounded-xl border border-rose-200/70 dark:border-rose-800/60"><strong>🎯 UPSC Pointer:</strong> ${tr.upscNote}</p>
         <div class="flex justify-end pt-1">
@@ -2811,18 +2992,41 @@ function openBottomSheet(category, item) {
 
   if (category === "states") {
     subtitle = `Capital: ${item.capital} • ${item.region} India`;
+    const emb = typeof getEmblemByStateId === "function" ? getEmblemByStateId(item.id) : null;
+    if (emb) {
+      currentSheetEmblem = emb;
+      emblemBox.classList.remove("hidden");
+      applyEmblemImage(document.getElementById("sheetEmblemImg"), emb);
+    }
     quickTags.innerHTML = `
-      <span class="px-2 py-0.5 rounded-lg bg-teal-100 dark:bg-teal-950/70 text-teal-800 dark:text-teal-300 text-[10px] font-extrabold">📅 ${item.formed}</span>
-      <span class="px-2 py-0.5 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 text-[10px] font-bold">📐 ${item.areaKm2.toLocaleString()} km²</span>
-      ${item.tropic ? `<span class="px-2 py-0.5 rounded-lg bg-amber-100 dark:bg-amber-950/70 text-amber-800 dark:text-amber-300 text-[10px] font-extrabold">☀️ Tropic of Cancer</span>` : ""}
+      <span class="px-2 py-0.5 rounded-lg bg-teal-100 dark:bg-teal-950/70 text-teal-800 dark:text-teal-300 text-[10px] font-extrabold">📅 ${escapeHtml(item.formed)}</span>
+      <span class="px-2 py-0.5 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 text-[10px] font-bold">📐 ${item.areaKm2.toLocaleString()} km² (#${item.areaRank || "—"})</span>
+      ${item.pop2011 ? `<span class="px-2 py-0.5 rounded-lg bg-sky-100 dark:bg-sky-950/70 text-sky-800 dark:text-sky-300 text-[10px] font-bold">👥 ${escapeHtml(item.pop2011)} • Lit ${item.literacy}%</span>` : ""}
+      <span class="px-2 py-0.5 rounded-lg bg-indigo-100 dark:bg-indigo-950/70 text-indigo-800 dark:text-indigo-300 text-[10px] font-bold">🗳️ LS ${item.lokSabha} • RS ${item.rajyaSabha}</span>
+      <span class="px-2 py-0.5 rounded-lg bg-emerald-100 dark:bg-emerald-950/70 text-emerald-800 dark:text-emerald-300 text-[10px] font-bold">🌾 ${item.ramsarCount || 0} Ramsar • 🐅 ${item.tigerReserveCount || 0} TR</span>
+      ${item.tropic ? `<span class="px-2 py-0.5 rounded-lg bg-amber-100 dark:bg-amber-950/70 text-amber-800 dark:text-amber-300 text-[10px] font-extrabold">☀️ Tropic</span>` : ""}
       ${item.ist ? `<span class="px-2 py-0.5 rounded-lg bg-cyan-100 dark:bg-cyan-950/70 text-cyan-800 dark:text-cyan-300 text-[10px] font-extrabold">🧭 IST 82°30'E</span>` : ""}
       ${item.intlBorders && item.intlBorders.length ? `<span class="px-2 py-0.5 rounded-lg bg-rose-100 dark:bg-rose-950/70 text-rose-700 dark:text-rose-300 text-[10px] font-extrabold">🚧 ${item.intlBorders.join(", ")}</span>` : ""}
     `;
     quickTags.classList.remove("hidden");
     document.getElementById("sheetFact").textContent = item.upscNote || item.fact;
+    fullDetailsEl.innerHTML = `
+      <p><strong>Demographics (2011):</strong> Density ${item.density}/km² • Sex Ratio ${item.sexRatio}/1000 • Literacy ${item.literacy}%</p>
+      <p><strong>Languages &amp; Polity:</strong> ${escapeHtml(item.officialLanguages || "—")} • Assembly: ${escapeHtml(String(item.assemblySeats))} • ${escapeHtml(item.specialProvision || "None")}</p>
+      <p><strong>State Symbols:</strong> 🐾 ${escapeHtml(item.stateAnimal || "—")} • 🐦 ${escapeHtml(item.stateBird || "—")} • 🌸 ${escapeHtml(item.stateFlower || "—")} • 🌳 ${escapeHtml(item.stateTree || "—")}</p>
+    `;
+    viewMoreBtn.innerHTML = "<span>View Merged State Details</span><span>▾</span>";
+    viewMoreWrap.classList.remove("hidden");
   } else if (category === "capitals_quiz") {
     title = `${item.capital} (${item.stateName})`;
     subtitle = `High Court: ${item.highCourt}`;
+    if (item.localImg) {
+      const hcMod = { title: "Capitals & High Courts", pinColor: "#D97706" };
+      const hcObj = { name: item.hcCaption || item.highCourt, state: item.stateName, localImg: item.localImg, fact: item.upscNote };
+      currentSheetGenericItem = { item: hcObj, mod: hcMod };
+      emblemBox.classList.remove("hidden");
+      applyGenericItemImage(document.getElementById("sheetEmblemImg"), hcObj, hcMod, 0, true);
+    }
     quickTags.innerHTML = `
       <span class="px-2 py-0.5 rounded-lg bg-amber-100 dark:bg-amber-950/70 text-amber-800 dark:text-amber-300 text-[10px] font-extrabold">📍 ${item.lat.toFixed(2)}°N, ${item.lon.toFixed(2)}°E</span>
       <span class="px-2 py-0.5 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 text-[10px] font-bold">Secondary: ${item.secondaryCapital}</span>
@@ -2831,6 +3035,12 @@ function openBottomSheet(category, item) {
     document.getElementById("sheetFact").textContent = `${item.geo}. ${item.upscNote}`;
   } else if (category === "tribes_pvtg") {
     subtitle = `${item.state} • ${item.language}`;
+    if (item.localImg) {
+      const trMod = { title: "Tribes & PVTGs", pinColor: "#E11D48" };
+      currentSheetGenericItem = { item, mod: trMod };
+      emblemBox.classList.remove("hidden");
+      applyGenericItemImage(document.getElementById("sheetEmblemImg"), item, trMod, 0, true);
+    }
     quickTags.innerHTML = `
       <span class="px-2 py-0.5 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 text-[10px] font-bold">🗺️ ${item.region}</span>
       ${trTag(item.fraHabitat, "🌳 FRA Habitat Rights", "bg-emerald-100 dark:bg-emerald-950/70 text-emerald-700 dark:text-emerald-300")}

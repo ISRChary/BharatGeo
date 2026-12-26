@@ -51,10 +51,12 @@ function getAtlasLayerEnabled(modId) {
 }
 
 let homeDivisionFilter = "all";
+let statesListFilter = "all";
 let emblemsListFilter = "all";
 let capitalsListFilter = "all";
 let tribesListFilter = "all";
 let districtsListFilter = "all";
+let expandedStateIds = new Set();
 let expandedEmblemIds = new Set();
 let expandedCapitalIds = new Set();
 let expandedTribeIds = new Set();
@@ -93,6 +95,7 @@ function saveAppPrefs() {
       masterQuizLength,
       masterQuizUpscMarking,
       homeDivisionFilter,
+      statesListFilter,
       emblemsListFilter,
       capitalsListFilter,
       tribesListFilter,
@@ -133,6 +136,7 @@ function loadAppPrefs() {
     if (typeof p.masterQuizLength === "number") masterQuizLength = p.masterQuizLength;
     if (typeof p.masterQuizUpscMarking === "boolean") masterQuizUpscMarking = p.masterQuizUpscMarking;
     if (typeof p.homeDivisionFilter === "string") homeDivisionFilter = p.homeDivisionFilter;
+    if (typeof p.statesListFilter === "string") statesListFilter = p.statesListFilter;
     if (typeof p.emblemsListFilter === "string") emblemsListFilter = p.emblemsListFilter;
     if (typeof p.capitalsListFilter === "string") capitalsListFilter = p.capitalsListFilter;
     if (typeof p.tribesListFilter === "string") tribesListFilter = p.tribesListFilter;
