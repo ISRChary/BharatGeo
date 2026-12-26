@@ -401,7 +401,7 @@ const LAUNCH_MODES_MAP = {
     { id: "capital", icon: "🏛️", title: "Capitals", desc: "Match capital" },
     { id: "borders", icon: "🚧", title: "Border Intel", desc: "Neighbors & Intl" },
     { id: "order", icon: "🧭", title: "N-S / W-E", desc: "Arrange 4 states" },
-    { id: "prelims", icon: "🎯", title: "UPSC Prelims", desc: "12 curated MCQs" }
+    { id: "prelims", icon: "🎯", title: "UPSC Prelims", desc: "18 curated MCQs" }
   ],
   capitals_quiz: [
     { id: "state_to_cap", icon: "🏛️", title: "State ➔ Capital", desc: "Classic MCQ" },
@@ -412,13 +412,14 @@ const LAUNCH_MODES_MAP = {
   ],
   emblems: [
     { id: "emblem_to_map", icon: "🦁 ➔ 🗺️", title: "Emblem to Map", desc: "See seal, tap State" },
-    { id: "state_to_emblem", icon: "🗺️ ➔ 🦁", title: "State to Emblem", desc: "See State, pick seal" }
+    { id: "state_to_emblem", icon: "🗺️ ➔ 🦁", title: "State to Emblem", desc: "See State, pick seal" },
+    { id: "emblem_prelims", icon: "🎯", title: "UPSC Prelims", desc: "16 curated MCQs" }
   ],
   tribes_pvtg: [
     { id: "tribe_to_map", icon: "📍", title: "Tribe ➔ Map", desc: "Tap primary State" },
     { id: "tribe_to_state", icon: "🏷️", title: "Tribe ➔ State", desc: "Pin + State MCQ" },
     { id: "pvtg_check", icon: "🔴", title: "PVTG Check", desc: "Official PVTG?" },
-    { id: "tribe_prelims", icon: "🎯", title: "UPSC Prelims", desc: "16 curated MCQs" }
+    { id: "tribe_prelims", icon: "🎯", title: "UPSC Prelims", desc: "18 curated MCQs" }
   ],
   districts: [
     { id: "locate", icon: "📍", title: "District ➔ Map", desc: "Tap district on map" },
@@ -446,8 +447,8 @@ const LAUNCH_SCOPES_MAP = {
     { id: "recent", label: "2019–2026 Changes" }
   ],
   tribes_pvtg: [
-    { id: "all", label: "All India (36)" },
-    { id: "pvtg", label: "PVTGs Only (28)" },
+    { id: "all", label: "All Entries (69)" },
+    { id: "pvtg", label: "PVTGs (63 • 75 Notified)" },
     { id: "news", label: "Tribes in News" },
     { id: "North-Eastern", label: "North-East" },
     { id: "Peninsular", label: "Peninsular & Islands" },
@@ -1557,8 +1558,11 @@ function hasItemImage(item) {
 function makeGenericPlaceholderSvg(item, mod) {
   const code = escapeHtml((item && item.stateId ? item.stateId : "IN").toUpperCase());
   const color = (mod && mod.pinColor) || "#0D9488";
-  const label = escapeHtml((mod && mod.title ? mod.title : "ATLAS ITEM").slice(0, 18).toUpperCase());
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120"><rect width="120" height="120" rx="22" fill="#F8FAFC"/><circle cx="60" cy="60" r="46" fill="none" stroke="${color}" stroke-width="4" stroke-dasharray="6 4"/><text x="60" y="56" text-anchor="middle" font-family="Inter,sans-serif" font-weight="900" font-size="28" fill="${color}">${code}</text><text x="60" y="76" text-anchor="middle" font-family="Inter,sans-serif" font-weight="700" font-size="8.5" fill="#475569">${label}</text></svg>`;
+  const label = escapeHtml((mod && mod.title ? mod.title : "ATLAS ITEM").slice(0, 20).toUpperCase());
+  const rawLen = (mod && mod.title ? mod.title : "ATLAS ITEM").slice(0, 20).length;
+  const fontSize = rawLen > 14 ? "6.4" : "7.6";
+  const fitAttrs = rawLen > 15 ? ` textLength="74" lengthAdjust="spacingAndGlyphs"` : "";
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120"><rect width="120" height="120" rx="22" fill="#F8FAFC"/><circle cx="60" cy="60" r="46" fill="none" stroke="${color}" stroke-width="4" stroke-dasharray="6 4"/><text x="60" y="56" text-anchor="middle" font-family="Inter,sans-serif" font-weight="900" font-size="28" fill="${color}">${code}</text><text x="60" y="75" text-anchor="middle" font-family="Inter,sans-serif" font-weight="700" font-size="${fontSize}" fill="#475569"${fitAttrs}>${label}</text></svg>`;
   return "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
 }
 
@@ -2070,6 +2074,135 @@ function renderGenericList() {
         <button type="button" onclick="setGenericListFilter('tn')" class="rounded-2xl p-2.5 text-left border transition ${genericListFilter === "tn" ? "bg-emerald-600 border-emerald-300 text-white shadow" : "bg-white/10 hover:bg-white/20 border-white/15 text-white"}">
           <div class="text-xs font-black">🏆 Top States: TN #1, UP #2</div>
           <div class="text-[10px] text-white/85 font-semibold mt-0.5">Tamil Nadu (${tnCnt}) • Uttar Pradesh (${upCnt})</div>
+        </button>
+      </div>
+    `;
+    container.appendChild(strip);
+  }
+
+  // Dedicated Tiger Reserves (NTCA 2026) Spotlight Card
+  if (mod.id === "reserves" && !query) {
+    const f9 = items.filter((it) => it.isFirst9).length;
+    const nw = items.filter((it) => it.isNewRecent).length;
+    const mp = items.filter((it) => it.stateId === "MP").length;
+    const strip = document.createElement("div");
+    strip.className = "bg-gradient-to-br from-emerald-950 via-green-950 to-slate-900 text-white rounded-3xl p-3.5 shadow-sm border border-emerald-700/40 space-y-2.5";
+    strip.innerHTML = `
+      <div class="flex items-center justify-between gap-2">
+        <div>
+          <span class="text-[10px] font-black uppercase tracking-wider text-emerald-300">🐅 NTCA Dec 2026 • 84,487.83 km² (2.56% of India)</span>
+          <h3 class="text-sm font-black leading-tight mt-0.5">All 58 Official Tiger Reserves across 18 States</h3>
+        </div>
+        <span class="px-2 py-0.5 rounded-full bg-white/15 text-[10px] font-extrabold shrink-0">AITE 2022: 3,682</span>
+      </div>
+      <p class="text-[10px] text-emerald-100/90 leading-snug">Newest (58th): <strong>Madhav TR (MP, Mar 2025)</strong>. Largest total &amp; core: Nagarjunsagar–Srisailam. Smallest total: Nameri; Smallest core: Orang. Trap: Gir, Dachigam, Hemis &amp; Bhitarkanika are NOT Tiger Reserves.</p>
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+        <button type="button" onclick="setGenericListFilter('first9')" class="rounded-2xl p-2.5 text-left border transition ${genericListFilter === "first9" ? "bg-emerald-600 border-emerald-300 text-white shadow" : "bg-white/10 hover:bg-white/20 border-white/15 text-white"}">
+          <div class="text-xs font-black">🏆 Original 1973 Project Tiger</div>
+          <div class="text-[10px] text-white/85 font-semibold mt-0.5">${f9} founding reserves • Corbett to Bandipur</div>
+        </button>
+        <button type="button" onclick="setGenericListFilter('new21_25')" class="rounded-2xl p-2.5 text-left border transition ${genericListFilter === "new21_25" ? "bg-amber-500 border-amber-300 text-white shadow" : "bg-white/10 hover:bg-white/20 border-white/15 text-white"}">
+          <div class="text-xs font-black">🆕 2021–2025 Additions</div>
+          <div class="text-[10px] text-white/85 font-semibold mt-0.5">${nw} newest (#51–#58) • Ratapani, Madhav</div>
+        </button>
+        <button type="button" onclick="setGenericListFilter('mp')" class="rounded-2xl p-2.5 text-left border transition ${genericListFilter === "mp" ? "bg-teal-600 border-teal-300 text-white shadow" : "bg-white/10 hover:bg-white/20 border-white/15 text-white"}">
+          <div class="text-xs font-black">🥇 Top State: MP (785 Tigers)</div>
+          <div class="text-[10px] text-white/85 font-semibold mt-0.5">${mp} reserves • MH (6) • KA/RJ/TN (5 each)</div>
+        </button>
+      </div>
+    `;
+    container.appendChild(strip);
+  }
+
+  // Dedicated Rivers Spotlight Card
+  if (mod.id === "rivers" && !query) {
+    const strip = document.createElement("div");
+    strip.className = "bg-gradient-to-br from-blue-950 via-cyan-950 to-slate-900 text-white rounded-3xl p-3.5 shadow-sm border border-cyan-700/40 space-y-2.5";
+    strip.innerHTML = `
+      <div class="flex items-center justify-between gap-2">
+        <div>
+          <span class="text-[10px] font-black uppercase tracking-wider text-cyan-300">🌊 Color-Coded by Basin • Natural Earth 10m Curves</span>
+          <h3 class="text-sm font-black leading-tight mt-0.5">70 Major Indian Rivers &amp; Key Tributaries</h3>
+        </div>
+        <span class="px-2 py-0.5 rounded-full bg-white/15 text-[10px] font-extrabold shrink-0">IWT • Tributaries</span>
+      </div>
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+        <button type="button" onclick="setGenericListFilter('ganga')" class="rounded-2xl p-2.5 text-left border transition ${genericListFilter === "ganga" ? "bg-blue-600 border-blue-300 text-white shadow" : "bg-white/10 hover:bg-white/20 border-white/15 text-white"}">
+          <div class="text-xs font-black">🕉️ Ganga–Yamuna System</div>
+          <div class="text-[10px] text-white/85 font-semibold mt-0.5">19 rivers • Longest: Yamuna | Vol: Ghaghara</div>
+        </button>
+        <button type="button" onclick="setGenericListFilter('west')" class="rounded-2xl p-2.5 text-left border transition ${genericListFilter === "west" ? "bg-violet-600 border-violet-300 text-white shadow" : "bg-white/10 hover:bg-white/20 border-white/15 text-white"}">
+          <div class="text-xs font-black">🌅 West-Flowing Estuaries</div>
+          <div class="text-[10px] text-white/85 font-semibold mt-0.5">12 rivers • Narmada, Mahi (2x Tropic), Luni</div>
+        </button>
+        <button type="button" onclick="setGenericListFilter('east')" class="rounded-2xl p-2.5 text-left border transition ${genericListFilter === "east" ? "bg-sky-600 border-sky-300 text-white shadow" : "bg-white/10 hover:bg-white/20 border-white/15 text-white"}">
+          <div class="text-xs font-black">🌊 East-Flowing Peninsular</div>
+          <div class="text-[10px] text-white/85 font-semibold mt-0.5">20 rivers • Godavari, Krishna, Kaveri</div>
+        </button>
+      </div>
+    `;
+    container.appendChild(strip);
+  }
+
+  // Dedicated Mountains Spotlight Card
+  if (mod.id === "mountains" && !query) {
+    const pkCnt = items.filter((it) => it.type === "peak").length;
+    const rgCnt = items.filter((it) => it.type === "range").length;
+    const strip = document.createElement("div");
+    strip.className = "bg-gradient-to-br from-amber-950 via-stone-900 to-slate-900 text-white rounded-3xl p-3.5 shadow-sm border border-amber-700/40 space-y-2.5";
+    strip.innerHTML = `
+      <div class="flex items-center justify-between gap-2">
+        <div>
+          <span class="text-[10px] font-black uppercase tracking-wider text-amber-300">⛰️ N→S &amp; W→E UPSC Ordering • Curved Ridges</span>
+          <h3 class="text-sm font-black leading-tight mt-0.5">61 Mountain Ranges &amp; Iconic Peaks</h3>
+        </div>
+        <span class="px-2 py-0.5 rounded-full bg-white/15 text-[10px] font-extrabold shrink-0">${rgCnt} Ranges • ${pkCnt} Peaks</span>
+      </div>
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+        <button type="button" onclick="setGenericListFilter('trans')" class="rounded-2xl p-2.5 text-left border transition ${genericListFilter === "trans" ? "bg-cyan-600 border-cyan-300 text-white shadow" : "bg-white/10 hover:bg-white/20 border-white/15 text-white"}">
+          <div class="text-xs font-black">❄️ Trans-Himalaya</div>
+          <div class="text-[10px] text-white/85 font-semibold mt-0.5">Karakoram → Ladakh → Zanskar (K2)</div>
+        </button>
+        <button type="button" onclick="setGenericListFilter('ne')" class="rounded-2xl p-2.5 text-left border transition ${genericListFilter === "ne" ? "bg-amber-600 border-amber-300 text-white shadow" : "bg-white/10 hover:bg-white/20 border-white/15 text-white"}">
+          <div class="text-xs font-black">🌄 NE &amp; Purvanchal</div>
+          <div class="text-[10px] text-white/85 font-semibold mt-0.5">Dafla–Miri–Abor–Mishmi • Patkai–Mizo</div>
+        </button>
+        <button type="button" onclick="setGenericListFilter('peaks')" class="rounded-2xl p-2.5 text-left border transition ${genericListFilter === "peaks" ? "bg-orange-600 border-orange-300 text-white shadow" : "bg-white/10 hover:bg-white/20 border-white/15 text-white"}">
+          <div class="text-xs font-black">🔺 Iconic Summits</div>
+          <div class="text-[10px] text-white/85 font-semibold mt-0.5">Nanda Devi, Anamudi, Jindhagada, Saddle</div>
+        </button>
+      </div>
+    `;
+    container.appendChild(strip);
+  }
+
+  // Dedicated Lakes Spotlight Card
+  if (mod.id === "lakes" && !query) {
+    const rsCnt = items.filter((it) => it.isRamsar).length;
+    const glCnt = items.filter((it) => it.category === "Glacial & High-Altitude").length;
+    const lgCnt = items.filter((it) => it.category === "Brackish & Lagoon").length;
+    const strip = document.createElement("div");
+    strip.className = "bg-gradient-to-br from-cyan-950 via-sky-950 to-slate-900 text-white rounded-3xl p-3.5 shadow-sm border border-cyan-700/40 space-y-2.5";
+    strip.innerHTML = `
+      <div class="flex items-center justify-between gap-2">
+        <div>
+          <span class="text-[10px] font-black uppercase tracking-wider text-sky-300">💧 Color-Coded Pins: Teal = Ramsar • Violet = Saline • Cyan = Fresh</span>
+          <h3 class="text-sm font-black leading-tight mt-0.5">58 Major Lakes of India</h3>
+        </div>
+        <span class="px-2 py-0.5 rounded-full bg-white/15 text-[10px] font-extrabold shrink-0">${rsCnt} Ramsar Lakes</span>
+      </div>
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+        <button type="button" onclick="setGenericListFilter('ramsar')" class="rounded-2xl p-2.5 text-left border transition ${genericListFilter === "ramsar" ? "bg-teal-600 border-teal-300 text-white shadow" : "bg-white/10 hover:bg-white/20 border-white/15 text-white"}">
+          <div class="text-xs font-black">🌾 Ramsar Lakes</div>
+          <div class="text-[10px] text-white/85 font-semibold mt-0.5">${rsCnt} sites • Loktak, Chilika, Renuka, Sukhna</div>
+        </button>
+        <button type="button" onclick="setGenericListFilter('glacial')" class="rounded-2xl p-2.5 text-left border transition ${genericListFilter === "glacial" ? "bg-sky-600 border-sky-300 text-white shadow" : "bg-white/10 hover:bg-white/20 border-white/15 text-white"}">
+          <div class="text-xs font-black">🧊 Glacial &amp; High-Alt</div>
+          <div class="text-[10px] text-white/85 font-semibold mt-0.5">${glCnt} lakes • Pangong, Tso Moriri, Gurudongmar</div>
+        </button>
+        <button type="button" onclick="setGenericListFilter('lagoon')" class="rounded-2xl p-2.5 text-left border transition ${genericListFilter === "lagoon" ? "bg-indigo-600 border-indigo-300 text-white shadow" : "bg-white/10 hover:bg-white/20 border-white/15 text-white"}">
+          <div class="text-xs font-black">🏖️ Lagoons &amp; Backwaters</div>
+          <div class="text-[10px] text-white/85 font-semibold mt-0.5">${lgCnt} coastal • Vembanad, Chilika, Pulicat</div>
         </button>
       </div>
     `;
@@ -2651,10 +2784,10 @@ function openBottomSheet(category, item) {
     emblems: item.type === "UT" ? "UT OFFICIAL EMBLEM" : "STATE OFFICIAL EMBLEM",
     tribes_pvtg: item.isPVTG ? "🔴 OFFICIAL PVTG" : "🟡 SCHEDULED TRIBE (NON-PVTG)",
     districts: "ADMINISTRATIVE DISTRICT",
-    rivers: "MAJOR RIVER",
+    rivers: "RIVER & TRIBUTARY",
     mountains: item.type === "peak" ? "MOUNTAIN PEAK" : "MOUNTAIN RANGE",
-    lakes: "FAMOUS LAKE",
-    reserves: "WILDLIFE & TIGER RESERVE"
+    lakes: item.isRamsar ? "RAMSAR LAKE / WETLAND" : "LAKE / WETLAND",
+    reserves: item.ntcaNo ? `NTCA TIGER RESERVE #${item.ntcaNo}` : "TIGER RESERVE"
   };
 
   const emblemBox = document.getElementById("sheetEmblemBox");
@@ -2792,7 +2925,16 @@ function openBottomSheet(category, item) {
     if (!item.designated && item.year) tags.push(`<span class="px-2 py-0.5 rounded-lg bg-indigo-100 dark:bg-indigo-950/70 text-indigo-800 dark:text-indigo-300 text-[10px] font-extrabold">📅 ${escapeHtml(item.year)}</span>`);
     if (item.heightM) tags.push(`<span class="px-2 py-0.5 rounded-lg bg-cyan-100 dark:bg-cyan-950/70 text-cyan-800 dark:text-cyan-300 text-[10px] font-extrabold">📏 ${escapeHtml(item.heightM)}</span>`);
     if (item.capacity) tags.push(`<span class="px-2 py-0.5 rounded-lg bg-emerald-100 dark:bg-emerald-950/70 text-emerald-800 dark:text-emerald-300 text-[10px] font-extrabold">⚡ ${escapeHtml(item.capacity)}</span>`);
-    if (item.lengthKm) tags.push(`<span class="px-2 py-0.5 rounded-lg bg-cyan-100 dark:bg-cyan-950/70 text-cyan-800 dark:text-cyan-300 text-[10px] font-extrabold">📏 ${escapeHtml(item.lengthKm)}</span>`);
+    if (item.ntcaNo) tags.push(`<span class="px-2 py-0.5 rounded-lg bg-emerald-100 dark:bg-emerald-950/70 text-emerald-800 dark:text-emerald-300 text-[10px] font-extrabold">NTCA #${escapeHtml(item.ntcaNo)}</span>`);
+    if (item.isFirst9) tags.push(`<span class="px-2 py-0.5 rounded-lg bg-amber-100 dark:bg-amber-950/70 text-amber-800 dark:text-amber-300 text-[10px] font-extrabold">🏆 Original 1973</span>`);
+    if (item.isNewRecent) tags.push(`<span class="px-2 py-0.5 rounded-lg bg-rose-100 dark:bg-rose-950/70 text-rose-800 dark:text-rose-300 text-[10px] font-extrabold">🆕 2021–2025</span>`);
+    if (item.areaKm2) tags.push(`<span class="px-2 py-0.5 rounded-lg bg-cyan-100 dark:bg-cyan-950/70 text-cyan-800 dark:text-cyan-300 text-[10px] font-bold">📐 ${escapeHtml(item.areaKm2)} km²${item.coreKm2 ? ` (Core ${escapeHtml(item.coreKm2)})` : ""}</span>`);
+    if (item.notifiedYear) tags.push(`<span class="px-2 py-0.5 rounded-lg bg-indigo-100 dark:bg-indigo-950/70 text-indigo-800 dark:text-indigo-300 text-[10px] font-bold">📅 ${escapeHtml(item.notifiedYear)}</span>`);
+    if (item.riverBasin) tags.push(`<span class="px-2 py-0.5 rounded-lg bg-sky-100 dark:bg-sky-950/70 text-sky-800 dark:text-sky-300 text-[10px] font-bold">🌊 ${escapeHtml(item.riverBasin)}</span>`);
+    if (item.isRamsar) tags.push(`<span class="px-2 py-0.5 rounded-lg bg-teal-100 dark:bg-teal-950/70 text-teal-800 dark:text-teal-300 text-[10px] font-extrabold">🌾 Ramsar Site</span>`);
+    if (item.lengthKm) tags.push(`<span class="px-2 py-0.5 rounded-lg bg-cyan-100 dark:bg-cyan-950/70 text-cyan-800 dark:text-cyan-300 text-[10px] font-extrabold">📏 ${escapeHtml(typeof item.lengthKm === "number" ? `${item.lengthKm} km` : item.lengthKm)}</span>`);
+    if (item.origin) tags.push(`<span class="px-2 py-0.5 rounded-lg bg-blue-100 dark:bg-blue-950/70 text-blue-800 dark:text-blue-300 text-[10px] font-bold">⛲ ${escapeHtml(item.origin)}</span>`);
+    if (item.mouth) tags.push(`<span class="px-2 py-0.5 rounded-lg bg-indigo-100 dark:bg-indigo-950/70 text-indigo-800 dark:text-indigo-300 text-[10px] font-bold">➔ ${escapeHtml(item.mouth)}</span>`);
     if (item.elevation) tags.push(`<span class="px-2 py-0.5 rounded-lg bg-indigo-100 dark:bg-indigo-950/70 text-indigo-800 dark:text-indigo-300 text-[10px] font-bold">⛰️ ${escapeHtml(item.elevation)}</span>`);
     if (item.extent) tags.push(`<span class="px-2 py-0.5 rounded-lg bg-cyan-100 dark:bg-cyan-950/70 text-cyan-800 dark:text-cyan-300 text-[10px] font-bold">📐 ${escapeHtml(item.extent)}</span>`);
     if (item.width) tags.push(`<span class="px-2 py-0.5 rounded-lg bg-cyan-100 dark:bg-cyan-950/70 text-cyan-800 dark:text-cyan-300 text-[10px] font-extrabold">📏 ${escapeHtml(item.width)}</span>`);

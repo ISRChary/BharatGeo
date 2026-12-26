@@ -17,7 +17,7 @@ const EMBLEMS_DATA = [
     motto: "Satyameva Jayate", distinctSeal: true,
     localImg: "assets/images/emblems/AR.svg",
     wikiSlug: "Emblem_of_Arunachal_Pradesh",
-    fallbackImg: "https://commons.wikimedia.org/wiki/Special:FilePath/Arunachal_Pradesh_Seal.svg?width=600",
+    fallbackImg: "https://upload.wikimedia.org/wikipedia/en/d/d4/Arunachal_Pradesh_Seal.svg",
     brief: "Shows the Sun rising between Komdi and Daphabum peaks above a Mithun bison head, flanked by two Hornbills under the National Emblem.",
     fullDetails: "The Sun rises between the peaks of Komdi and Daphabum above a Mithun bison head, supported by two Hornbills, with the Emblem of Bharat forming the crest. Arunachal Pradesh's official state animal and bird are the Mithun bison and hornbill, and the mountains and sunrise allude to the state's name, which translates as \"the land of dawn-lit mountains.\""
   },
@@ -94,7 +94,7 @@ const EMBLEMS_DATA = [
     motto: "Satyameva Jayate", distinctSeal: true,
     localImg: "assets/images/emblems/HP.svg",
     wikiSlug: "Emblem_of_Himachal_Pradesh",
-    fallbackImg: "https://commons.wikimedia.org/wiki/Special:FilePath/Emblem_of_Himachal_Pradesh.svg?width=600",
+    fallbackImg: "https://upload.wikimedia.org/wikipedia/en/b/be/Himachal_Pradesh_seal.svg",
     brief: "Adopted on 25 Jan 1971 at statehood; features a mountain ridge over three white bars charged with the Ashoka Capital.",
     fullDetails: "The Emblem of Himachal Pradesh was adopted at the establishment of the state on 25 January 1971. It consists of a mountain ridge over three white fesses, charged with the Ashoka capital."
   },
@@ -103,9 +103,9 @@ const EMBLEMS_DATA = [
     year: "15 August 2020 (1st: 2000)", designer: "State Government",
     keySymbols: "Concentric Rings: Elephants, Palash Flowers, Sauria Painting, Lion Capital",
     motto: "Satyameva Jayate", distinctSeal: true,
-    localImg: "assets/images/emblems/JH.svg",
+    localImg: "assets/images/emblems/JH.webp",
     wikiSlug: "Emblem_of_Jharkhand",
-    fallbackImg: "https://commons.wikimedia.org/wiki/Special:FilePath/Emblem_of_Jharkhand.svg?width=600",
+    fallbackImg: "https://upload.wikimedia.org/wikipedia/commons/a/a9/Seal_of_Government_of_Jharkhand_2026.png",
     brief: "New circular emblem effective 15 Aug 2020 with concentric rings of Elephants, Palash flowers, tribal art, and the Lion Capital at centre.",
     fullDetails: "Jharkhand's first emblem (2000) featured an Ashoka Chakra surrounded by four letter Js. On 15 August 2020, a new multi-ring circular emblem came into force: outer ring of Elephants (state animal), middle ring of Palash flowers (state flower — flames of the jungle), inner ring of Jharkhandi tribal art, and the Lion Capital of Ashoka at centre."
   },
@@ -193,7 +193,7 @@ const EMBLEMS_DATA = [
     motto: "Unity", distinctSeal: true,
     localImg: "assets/images/emblems/NL.svg",
     wikiSlug: "Emblem_of_Nagaland",
-    fallbackImg: "https://commons.wikimedia.org/wiki/Special:FilePath/Emblem_of_Nagaland.svg?width=600",
+    fallbackImg: "https://upload.wikimedia.org/wikipedia/en/1/1e/Seal_of_Nagaland.svg",
     brief: "Adopted in Aug 2005 and designed by local artist Merimvü Doulo; depicts a Mithun bison on green hills with the motto \"Unity\".",
     fullDetails: "Circular seal depicting a Mithun bison standing on a green hilly landscape, surrounded by the motto \"Unity\" and \"Government of Nagaland\". Designed by Merimvü Doulo and adopted in August 2005."
   },
@@ -325,7 +325,7 @@ const EMBLEMS_DATA = [
     motto: "Open to Give, Open to Receive", distinctSeal: true,
     localImg: "assets/images/emblems/CH.svg",
     wikiSlug: "Emblem_of_Chandigarh",
-    fallbackImg: "https://commons.wikimedia.org/wiki/Special:FilePath/Emblem_of_Chandigarh.svg?width=600",
+    fallbackImg: "https://upload.wikimedia.org/wikipedia/commons/3/32/Seal_of_Chandigarh.svg",
     brief: "Circular shield depicting Le Corbusier's iconic Open Hand Monument sculpture, symbolising the planned city of Chandigarh.",
     fullDetails: "Circular shield depicting Le Corbusier's Open Hand Monument sculpture, the official symbol of Chandigarh."
   },
@@ -378,9 +378,9 @@ const EMBLEMS_DATA = [
     year: "UT Administration Seal", designer: "UT Administration",
     keySymbols: "Ashoka Chakra, Palm Tree, 2 Butterflyfish, Tricolour Ribbons",
     motto: "Satyameva Jayate", distinctSeal: true,
-    localImg: "assets/images/emblems/LD.svg",
+    localImg: "assets/images/emblems/LD.webp",
     wikiSlug: "Emblem_of_Lakshadweep",
-    fallbackImg: "https://commons.wikimedia.org/wiki/Special:FilePath/Emblem_of_Lakshadweep.svg?width=600",
+    fallbackImg: "https://upload.wikimedia.org/wikipedia/en/6/61/Lakshadweep_Banner.png",
     brief: "Depicts an Ashoka Chakra in front of a palm tree flanked by two butterflyfish above tricolour ribbons.",
     fullDetails: "Depicts an Ashoka Chakra before a palm tree flanked by two butterflyfish above ribbons in Indian tricolour."
   },
@@ -396,3 +396,23 @@ const EMBLEMS_DATA = [
     fullDetails: "Consists of Aayi Mandapam in Bharati Park, built during Napoleon III's reign to commemorate the courtesan Āyi who demolished her own house to build a water reservoir for the city."
   }
 ];
+
+const EMBLEMS_PRELIMS_QS = [
+  { id: "EMQ_1", stateId: "AP", question: "The official emblem of Andhra Pradesh depicts the 'Poornaghatam' (treasure vase) inspired by which ancient Buddhist monument?", options: ["Sanchi Stupa", "Amaravati Stupa", "Bharhut Stupa", "Nagarjunakonda Stupa"], answer: "Amaravati Stupa", explanation: "Adopted in 1956 on the 2,500th Buddha Jayanti, Andhra Pradesh's seal depicts the Poornaghatam of the Amaravati Stupa with the Ashoka Chakra and Lion Capital." },
+  { id: "EMQ_2", stateId: "PY", question: "The white monument featured on the official emblem of Puducherry (Aayi Mandapam) honours whom?", options: ["A French governor", "A courtesan named Āyi who built a public water reservoir", "Mahatma Gandhi", "Subramania Bharati"], answer: "A courtesan named Āyi who built a public water reservoir", explanation: "Aayi Mandapam in Bharati Park commemorates Āyi, who demolished her house to build a water tank during Krishnadevaraya/French eras." },
+  { id: "EMQ_3", stateId: "LD", question: "Which two marine creatures flank the palm tree and Ashoka Chakra in the official emblem of Lakshadweep?", options: ["Dolphins", "Butterflyfish", "Dugongs", "Sea turtles"], answer: "Butterflyfish", explanation: "Lakshadweep's seal depicts an Ashoka Chakra before a coconut palm tree flanked by two butterflyfish above tricolour ribbons." },
+  { id: "EMQ_4", stateId: "TN", question: "Which famous Dravidian temple tower (gopuram) appears on the official emblem of Tamil Nadu?", options: ["Brihadisvara Temple, Thanjavur", "Meenakshi Temple, Madurai", "Srivilliputhur Andal Temple", "Shore Temple, Mahabalipuram"], answer: "Srivilliputhur Andal Temple", explanation: "Designed by artist R. Krishna Rao (1949), Tamil Nadu's emblem features the 11-tier West Gopuram of the Srivilliputhur Andal Temple and motto 'Vāymaiyē Vellum'." },
+  { id: "EMQ_5", stateId: "UP", question: "Which symbolic pairing appears inside the seal of Uttar Pradesh (originally adopted for the United Provinces in 1916)?", options: ["Two lions and a lotus", "A bow & arrow with two leaping fish (representing Ganga–Yamuna & Awadh)", "Two elephants flanking a stupa", "A sun behind mountain peaks"], answer: "A bow & arrow with two leaping fish (representing Ganga–Yamuna & Awadh)", explanation: "UP's iconic seal shows the confluence of Ganga–Yamuna, a bow & arrow (Rama/Ayodhya), and two fish representing the former rulers of Awadh." },
+  { id: "EMQ_6", stateId: "TS", question: "Telangana's official emblem prominently combines which two iconic heritage monuments?", options: ["Golconda Fort & Thousand Pillar Temple", "Charminar & Kakatiya Kala Thoranam (Warangal Gate)", "Ramappa Temple & Hussain Sagar", "Qutb Shahi Tombs & Nagarjuna Sagar"], answer: "Charminar & Kakatiya Kala Thoranam (Warangal Gate)", explanation: "Designed by Laxman Aelay (2014), Telangana's circular seal depicts the Kakatiya Kala Thoranam framing the Charminar inside concentric green-gold rings." },
+  { id: "EMQ_7", stateId: "KL", question: "The emblem of Kerala features two elephants guarding which historic princely royal crest?", options: ["Mysore Gandaberunda", "Conch shell (Shankha) of Travancore", "Peacock crest", "Sunburst of Cochin"], answer: "Conch shell (Shankha) of Travancore", explanation: "Adopted in 1960, Kerala's emblem shows two elephants saluting the white conch shell (Shankha) of the former Kingdom of Travancore." },
+  { id: "EMQ_8", stateId: "KA", question: "What is the mythical two-headed bird at the center of Karnataka's official emblem?", options: ["Garuda", "Hamsa", "Gandaberunda", "Simurgh"], answer: "Gandaberunda", explanation: "Inherited from the Kingdom of Mysore/Wodeyars, Karnataka's seal features the mythical two-headed Gandaberunda flanked by two yalis/lions." },
+  { id: "EMQ_9", stateId: "WB", question: "Which state features the 'Biswa Bangla' globe ringed by four Ashoka lions on its official emblem (approved 2018)?", options: ["Odisha", "West Bengal", "Assam", "Tripura"], answer: "West Bengal", explanation: "West Bengal received Government of India approval in January 2018 for its Biswa Bangla emblem combining the Ashoka Pillar with a stylized globe." },
+  { id: "EMQ_10", stateId: "BR", question: "Which sacred tree flanked by two swastikas forms the official state emblem of Bihar?", options: ["Banyan tree", "Bodhi tree (Peepal)", "Sal tree", "Neem tree"], answer: "Bodhi tree (Peepal)", explanation: "Bihar's seal depicts the sacred Bodhi tree (Ficus religiosa) of Bodh Gaya flanked by two swastikas, resting on a brick platform." },
+  { id: "EMQ_11", stateId: "JH", question: "Jharkhand's revamped 2020 circular emblem prominently features Palash flowers, elephants, and which tribal painting tradition?", options: ["Warli", "Soura / Saura", "Madhubani", "Pattachitra"], answer: "Soura / Saura", explanation: "Jharkhand's 2020 emblem displays 24 white elephants, 24 Palash flowers, and Sauria/Soura tribal art figures around the Ashoka Lion Capital." },
+  { id: "EMQ_12", stateId: "AR", question: "Which endangered wild bovid (state animal) is featured at the crest of Arunachal Pradesh's emblem?", options: ["One-horned Rhino", "Mithun (Bos frontalis)", "Sangai Deer", "Snow Leopard"], answer: "Mithun (Bos frontalis)", explanation: "Arunachal Pradesh's seal depicts the sun rising behind two mountain peaks crowned by the Mithun head flanked by hornbills." },
+  { id: "EMQ_13", stateId: "SK", question: "Sikkim's emblem ('Kham-sum-wangdu') includes the Buddhist prayer wheel (Khorlo) and which national motto in Sanskrit?", options: ["Satyameva Jayate", "Yato Dharmastato Jayah", "Karmanyevadhikaraste", "Satyam Shivam Sundaram"], answer: "Karmanyevadhikaraste", explanation: "Sikkim's seal bears the rare Sanskrit phrase 'Kham-sum-wangdu' (Conqueror of the three worlds) in Tibetan script with a lotus, wheel, and two dragons." },
+  { id: "EMQ_14", stateId: "OD", question: "Which famed sculpture from the Sun Temple of Konark forms the centerpiece of Odisha's official state emblem?", options: ["Konark Wheel", "Warrior on Horseback (Gajasimha / Konark Horse)", "Surya Chariot", "Ashokan Elephant of Dhauli"], answer: "Warrior on Horseback (Gajasimha / Konark Horse)", explanation: "Adopted in 1964, Odisha's circular emblem depicts the warrior-and-horse statue found at the Konark Sun Temple." },
+  { id: "EMQ_15", stateId: "IN", question: "How many Indian States and UTs do NOT have a separate distinct seal and instead use the official National Emblem of India?", options: ["3 (only Delhi, J&K, Ladakh)", "10 (incl. Assam, Gujarat, Mizoram, Rajasthan, Tripura & 5 UTs)", "None — all 36 have unique emblems", "18"], answer: "10 (incl. Assam, Gujarat, Mizoram, Rajasthan, Tripura & 5 UTs)", explanation: "States: Assam, Gujarat, Mizoram, Rajasthan, Tripura (5). UTs: A&N, Dadra & Nagar Haveli and Daman & Diu, Delhi, J&K, Ladakh (5). Total = 10." },
+  { id: "EMQ_16", stateId: "MH", question: "What is the Sanskrit motto inscribed inside the official emblem of Maharashtra (adapted from Shivaji's royal seal)?", options: ["Satyameva Jayate", "Pratipaccandralekheva Vardhisnuh (Ever-growing like the crescent moon)", "Vande Mataram", "Dharmo Rakshati Rakshitah"], answer: "Pratipaccandralekheva Vardhisnuh (Ever-growing like the crescent moon)", explanation: "Maharashtra's seal adapts Chhatrapati Shivaji Maharaj's Rajmudra — 'Pratipaccandralekheva Vardhisnurvisvavandita...' framed by 16 lotus petals & Samai lamps." }
+];
+

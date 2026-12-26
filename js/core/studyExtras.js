@@ -747,9 +747,26 @@ if (typeof window !== "undefined" && typeof window.openBottomSheet === "function
 let _revisionHubTab = "all";
 
 function resolveAtlasItem(modId, itemId) {
-  if (typeof getMasterModuleItems !== "function") return null;
-  const items = getMasterModuleItems(modId) || [];
-  return items.find((x) => String(x.id || x.name) === String(itemId) || x.name === itemId) || null;
+  if (typeof getMasterModuleItems === "function") {
+    const items = getMasterModuleItems(modId) || [];
+    const found = items.find((x) => String(x.id || x.name) === String(itemId) || x.name === itemId);
+    if (found) return found;
+  }
+  if (typeof getMasterModulePrelims === "function") {
+    const qs = getMasterModulePrelims(modId) || [];
+    const q = qs.find((x) => String(x.id) === String(itemId));
+    if (q) {
+      const ansText = q.answer !== undefined ? q.answer : (Array.isArray(q.options) && typeof q.ans === "number" ? q.options[q.ans] : "");
+      return {
+        id: q.id,
+        name: q.question || q.q || String(itemId),
+        state: q.state || "",
+        category: "UPSC Prelims MCQ",
+        fact: [ansText ? `Answer: ${ansText}` : "", q.explanation || q.exp || ""].filter(Boolean).join(" — ")
+      };
+    }
+  }
+  return null;
 }
 
 function collectRevisionEntries(scopeMode) {
@@ -1099,7 +1116,21 @@ function launchRandomModuleQuiz() {
   openModuleModal(pick.id);
 }
 
+function updateDynamicHomeCounts() {
+  if (typeof getMasterActiveModules !== "function" || typeof getMasterModuleItems !== "function") return;
+  const mods = getMasterActiveModules();
+  const totalItems = mods.reduce((sum, m) => sum + (m.id === "districts" ? (typeof DISTRICT_TOTAL_MAPPED !== "undefined" ? DISTRICT_TOTAL_MAPPED : 723) : (getMasterModuleItems(m.id) || []).length), 0);
+  const totalMcqs = typeof getMasterModulePrelims === "function"
+    ? mods.reduce((sum, m) => sum + (getMasterModulePrelims(m.id) || []).length, 0)
+    : 0;
+  const searchEl = document.getElementById("homeModuleSearch");
+  if (searchEl) {
+    searchEl.placeholder = `Search ${mods.length} active modules, ${totalItems.toLocaleString()}+ features & ${totalMcqs} MCQs (Loktak, Madhav, K2, Ganga...)`;
+  }
+}
+
 function initStudyExtras() {
+  updateDynamicHomeCounts();
   renderDailyAtlasSpotlight(0);
   renderWeakSpotsQuickBar();
   renderBookmarkedItemsBar();

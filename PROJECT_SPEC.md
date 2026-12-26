@@ -33,12 +33,12 @@ const DAMS_DATA = [
 ];
 ```
 
-## 3. Curriculum Progress Checklist (20 / 53 Active)
-- **Political (8/10):** `[x] states` `[x] capitals_quiz` `[x] emblems` `[x] districts` `[x] cities` `[x] intl_borders` `[x] maritime_channels` `[x] tribes_pvtg` | `[ ] state_details` `[ ] tropic_cancer`
-- **Physical (7/12):** `[x] rivers` `[x] river_confluences` `[x] glaciers` `[x] physiographic` `[x] mountains` `[x] plateaus` `[x] lakes` | `[ ] passes` `[ ] waterfalls` `[ ] coastal_plains` `[ ] soils` `[ ] monsoon_climate`
-- **Ecology (2/9):** `[x] reserves` `[x] ramsar (103 in Oct 2026)` | `[ ] elephant_reserves` `[ ] national_parks` `[ ] biosphere` `[ ] bird_sanctuaries` `[ ] mangroves` `[ ] coral_reefs` `[ ] species_news`
-- **Resources (2/13):** `[x] dams` `[x] sea_ports` | `[ ] nuclear_plants` `[ ] renewable_parks` `[ ] waterways` `[ ] airports` `[ ] industrial_corridors` `[ ] critical_minerals` `[ ] coal_mines` `[ ] iron_mines` `[ ] bauxite_mines` `[ ] manganese_mines` `[ ] oil_refineries`
-- **History (1/9):** `[x] indus_valley` | `[ ] heritage_sites` `[ ] dances` `[ ] gi_tags` `[ ] mahajanapadas` `[ ] ashoka_edicts` `[ ] temple_arch` `[ ] stone_age` `[ ] geological`
+## 3. Curriculum Progress Checklist (20 / 53 Active — Gold Standard Upgraded)
+- **Political (8/10):** `[x] states (36, 18 MCQs)` `[x] capitals_quiz (36, 16 MCQs)` `[x] emblems (36, 16 MCQs)` `[x] districts (723, 720 facts)` `[x] cities (54, 108 photos)` `[x] intl_borders (30, 97 photos)` `[x] maritime_channels (38, photos)` `[x] tribes_pvtg (69 entries • all 75 notified PVTGs, 18 MCQs)` | `[ ] state_details` `[ ] tropic_cancer`
+- **Physical (7/12):** `[x] rivers (70 w/ Natural Earth curves, photos, 18 MCQs)` `[x] river_confluences (36, 36 photos)` `[x] glaciers (36, 36 photos)` `[x] physiographic (26 WII + 20 NBSS)` `[x] mountains (61 ranges & peaks, photos, 18 MCQs)` `[x] plateaus (47 smooth contours)` `[x] lakes (58, photos, 18 MCQs)` | `[ ] passes` `[ ] waterfalls` `[ ] coastal_plains` `[ ] soils` `[ ] monsoon_climate`
+- **Ecology (2/9):** `[x] reserves (All 58 NTCA Tiger Reserves, photos, 18 MCQs)` `[x] ramsar (103 in Oct 2026, 103 photos)` | `[ ] elephant_reserves` `[ ] national_parks` `[ ] biosphere` `[ ] bird_sanctuaries` `[ ] mangroves` `[ ] coral_reefs` `[ ] species_news`
+- **Resources (2/13):** `[x] dams (95, 95 photos)` `[x] sea_ports (72, 72 photos)` | `[ ] nuclear_plants` `[ ] renewable_parks` `[ ] waterways` `[ ] airports` `[ ] industrial_corridors` `[ ] critical_minerals` `[ ] coal_mines` `[ ] iron_mines` `[ ] bauxite_mines` `[ ] manganese_mines` `[ ] oil_refineries`
+- **History (1/9):** `[x] indus_valley (34, 34 photos)` | `[ ] heritage_sites (45 in July 2026)` `[ ] dances` `[ ] gi_tags` `[ ] mahajanapadas` `[ ] ashoka_edicts` `[ ] temple_arch` `[ ] stone_age` `[ ] geological`
 
 ## 4. Prompt Template for Adding Any New Module
 > "Attached is `PROJECT_SPEC.md`. Generate ONLY `js/modules/ramsar.js` matching the standard schema with verified 2026 UPSC facts (all 103 Ramsar sites or curated high-yield set) + 15 Prelims MCQs, and give me the exact 3 lines to register it in `registry.js`, `mapEngine.js`, and `quizEngine.js`."

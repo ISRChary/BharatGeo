@@ -12,7 +12,7 @@ const MARITIME_CHANNELS_DATA = [
   // -----------------------------------------------------------------------
   {
     id: "MC_6DEG",
-    name: "Six Degree Channel (Great / Grand Channel)",
+    localImg: "assets/images/maritime_channels/MC_6DEG.webp", name: "Six Degree Channel (Great / Grand Channel)",
     stateId: "AN",
     state: "Andaman and Nicobar Islands",
     region: "Bay of Bengal / Andaman Sea",
@@ -31,7 +31,7 @@ const MARITIME_CHANNELS_DATA = [
   },
   {
     id: "MC_8DEG",
-    name: "Eight Degree Channel (Maliku Kandu)",
+    localImg: "assets/images/maritime_channels/MC_8DEG.webp", name: "Eight Degree Channel (Maliku Kandu)",
     stateId: "LD",
     state: "Lakshadweep",
     region: "Arabian Sea",
@@ -50,7 +50,7 @@ const MARITIME_CHANNELS_DATA = [
   },
   {
     id: "MC_9DEG",
-    name: "Nine Degree Channel (Mamala Channel)",
+    localImg: "assets/images/maritime_channels/MC_9DEG.webp", name: "Nine Degree Channel (Mamala Channel)",
     stateId: "LD",
     state: "Lakshadweep",
     region: "Arabian Sea",
@@ -69,7 +69,7 @@ const MARITIME_CHANNELS_DATA = [
   },
   {
     id: "MC_10DEG",
-    name: "Ten Degree Channel",
+    localImg: "assets/images/maritime_channels/MC_10DEG.webp", name: "Ten Degree Channel",
     stateId: "AN",
     state: "Andaman and Nicobar Islands",
     region: "Bay of Bengal / Andaman Sea",
@@ -88,7 +88,7 @@ const MARITIME_CHANNELS_DATA = [
   },
   {
     id: "MC_11DEG",
-    name: "Eleven Degree Channel",
+    localImg: "assets/images/maritime_channels/MC_11DEG.webp", name: "Eleven Degree Channel",
     stateId: "LD",
     state: "Lakshadweep",
     region: "Arabian Sea",
@@ -111,7 +111,7 @@ const MARITIME_CHANNELS_DATA = [
   // -----------------------------------------------------------------------
   {
     id: "MC_PALK_STRAIT",
-    name: "Palk Strait",
+    localImg: "assets/images/maritime_channels/MC_PALK_STRAIT.webp", name: "Palk Strait",
     stateId: "TN",
     state: "Tamil Nadu",
     region: "Bay of Bengal",
@@ -130,7 +130,7 @@ const MARITIME_CHANNELS_DATA = [
   },
   {
     id: "MC_ADAMS_BRIDGE",
-    name: "Adam's Bridge (Rama Setu / Pamban Channel)",
+    localImg: "assets/images/maritime_channels/MC_ADAMS_BRIDGE.webp", name: "Adam's Bridge (Rama Setu / Pamban Channel)",
     stateId: "TN",
     state: "Tamil Nadu",
     region: "Bay of Bengal",
@@ -149,7 +149,7 @@ const MARITIME_CHANNELS_DATA = [
   },
   {
     id: "MC_COCO",
-    name: "Coco Channel (Coco Strait)",
+    localImg: "assets/images/maritime_channels/MC_COCO.webp", name: "Coco Channel (Coco Strait)",
     stateId: "AN",
     state: "Andaman and Nicobar Islands",
     region: "Bay of Bengal / Andaman Sea",
@@ -168,7 +168,7 @@ const MARITIME_CHANNELS_DATA = [
   },
   {
     id: "MC_PREPARIS",
-    name: "Preparis Channel",
+    localImg: "assets/images/maritime_channels/MC_PREPARIS.webp", name: "Preparis Channel",
     stateId: "AN",
     state: "Andaman and Nicobar Islands",
     region: "Bay of Bengal / Andaman Sea",
@@ -187,7 +187,7 @@ const MARITIME_CHANNELS_DATA = [
   },
   {
     id: "MC_AUSTEN",
-    name: "Austen Strait",
+    localImg: "assets/images/maritime_channels/MC_AUSTEN.webp", name: "Austen Strait",
     stateId: "AN",
     state: "Andaman and Nicobar Islands",
     region: "Bay of Bengal / Andaman Sea",
@@ -206,7 +206,7 @@ const MARITIME_CHANNELS_DATA = [
   },
   {
     id: "MC_INTERVIEW",
-    name: "Interview Passage",
+    localImg: "assets/images/maritime_channels/MC_INTERVIEW.webp", name: "Interview Passage",
     stateId: "AN",
     state: "Andaman and Nicobar Islands",
     region: "Bay of Bengal / Andaman Sea",
@@ -225,7 +225,7 @@ const MARITIME_CHANNELS_DATA = [
   },
   {
     id: "MC_HOMFRAY",
-    name: "Homfray Strait (Humphrey Strait)",
+    localImg: "assets/images/maritime_channels/MC_HOMFRAY.webp", name: "Homfray Strait (Humphrey Strait)",
     stateId: "AN",
     state: "Andaman and Nicobar Islands",
     region: "Bay of Bengal / Andaman Sea",
@@ -244,7 +244,7 @@ const MARITIME_CHANNELS_DATA = [
   },
   {
     id: "MC_MIDDLE_STRAIT",
-    name: "Middle Strait (Andaman Middle Strait)",
+    localImg: "assets/images/maritime_channels/MC_MIDDLE_STRAIT.webp", name: "Middle Strait (Andaman Middle Strait)",
     stateId: "AN",
     state: "Andaman and Nicobar Islands",
     region: "Bay of Bengal / Andaman Sea",
@@ -263,7 +263,7 @@ const MARITIME_CHANNELS_DATA = [
   },
   {
     id: "MC_DILIGENT",
-    name: "Diligent Strait",
+    localImg: "assets/images/maritime_channels/MC_DILIGENT.webp", name: "Diligent Strait",
     stateId: "AN",
     state: "Andaman and Nicobar Islands",
     region: "Bay of Bengal / Andaman Sea",
@@ -282,7 +282,7 @@ const MARITIME_CHANNELS_DATA = [
   },
   {
     id: "MC_MACPHERSON",
-    name: "Macpherson Strait",
+    localImg: "assets/images/maritime_channels/MC_MACPHERSON.webp", name: "Macpherson Strait",
     stateId: "AN",
     state: "Andaman and Nicobar Islands",
     region: "Bay of Bengal / Andaman Sea",
@@ -301,7 +301,7 @@ const MARITIME_CHANNELS_DATA = [
   },
   {
     id: "MC_DUNCAN",
-    name: "Duncan Passage",
+    localImg: "assets/images/maritime_channels/MC_DUNCAN.webp", name: "Duncan Passage",
     stateId: "AN",
     state: "Andaman and Nicobar Islands",
     region: "Bay of Bengal / Andaman Sea",
@@ -320,7 +320,7 @@ const MARITIME_CHANNELS_DATA = [
   },
   {
     id: "MC_MANNERS",
-    name: "Manners Strait",
+    localImg: "assets/images/maritime_channels/MC_MANNERS.webp", name: "Manners Strait",
     stateId: "AN",
     state: "Andaman and Nicobar Islands",
     region: "Bay of Bengal / Andaman Sea",
@@ -339,7 +339,7 @@ const MARITIME_CHANNELS_DATA = [
   },
   {
     id: "MC_SOMBRERO",
-    name: "Sombrero Channel",
+    localImg: "assets/images/maritime_channels/MC_SOMBRERO.webp", name: "Sombrero Channel",
     stateId: "AN",
     state: "Andaman and Nicobar Islands",
     region: "Bay of Bengal / Andaman Sea",
@@ -358,7 +358,7 @@ const MARITIME_CHANNELS_DATA = [
   },
   {
     id: "MC_ST_GEORGE",
-    name: "St. George's Channel (Nicobar)",
+    localImg: "assets/images/maritime_channels/MC_ST_GEORGE.webp", name: "St. George's Channel (Nicobar)",
     stateId: "AN",
     state: "Andaman and Nicobar Islands",
     region: "Bay of Bengal / Andaman Sea",
@@ -377,7 +377,7 @@ const MARITIME_CHANNELS_DATA = [
   },
   {
     id: "MC_MALACCA",
-    name: "Strait of Malacca (Approach)",
+    localImg: "assets/images/maritime_channels/MC_MALACCA.webp", name: "Strait of Malacca (Approach)",
     stateId: "AN",
     state: "Andaman and Nicobar Islands",
     region: "Bay of Bengal / Andaman Sea",
@@ -400,7 +400,7 @@ const MARITIME_CHANNELS_DATA = [
   // -----------------------------------------------------------------------
   {
     id: "MC_GULF_KUTCH",
-    name: "Gulf of Kutch (Kachchh)",
+    localImg: "assets/images/maritime_channels/MC_GULF_KUTCH.webp", name: "Gulf of Kutch (Kachchh)",
     stateId: "GJ",
     state: "Gujarat",
     region: "Arabian Sea",
@@ -419,7 +419,7 @@ const MARITIME_CHANNELS_DATA = [
   },
   {
     id: "MC_GULF_KHAMBHAT",
-    name: "Gulf of Khambhat (Cambay)",
+    localImg: "assets/images/maritime_channels/MC_GULF_KHAMBHAT.webp", name: "Gulf of Khambhat (Cambay)",
     stateId: "GJ",
     state: "Gujarat",
     region: "Arabian Sea",
@@ -438,7 +438,7 @@ const MARITIME_CHANNELS_DATA = [
   },
   {
     id: "MC_GULF_MANNAR",
-    name: "Gulf of Mannar",
+    localImg: "assets/images/maritime_channels/MC_GULF_MANNAR.webp", name: "Gulf of Mannar",
     stateId: "TN",
     state: "Tamil Nadu",
     region: "Bay of Bengal / Indian Ocean",
@@ -461,7 +461,7 @@ const MARITIME_CHANNELS_DATA = [
   // -----------------------------------------------------------------------
   {
     id: "MC_BAY_BENGAL",
-    name: "Bay of Bengal",
+    localImg: "assets/images/maritime_channels/MC_BAY_BENGAL.webp", name: "Bay of Bengal",
     stateId: "WB",
     state: "West Bengal",
     region: "Bay of Bengal",
@@ -477,7 +477,7 @@ const MARITIME_CHANNELS_DATA = [
   },
   {
     id: "MC_PALK_BAY",
-    name: "Palk Bay",
+    localImg: "assets/images/maritime_channels/MC_PALK_BAY.webp", name: "Palk Bay",
     stateId: "TN",
     state: "Tamil Nadu",
     region: "Bay of Bengal",
@@ -493,7 +493,7 @@ const MARITIME_CHANNELS_DATA = [
   },
   {
     id: "MC_GALATHEA_BAY",
-    name: "Galathea Bay",
+    localImg: "assets/images/maritime_channels/MC_GALATHEA_BAY.webp", name: "Galathea Bay",
     stateId: "AN",
     state: "Andaman and Nicobar Islands",
     region: "Bay of Bengal / Andaman Sea",
@@ -509,7 +509,7 @@ const MARITIME_CHANNELS_DATA = [
   },
   {
     id: "MC_CAMPBELL_BAY",
-    name: "Campbell Bay",
+    localImg: "assets/images/maritime_channels/MC_CAMPBELL_BAY.webp", name: "Campbell Bay",
     stateId: "AN",
     state: "Andaman and Nicobar Islands",
     region: "Bay of Bengal / Andaman Sea",
@@ -525,7 +525,7 @@ const MARITIME_CHANNELS_DATA = [
   },
   {
     id: "MC_ATLANTA_BAY",
-    name: "Atlanta Bay",
+    localImg: "assets/images/maritime_channels/MC_ATLANTA_BAY.webp", name: "Atlanta Bay",
     stateId: "AN",
     state: "Andaman and Nicobar Islands",
     region: "Bay of Bengal / Andaman Sea",
@@ -541,7 +541,7 @@ const MARITIME_CHANNELS_DATA = [
   },
   {
     id: "MC_KAKINADA_BAY",
-    name: "Kakinada Bay",
+    localImg: "assets/images/maritime_channels/MC_KAKINADA_BAY.webp", name: "Kakinada Bay",
     stateId: "AP",
     state: "Andhra Pradesh",
     region: "Bay of Bengal",
@@ -557,7 +557,7 @@ const MARITIME_CHANNELS_DATA = [
   },
   {
     id: "MC_BACK_BAY",
-    name: "Back Bay & Mahim Bay (Mumbai)",
+    localImg: "assets/images/maritime_channels/MC_BACK_BAY.webp", name: "Back Bay & Mahim Bay (Mumbai)",
     stateId: "MH",
     state: "Maharashtra",
     region: "Arabian Sea",
@@ -573,7 +573,7 @@ const MARITIME_CHANNELS_DATA = [
   },
   {
     id: "MC_HOOGHLY_BAY",
-    name: "Hooghly Estuary (Sagar / Gangasagar)",
+    localImg: "assets/images/maritime_channels/MC_HOOGHLY_BAY.webp", name: "Hooghly Estuary (Sagar / Gangasagar)",
     stateId: "WB",
     state: "West Bengal",
     region: "Bay of Bengal",
@@ -593,7 +593,7 @@ const MARITIME_CHANNELS_DATA = [
   // -----------------------------------------------------------------------
   {
     id: "MC_SIR_CREEK",
-    name: "Sir Creek",
+    localImg: "assets/images/maritime_channels/MC_SIR_CREEK.webp", name: "Sir Creek",
     stateId: "GJ",
     state: "Gujarat",
     region: "Arabian Sea",
@@ -612,7 +612,7 @@ const MARITIME_CHANNELS_DATA = [
   },
   {
     id: "MC_KORI_CREEK",
-    name: "Kori Creek",
+    localImg: "assets/images/maritime_channels/MC_KORI_CREEK.webp", name: "Kori Creek",
     stateId: "GJ",
     state: "Gujarat",
     region: "Arabian Sea",
@@ -631,7 +631,7 @@ const MARITIME_CHANNELS_DATA = [
   },
   {
     id: "MC_THANE_CREEK",
-    name: "Thane Creek",
+    localImg: "assets/images/maritime_channels/MC_THANE_CREEK.webp", name: "Thane Creek",
     stateId: "MH",
     state: "Maharashtra",
     region: "Arabian Sea",
@@ -650,7 +650,7 @@ const MARITIME_CHANNELS_DATA = [
   },
   {
     id: "MC_NANCOWRY",
-    name: "Nancowry Harbour & Revello Channel",
+    localImg: "assets/images/maritime_channels/MC_NANCOWRY.webp", name: "Nancowry Harbour & Revello Channel",
     stateId: "AN",
     state: "Andaman and Nicobar Islands",
     region: "Bay of Bengal / Andaman Sea",
@@ -673,7 +673,7 @@ const MARITIME_CHANNELS_DATA = [
   // -----------------------------------------------------------------------
   {
     id: "MC_ARABIAN_SEA",
-    name: "Arabian Sea",
+    localImg: "assets/images/maritime_channels/MC_ARABIAN_SEA.webp", name: "Arabian Sea",
     stateId: "MH",
     state: "Maharashtra",
     region: "Arabian Sea",
@@ -689,7 +689,7 @@ const MARITIME_CHANNELS_DATA = [
   },
   {
     id: "MC_LACCADIVE_SEA",
-    name: "Laccadive Sea (Lakshadweep Sea)",
+    localImg: "assets/images/maritime_channels/MC_LACCADIVE_SEA.webp", name: "Laccadive Sea (Lakshadweep Sea)",
     stateId: "KL",
     state: "Kerala",
     region: "Arabian Sea",
@@ -705,7 +705,7 @@ const MARITIME_CHANNELS_DATA = [
   },
   {
     id: "MC_ANDAMAN_SEA",
-    name: "Andaman Sea",
+    localImg: "assets/images/maritime_channels/MC_ANDAMAN_SEA.webp", name: "Andaman Sea",
     stateId: "AN",
     state: "Andaman and Nicobar Islands",
     region: "Bay of Bengal / Andaman Sea",

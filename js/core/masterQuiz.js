@@ -7,7 +7,7 @@
 
 const MASTER_QUIZ_MODES = [
   { id: "mix", icon: "⚡", title: "Grand Mix", desc: "All formats blended" },
-  { id: "prelims", icon: "🎯", title: "Prelims Marathon", desc: "240 curated UPSC MCQs" },
+  { id: "prelims", icon: "🎯", title: "Prelims Marathon", desc: "350+ curated UPSC MCQs" },
   { id: "map_hunt", icon: "🗺️", title: "Tap-the-Map", desc: "Locate States on map" },
   { id: "rapid", icon: "⏱️", title: "Rapid Fire 15s", desc: "Beat the clock (+5 XP)" },
   { id: "order", icon: "🧭", title: "N-S / W-E Order", desc: "Rank 4 from 1 module" },
@@ -45,6 +45,7 @@ function getMasterSelectedModuleIds() {
 function getMasterModulePrelims(modId) {
   if (modId === "states") return typeof STATES_PRELIMS_QS !== "undefined" ? STATES_PRELIMS_QS : [];
   if (modId === "capitals_quiz") return typeof CAPITALS_PRELIMS_QS !== "undefined" ? CAPITALS_PRELIMS_QS : [];
+  if (modId === "emblems") return typeof EMBLEMS_PRELIMS_QS !== "undefined" ? EMBLEMS_PRELIMS_QS : [];
   if (modId === "tribes_pvtg") return typeof TRIBES_PRELIMS_QS !== "undefined" ? TRIBES_PRELIMS_QS : [];
   if (modId === "districts") return typeof DISTRICTS_PRELIMS_QS !== "undefined" ? DISTRICTS_PRELIMS_QS : [];
   if (typeof isGenericModule === "function" && isGenericModule(modId)) {

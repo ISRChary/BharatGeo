@@ -233,8 +233,8 @@
       </div>
 
       <div id="tribesStudyFilterBar" class="hidden flex flex-wrap gap-1.5 pt-1">
-        <button onclick="applyTribesStudyFilter('all')" data-trfilter="all" class="tr-filter-btn px-2.5 py-1 rounded-full text-xs font-bold bg-rose-600 text-white">All Tribes (36)</button>
-        <button onclick="applyTribesStudyFilter('pvtg')" data-trfilter="pvtg" class="tr-filter-btn px-2.5 py-1 rounded-full text-xs font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">🔴 PVTGs Only (28)</button>
+        <button onclick="applyTribesStudyFilter('all')" data-trfilter="all" class="tr-filter-btn px-2.5 py-1 rounded-full text-xs font-bold bg-rose-600 text-white">All Tribes (69)</button>
+        <button onclick="applyTribesStudyFilter('pvtg')" data-trfilter="pvtg" class="tr-filter-btn px-2.5 py-1 rounded-full text-xs font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">🔴 PVTGs Only (63)</button>
         <button onclick="applyTribesStudyFilter('news')" data-trfilter="news" class="tr-filter-btn px-2.5 py-1 rounded-full text-xs font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">📰 Tribes in News</button>
         <button onclick="applyTribesStudyFilter('an')" data-trfilter="an" class="tr-filter-btn px-2.5 py-1 rounded-full text-xs font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">🏝️ A&amp;N PVTGs (5)</button>
         <button onclick="applyTribesStudyFilter('fra')" data-trfilter="fra" class="tr-filter-btn px-2.5 py-1 rounded-full text-xs font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">🌳 FRA Habitat Rights</button>
@@ -428,8 +428,8 @@
       <div class="flex flex-col sm:flex-row gap-2">
         <input id="tribesListSearch" type="text" oninput="renderTribesList()" placeholder="Search tribe, state, language or FRA note..." class="flex-1 px-3 py-2 text-xs rounded-2xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:border-rose-500" />
         <div class="flex gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
-          <button onclick="setTribesListFilter('all')" data-trlistfilter="all" class="trlist-filter-btn px-3 py-1.5 rounded-xl bg-rose-600 text-white text-xs font-extrabold shrink-0">All (36)</button>
-          <button onclick="setTribesListFilter('pvtg')" data-trlistfilter="pvtg" class="trlist-filter-btn px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 text-xs font-extrabold shrink-0">PVTGs (28)</button>
+          <button onclick="setTribesListFilter('all')" data-trlistfilter="all" class="trlist-filter-btn px-3 py-1.5 rounded-xl bg-rose-600 text-white text-xs font-extrabold shrink-0">All (69)</button>
+          <button onclick="setTribesListFilter('pvtg')" data-trlistfilter="pvtg" class="trlist-filter-btn px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 text-xs font-extrabold shrink-0">PVTGs (63)</button>
           <button onclick="setTribesListFilter('news')" data-trlistfilter="news" class="trlist-filter-btn px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 text-xs font-extrabold shrink-0">In News</button>
           <button onclick="setTribesListFilter('an')" data-trlistfilter="an" class="trlist-filter-btn px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 text-xs font-extrabold shrink-0">A&amp;N Islands</button>
           <button onclick="setTribesListFilter('fra')" data-trlistfilter="fra" class="trlist-filter-btn px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 text-xs font-extrabold shrink-0">FRA Habitat</button>
@@ -670,6 +670,10 @@
             </label>
           </div>
         </div>
+        <div class="p-3 rounded-2xl bg-amber-50/60 dark:bg-amber-950/25 border border-amber-200/80 dark:border-amber-800/70 space-y-1">
+          <p class="font-extrabold text-amber-900 dark:text-amber-200">4. Data Sources &amp; Media Attribution</p>
+          <p class="text-[10.5px] leading-snug text-slate-600 dark:text-slate-300">Boundaries: Survey of India aligned TopoJSON &amp; Natural Earth (public domain). Official records: NTCA (58 Tiger Reserves), Ramsar Sites (103), MoTA (75 PVTGs), WII &amp; ICAR-NBSS&amp;LUP, CWC/MoJS, MoPSW, ASI. Local photos sourced from Wikimedia Commons / Wikipedia under Creative Commons licenses for educational study.</p>
+        </div>
       </div>
       <div class="flex gap-2">
         <button id="pwaInstallBtn" onclick="triggerPwaInstall()" class="hidden flex-1 py-3 rounded-2xl bg-emerald-600 text-white font-extrabold text-xs shadow">📲 Install WebAPK</button>
@@ -845,36 +849,36 @@
   <div id="toastBanner" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-2xl bg-slate-900/95 dark:bg-white/95 text-white dark:text-slate-900 text-xs font-extrabold shadow-xl max-w-[90vw] text-center"></div>
 
   <!-- MODULAR DATA FILES (Add new modules here as 1 line each!) -->
-  <script src="js/modules/states.js?v=20261216g"></script>
+  <script src="js/modules/states.js?v=20261226a"></script>
   <script src="js/modules/capitals.js?v=20261216g"></script>
-  <script src="js/modules/emblems.js?v=20261216g"></script>
-  <script src="js/modules/tribes.js?v=20261216g"></script>
-  <script src="js/modules/rivers.js?v=20261216g"></script>
-  <script src="js/modules/mountains.js?v=20261216g"></script>
-  <script src="js/modules/lakes.js?v=20261216g"></script>
-  <script src="js/modules/reserves.js?v=20261216g"></script>
+  <script src="js/modules/emblems.js?v=20261226c"></script>
+  <script src="js/modules/tribes.js?v=20261226a"></script>
+  <script src="js/modules/rivers.js?v=20261226a"></script>
+  <script src="js/modules/mountains.js?v=20261226a"></script>
+  <script src="js/modules/lakes.js?v=20261226a"></script>
+  <script src="js/modules/reserves.js?v=20261226a"></script>
   <script src="js/modules/indus_valley.js?v=20261216g"></script>
   <script src="js/modules/intl_borders.js?v=20261216g"></script>
   <script src="js/modules/districts_facts.js?v=20261222a"></script>
   <script src="js/modules/districts.js?v=20261222b"></script>
-  <script src="js/modules/maritime_channels.js?v=20261222c"></script>
+  <script src="js/modules/maritime_channels.js?v=20261226a"></script>
   <script src="js/modules/glaciers.js?v=20261222b"></script>
   <script src="js/modules/physiographic.js?v=20261223c"></script>
   <script src="js/modules/plateaus.js?v=20261223g"></script>
   <script src="js/modules/cities.js?v=20261223k"></script>
-  <script src="js/modules/dams.js?v=20261224a"></script>
-  <script src="js/modules/sea_ports.js?v=20261224b"></script>
+  <script src="js/modules/dams.js?v=20261226a"></script>
+  <script src="js/modules/sea_ports.js?v=20261226a"></script>
   <script src="js/modules/river_confluences.js?v=20261225a"></script>
   <script src="js/modules/ramsar.js?v=20261225d"></script>
-  <script src="js/modules/registry.js?v=20261225d"></script>
+  <script src="js/modules/registry.js?v=20261226a"></script>
 
   <!-- CORE ENGINE FILES -->
-  <script src="js/core/state.js?v=20261225d"></script>
-  <script src="js/core/mapEngine.js?v=20261225c"></script>
-  <script src="js/core/ui.js?v=20261225d"></script>
-  <script src="js/core/quizEngine.js?v=20261225d"></script>
-  <script src="js/core/masterQuiz.js?v=20261225d"></script>
-  <script src="js/core/studyExtras.js?v=20261225l"></script>
+  <script src="js/core/state.js?v=20261226a"></script>
+  <script src="js/core/mapEngine.js?v=20261226b"></script>
+  <script src="js/core/ui.js?v=20261226b"></script>
+  <script src="js/core/quizEngine.js?v=20261226a"></script>
+  <script src="js/core/masterQuiz.js?v=20261226a"></script>
+  <script src="js/core/studyExtras.js?v=20261226b"></script>
   <script src="js/app.js?v=20261224f"></script>
 </body>
 </html>

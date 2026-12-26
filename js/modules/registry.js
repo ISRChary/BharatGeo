@@ -8,10 +8,10 @@ const MODULE_DIVISIONS = [
 
 const MODULES_CONFIG = [
   // 1. Political & Administrative (10 modules)
-  { id: "states", division: "div_political", title: "States & Union Territories", subtitle: "28 States & 8 UTs • 6 UPSC Modes", icon: "🗺️", color: "from-teal-600 to-emerald-600", count: STATES_META.length, xpReward: 15, active: true },
+  { id: "states", division: "div_political", title: "States & Union Territories", subtitle: "28 States & 8 UTs • 6 UPSC Modes & 18 Prelims MCQs", icon: "🗺️", color: "from-teal-600 to-emerald-600", count: STATES_META.length, xpReward: 15, active: true },
   { id: "state_details", division: "div_political", title: "States Details", subtitle: "Area, Population, Density & Languages", icon: "🔎", color: "from-sky-600 to-blue-600", count: 36, xpReward: 15, active: false },
   { id: "capitals_quiz", division: "div_political", title: "Capitals & High Courts", subtitle: "2026 Capitals, Dual Seats & Courts", icon: "🏛️", color: "from-amber-600 to-yellow-600", count: CAPITALS_DATA.length, xpReward: 15, active: true, directDirectory: "capitals" },
-  { id: "emblems", division: "div_political", title: "Emblems", subtitle: "Official State & UT Seals (NLC Bharat)", icon: "🦁", color: "from-orange-600 to-red-600", count: EMBLEMS_DATA.length, xpReward: 20, active: true, directDirectory: "emblems" },
+  { id: "emblems", division: "div_political", title: "Emblems", subtitle: "Official State & UT Seals • 16 Prelims MCQs (NLC Bharat)", icon: "🦁", color: "from-orange-600 to-red-600", count: EMBLEMS_DATA.length, xpReward: 20, active: true, directDirectory: "emblems" },
   { id: "districts", division: "div_political", title: "Districts", subtitle: "36 States & UTs • 723 Districts, Regions & Multi-State Quiz", icon: "🏘️", color: "from-indigo-600 to-violet-600", count: DISTRICT_TOTAL_MAPPED, xpReward: 20, active: true, directDirectory: "districts" },
   {
     id: "cities",
@@ -64,7 +64,7 @@ const MODULES_CONFIG = [
     id: "maritime_channels",
     division: "div_political",
     title: "Channels, Straits & Bays",
-    subtitle: "6°/8°/9°/10°/11° Channels, Straits, Gulfs, Bays, Creeks & Seas",
+    subtitle: "38 Channels, Straits, Gulfs, Bays, Creeks & Seas • Photos & 16 Prelims MCQs",
     icon: "⛵",
     color: "from-cyan-700 to-blue-800",
     count: MARITIME_CHANNELS_DATA.length,
@@ -84,10 +84,31 @@ const MODULES_CONFIG = [
       { key: "intl", label: "🚧 International (14)", field: "isInternational", value: true }
     ]
   },
-  { id: "tribes_pvtg", division: "div_political", title: "Tribes & PVTGs of India", subtitle: "75 PVTGs, FRA Habitat & PM-JANMAN", icon: "🪶", color: "from-rose-600 to-pink-700", count: TRIBES_DATA.length, xpReward: 20, active: true, directDirectory: "tribes" },
+  { id: "tribes_pvtg", division: "div_political", title: "Tribes & PVTGs of India", subtitle: "All 75 Notified PVTGs (18 States + 1 UT) • FRA Habitat, PM-JANMAN & 18 MCQs", icon: "🪶", color: "from-rose-600 to-pink-700", count: TRIBES_DATA.length, xpReward: 20, active: true, directDirectory: "tribes" },
 
   // 2. Physical Geography (12 modules)
-  { id: "rivers", division: "div_physical", title: "Rivers", subtitle: "Himalayan & Peninsular River Basins", icon: "🌊", color: "from-blue-600 to-cyan-600", count: RIVERS_DATA.length, xpReward: 20, active: true },
+  {
+    id: "rivers",
+    division: "div_physical",
+    title: "Rivers & Tributaries",
+    subtitle: "70 Rivers • Real Natural Earth Curves, Photos & 18 Prelims MCQs",
+    icon: "🌊",
+    color: "from-blue-600 to-cyan-600",
+    count: RIVERS_DATA.length,
+    xpReward: 25,
+    active: true,
+    dataVar: "RIVERS_DATA",
+    prelimsVar: "RIVERS_PRELIMS_QS",
+    pinColor: "#0284C7",
+    hasDirectory: true,
+    studyFilters: [
+      { key: "indus", label: "❄️ Indus System (10)", field: "category", value: "Indus System" },
+      { key: "ganga", label: "🕉️ Ganga–Yamuna (19)", field: "category", value: "Ganga System" },
+      { key: "brahmaputra", label: "🌿 Brahmaputra & NE (9)", field: "category", value: "Brahmaputra & NE" },
+      { key: "west", label: "🌅 West-Flowing (12)", field: "category", value: "West-Flowing" },
+      { key: "east", label: "🌊 East-Flowing Peninsular (20)", field: "category", value: "East-Flowing Peninsular" }
+    ]
+  },
   {
     id: "river_confluences",
     division: "div_physical",
@@ -164,7 +185,31 @@ const MODULES_CONFIG = [
       { key: "islands", label: "🏝️ Islands (3)", field: "category", value: "The Islands" }
     ]
   },
-  { id: "mountains", division: "div_physical", title: "Mountain Ranges", subtitle: "Ranges & Summits (K2 to Anamudi)", icon: "⛰️", color: "from-amber-600 to-orange-600", count: MOUNTAINS_DATA.length, xpReward: 20, active: true },
+  {
+    id: "mountains",
+    division: "div_physical",
+    title: "Mountain Ranges & Peaks",
+    subtitle: "61 Ranges & Summits (K2 to Agasthyamalai) • Photos & 18 Prelims MCQs",
+    icon: "⛰️",
+    color: "from-amber-600 to-orange-600",
+    count: MOUNTAINS_DATA.length,
+    xpReward: 25,
+    active: true,
+    dataVar: "MOUNTAINS_DATA",
+    prelimsVar: "MOUNTAINS_PRELIMS_QS",
+    pinColor: "#B45309",
+    hasDirectory: true,
+    studyFilters: [
+      { key: "trans", label: "❄️ Trans-Himalaya (7)", field: "category", value: "Trans-Himalaya" },
+      { key: "himalaya", label: "🏔️ Great/Lesser/Outer (14)", field: "category", value: "Himalayan System" },
+      { key: "ne", label: "🌄 NE & Purvanchal (12)", field: "category", value: "NE & Purvanchal" },
+      { key: "central", label: "🪨 Aravalli & Central (9)", field: "category", value: "Aravalli & Central" },
+      { key: "wghats", label: "🌴 W. Ghats & South (9)", field: "category", value: "Western Ghats & South" },
+      { key: "eghats", label: "🏝️ E. Ghats & Islands (10)", field: "category", value: "Eastern Ghats & Islands" },
+      { key: "peaks", label: "🔺 Peaks Only", field: "type", value: "peak" },
+      { key: "ranges", label: "〰️ Ranges Only", field: "type", value: "range" }
+    ]
+  },
   { id: "passes", division: "div_physical", title: "Mountain Passes", subtitle: "Himalayan & Western Ghats Passes", icon: "🛤️", color: "from-stone-600 to-amber-700", count: 36, xpReward: 25, active: false },
   {
     id: "plateaus",
@@ -189,14 +234,60 @@ const MODULES_CONFIG = [
       { key: "ne_hills", label: "🏔️ NE & Purvanchal (6)", field: "category", value: "North-East & Purvanchal Hills" }
     ]
   },
-  { id: "lakes", division: "div_physical", title: "Lakes", subtitle: "Lagoons, Glacial & Crater Lakes", icon: "💧", color: "from-cyan-600 to-sky-600", count: LAKES_DATA.length, xpReward: 20, active: true },
+  {
+    id: "lakes",
+    division: "div_physical",
+    title: "Lakes of India",
+    subtitle: "58 Glacial, Tectonic, Lagoon, Crater & Sacred Lakes • Photos & 18 Prelims MCQs",
+    icon: "💧",
+    color: "from-cyan-600 to-sky-600",
+    count: LAKES_DATA.length,
+    xpReward: 25,
+    active: true,
+    dataVar: "LAKES_DATA",
+    prelimsVar: "LAKES_PRELIMS_QS",
+    pinColor: "#0891B2",
+    hasDirectory: true,
+    studyFilters: [
+      { key: "glacial", label: "🧊 Glacial & High-Alt (13)", field: "category", value: "Glacial & High-Altitude" },
+      { key: "fresh", label: "💧 Freshwater & Tectonic (15)", field: "category", value: "Freshwater & Tectonic" },
+      { key: "lagoon", label: "🏖️ Brackish & Lagoon (5)", field: "category", value: "Brackish & Lagoon" },
+      { key: "salt", label: "🧂 Salt, Soda & Crater (4)", field: "category", value: "Salt, Soda & Crater" },
+      { key: "urban", label: "🏛️ Urban & Sacred (13)", field: "category", value: "Urban & Sacred" },
+      { key: "res", label: "🚧 Reservoir & Dam (8)", field: "category", value: "Reservoir & Dam" },
+      { key: "ramsar", label: "🌾 Ramsar Sites", field: "isRamsar", value: true }
+    ]
+  },
   { id: "waterfalls", division: "div_physical", title: "Waterfalls", subtitle: "Highest & Famous Cascades", icon: "🏞️", color: "from-blue-500 to-teal-500", count: 25, xpReward: 20, active: false },
   { id: "coastal_plains", division: "div_physical", title: "Coasts & Islands", subtitle: "Konkan, Malabar, Coromandel & Archipelagos", icon: "🏝️", color: "from-teal-500 to-emerald-600", count: 14, xpReward: 20, active: false },
   { id: "soils", division: "div_physical", title: "Soils", subtitle: "Alluvial, Black, Red, Laterite, Arid & Forest", icon: "🌱", color: "from-lime-600 to-emerald-700", count: 8, xpReward: 15, active: false },
   { id: "monsoon_climate", division: "div_physical", title: "Climate & Rainfall Zones", subtitle: "Köppen Zones, Western Disturbances & Local Winds", icon: "🌦️", color: "from-indigo-500 to-sky-600", count: 12, xpReward: 20, active: false },
 
   // 3. Ecology, Wildlife & Wetlands (9 modules)
-  { id: "reserves", division: "div_nature", title: "Tiger Reserves", subtitle: "Project Tiger & UNESCO Sanctuaries", icon: "🐅", color: "from-emerald-600 to-green-700", count: RESERVES_DATA.length, xpReward: 25, active: true },
+  {
+    id: "reserves",
+    division: "div_nature",
+    title: "Tiger Reserves",
+    subtitle: "All 58 Official NTCA Reserves (2026) • Core Areas, Photos & 18 Prelims MCQs",
+    icon: "🐅",
+    color: "from-emerald-600 to-green-700",
+    count: RESERVES_DATA.length,
+    xpReward: 25,
+    active: true,
+    dataVar: "RESERVES_DATA",
+    prelimsVar: "RESERVES_PRELIMS_QS",
+    pinColor: "#15803D",
+    hasDirectory: true,
+    studyFilters: [
+      { key: "first9", label: "🏆 Original 1973 (9)", field: "isFirst9", value: true },
+      { key: "new21_25", label: "🆕 2021–2025 (8)", field: "isNewRecent", value: true },
+      { key: "mp", label: "🥇 Madhya Pradesh (9)", field: "stateId", value: "MP" },
+      { key: "central", label: "🌳 Central & Satpura (15)", field: "category", value: "Central & Satpura–Vindhya" },
+      { key: "wghats", label: "🌴 W. Ghats & South (13)", field: "category", value: "Western Ghats & Nilgiri" },
+      { key: "him_ne", label: "🏔️ Himalayan, Terai & NE (12)", field: "category", value: "Himalayan, Terai & NE" },
+      { key: "east", label: "🌅 Eastern States (5)", field: "region", value: "Eastern" }
+    ]
+  },
   { id: "elephant_reserves", division: "div_nature", title: "Elephant Reserves", subtitle: "Project Elephant Corridors", icon: "🐘", color: "from-lime-700 to-green-800", count: 33, xpReward: 20, active: false },
   { id: "national_parks", division: "div_nature", title: "National Parks", subtitle: "Protected Wildlife Sanctuaries", icon: "🌲", color: "from-green-600 to-emerald-700", count: 106, xpReward: 20, active: false },
   { id: "biosphere", division: "div_nature", title: "Biosphere Reserves", subtitle: "18 Reserves (12 UNESCO MAB)", icon: "🌿", color: "from-teal-600 to-green-600", count: 18, xpReward: 20, active: false },

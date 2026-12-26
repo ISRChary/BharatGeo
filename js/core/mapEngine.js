@@ -274,6 +274,7 @@ async function switchPhysiographicSource(source) {
 
 function renderGenericModuleLayer(mod) {
   if (!mod || !isGenericModule(mod) || !geoProjection) return;
+  if (["rivers", "mountains", "lakes", "reserves"].includes(mod.id)) return;
   const layer = ensureGenericLayerElement(mod.id);
   if (!layer) return;
 
@@ -1241,7 +1242,14 @@ function resetShapeStyle(pathEl, st) {
 }
 
 function renderOverlayLayers() {
-  // Rivers
+  // Rivers (color-coded by basin with smooth Natural Earth curves)
+  const riverColors = {
+    "Indus System": "#0284C7",
+    "Ganga System": "#2563EB",
+    "Brahmaputra & NE": "#0D9488",
+    "West-Flowing": "#7C3AED",
+    "East-Flowing Peninsular": "#0EA5E9"
+  };
   const riversLayer = document.getElementById("riversLayer");
   riversLayer.innerHTML = "";
   const lineGen = d3.line().curve(d3.curveCatmullRom.alpha(0.5));
@@ -1251,13 +1259,16 @@ function renderOverlayLayers() {
     if (pts.length < 2) return;
     riv.cx = pts[Math.floor(pts.length / 2)][0];
     riv.cy = pts[Math.floor(pts.length / 2)][1];
+    const baseColor = riverColors[riv.category] || "#0284C7";
 
     const hitPath = document.createElementNS("http://www.w3.org/2000/svg", "path");
     hitPath.setAttribute("d", lineGen(pts));
     hitPath.setAttribute("fill", "none");
     hitPath.setAttribute("stroke", "transparent");
-    hitPath.classList.add("zoom-scale-line");
+    hitPath.setAttribute("data-item-id", riv.id);
+    hitPath.classList.add("zoom-scale-line", "generic-hit-line");
     hitPath.setAttribute("data-base-sw", "14");
+    hitPath.style.pointerEvents = "stroke";
     applyZoomScaleToElement(hitPath);
     hitPath.style.cursor = "pointer";
 
@@ -1265,10 +1276,13 @@ function renderOverlayLayers() {
     visPath.setAttribute("id", `shape_${riv.id}`);
     visPath.setAttribute("d", lineGen(pts));
     visPath.setAttribute("fill", "none");
-    visPath.setAttribute("stroke", "#0284C7");
+    visPath.setAttribute("stroke", baseColor);
     visPath.setAttribute("stroke-linecap", "round");
-    visPath.classList.add("zoom-scale-line");
-    visPath.setAttribute("data-base-sw", "2.8");
+    visPath.setAttribute("stroke-linejoin", "round");
+    visPath.setAttribute("data-item-id", riv.id);
+    visPath.setAttribute("data-base-color", baseColor);
+    visPath.classList.add("zoom-scale-line", "generic-boundary-line");
+    visPath.setAttribute("data-base-sw", "2.6");
     applyZoomScaleToElement(visPath);
     visPath.style.cursor = "pointer";
 
@@ -1284,7 +1298,7 @@ function renderOverlayLayers() {
     riversLayer.appendChild(hitPath);
   });
 
-  // Mountains
+  // Mountains (smooth curved ridgelines with generous hit strokes + summit triangles)
   const mtnLayer = document.getElementById("mountainsLayer");
   mtnLayer.innerHTML = "";
   MOUNTAINS_DATA.forEach((mtn) => {
@@ -1294,30 +1308,49 @@ function renderOverlayLayers() {
     mtn.cy = pts[Math.floor(pts.length / 2)][1];
 
     if (mtn.type === "range" && pts.length > 1) {
+      const dStr = lineGen(pts);
+      const hitRidge = document.createElementNS("http://www.w3.org/2000/svg", "path");
+      hitRidge.setAttribute("d", dStr);
+      hitRidge.setAttribute("fill", "none");
+      hitRidge.setAttribute("stroke", "transparent");
+      hitRidge.setAttribute("data-item-id", mtn.id);
+      hitRidge.classList.add("zoom-scale-line", "generic-hit-line");
+      hitRidge.setAttribute("data-base-sw", "14");
+      hitRidge.style.pointerEvents = "stroke";
+      applyZoomScaleToElement(hitRidge);
+      hitRidge.style.cursor = "pointer";
+
       const ridge = document.createElementNS("http://www.w3.org/2000/svg", "path");
       ridge.setAttribute("id", `shape_${mtn.id}`);
-      ridge.setAttribute("d", d3.line()(pts));
+      ridge.setAttribute("d", dStr);
       ridge.setAttribute("fill", "none");
       ridge.setAttribute("stroke", "#B45309");
       ridge.setAttribute("stroke-dasharray", "6 4");
       ridge.setAttribute("stroke-linecap", "round");
-      ridge.classList.add("zoom-scale-line");
-      ridge.setAttribute("data-base-sw", "5");
+      ridge.setAttribute("data-item-id", mtn.id);
+      ridge.setAttribute("data-base-color", "#B45309");
+      ridge.classList.add("zoom-scale-line", "generic-boundary-line");
+      ridge.setAttribute("data-base-sw", "4.2");
       applyZoomScaleToElement(ridge);
       ridge.style.cursor = "pointer";
-      ridge.addEventListener("click", (e) => {
+
+      const onTap = (e) => {
         if (dragMoved) return;
         e.stopPropagation();
         handleFeatureTap("mountains", mtn);
-      });
+      };
+      hitRidge.addEventListener("click", onTap);
+      ridge.addEventListener("click", onTap);
       mtnLayer.appendChild(ridge);
+      mtnLayer.appendChild(hitRidge);
     } else {
       const tri = document.createElementNS("http://www.w3.org/2000/svg", "polygon");
       const [x, y] = pts[0];
       tri.setAttribute("id", `shape_${mtn.id}`);
       tri.setAttribute("fill", "#D97706");
       tri.setAttribute("stroke", "#FFFFFF");
-      tri.classList.add("zoom-scale-peak");
+      tri.setAttribute("data-item-id", mtn.id);
+      tri.classList.add("zoom-scale-peak", "generic-pin");
       tri.setAttribute("data-px", String(x));
       tri.setAttribute("data-py", String(y));
       tri.setAttribute("data-base-sw", "1.5");
@@ -1336,18 +1369,23 @@ function renderOverlayLayers() {
   const lakesLayer = document.getElementById("lakesLayer");
   lakesLayer.innerHTML = "";
   LAKES_DATA.forEach((lk) => {
-    const pt = geoProjection(lk.coords[0]);
-    if (!pt) return;
+    const rawLkCoord = Array.isArray(lk.coords && lk.coords[0]) ? lk.coords[0] : lk.coords;
+    const pt = geoProjection(rawLkCoord);
+    if (!pt || !Number.isFinite(pt[0]) || !Number.isFinite(pt[1])) return;
     lk.cx = pt[0];
     lk.cy = pt[1];
+    const fillCol = lk.isRamsar ? "#0D9488" : (lk.isSalt ? "#7C3AED" : "#06B6D4");
 
     const circle = document.createElementNS("http://www.w3.org/2000/svg", "circle");
     circle.setAttribute("id", `shape_${lk.id}`);
     circle.setAttribute("cx", lk.cx);
     circle.setAttribute("cy", lk.cy);
-    circle.setAttribute("fill", "#06B6D4");
+    circle.setAttribute("fill", fillCol);
     circle.setAttribute("stroke", "#FFFFFF");
-    initZoomScalablePin(circle, 7, 1.8);
+    circle.setAttribute("data-item-id", lk.id);
+    circle.setAttribute("data-base-color", fillCol);
+    circle.classList.add("generic-pin");
+    initZoomScalablePin(circle, 5.8, 1.5);
     circle.style.cursor = "pointer";
     circle.addEventListener("click", (e) => {
       if (dragMoved) return;
@@ -1357,22 +1395,27 @@ function renderOverlayLayers() {
     lakesLayer.appendChild(circle);
   });
 
-  // Tiger Reserves
+  // Tiger Reserves (All 58 NTCA — amber for 2021–25 additions, dark green for Original 9)
   const resLayer = document.getElementById("reservesLayer");
   resLayer.innerHTML = "";
   RESERVES_DATA.forEach((res) => {
-    const pt = geoProjection(res.coords[0]);
-    if (!pt) return;
+    const rawResCoord = Array.isArray(res.coords && res.coords[0]) ? res.coords[0] : res.coords;
+    const pt = geoProjection(rawResCoord);
+    if (!pt || !Number.isFinite(pt[0]) || !Number.isFinite(pt[1])) return;
     res.cx = pt[0];
     res.cy = pt[1];
+    const fillCol = res.isNewRecent ? "#D97706" : (res.isFirst9 ? "#15803D" : "#16A34A");
 
     const circle = document.createElementNS("http://www.w3.org/2000/svg", "circle");
     circle.setAttribute("id", `shape_${res.id}`);
     circle.setAttribute("cx", res.cx);
     circle.setAttribute("cy", res.cy);
-    circle.setAttribute("fill", "#16A34A");
+    circle.setAttribute("fill", fillCol);
     circle.setAttribute("stroke", "#FFFFFF");
-    initZoomScalablePin(circle, 7.5, 1.8);
+    circle.setAttribute("data-item-id", res.id);
+    circle.setAttribute("data-base-color", fillCol);
+    circle.classList.add("generic-pin");
+    initZoomScalablePin(circle, 6.2, 1.5);
     circle.style.cursor = "pointer";
     circle.addEventListener("click", (e) => {
       if (dragMoved) return;
@@ -2062,12 +2105,17 @@ function resetAllMapHighlights() {
     if (el) {
       el.classList.remove("animate-target-pulse");
       el.removeAttribute("data-active-sw");
-      el.setAttribute("stroke", "#0284C7");
+      el.setAttribute("fill", "none");
+      el.setAttribute("stroke", el.getAttribute("data-base-color") || "#0284C7");
       el.style.display = "";
       el.style.opacity = "1";
       el.style.pointerEvents = "auto";
       applyZoomScaleToElement(el);
     }
+    document.querySelectorAll(`#riversLayer .generic-hit-line[data-item-id="${riv.id}"]`).forEach((hl) => {
+      hl.style.display = "";
+      hl.style.pointerEvents = "stroke";
+    });
   });
   MOUNTAINS_DATA.forEach((mtn) => {
     const el = document.getElementById(`shape_${mtn.id}`);
@@ -2075,20 +2123,28 @@ function resetAllMapHighlights() {
       el.classList.remove("animate-target-pulse");
       el.removeAttribute("data-active-sw");
       el.removeAttribute("data-active-r");
-      if (mtn.type === "range") { el.setAttribute("stroke", "#B45309"); }
-      else { el.setAttribute("fill", "#D97706"); }
+      if (mtn.type === "range") {
+        el.setAttribute("fill", "none");
+        el.setAttribute("stroke", el.getAttribute("data-base-color") || "#B45309");
+      } else {
+        el.setAttribute("fill", "#D97706");
+      }
       el.style.display = "";
       el.style.opacity = "1";
       el.style.pointerEvents = "auto";
       applyZoomScaleToElement(el);
     }
+    document.querySelectorAll(`#mountainsLayer .generic-hit-line[data-item-id="${mtn.id}"]`).forEach((hl) => {
+      hl.style.display = "";
+      hl.style.pointerEvents = "stroke";
+    });
   });
   LAKES_DATA.forEach((lk) => {
     const el = document.getElementById(`shape_${lk.id}`);
     if (el) {
       el.classList.remove("animate-target-pulse");
       el.removeAttribute("data-active-r");
-      el.setAttribute("fill", "#06B6D4");
+      el.setAttribute("fill", el.getAttribute("data-base-color") || "#06B6D4");
       el.style.display = "";
       el.style.opacity = "1";
       el.style.pointerEvents = "auto";
@@ -2100,7 +2156,7 @@ function resetAllMapHighlights() {
     if (el) {
       el.classList.remove("animate-target-pulse");
       el.removeAttribute("data-active-r");
-      el.setAttribute("fill", "#16A34A");
+      el.setAttribute("fill", el.getAttribute("data-base-color") || "#16A34A");
       el.style.display = "";
       el.style.opacity = "1";
       el.style.pointerEvents = "auto";
@@ -2133,6 +2189,7 @@ function resetAllMapHighlights() {
   if (typeof MODULES_CONFIG !== "undefined") {
     MODULES_CONFIG.forEach((mod) => {
       if (!mod.active || !isGenericModule(mod)) return;
+      if (["rivers", "mountains", "lakes", "reserves"].includes(mod.id)) return;
       const baseColor = mod.pinColor || "#0D9488";
       getGenericModuleData(mod).forEach((item) => {
         const el = document.getElementById(`shape_${item.id}`);
@@ -2241,6 +2298,9 @@ function configureVisibleLayersForModule(moduleId) {
     } else if (key === "tribes_pvtg") {
       const showTribes = moduleId === "tribes_pvtg" && (currentSession.mode === "study" || currentSession.subMode === "tribe_to_state");
       el.classList.toggle("hidden", !showTribes);
+    } else if (["rivers", "mountains", "lakes", "reserves"].includes(key)) {
+      const showPhys = moduleId === key && (currentSession.mode === "study" || isGenericPointQuizMode(currentSession.subMode));
+      el.classList.toggle("hidden", !showPhys);
     } else {
       el.classList.toggle("hidden", moduleId !== key);
     }

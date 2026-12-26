@@ -689,6 +689,7 @@ const DAMS_DATA = [
   },
   {
     "id": "DAM_RATLE",
+    "localImg": "assets/images/dams/DAM_RATLE.webp",
     "name": "Ratle Hydroelectric Project",
     "stateId": "JK",
     "state": "Jammu and Kashmir",
@@ -715,6 +716,7 @@ const DAMS_DATA = [
   },
   {
     "id": "DAM_PAKAL_DUL",
+    "localImg": "assets/images/dams/DAM_PAKAL_DUL.webp",
     "name": "Pakal Dul Dam",
     "stateId": "JK",
     "state": "Jammu and Kashmir",
@@ -1058,6 +1060,7 @@ const DAMS_DATA = [
   },
   {
     "id": "DAM_DEVADULA",
+    "localImg": "assets/images/dams/DAM_DEVADULA.webp",
     "name": "Devadula Lift Irrigation (J. Chokka Rao)",
     "stateId": "TS",
     "state": "Telangana",
@@ -1161,6 +1164,7 @@ const DAMS_DATA = [
   },
   {
     "id": "DAM_PULICHINTALA",
+    "localImg": "assets/images/dams/DAM_PULICHINTALA.webp",
     "name": "Pulichintala Project (K.L. Rao Sagar)",
     "stateId": "TS",
     "state": "Telangana & Andhra Pradesh",
@@ -1348,6 +1352,7 @@ const DAMS_DATA = [
   },
   {
     "id": "DAM_UPPER_MANAIR",
+    "localImg": "assets/images/dams/DAM_UPPER_MANAIR.webp",
     "name": "Upper Manair Dam",
     "stateId": "TS",
     "state": "Telangana",
@@ -1428,6 +1433,7 @@ const DAMS_DATA = [
   },
   {
     "id": "DAM_RANGANAYAKA",
+    "localImg": "assets/images/dams/DAM_RANGANAYAKA.webp",
     "name": "Ranganayaka Sagar Reservoir",
     "stateId": "TS",
     "state": "Telangana",
@@ -1535,6 +1541,7 @@ const DAMS_DATA = [
   },
   {
     "id": "DAM_WYRA",
+    "localImg": "assets/images/dams/DAM_WYRA.webp",
     "name": "Wyra Reservoir",
     "stateId": "TS",
     "state": "Telangana",
@@ -1832,6 +1839,7 @@ const DAMS_DATA = [
   },
   {
     "id": "DAM_MUSI_PROJECT",
+    "localImg": "assets/images/dams/DAM_MUSI_PROJECT.webp",
     "name": "Musi Medium Irrigation Project",
     "stateId": "TS",
     "state": "Telangana",
@@ -1858,6 +1866,7 @@ const DAMS_DATA = [
   },
   {
     "id": "DAM_SWARNA",
+    "localImg": "assets/images/dams/DAM_SWARNA.webp",
     "name": "Swarna Medium Project",
     "stateId": "TS",
     "state": "Telangana",
@@ -2197,6 +2206,7 @@ const DAMS_DATA = [
   },
   {
     "id": "DAM_TAWA",
+    "localImg": "assets/images/dams/DAM_TAWA.webp",
     "name": "Tawa Dam & Reservoir",
     "stateId": "MP",
     "state": "Madhya Pradesh",

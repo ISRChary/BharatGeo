@@ -397,6 +397,8 @@ async function startModuleQuiz() {
     questions = [...STATES_PRELIMS_QS].sort(() => Math.random() - 0.5);
   } else if (modId === "capitals_quiz" && sub === "cap_prelims") {
     questions = [...CAPITALS_PRELIMS_QS].sort(() => Math.random() - 0.5);
+  } else if (modId === "emblems" && sub === "emblem_prelims") {
+    questions = [...(typeof EMBLEMS_PRELIMS_QS !== "undefined" ? EMBLEMS_PRELIMS_QS : [])].sort(() => Math.random() - 0.5);
   } else if (modId === "tribes_pvtg" && sub === "tribe_prelims") {
     questions = [...TRIBES_PRELIMS_QS].sort(() => Math.random() - 0.5);
   } else if (modId === "districts" && sub === "dist_prelims") {
@@ -497,7 +499,7 @@ function loadQuestion() {
   }
 
   // 1. UPSC PRELIMS CURATED MCQ
-  if (sub === "prelims" || sub === "cap_prelims" || sub === "tribe_prelims" || sub === "dist_prelims" || sub === "item_prelims") {
+  if (sub === "prelims" || sub === "cap_prelims" || sub === "emblem_prelims" || sub === "tribe_prelims" || sub === "dist_prelims" || sub === "item_prelims") {
     mcqBox.className = "grid grid-cols-1 sm:grid-cols-2 gap-2";
     document.getElementById("promptLabel").textContent = "🎯 UPSC Prelims MCQ";
     document.getElementById("promptTarget").textContent = q.question;
@@ -800,46 +802,6 @@ function renderFieldMcq(correctItem, field, sourcePool) {
   });
 }
 
-function renderGenericStateMcq(correctItem, sourcePool) {
-  const mcqBox = document.getElementById("mcqOptionsContainer");
-  mcqBox.innerHTML = "";
-  const resolvedSt = resolveItemStateMeta(correctItem);
-  const correctState = correctItem.state || (resolvedSt ? resolvedSt.name : "");
-  const seen = new Set([correctState]);
-  const distractors = [];
-
-  for (const s of [...sourcePool].sort(() => Math.random() - 0.5)) {
-    const stName = s.state || (resolveItemStateMeta(s) ? resolveItemStateMeta(s).name : "");
-    if (s.id !== correctItem.id && stName && !seen.has(stName)) {
-      seen.add(stName);
-      distractors.push(stName);
-      if (distractors.length === 3) break;
-    }
-  }
-  if (distractors.length < 3 && typeof STATES_META !== "undefined") {
-    for (const st of [...STATES_META].sort(() => Math.random() - 0.5)) {
-      if (!seen.has(st.name)) {
-        seen.add(st.name);
-        distractors.push(st.name);
-        if (distractors.length === 3) break;
-      }
-    }
-  }
-
-  const options = [correctState, ...distractors].sort(() => Math.random() - 0.5);
-  options.forEach((optLabel) => {
-    const btn = document.createElement("button");
-    btn.type = "button";
-    btn.textContent = optLabel;
-    btn.className = "p-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 text-xs font-extrabold text-left hover:border-teal-500 transition";
-    btn.onclick = () => {
-      if (currentSession.answeredCurrent) return;
-      evaluateAnswer(optLabel === correctState, correctItem, optLabel, btn, null);
-    };
-    mcqBox.appendChild(btn);
-  });
-}
-
 function renderPrelimsMcq(q) {
   const mcqBox = document.getElementById("mcqOptionsContainer");
   mcqBox.innerHTML = "";
@@ -856,46 +818,6 @@ function renderPrelimsMcq(q) {
       hintEl.textContent = `📘 ${q.explanation}`;
       hintEl.classList.remove("hidden");
       evaluateAnswer(isCorrect, { id: q.id, name: q.answer, stateId: q.stateId }, optText, btn);
-    };
-    mcqBox.appendChild(btn);
-  });
-}
-
-function renderGenericStateMcq(correctItem, sourcePool) {
-  const mcqBox = document.getElementById("mcqOptionsContainer");
-  mcqBox.innerHTML = "";
-  const resolvedSt = resolveItemStateMeta(correctItem);
-  const correctState = correctItem.state || (resolvedSt ? resolvedSt.name : "");
-  const seen = new Set([correctState]);
-  const distractors = [];
-
-  for (const s of [...sourcePool].sort(() => Math.random() - 0.5)) {
-    const stName = s.state || (resolveItemStateMeta(s) ? resolveItemStateMeta(s).name : "");
-    if (s.id !== correctItem.id && stName && !seen.has(stName)) {
-      seen.add(stName);
-      distractors.push(stName);
-      if (distractors.length === 3) break;
-    }
-  }
-  if (distractors.length < 3 && typeof STATES_META !== "undefined") {
-    for (const st of [...STATES_META].sort(() => Math.random() - 0.5)) {
-      if (!seen.has(st.name)) {
-        seen.add(st.name);
-        distractors.push(st.name);
-        if (distractors.length === 3) break;
-      }
-    }
-  }
-
-  const options = [correctState, ...distractors].sort(() => Math.random() - 0.5);
-  options.forEach((optLabel) => {
-    const btn = document.createElement("button");
-    btn.type = "button";
-    btn.textContent = optLabel;
-    btn.className = "p-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 text-xs font-extrabold text-left hover:border-teal-500 transition";
-    btn.onclick = () => {
-      if (currentSession.answeredCurrent) return;
-      evaluateAnswer(optLabel === correctState, correctItem, optLabel, btn, null);
     };
     mcqBox.appendChild(btn);
   });
@@ -925,46 +847,6 @@ function renderPvtgCheckMcq(tr) {
   });
 }
 
-function renderGenericStateMcq(correctItem, sourcePool) {
-  const mcqBox = document.getElementById("mcqOptionsContainer");
-  mcqBox.innerHTML = "";
-  const resolvedSt = resolveItemStateMeta(correctItem);
-  const correctState = correctItem.state || (resolvedSt ? resolvedSt.name : "");
-  const seen = new Set([correctState]);
-  const distractors = [];
-
-  for (const s of [...sourcePool].sort(() => Math.random() - 0.5)) {
-    const stName = s.state || (resolveItemStateMeta(s) ? resolveItemStateMeta(s).name : "");
-    if (s.id !== correctItem.id && stName && !seen.has(stName)) {
-      seen.add(stName);
-      distractors.push(stName);
-      if (distractors.length === 3) break;
-    }
-  }
-  if (distractors.length < 3 && typeof STATES_META !== "undefined") {
-    for (const st of [...STATES_META].sort(() => Math.random() - 0.5)) {
-      if (!seen.has(st.name)) {
-        seen.add(st.name);
-        distractors.push(st.name);
-        if (distractors.length === 3) break;
-      }
-    }
-  }
-
-  const options = [correctState, ...distractors].sort(() => Math.random() - 0.5);
-  options.forEach((optLabel) => {
-    const btn = document.createElement("button");
-    btn.type = "button";
-    btn.textContent = optLabel;
-    btn.className = "p-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 text-xs font-extrabold text-left hover:border-teal-500 transition";
-    btn.onclick = () => {
-      if (currentSession.answeredCurrent) return;
-      evaluateAnswer(optLabel === correctState, correctItem, optLabel, btn, null);
-    };
-    mcqBox.appendChild(btn);
-  });
-}
-
 function renderBorderIntlMcq(st) {
   const mcqBox = document.getElementById("mcqOptionsContainer");
   mcqBox.innerHTML = "";
@@ -981,46 +863,6 @@ function renderBorderIntlMcq(st) {
     btn.onclick = () => {
       if (currentSession.answeredCurrent) return;
       evaluateAnswer(isCorrect, { id: st.id, name: `${st.name} (${st.intlBorders.join(", ")})`, cx: st.cx, cy: st.cy }, cName, btn);
-    };
-    mcqBox.appendChild(btn);
-  });
-}
-
-function renderGenericStateMcq(correctItem, sourcePool) {
-  const mcqBox = document.getElementById("mcqOptionsContainer");
-  mcqBox.innerHTML = "";
-  const resolvedSt = resolveItemStateMeta(correctItem);
-  const correctState = correctItem.state || (resolvedSt ? resolvedSt.name : "");
-  const seen = new Set([correctState]);
-  const distractors = [];
-
-  for (const s of [...sourcePool].sort(() => Math.random() - 0.5)) {
-    const stName = s.state || (resolveItemStateMeta(s) ? resolveItemStateMeta(s).name : "");
-    if (s.id !== correctItem.id && stName && !seen.has(stName)) {
-      seen.add(stName);
-      distractors.push(stName);
-      if (distractors.length === 3) break;
-    }
-  }
-  if (distractors.length < 3 && typeof STATES_META !== "undefined") {
-    for (const st of [...STATES_META].sort(() => Math.random() - 0.5)) {
-      if (!seen.has(st.name)) {
-        seen.add(st.name);
-        distractors.push(st.name);
-        if (distractors.length === 3) break;
-      }
-    }
-  }
-
-  const options = [correctState, ...distractors].sort(() => Math.random() - 0.5);
-  options.forEach((optLabel) => {
-    const btn = document.createElement("button");
-    btn.type = "button";
-    btn.textContent = optLabel;
-    btn.className = "p-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 text-xs font-extrabold text-left hover:border-teal-500 transition";
-    btn.onclick = () => {
-      if (currentSession.answeredCurrent) return;
-      evaluateAnswer(optLabel === correctState, correctItem, optLabel, btn, null);
     };
     mcqBox.appendChild(btn);
   });
@@ -1047,46 +889,6 @@ function renderNeighborCountMcq(st) {
       hintEl.textContent = `Neighbors: ${st.neighbors.length ? st.neighbors.join(", ") : "None (Island UT)"}`;
       hintEl.classList.remove("hidden");
       evaluateAnswer(isCorrect, { id: st.id, name: `${st.name} (${correctCount})`, cx: st.cx, cy: st.cy }, String(n), btn);
-    };
-    mcqBox.appendChild(btn);
-  });
-}
-
-function renderGenericStateMcq(correctItem, sourcePool) {
-  const mcqBox = document.getElementById("mcqOptionsContainer");
-  mcqBox.innerHTML = "";
-  const resolvedSt = resolveItemStateMeta(correctItem);
-  const correctState = correctItem.state || (resolvedSt ? resolvedSt.name : "");
-  const seen = new Set([correctState]);
-  const distractors = [];
-
-  for (const s of [...sourcePool].sort(() => Math.random() - 0.5)) {
-    const stName = s.state || (resolveItemStateMeta(s) ? resolveItemStateMeta(s).name : "");
-    if (s.id !== correctItem.id && stName && !seen.has(stName)) {
-      seen.add(stName);
-      distractors.push(stName);
-      if (distractors.length === 3) break;
-    }
-  }
-  if (distractors.length < 3 && typeof STATES_META !== "undefined") {
-    for (const st of [...STATES_META].sort(() => Math.random() - 0.5)) {
-      if (!seen.has(st.name)) {
-        seen.add(st.name);
-        distractors.push(st.name);
-        if (distractors.length === 3) break;
-      }
-    }
-  }
-
-  const options = [correctState, ...distractors].sort(() => Math.random() - 0.5);
-  options.forEach((optLabel) => {
-    const btn = document.createElement("button");
-    btn.type = "button";
-    btn.textContent = optLabel;
-    btn.className = "p-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 text-xs font-extrabold text-left hover:border-teal-500 transition";
-    btn.onclick = () => {
-      if (currentSession.answeredCurrent) return;
-      evaluateAnswer(optLabel === correctState, correctItem, optLabel, btn, null);
     };
     mcqBox.appendChild(btn);
   });
@@ -1134,46 +936,6 @@ function renderOrderDrill(q) {
         hintEl.classList.remove("hidden");
         evaluateAnswer(isCorrect, { id: q.id, name: orderReadable }, "Your Order", null);
       }
-    };
-    mcqBox.appendChild(btn);
-  });
-}
-
-function renderGenericStateMcq(correctItem, sourcePool) {
-  const mcqBox = document.getElementById("mcqOptionsContainer");
-  mcqBox.innerHTML = "";
-  const resolvedSt = resolveItemStateMeta(correctItem);
-  const correctState = correctItem.state || (resolvedSt ? resolvedSt.name : "");
-  const seen = new Set([correctState]);
-  const distractors = [];
-
-  for (const s of [...sourcePool].sort(() => Math.random() - 0.5)) {
-    const stName = s.state || (resolveItemStateMeta(s) ? resolveItemStateMeta(s).name : "");
-    if (s.id !== correctItem.id && stName && !seen.has(stName)) {
-      seen.add(stName);
-      distractors.push(stName);
-      if (distractors.length === 3) break;
-    }
-  }
-  if (distractors.length < 3 && typeof STATES_META !== "undefined") {
-    for (const st of [...STATES_META].sort(() => Math.random() - 0.5)) {
-      if (!seen.has(st.name)) {
-        seen.add(st.name);
-        distractors.push(st.name);
-        if (distractors.length === 3) break;
-      }
-    }
-  }
-
-  const options = [correctState, ...distractors].sort(() => Math.random() - 0.5);
-  options.forEach((optLabel) => {
-    const btn = document.createElement("button");
-    btn.type = "button";
-    btn.textContent = optLabel;
-    btn.className = "p-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 text-xs font-extrabold text-left hover:border-teal-500 transition";
-    btn.onclick = () => {
-      if (currentSession.answeredCurrent) return;
-      evaluateAnswer(optLabel === correctState, correctItem, optLabel, btn, null);
     };
     mcqBox.appendChild(btn);
   });

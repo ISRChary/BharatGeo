@@ -395,6 +395,7 @@ const SEA_PORTS_DATA = [
   },
   {
     "id": "PORT_PIPAVAV",
+    "localImg": "assets/images/sea_ports/PORT_PIPAVAV.webp",
     "name": "Pipavav Port (APM Terminals)",
     "stateId": "GJ",
     "state": "Gujarat",
