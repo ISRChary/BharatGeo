@@ -583,7 +583,7 @@ function renderGenericModuleLayer(mod) {
         const baseSw = rp.width || 2.6;
         const baseOp = rp.opacity != null ? String(rp.opacity) : "0.92";
 
-        if (mod.id === "industrial_corridors") {
+        if (mod.id === "industrial_corridors" || mod.id === "national_highways") {
           const haloPath = document.createElementNS("http://www.w3.org/2000/svg", "path");
           haloPath.setAttribute("d", rD);
           haloPath.setAttribute("fill", "none");
@@ -592,9 +592,9 @@ function renderGenericModuleLayer(mod) {
           haloPath.setAttribute("stroke-linejoin", "round");
           haloPath.setAttribute("data-module-id", mod.id);
           haloPath.setAttribute("data-item-id", item.id);
-          haloPath.setAttribute("data-base-sw", String(baseSw + 2.0));
+          haloPath.setAttribute("data-base-sw", String(baseSw + (mod.id === "national_highways" ? 1.5 : 2.0)));
           haloPath.classList.add("zoom-scale-line", "generic-route-halo");
-          haloPath.style.opacity = isDarkTheme ? "0.65" : "0.78";
+          haloPath.style.opacity = isDarkTheme ? "0.62" : "0.75";
           haloPath.style.pointerEvents = "none";
           applyZoomScaleToElement(haloPath);
           targetGrp.appendChild(haloPath);
@@ -647,8 +647,10 @@ function renderGenericModuleLayer(mod) {
       });
     }
 
-    // Connected corridor node city markers (used by industrial_corridors)
+    // Connected corridor / highway district node markers
     if (Array.isArray(item.nodeCoords) && item.nodeCoords.length > 0) {
+      const nodeR = mod.id === "national_highways" ? 2.1 : 3.0;
+      const nodeSw = mod.id === "national_highways" ? 1.1 : 1.4;
       item.nodeCoords.forEach((nc) => {
         const pt = geoProjection([nc[0], nc[1]]);
         if (!pt) return;
@@ -661,12 +663,20 @@ function renderGenericModuleLayer(mod) {
         dot.setAttribute("data-module-id", mod.id);
         dot.setAttribute("data-item-id", item.id);
         dot.classList.add("generic-route-node");
-        dot.style.pointerEvents = "none";
-        initZoomScalablePin(dot, 3.0, 1.4);
+        dot.style.pointerEvents = mod.id === "national_highways" ? "all" : "none";
+        dot.style.cursor = mod.id === "national_highways" ? "pointer" : "default";
+        initZoomScalablePin(dot, nodeR, nodeSw);
         if (nc[2]) {
           const nt = document.createElementNS("http://www.w3.org/2000/svg", "title");
-          nt.textContent = `${nc[2]} (${item.name})`;
+          nt.textContent = `${nc[2]} (${item.code || item.name})`;
           dot.appendChild(nt);
+        }
+        if (mod.id === "national_highways") {
+          dot.addEventListener("click", (e) => {
+            if (dragMoved) return;
+            e.stopPropagation();
+            handleFeatureTap(mod.id, item);
+          });
         }
         unclippedLineGroup.appendChild(dot);
       });
@@ -696,7 +706,7 @@ function renderGenericModuleLayer(mod) {
       handleFeatureTap(mod.id, item);
     };
 
-    const isLinearCorridor = mod.id === "industrial_corridors" && !item.isFlagshipHub;
+    const isLinearCorridor = (mod.id === "industrial_corridors" || mod.id === "national_highways") && !item.isFlagshipHub;
     const hitCircle = document.createElementNS("http://www.w3.org/2000/svg", "circle");
     hitCircle.setAttribute("data-module-id", mod.id);
     hitCircle.setAttribute("data-item-id", item.id);
@@ -2288,7 +2298,7 @@ function resetAllMapHighlights() {
       if (["rivers", "mountains", "lakes", "reserves"].includes(mod.id)) return;
       const baseColor = mod.pinColor || "#0D9488";
       getGenericModuleData(mod).forEach((item) => {
-        const isLinearCorridor = mod.id === "industrial_corridors" && !item.isFlagshipHub;
+        const isLinearCorridor = (mod.id === "industrial_corridors" || mod.id === "national_highways") && !item.isFlagshipHub;
         const el = document.getElementById(`shape_${item.id}`);
         if (el) {
           el.classList.remove("animate-target-pulse");
@@ -2310,7 +2320,7 @@ function resetAllMapHighlights() {
         });
         document.querySelectorAll(`.generic-route-halo[data-item-id="${item.id}"], .generic-route-node[data-item-id="${item.id}"]`).forEach((el2) => {
           el2.style.display = "";
-          el2.style.opacity = el2.classList.contains("generic-route-halo") ? (isDark ? "0.65" : "0.78") : "1";
+          el2.style.opacity = el2.classList.contains("generic-route-halo") ? (isDark ? "0.62" : "0.75") : "1";
           if (el2.classList.contains("generic-route-halo")) applyZoomScaleToElement(el2);
         });
         document.querySelectorAll(`.generic-hit-line[data-item-id="${item.id}"]`).forEach((hl) => {
@@ -2379,14 +2389,22 @@ function resetAllMapHighlights() {
 
 function configureVisibleLayersForModule(moduleId) {
   const isCorridors = moduleId === "industrial_corridors";
+  const isNH = moduleId === "national_highways";
   const legendEl = document.getElementById("corridorLegendPanel");
   if (legendEl) legendEl.classList.toggle("hidden", !isCorridors);
+  const nhLegendEl = document.getElementById("nhLegendPanel");
+  if (nhLegendEl) nhLegendEl.classList.toggle("hidden", !isNH);
   const utGrp = document.getElementById("quickFocusUTGroup");
   const corGrp = document.getElementById("quickFocusCorridorGroup");
-  if (utGrp) utGrp.classList.toggle("hidden", isCorridors);
+  const nhGrp = document.getElementById("quickFocusNHGroup");
+  if (utGrp) utGrp.classList.toggle("hidden", isCorridors || isNH);
   if (corGrp) {
     corGrp.classList.toggle("hidden", !isCorridors);
     corGrp.classList.toggle("flex", isCorridors);
+  }
+  if (nhGrp) {
+    nhGrp.classList.toggle("hidden", !isNH);
+    nhGrp.classList.toggle("flex", isNH);
   }
 
   const layerMap = {

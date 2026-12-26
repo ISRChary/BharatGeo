@@ -2,7 +2,7 @@ const MODULE_DIVISIONS = [
   { id: "div_political", title: "Political & Administrative", shortTitle: "Political", subtitle: "Complete 8/8: States & UTs (incl. Details, Tropic & IST), Capitals & High Courts, Emblems, Districts, Cities, Borders, Channels & Tribes", icon: "🗺️" },
   { id: "div_physical", title: "Physical Geography", shortTitle: "Physical", subtitle: "Rivers, glaciers, physiographic divisions, mountains, passes, plateaus, lakes, waterfalls, coasts & soils", icon: "🏔️" },
   { id: "div_nature", title: "Ecology, Wildlife & Wetlands", shortTitle: "Ecology", subtitle: "Tiger & elephant reserves, national parks, biosphere reserves, 103 Ramsar wetlands, mangroves & coral reefs", icon: "🌿" },
-  { id: "div_resources", title: "Resources, Mining & Infrastructure", shortTitle: "Resources", subtitle: "Dams, nuclear plants, ports, airports, critical minerals, coal/iron/oil, industrial corridors & waterways", icon: "🏭" },
+  { id: "div_resources", title: "Resources, Mining & Infrastructure", shortTitle: "Resources", subtitle: "Dams, nuclear plants, ports, airports, critical minerals, coal/iron/oil, corridors, highways & waterways", icon: "🏭" },
   { id: "div_history", title: "History, Heritage & Culture", shortTitle: "History", subtitle: "UNESCO Heritage, classical dances, GI tags, Indus Valley, Ashoka's edicts, temple architecture & geo-monuments", icon: "🏛️" }
 ];
 
@@ -729,6 +729,27 @@ const MODULES_CONFIG = [
       { key: "dfc", label: "🚄 Freight Corridors (2)", field: "category", value: "Dedicated Freight Corridor" },
       { key: "def", label: "🛡️ Defence Corridors (2)", field: "category", value: "Defence Corridor" },
       { key: "hub", label: "◆ Flagship Hubs (3)", field: "category", value: "Flagship Industrial Hub" }
+    ]
+  },
+  {
+    id: "national_highways",
+    division: "div_resources",
+    title: "National Highways & Expressways",
+    subtitle: "30 Official NH & NE Routes • Exact District Paths (508 Waypoints), GQ, NS–EW, Himalayan & 16 MCQs",
+    icon: "🛣️",
+    color: "from-red-600 to-amber-600",
+    count: NATIONAL_HIGHWAYS_DATA.length,
+    xpReward: 25,
+    active: true,
+    dataVar: "NATIONAL_HIGHWAYS_DATA",
+    prelimsVar: "NATIONAL_HIGHWAYS_PRELIMS_QS",
+    pinColor: "#DC2626",
+    hasDirectory: true,
+    studyFilters: [
+      { key: "trunk", label: "🛣️ Core Trunk GQ / NS–EW (5)", field: "category", value: "Core Trunk / GQ & NS-EW" },
+      { key: "arterial", label: "🧭 Inter-State Arterials (12)", field: "category", value: "Major Inter-State Arterial" },
+      { key: "strategic", label: "🏔️ Border / NE / Island (9)", field: "category", value: "Strategic Border & Himalayan" },
+      { key: "expwy", label: "⚡ National Expressways (4)", field: "category", value: "Flagship National Expressway" }
     ]
   },
   {

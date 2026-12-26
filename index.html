@@ -94,7 +94,7 @@
             </div>
             <h2 class="text-xl sm:text-2xl font-black tracking-tight">Master India's Geography</h2>
             <p class="text-xs sm:text-sm text-teal-100/85 max-w-lg">
-              Complete 51-module UPSC CSE vector atlas across Political (8), Physical (12), Ecology (9), Resources (13) &amp; History (9) — 2,529 items &amp; 758 curated Prelims MCQs.
+              Complete 52-module UPSC CSE vector atlas across Political (8), Physical (12), Ecology (9), Resources (14) &amp; History (9) — 2,563 items &amp; 776 curated Prelims MCQs.
             </p>
           </div>
           <div class="flex sm:flex-col gap-2 shrink-0">
@@ -309,6 +309,7 @@
           <g id="waterwaysLayer" class="hidden"></g>
           <g id="airportsLayer" class="hidden"></g>
           <g id="industrial_corridorsLayer" class="hidden"></g>
+          <g id="national_highwaysLayer" class="hidden"></g>
           <g id="critical_mineralsLayer" class="hidden"></g>
           <g id="coal_minesLayer" class="hidden"></g>
           <g id="iron_minesLayer" class="hidden"></g>
@@ -373,7 +374,43 @@
         </div>
       </div>
 
-      <!-- Quick Focus Chips (Context-aware: UTs vs Corridor Regions) -->
+      <!-- Collapsible National Highways Legend (Shown ONLY on national_highways) -->
+      <div id="nhLegendPanel" class="hidden absolute left-3 top-3 z-10 max-w-[235px] sm:max-w-[265px] rounded-2xl bg-white/95 dark:bg-slate-900/95 backdrop-blur border border-slate-200 dark:border-slate-700 shadow-lg text-[10px] overflow-hidden">
+        <button type="button" onclick="const b=document.getElementById('nhLegendBody'); const open=!b.classList.toggle('hidden'); this.querySelector('span:last-child').textContent=open?'▾':'▸';" class="w-full px-2.5 py-1.5 flex items-center justify-between gap-2 font-black text-slate-800 dark:text-slate-100 hover:bg-slate-50 dark:hover:bg-slate-800/80">
+          <span>🛣️ Highway Legend (30 NH/NE)</span><span>▾</span>
+        </button>
+        <div id="nhLegendBody" class="px-2.5 pb-2 pt-1 space-y-1.5 border-t border-slate-100 dark:border-slate-800 max-h-[268px] overflow-y-auto">
+          <div class="space-y-0.5 text-[9px] font-bold text-slate-600 dark:text-slate-300">
+            <div class="flex items-center gap-1.5"><span class="inline-block w-6 border-t-[3px] border-red-600"></span><span>Bold Solid = 5 Core Trunk (GQ / NS–EW)</span></div>
+            <div class="flex items-center gap-1.5"><span class="inline-block w-6 border-t-[2px] border-teal-600"></span><span>Solid = 12 Inter-State &amp; Coastal</span></div>
+            <div class="flex items-center gap-1.5"><span class="inline-block w-6 border-t-[2.5px] border-dotted border-rose-700"></span><span>Dash-Dot = 9 Border / NE / Island</span></div>
+            <div class="flex items-center gap-1.5"><span class="inline-block w-6 border-t-[2.5px] border-dashed border-emerald-500"></span><span>Long-Dash = 4 National Expressways</span></div>
+          </div>
+          <div class="grid grid-cols-2 gap-x-2 gap-y-0.5 pt-1 border-t border-slate-100 dark:border-slate-800 font-bold text-slate-700 dark:text-slate-200 text-[9.5px]">
+            <span class="flex items-center gap-1"><i class="w-2.5 h-1 rounded bg-[#DC2626] inline-block"></i>NH-44 (NS)</span>
+            <span class="flex items-center gap-1"><i class="w-2.5 h-1 rounded bg-[#EA580C] inline-block"></i>NH-27 (EW)</span>
+            <span class="flex items-center gap-1"><i class="w-2.5 h-1 rounded bg-[#2563EB] inline-block"></i>NH-48 (GQ)</span>
+            <span class="flex items-center gap-1"><i class="w-2.5 h-1 rounded bg-[#D97706] inline-block"></i>NH-19 (GT)</span>
+            <span class="flex items-center gap-1"><i class="w-2.5 h-1 rounded bg-[#0891B2] inline-block"></i>NH-16 (EC)</span>
+            <span class="flex items-center gap-1"><i class="w-2.5 h-0.5 rounded bg-[#7C3AED] inline-block"></i>NH-52</span>
+            <span class="flex items-center gap-1"><i class="w-2.5 h-0.5 rounded bg-[#0F766E] inline-block"></i>NH-30</span>
+            <span class="flex items-center gap-1"><i class="w-2.5 h-0.5 rounded bg-[#9333EA] inline-block"></i>NH-53</span>
+            <span class="flex items-center gap-1"><i class="w-2.5 h-0.5 rounded bg-[#059669] inline-block"></i>NH-66 (WC)</span>
+            <span class="flex items-center gap-1"><i class="w-2.5 h-0.5 rounded bg-[#0284C7] inline-block"></i>NH-34</span>
+            <span class="flex items-center gap-1"><i class="w-2.5 h-0.5 border-t-2 border-dotted border-[#1E3A8A] inline-block"></i>NH-1 (Leh)</span>
+            <span class="flex items-center gap-1"><i class="w-2.5 h-0.5 border-t-2 border-dotted border-[#0369A1] inline-block"></i>NH-3 (Atal)</span>
+            <span class="flex items-center gap-1"><i class="w-2.5 h-0.5 border-t-2 border-dotted border-[#BE123C] inline-block"></i>NH-13 (AR)</span>
+            <span class="flex items-center gap-1"><i class="w-2.5 h-0.5 border-t-2 border-dotted border-[#0E7490] inline-block"></i>NH-4 (ATR)</span>
+            <span class="flex items-center gap-1"><i class="w-2.5 h-0.5 border-t-2 border-dashed border-[#10B981] inline-block"></i>NE-4 (DME)</span>
+            <span class="flex items-center gap-1"><i class="w-2.5 h-0.5 border-t-2 border-dashed border-[#EC4899] inline-block"></i>NH-754K</span>
+            <span class="flex items-center gap-1"><i class="w-2.5 h-0.5 border-t-2 border-dashed border-[#F59E0B] inline-block"></i>NE-1 (GJ)</span>
+            <span class="flex items-center gap-1"><i class="w-2.5 h-0.5 border-t-2 border-dashed border-[#6366F1] inline-block"></i>NE-7 (BCE)</span>
+          </div>
+          <p class="text-[8.5px] text-slate-500 dark:text-slate-400 pt-0.5 border-t border-slate-100 dark:border-slate-800">Hover any dot for exact district • Tap any route for full ordered district list</p>
+        </div>
+      </div>
+
+      <!-- Quick Focus Chips (Context-aware: UTs vs Corridor Regions vs NH Regions) -->
       <div id="quickFocusBar" class="absolute left-3 bottom-3 flex flex-wrap gap-1 max-w-[75%] z-10">
         <div id="quickFocusUTGroup" class="flex flex-wrap gap-1">
           <button onclick="quickFocusUT('DL')" class="px-2 py-1 rounded-xl bg-white/90 dark:bg-slate-800/90 border border-slate-200 dark:border-slate-700 text-[10px] font-extrabold shadow-sm">Delhi</button>
@@ -389,6 +426,15 @@
           <button onclick="quickFocusGeoBox(81.5,16.8,89.0,24.2)" class="px-2 py-1 rounded-xl bg-white/95 dark:bg-slate-800/95 border border-slate-200 dark:border-slate-700 text-[10px] font-extrabold shadow-sm">East / OEC</button>
           <button onclick="quickFocusGeoBox(76.5,13.5,81.5,21.5)" class="px-2 py-1 rounded-xl bg-white/95 dark:bg-slate-800/95 border border-slate-200 dark:border-slate-700 text-[10px] font-extrabold shadow-sm">Hyderabad</button>
           <button onclick="quickFocusGeoBox(75.5,9.5,81.0,14.5)" class="px-2 py-1 rounded-xl bg-white/95 dark:bg-slate-800/95 border border-slate-200 dark:border-slate-700 text-[10px] font-extrabold shadow-sm">TN &amp; Kochi</button>
+        </div>
+        <div id="quickFocusNHGroup" class="hidden flex-wrap gap-1">
+          <button onclick="quickFocusGeoBox(73.2,29.0,80.8,35.3)" class="px-2 py-1 rounded-xl bg-white/95 dark:bg-slate-800/95 border border-slate-200 dark:border-slate-700 text-[10px] font-extrabold shadow-sm">North / Leh</button>
+          <button onclick="quickFocusGeoBox(68.8,18.2,77.6,31.2)" class="px-2 py-1 rounded-xl bg-white/95 dark:bg-slate-800/95 border border-slate-200 dark:border-slate-700 text-[10px] font-extrabold shadow-sm">West / Expwy</button>
+          <button onclick="quickFocusGeoBox(75.0,18.0,84.5,27.5)" class="px-2 py-1 rounded-xl bg-white/95 dark:bg-slate-800/95 border border-slate-200 dark:border-slate-700 text-[10px] font-extrabold shadow-sm">Central</button>
+          <button onclick="quickFocusGeoBox(79.0,12.5,89.0,23.2)" class="px-2 py-1 rounded-xl bg-white/95 dark:bg-slate-800/95 border border-slate-200 dark:border-slate-700 text-[10px] font-extrabold shadow-sm">East Coast</button>
+          <button onclick="quickFocusGeoBox(73.5,7.8,81.2,17.8)" class="px-2 py-1 rounded-xl bg-white/95 dark:bg-slate-800/95 border border-slate-200 dark:border-slate-700 text-[10px] font-extrabold shadow-sm">South</button>
+          <button onclick="quickFocusGeoBox(87.8,22.0,97.2,28.8)" class="px-2 py-1 rounded-xl bg-white/95 dark:bg-slate-800/95 border border-slate-200 dark:border-slate-700 text-[10px] font-extrabold shadow-sm">NE / Sikkim</button>
+          <button onclick="quickFocusGeoBox(91.5,10.8,94.0,14.0)" class="px-2 py-1 rounded-xl bg-white/95 dark:bg-slate-800/95 border border-slate-200 dark:border-slate-700 text-[10px] font-extrabold shadow-sm">Andaman</button>
         </div>
       </div>
     </div>
@@ -996,6 +1042,7 @@
   <script src="js/modules/waterways.js?v=20261226z"></script>
   <script src="js/modules/airports.js?v=20261226z"></script>
   <script src="js/modules/industrial_corridors.js?v=20261226n"></script>
+  <script src="js/modules/national_highways.js?v=20261226o"></script>
   <script src="js/modules/critical_minerals.js?v=20261226z"></script>
   <script src="js/modules/coal_mines.js?v=20261226z"></script>
   <script src="js/modules/iron_mines.js?v=20261226z"></script>
@@ -1009,14 +1056,14 @@
   <script src="js/modules/temple_arch.js?v=20261226z"></script>
   <script src="js/modules/stone_age.js?v=20261226z"></script>
   <script src="js/modules/geological.js?v=20261226z"></script>
-  <script src="js/modules/registry.js?v=20261226n"></script>
+  <script src="js/modules/registry.js?v=20261226o"></script>
 
   <!-- CORE ENGINE FILES -->
-  <script src="js/core/state.js?v=20261226z"></script>
-  <script src="js/core/mapEngine.js?v=20261226n"></script>
-  <script src="js/core/ui.js?v=20261226n"></script>
-  <script src="js/core/quizEngine.js?v=20261226n"></script>
-  <script src="js/core/masterQuiz.js?v=20261226z"></script>
+  <script src="js/core/state.js?v=20261226o"></script>
+  <script src="js/core/mapEngine.js?v=20261226o"></script>
+  <script src="js/core/ui.js?v=20261226o"></script>
+  <script src="js/core/quizEngine.js?v=20261226o"></script>
+  <script src="js/core/masterQuiz.js?v=20261226o"></script>
   <script src="js/core/studyExtras.js?v=20261226h"></script>
   <script src="js/app.js?v=20261224f"></script>
 </body>

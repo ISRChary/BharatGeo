@@ -2615,6 +2615,11 @@ function renderGenericList() {
         item.keyFeatures ? `<p class="text-slate-700 dark:text-slate-200"><strong>✨ Key Features:</strong> ${escapeHtml(item.keyFeatures)}</p>` : "",
         item.district ? `<p class="text-slate-700 dark:text-slate-200"><strong>📍 District:</strong> ${escapeHtml(item.district)}</p>` : "",
         item.range ? `<p class="text-slate-700 dark:text-slate-200"><strong>🏔️ Mountain Range:</strong> ${escapeHtml(item.range)}</p>` : "",
+        item.oldNumber ? `<p class="text-slate-700 dark:text-slate-200"><strong>🪧 Former / Designation:</strong> ${escapeHtml(item.oldNumber)}</p>` : "",
+        item.status && Array.isArray(item.districts) ? `<p class="text-slate-700 dark:text-slate-200"><strong>🚧 Status:</strong> ${escapeHtml(item.status)}</p>` : "",
+        Array.isArray(item.districts) && item.districts.length
+          ? `<div class="space-y-1 pt-0.5"><p class="text-[10px] font-black uppercase tracking-wide text-slate-500 dark:text-slate-400">📍 Exact Districts Passed Through (${item.districts.length} • Ordered):</p><div class="flex flex-wrap gap-1">${item.districts.map((d, i) => `<span class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-[10px] font-bold text-slate-700 dark:text-slate-200">${i + 1}. ${escapeHtml(d)}</span>`).join("")}</div></div>`
+          : "",
         item.drawnBy ? `<p class="text-slate-700 dark:text-slate-200"><strong>✍️ Drawn / Signed By:</strong> ${escapeHtml(item.drawnBy)}</p>` : "",
         item.statesCrossed ? `<p class="text-slate-700 dark:text-slate-200"><strong>🗺️ States / UTs:</strong> ${escapeHtml(item.statesCrossed)}</p>` : "",
         item.separates ? `<p class="text-slate-700 dark:text-slate-200"><strong>🧭 Separates:</strong> ${escapeHtml(item.separates)}</p>` : "",
@@ -2969,7 +2974,7 @@ function applyGenericStudyFilter(moduleId, filterKey) {
 
   getGenericModuleData(mod).forEach((item) => {
     const show = !filterObj || matchesGenericFilter(item, filterObj);
-    const isLinearCorridor = moduleId === "industrial_corridors" && !item.isFlagshipHub;
+    const isLinearCorridor = (moduleId === "industrial_corridors" || moduleId === "national_highways") && !item.isFlagshipHub;
     const el = document.getElementById(`shape_${item.id}`);
     if (el) {
       el.style.display = (show && !isLinearCorridor) ? "" : "none";
@@ -3213,6 +3218,8 @@ function openBottomSheet(category, item) {
     if (item.region) tags.push(`<span class="px-2 py-0.5 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 text-[10px] font-bold">🗺️ ${escapeHtml(item.region)}</span>`);
     if (item.river) tags.push(`<span class="px-2 py-0.5 rounded-lg bg-sky-100 dark:bg-sky-950/70 text-sky-800 dark:text-sky-300 text-[10px] font-bold">🌊 ${escapeHtml(item.river)}</span>`);
     if (item.species) tags.push(`<span class="px-2 py-0.5 rounded-lg bg-emerald-100 dark:bg-emerald-950/70 text-emerald-800 dark:text-emerald-300 text-[10px] font-bold">🐾 ${escapeHtml(item.species)}</span>`);
+    if (item.oldNumber) tags.push(`<span class="px-2 py-0.5 rounded-lg bg-amber-100 dark:bg-amber-950/70 text-amber-800 dark:text-amber-300 text-[10px] font-bold">🪧 ${escapeHtml(item.oldNumber)}</span>`);
+    if (Array.isArray(item.districts) && item.districts.length) tags.push(`<span class="px-2 py-0.5 rounded-lg bg-rose-100 dark:bg-rose-950/70 text-rose-800 dark:text-rose-300 text-[10px] font-extrabold">📍 ${item.districts.length} Districts</span>`);
     if (Array.isArray(item.routePaths) && item.routePaths.length) {
       item.routePaths.forEach((rp) => {
         tags.push(`<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-slate-200 text-[10px] font-bold"><span class="w-2 h-2 rounded-full inline-block" style="background:${escapeHtml(rp.color || "#0284C7")}"></span>${escapeHtml(rp.name || "Branch")}</span>`);
@@ -3258,6 +3265,18 @@ function openBottomSheet(category, item) {
       item.upscNote ? `🎯 ${item.upscNote}` : ""
     ].filter(Boolean);
     document.getElementById("sheetFact").textContent = factParts.join(" — ");
+
+    if (Array.isArray(item.districts) && item.districts.length) {
+      fullDetailsEl.innerHTML = `
+        <div class="space-y-1.5">
+          <p class="font-black text-[10px] uppercase tracking-wider text-teal-700 dark:text-teal-300">🛣️ Exact Districts Passed Through (${item.districts.length} • Ordered):</p>
+          <div class="flex flex-wrap gap-1">${item.districts.map((d, i) => `<span class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-[10px] font-bold text-slate-700 dark:text-slate-200">${i + 1}. ${escapeHtml(d)}</span>`).join("")}</div>
+          ${item.status ? `<p class="text-[10px] text-slate-500 dark:text-slate-400"><strong>Status:</strong> ${escapeHtml(item.status)} • <strong>Waypoints plotted:</strong> ${Array.isArray(item.nodeCoords) ? item.nodeCoords.length : 0}</p>` : ""}
+        </div>
+      `;
+      viewMoreBtn.innerHTML = `<span>View Exact Districts Passed (${item.districts.length})</span><span>▾</span>`;
+      viewMoreWrap.classList.remove("hidden");
+    }
   } else {
     if (category === "districts") subtitle = `State / UT: ${item.state}`;
     if (category === "rivers") subtitle = `Origin: ${item.origin} • ${item.region}`;

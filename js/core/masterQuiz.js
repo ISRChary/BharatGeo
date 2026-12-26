@@ -174,6 +174,7 @@ function getMasterShortLabel(mod) {
     waterways: "Waterways",
     airports: "Airports",
     industrial_corridors: "Ind. Corridors",
+    national_highways: "Nat. Highways",
     critical_minerals: "Critical Minerals",
     coal_mines: "Coalfields",
     iron_mines: "Iron Ore",

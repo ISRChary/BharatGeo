@@ -238,6 +238,7 @@ async function startModuleStudy() {
     : currentSession.moduleId === "tribes_pvtg" ? "Tap any crimson (PVTG) or amber (ST) community pin"
     : currentSession.moduleId === "districts" ? "Tap any district polygon to inspect UPSC facts"
     : currentSession.moduleId === "industrial_corridors" ? "Tap any corridor route, node, or flagship hub to inspect UPSC facts"
+    : currentSession.moduleId === "national_highways" ? "Tap any highway route or district node to inspect exact districts & UPSC facts"
     : ["soils", "coastal_plains", "monsoon_climate", "mahajanapadas", "physiographic", "plateaus"].includes(currentSession.moduleId) ? "Tap any highlighted area or feature to inspect UPSC facts"
     : (mod && isGenericModule(mod)) ? "Tap any highlighted pin to inspect UPSC facts"
     : "Tap any highlighted feature to inspect UPSC facts";
