@@ -3052,10 +3052,15 @@ function openBottomSheet(category, item) {
     `;
     quickTags.classList.remove("hidden");
     document.getElementById("sheetFact").textContent = item.upscNote || item.fact;
+    const crossList = typeof getStateCrossModuleSummary === "function" ? getStateCrossModuleSummary(item.id) : [];
+    const crossHtml = crossList.length
+      ? `<div class="pt-1.5 space-y-1"><div class="text-[10px] font-black uppercase tracking-wider text-teal-700 dark:text-teal-300">🧭 State 360° Across Active Atlas Modules (Tap to Open)</div><div class="flex flex-wrap gap-1.5">${crossList.map((c) => `<button type="button" onclick="jumpToModuleDirectory('${escapeHtml(c.id)}')" class="px-2 py-1 rounded-lg bg-teal-50 dark:bg-teal-950/60 hover:bg-teal-100 dark:hover:bg-teal-900/70 border border-teal-200 dark:border-teal-800 text-teal-900 dark:text-teal-200 text-[10px] font-extrabold transition">${escapeHtml(c.icon)} ${c.count} ${escapeHtml(c.label)}</button>`).join("")}</div></div>`
+      : "";
     fullDetailsEl.innerHTML = `
       <p><strong>Demographics (2011):</strong> Density ${item.density}/km² • Sex Ratio ${item.sexRatio}/1000 • Literacy ${item.literacy}%</p>
       <p><strong>Languages &amp; Polity:</strong> ${escapeHtml(item.officialLanguages || "—")} • Assembly: ${escapeHtml(String(item.assemblySeats))} • ${escapeHtml(item.specialProvision || "None")}</p>
       <p><strong>State Symbols:</strong> 🐾 ${escapeHtml(item.stateAnimal || "—")} • 🐦 ${escapeHtml(item.stateBird || "—")} • 🌸 ${escapeHtml(item.stateFlower || "—")} • 🌳 ${escapeHtml(item.stateTree || "—")}</p>
+      ${crossHtml}
     `;
     viewMoreBtn.innerHTML = "<span>View Merged State Details</span><span>▾</span>";
     viewMoreWrap.classList.remove("hidden");

@@ -156,6 +156,7 @@ function getMasterShortLabel(mod) {
     dams: "Dams & Projects",
     sea_ports: "Sea Ports",
     ramsar: "Ramsar Wetlands",
+    heritage_sites: "UNESCO Sites",
     indus_valley: "Indus Valley"
   };
   return map[mod.id] || mod.title;
@@ -198,6 +199,7 @@ function buildMasterClue(modId, item) {
   if (modId === "cities") return `${item.nickname ? `Known as: ${item.nickname}. ` : ""}${item.river ? `On/near: ${item.river}. ` : ""}${item.unescoTag || item.fact || ""}`;
   if (modId === "plateaus") return `${item.rockType ? `Rocks: ${item.rockType}. ` : ""}${item.highestPeak ? `Highest Peak: ${item.highestPeak}. ` : ""}${item.rivers || item.fact || ""}`;
   if (modId === "physiographic") return `${item.macroDivision ? `${item.macroDivision}. ` : ""}${item.formation ? `Formation: ${item.formation}. ` : ""}${item.keyFeatures || item.fact || ""}`;
+  if (modId === "heritage_sites") return `${item.category} • ${item.siteType || "—"} • Era/Dynasty: ${item.dynasty || "—"} • Inscribed: ${item.year || "—"}`;
   if (modId === "indus_valley") return `River: ${item.river || "—"} • Excavator: ${item.excavator || "—"} • ${item.fact || ""}`;
   return item.fact || item.upscNote || "";
 }

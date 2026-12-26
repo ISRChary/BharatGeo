@@ -1129,9 +1129,147 @@ function updateDynamicHomeCounts() {
   }
 }
 
+function getStateCrossModuleSummary(stateId) {
+  if (!stateId || typeof getMasterActiveModules !== "function" || typeof getMasterModuleItems !== "function") return [];
+  const skip = new Set(["states", "capitals_quiz", "emblems", "districts", "physiographic", "plateaus"]);
+  const out = [];
+  getMasterActiveModules().forEach((mod) => {
+    if (skip.has(mod.id)) return;
+    const items = getMasterModuleItems(mod.id) || [];
+    const matched = items.filter((it) => {
+      if (!it) return false;
+      if (it.stateId === stateId) return true;
+      if (typeof it.stateId === "string" && it.stateId.includes(",")) {
+        return it.stateId.split(",").map((s) => s.trim()).includes(stateId);
+      }
+      if (Array.isArray(it.statesIds) && it.statesIds.includes(stateId)) return true;
+      return false;
+    });
+    if (matched.length > 0) {
+      const label = typeof getMasterShortLabel === "function" ? getMasterShortLabel(mod) : mod.title;
+      out.push({ id: mod.id, icon: mod.icon || "📍", label, count: matched.length });
+    }
+  });
+  return out.sort((a, b) => b.count - a.count);
+}
+
+function jumpToModuleDirectory(modId) {
+  if (typeof closeBottomSheet === "function") closeBottomSheet();
+  if (modId === "emblems" && typeof openEmblemsListView === "function") return openEmblemsListView();
+  if (modId === "capitals_quiz" && typeof openCapitalsListView === "function") return openCapitalsListView();
+  if (modId === "tribes_pvtg" && typeof openTribesListView === "function") return openTribesListView();
+  if (modId === "districts" && typeof openDistrictsListView === "function") return openDistrictsListView();
+  if (typeof openGenericListView === "function") return openGenericListView(modId);
+  if (typeof openModuleModal === "function") return openModuleModal(modId);
+}
+
+// --- Daily Prelims MCQ Warm-Up (Seeded from all active module MCQs) ---
+const DAILY_MCQ_KEY = "bharatgeo_daily_mcq_v1";
+let _dailyMcqOffset = 0;
+
+function getTodayIsoKey() {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+}
+
+function getAllDailyPrelimsPool() {
+  if (typeof getMasterActiveModules !== "function" || typeof getMasterModulePrelims !== "function") return [];
+  const pool = [];
+  getMasterActiveModules().forEach((mod) => {
+    const qs = getMasterModulePrelims(mod.id) || [];
+    qs.forEach((q) => {
+      if (q && q.question && Array.isArray(q.options) && q.options.length >= 2 && q.answer) {
+        pool.push({ mod, q });
+      }
+    });
+  });
+  return pool;
+}
+
+function loadDailyMcqState() {
+  try { return JSON.parse(localStorage.getItem(DAILY_MCQ_KEY) || "{}"); } catch { return {}; }
+}
+
+function answerDailyPrelimsMcq(optIdx) {
+  const card = document.getElementById("dailyPrelimsMcqCard");
+  if (!card) return;
+  const pool = getAllDailyPrelimsPool();
+  const idx = Number(card.dataset.poolIdx);
+  const entry = pool[idx];
+  if (!entry) return;
+  const chosen = entry.q.options[optIdx];
+  const isCorrect = chosen === entry.q.answer;
+  const today = getTodayIsoKey();
+  const isTodayMain = _dailyMcqOffset === 0;
+  if (isTodayMain) {
+    const st = loadDailyMcqState();
+    if (st.date !== today) {
+      try { localStorage.setItem(DAILY_MCQ_KEY, JSON.stringify({ date: today, chosen, isCorrect })); } catch {}
+      if (isCorrect && typeof userProgress !== "undefined" && typeof saveProgress === "function") {
+        userProgress.xp = (userProgress.xp || 0) + 5;
+        saveProgress();
+        if (typeof updateHeaderStats === "function") updateHeaderStats();
+        if (typeof showToast === "function") showToast("🎯 Daily MCQ Correct! +5 XP");
+      }
+    }
+  }
+  renderDailyPrelimsMcq(0, chosen);
+}
+
+function renderDailyPrelimsMcq(stepOffset = 0, overrideChosen = null) {
+  const card = document.getElementById("dailyPrelimsMcqCard");
+  if (!card) return;
+  const pool = getAllDailyPrelimsPool();
+  if (!pool.length) {
+    card.classList.add("hidden");
+    return;
+  }
+  if (stepOffset) _dailyMcqOffset += stepOffset;
+  const now = new Date();
+  const daySeed = now.getFullYear() * 10000 + (now.getMonth() + 1) * 100 + now.getDate();
+  const idx = ((daySeed * 53 + _dailyMcqOffset * 29) % pool.length + pool.length) % pool.length;
+  const { mod, q } = pool[idx];
+  card.dataset.poolIdx = String(idx);
+
+  const saved = loadDailyMcqState();
+  const today = getTodayIsoKey();
+  const answeredChoice = overrideChosen !== null
+    ? overrideChosen
+    : (_dailyMcqOffset === 0 && saved.date === today ? saved.chosen : null);
+  const modLabel = typeof getMasterShortLabel === "function" ? getMasterShortLabel(mod) : mod.title;
+  const isRight = answeredChoice === q.answer;
+
+  card.classList.remove("hidden");
+  card.innerHTML = `
+    <div class="rounded-3xl border border-indigo-200/80 dark:border-indigo-800/70 bg-white dark:bg-slate-900 p-3.5 shadow-xs space-y-2.5">
+      <div class="flex items-center justify-between gap-2 flex-wrap">
+        <div class="flex items-center gap-1.5 flex-wrap">
+          <span class="px-2 py-0.5 rounded-full bg-indigo-100 dark:bg-indigo-950 text-indigo-800 dark:text-indigo-200 text-[9px] font-black uppercase tracking-wider">🧠 ${_dailyMcqOffset ? "Practice" : "Daily"} Prelims MCQ</span>
+          <span class="px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 text-[9px] font-extrabold">${escapeStudyHtml(mod.icon || "📍")} ${escapeStudyHtml(modLabel)}</span>
+          ${answeredChoice ? `<span class="px-2 py-0.5 rounded-full ${isRight ? "bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300" : "bg-rose-100 text-rose-800 dark:bg-rose-950 dark:text-rose-300"} text-[9px] font-black">${isRight ? "✅ Correct" : "❌ Review"}</span>` : `<span class="text-[9px] font-bold text-slate-400">+5 XP today</span>`}
+        </div>
+        <button type="button" onclick="renderDailyPrelimsMcq(1)" class="px-2 py-1 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-indigo-50 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 text-[10px] font-extrabold text-slate-700 dark:text-slate-200 transition">🔄 Another</button>
+      </div>
+      <p class="text-xs font-extrabold text-slate-900 dark:text-white leading-snug">${escapeStudyHtml(q.question)}</p>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
+        ${q.options.map((opt, i) => {
+          let cls = "bg-slate-50 dark:bg-slate-800/80 border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-200 hover:border-indigo-400";
+          if (answeredChoice) {
+            if (opt === q.answer) cls = "bg-emerald-50 dark:bg-emerald-950/60 border-emerald-500 text-emerald-900 dark:text-emerald-200";
+            else if (opt === answeredChoice) cls = "bg-rose-50 dark:bg-rose-950/60 border-rose-500 text-rose-900 dark:text-rose-200";
+            else cls = "bg-slate-50/50 dark:bg-slate-800/40 border-slate-200 dark:border-slate-800 text-slate-400";
+          }
+          return `<button type="button" ${answeredChoice ? "disabled" : ""} onclick="answerDailyPrelimsMcq(${i})" class="text-left px-3 py-2 rounded-xl border text-[11px] font-bold transition ${cls}">${String.fromCharCode(65 + i)}. ${escapeStudyHtml(opt)}</button>`;
+        }).join("")}
+      </div>
+      ${answeredChoice && q.explanation ? `<div class="p-2.5 rounded-2xl bg-indigo-50/70 dark:bg-indigo-950/30 border border-indigo-200/70 dark:border-indigo-800/60 text-[11px] leading-snug text-indigo-950 dark:text-indigo-200"><strong>Explanation:</strong> ${escapeStudyHtml(q.explanation)}</div>` : ""}
+    </div>`;
+}
+
 function initStudyExtras() {
   updateDynamicHomeCounts();
   renderDailyAtlasSpotlight(0);
+  renderDailyPrelimsMcq(0);
   renderWeakSpotsQuickBar();
   renderBookmarkedItemsBar();
 }
