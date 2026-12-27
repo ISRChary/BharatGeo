@@ -740,47 +740,55 @@
     </div>
   </div>
 
-  <!-- MODAL 2: STUDY INFO BOTTOM SHEET -->
-  <div id="studyBottomSheet" class="hidden fixed inset-x-0 bottom-0 z-40 max-w-xl mx-auto p-3">
-    <div class="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-700 p-4 shadow-2xl space-y-2.5 max-h-[74vh] overflow-y-auto">
-      <div class="flex items-start justify-between gap-3">
-        <div class="flex items-start gap-3 min-w-0">
-          <div id="sheetEmblemBox" onclick="openSheetEmblemLightbox()" title="Tap to enlarge image" class="hidden w-28 h-28 sm:w-32 sm:h-32 rounded-2xl bg-white border border-slate-200 dark:border-slate-700 p-1.5 relative cursor-zoom-in flex items-center justify-center shrink-0 shadow-xs hover:border-orange-400 transition overflow-hidden">
-            <img id="sheetEmblemImg" src="" alt="Official State Emblem" class="w-full h-full object-contain rounded-xl" />
-            <span id="sheetGalleryBadge" class="hidden absolute top-1.5 left-1.5 px-1.5 py-0.5 rounded-full bg-slate-900/80 text-white text-[9px] font-extrabold shadow pointer-events-none">📷 2</span>
-            <span class="absolute bottom-1.5 right-1.5 w-6 h-6 rounded-full bg-slate-900/80 text-white text-xs flex items-center justify-center shadow pointer-events-none">🔍</span>
+  <!-- MODAL 2: STUDY INFO BOTTOM SHEET (Compact by default across all modules) -->
+  <div id="studyBottomSheet" class="hidden fixed inset-x-0 bottom-0 z-40 max-w-xl mx-auto p-2 sm:p-3">
+    <div id="studyBottomSheetCard" class="bg-white dark:bg-slate-900 rounded-2xl sm:rounded-3xl border border-slate-200 dark:border-slate-700 p-3 sm:p-3.5 shadow-2xl space-y-2 max-h-[65vh] overflow-y-auto">
+      <div class="flex items-start justify-between gap-2.5">
+        <div class="flex items-center gap-2.5 min-w-0 flex-1">
+          <div id="sheetEmblemBox" onclick="openSheetEmblemLightbox()" title="Tap to enlarge image" class="hidden w-14 h-14 sm:w-16 sm:h-16 rounded-xl bg-white border border-slate-200 dark:border-slate-700 p-1 relative cursor-zoom-in flex items-center justify-center shrink-0 shadow-xs hover:border-orange-400 transition overflow-hidden">
+            <img id="sheetEmblemImg" src="" alt="Feature preview" class="w-full h-full object-contain rounded-lg" />
+            <span id="sheetGalleryBadge" class="hidden absolute top-1 left-1 px-1 py-0 rounded-full bg-slate-900/80 text-white text-[8px] font-extrabold shadow pointer-events-none">📷 2</span>
+            <span class="absolute bottom-1 right-1 w-4 h-4 sm:w-5 sm:h-5 rounded-full bg-slate-900/80 text-white text-[9px] sm:text-[10px] flex items-center justify-center shadow pointer-events-none">🔍</span>
           </div>
-          <div class="min-w-0">
-            <span id="sheetBadge" class="px-2 py-0.5 rounded-full bg-teal-100 dark:bg-teal-950 text-teal-800 dark:text-teal-300 text-[10px] font-black">INDIAN STATE</span>
-            <h4 id="sheetTitle" class="text-lg font-black mt-1 leading-tight">Maharashtra</h4>
-            <p id="sheetSubtitle" class="text-xs font-bold text-teal-600 dark:text-teal-400 mt-0.5">Capital: Mumbai • Western India</p>
+          <div class="min-w-0 flex-1">
+            <span id="sheetBadge" class="inline-block max-w-full truncate px-2 py-0.5 rounded-full bg-teal-100 dark:bg-teal-950 text-teal-800 dark:text-teal-300 text-[9px] sm:text-[10px] font-black align-middle">INDIAN STATE</span>
+            <h4 id="sheetTitle" class="text-base sm:text-lg font-black mt-0.5 leading-tight truncate">Maharashtra</h4>
+            <p id="sheetSubtitle" class="text-[11px] sm:text-xs font-bold text-teal-600 dark:text-teal-400 mt-0.5 truncate">Capital: Mumbai • Western India</p>
           </div>
         </div>
-        <div class="flex items-center gap-1.5 shrink-0">
-          <button id="sheetBookmarkBtn" type="button" onclick="toggleCurrentSheetBookmark()" title="Bookmark for quick revision" class="px-2.5 py-1.5 rounded-full bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-extrabold text-slate-600 dark:text-slate-300 hover:border-amber-400 transition">☆ Save</button>
-          <button onclick="closeBottomSheet()" class="p-2 rounded-full bg-slate-100 dark:bg-slate-800 text-xs font-bold">✕</button>
+        <div class="flex items-center gap-1 shrink-0">
+          <button id="sheetBookmarkBtn" type="button" onclick="toggleCurrentSheetBookmark()" title="Bookmark for quick revision" class="px-2 py-1 rounded-full bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-[11px] font-extrabold text-slate-600 dark:text-slate-300 hover:border-amber-400 transition">☆ Save</button>
+          <button onclick="closeBottomSheet()" aria-label="Close details" class="w-7 h-7 rounded-full bg-slate-100 dark:bg-slate-800 text-xs font-bold flex items-center justify-center">✕</button>
         </div>
       </div>
 
-      <div id="sheetQuickTags" class="hidden flex flex-wrap gap-1.5"></div>
-      <p id="sheetFact" class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed"></p>
+      <!-- Details Expand/Collapse Toggle -->
+      <button id="sheetDetailsToggleBtn" type="button" onclick="toggleSheetDetails()" aria-expanded="false" aria-controls="sheetDetailsPanel" class="w-full py-1.5 px-3 rounded-xl bg-teal-50 dark:bg-teal-950/60 hover:bg-teal-100 dark:hover:bg-teal-900/70 border border-teal-200/80 dark:border-teal-800/70 text-teal-800 dark:text-teal-200 text-xs font-extrabold transition flex items-center justify-center gap-1.5">
+        <span>Show Details</span><span>▾</span>
+      </button>
 
-      <div id="sheetViewMoreWrap" class="hidden space-y-2 pt-1">
-        <div id="sheetFullDetails" class="hidden text-xs sm:text-sm text-slate-700 dark:text-slate-200 leading-relaxed bg-slate-50 dark:bg-slate-800/70 p-3 rounded-2xl border border-slate-200 dark:border-slate-700 space-y-2"></div>
-        <button id="sheetViewMoreBtn" onclick="toggleSheetViewMore()" class="text-xs font-extrabold text-orange-600 dark:text-orange-400 hover:underline flex items-center gap-1">
-          <span>View More Details</span><span>▾</span>
-        </button>
-      </div>
+      <!-- Collapsible Secondary Details Panel -->
+      <div id="sheetDetailsPanel" class="hidden space-y-2.5 pt-2 border-t border-slate-200/80 dark:border-slate-800">
+        <div id="sheetQuickTags" class="hidden flex flex-wrap gap-1.5"></div>
+        <p id="sheetFact" class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed"></p>
 
-      <div id="sheetNoteSection" class="pt-2 border-t border-slate-200/80 dark:border-slate-800 space-y-1.5">
-        <div class="flex items-center justify-between gap-2">
-          <span class="text-[10px] font-black uppercase tracking-wider text-slate-500 dark:text-slate-400">📝 Personal Note</span>
-          <div class="flex items-center gap-2">
-            <span id="sheetNoteSavedBadge" class="hidden text-[10px] font-bold text-emerald-600 dark:text-emerald-400">Saved</span>
-            <button type="button" onclick="copyCurrentSheetFact()" class="px-2 py-0.5 rounded-lg bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-[10px] font-extrabold text-slate-600 dark:text-slate-300 hover:border-teal-400 transition">📋 Copy Fact</button>
-          </div>
+        <div id="sheetViewMoreWrap" class="hidden space-y-2 pt-1">
+          <div id="sheetFullDetails" class="hidden text-xs sm:text-sm text-slate-700 dark:text-slate-200 leading-relaxed bg-slate-50 dark:bg-slate-800/70 p-3 rounded-2xl border border-slate-200 dark:border-slate-700 space-y-2"></div>
+          <button id="sheetViewMoreBtn" onclick="toggleSheetViewMore()" class="text-xs font-extrabold text-orange-600 dark:text-orange-400 hover:underline flex items-center gap-1">
+            <span>View More Details</span><span>▾</span>
+          </button>
         </div>
-        <textarea id="sheetPersonalNote" rows="2" oninput="saveCurrentSheetNote(this.value)" placeholder="Add your own mnemonic, PYQ year, or mains point (auto-saved offline)..." class="w-full px-3 py-1.5 text-xs rounded-xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 focus:outline-none focus:border-teal-500 resize-none transition"></textarea>
+
+        <div id="sheetNoteSection" class="pt-2 border-t border-slate-200/80 dark:border-slate-800 space-y-1.5">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-[10px] font-black uppercase tracking-wider text-slate-500 dark:text-slate-400">📝 Personal Note</span>
+            <div class="flex items-center gap-2">
+              <span id="sheetNoteSavedBadge" class="hidden text-[10px] font-bold text-emerald-600 dark:text-emerald-400">Saved</span>
+              <button type="button" onclick="copyCurrentSheetFact()" class="px-2 py-0.5 rounded-lg bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-[10px] font-extrabold text-slate-600 dark:text-slate-300 hover:border-teal-400 transition">📋 Copy Fact</button>
+            </div>
+          </div>
+          <textarea id="sheetPersonalNote" rows="2" oninput="saveCurrentSheetNote(this.value)" placeholder="Add your own mnemonic, PYQ year, or mains point (auto-saved offline)..." class="w-full px-3 py-1.5 text-xs rounded-xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 focus:outline-none focus:border-teal-500 resize-none transition"></textarea>
+        </div>
       </div>
     </div>
   </div>
@@ -1060,7 +1068,7 @@
   <!-- CORE ENGINE FILES -->
   <script src="js/core/state.js?v=20261226o"></script>
   <script src="js/core/mapEngine.js?v=20261227a"></script>
-  <script src="js/core/ui.js?v=20261227c"></script>
+  <script src="js/core/ui.js?v=20261227d"></script>
   <script src="js/core/quizEngine.js?v=20261227b"></script>
   <script src="js/core/masterQuiz.js?v=20261227b"></script>
   <script src="js/core/studyExtras.js?v=20261227d"></script>

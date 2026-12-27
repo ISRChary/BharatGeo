@@ -3310,8 +3310,52 @@ function openBottomSheet(category, item) {
   document.getElementById("sheetBadge").textContent = resolvedBadge;
   document.getElementById("sheetTitle").textContent = title;
   document.getElementById("sheetSubtitle").textContent = subtitle;
+  setSheetDetailsExpanded(false);
   document.getElementById("studyBottomSheet").classList.remove("hidden");
   armBackGuard();
+}
+
+function setSheetDetailsExpanded(expanded) {
+  const panel = document.getElementById("sheetDetailsPanel");
+  const btn = document.getElementById("sheetDetailsToggleBtn");
+  const emblemBox = document.getElementById("sheetEmblemBox");
+  const badge = document.getElementById("sheetBadge");
+  const title = document.getElementById("sheetTitle");
+  const subtitle = document.getElementById("sheetSubtitle");
+  const card = document.getElementById("studyBottomSheetCard");
+
+  if (panel) panel.classList.toggle("hidden", !expanded);
+  if (btn) {
+    btn.setAttribute("aria-expanded", expanded ? "true" : "false");
+    btn.innerHTML = expanded
+      ? "<span>Hide Details</span><span>▴</span>"
+      : "<span>Show Details</span><span>▾</span>";
+  }
+  if (emblemBox) {
+    emblemBox.classList.toggle("w-14", !expanded);
+    emblemBox.classList.toggle("h-14", !expanded);
+    emblemBox.classList.toggle("sm:w-16", !expanded);
+    emblemBox.classList.toggle("sm:h-16", !expanded);
+    emblemBox.classList.toggle("rounded-xl", !expanded);
+    emblemBox.classList.toggle("p-1", !expanded);
+    emblemBox.classList.toggle("w-24", expanded);
+    emblemBox.classList.toggle("h-24", expanded);
+    emblemBox.classList.toggle("sm:w-28", expanded);
+    emblemBox.classList.toggle("sm:h-28", expanded);
+    emblemBox.classList.toggle("rounded-2xl", expanded);
+    emblemBox.classList.toggle("p-1.5", expanded);
+  }
+  if (badge) badge.classList.toggle("truncate", !expanded);
+  if (title) title.classList.toggle("truncate", !expanded);
+  if (subtitle) subtitle.classList.toggle("truncate", !expanded);
+  if (card && !expanded) card.scrollTop = 0;
+}
+
+function toggleSheetDetails() {
+  const panel = document.getElementById("sheetDetailsPanel");
+  if (!panel) return;
+  const willExpand = panel.classList.contains("hidden");
+  setSheetDetailsExpanded(willExpand);
 }
 
 function trTag(cond, text, cls) {
@@ -3326,6 +3370,7 @@ function toggleSheetViewMore() {
 }
 
 function closeBottomSheet() {
+  setSheetDetailsExpanded(false);
   document.getElementById("studyBottomSheet").classList.add("hidden");
 }
 
