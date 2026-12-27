@@ -778,7 +778,7 @@ async function startMasterQuiz() {
   configureVisibleLayersForModule("master_quiz");
 
   const modeInfo = MASTER_QUIZ_MODES.find((m) => m.id === masterQuizMode) || MASTER_QUIZ_MODES[0];
-  document.getElementById("headerSubtitle").textContent = `Master Quiz • ${modeInfo.title}`;
+  const _subEl = document.getElementById("headerSubtitle"); if (_subEl) _subEl.textContent = `Master Quiz • ${modeInfo.title}`;
   document.getElementById("modeBadge").textContent = "MASTER QUIZ";
   document.getElementById("switchDirectoryBtn").classList.add("hidden");
   document.getElementById("masterQuizMetaBar").classList.remove("hidden");

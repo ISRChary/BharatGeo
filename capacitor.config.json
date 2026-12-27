@@ -1,6 +1,6 @@
 {
   "appId": "com.bharatgeo.upsc",
-  "appName": "BharatGeo PRO",
+  "appName": "Indian Atlas",
   "webDir": "www",
   "android": {
     "allowMixedContent": false,

@@ -47,9 +47,18 @@ function getGlobalSearchSnippet(item, queryLower) {
   return raw.length > 82 ? `${raw.slice(0, 79)}…` : raw;
 }
 
+function updateHeaderSearchClear() {
+  const input = document.getElementById("homeModuleSearch");
+  const clearBtn = document.getElementById("homeSearchClearBtn");
+  if (!clearBtn) return;
+  const hasText = Boolean(input && input.value.trim().length > 0);
+  clearBtn.classList.toggle("hidden", !hasText);
+}
+
 function renderGlobalAtlasSearch() {
   const input = document.getElementById("homeModuleSearch");
   const box = document.getElementById("globalAtlasSearchResults");
+  updateHeaderSearchClear();
   if (!input || !box) return;
 
   const q = input.value.trim().toLowerCase();
@@ -141,6 +150,7 @@ function clearGlobalAtlasSearch() {
   const input = document.getElementById("homeModuleSearch");
   const box = document.getElementById("globalAtlasSearchResults");
   if (input) input.value = "";
+  updateHeaderSearchClear();
   if (box) {
     box.classList.add("hidden");
     box.innerHTML = "";
@@ -150,6 +160,8 @@ function clearGlobalAtlasSearch() {
 
 function jumpToGlobalSearchItem(modId, itemId) {
   if (!modId) return;
+  const box = document.getElementById("globalAtlasSearchResults");
+  if (box) box.classList.add("hidden");
 
   if (modId === "districts") {
     const items = typeof getMasterModuleItems === "function" ? getMasterModuleItems("districts") : [];
@@ -474,9 +486,8 @@ function handleQuizKeyboardShortcuts(e) {
   }
 
   if (e.key === "/") {
-    const home = document.getElementById("homeView");
     const search = document.getElementById("homeModuleSearch");
-    if (home && !home.classList.contains("hidden") && search) {
+    if (search) {
       e.preventDefault();
       search.focus();
       return;
@@ -1125,7 +1136,7 @@ function updateDynamicHomeCounts() {
     : 0;
   const searchEl = document.getElementById("homeModuleSearch");
   if (searchEl) {
-    searchEl.placeholder = `Search ${mods.length} active modules, ${totalItems.toLocaleString()}+ features & ${totalMcqs} MCQs (Loktak, Madhav, K2, Ganga...)`;
+    searchEl.placeholder = `Search ${mods.length} modules...`;
   }
 }
 

@@ -38,29 +38,53 @@ function setHomeDivisionFilter(filterKey) {
   renderModulesGrid();
 }
 
+function toggleHeaderMenu(event) {
+  if (event) event.stopPropagation();
+  const menu = document.getElementById("headerMenuDropdown");
+  const btn = document.getElementById("headerMenuBtn");
+  if (!menu) return;
+  const searchBox = document.getElementById("globalAtlasSearchResults");
+  const willOpen = menu.classList.contains("hidden");
+  if (willOpen && searchBox) searchBox.classList.add("hidden");
+  menu.classList.toggle("hidden", !willOpen);
+  if (btn) btn.setAttribute("aria-expanded", willOpen ? "true" : "false");
+}
+
+function closeHeaderMenu() {
+  const menu = document.getElementById("headerMenuDropdown");
+  const btn = document.getElementById("headerMenuBtn");
+  if (menu) menu.classList.add("hidden");
+  if (btn) btn.setAttribute("aria-expanded", "false");
+}
+
+document.addEventListener("click", (e) => {
+  const menu = document.getElementById("headerMenuDropdown");
+  const btn = document.getElementById("headerMenuBtn");
+  if (menu && !menu.classList.contains("hidden")) {
+    if (!menu.contains(e.target) && (!btn || !btn.contains(e.target))) {
+      closeHeaderMenu();
+    }
+  }
+  const searchWrap = document.getElementById("headerSearchWrap");
+  const searchBox = document.getElementById("globalAtlasSearchResults");
+  if (searchBox && !searchBox.classList.contains("hidden") && searchWrap && !searchWrap.contains(e.target)) {
+    searchBox.classList.add("hidden");
+  }
+});
+
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape") {
+    closeHeaderMenu();
+    const searchBox = document.getElementById("globalAtlasSearchResults");
+    if (searchBox) searchBox.classList.add("hidden");
+  }
+});
+
 function renderHomeDivisionFilters() {
+  homeDivisionFilter = "all";
   const bar = document.getElementById("homeDivisionFilters");
   if (!bar) return;
-  const activeCount = MODULES_CONFIG.filter((m) => m.active).length;
-
-  const pills = [
-    { key: "all", label: `All (${MODULES_CONFIG.length})` },
-    { key: "ready", label: `✅ Ready (${activeCount})` },
-    ...MODULE_DIVISIONS.map((d) => ({ key: d.id, label: `${d.icon} ${d.shortTitle}` }))
-  ];
-
   bar.innerHTML = "";
-  pills.forEach((p) => {
-    const active = homeDivisionFilter === p.key;
-    const btn = document.createElement("button");
-    btn.type = "button";
-    btn.onclick = () => setHomeDivisionFilter(p.key);
-    btn.className = active
-      ? "px-3 py-1.5 rounded-full bg-teal-700 text-white text-xs font-extrabold shrink-0 shadow-xs transition"
-      : "px-3 py-1.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 text-xs font-bold shrink-0 hover:bg-slate-200 dark:hover:bg-slate-700 transition";
-    btn.textContent = p.label;
-    bar.appendChild(btn);
-  });
 }
 
 // In-memory only (not persisted) so all Home headings start closed on launch/refresh
@@ -89,11 +113,8 @@ function renderModulesGrid() {
   let renderedCount = 0;
 
   MODULE_DIVISIONS.forEach((div) => {
-    if (homeDivisionFilter !== "all" && homeDivisionFilter !== "ready" && homeDivisionFilter !== div.id) return;
-
     const divModules = MODULES_CONFIG.filter((m) => {
       if (m.division !== div.id) return false;
-      if (homeDivisionFilter === "ready" && !m.active) return false;
       if (query) {
         const hay = `${m.title} ${m.subtitle} ${div.title}`.toLowerCase();
         if (!hay.includes(query)) return false;
@@ -357,7 +378,7 @@ function switchView(viewId, fromPopState = false) {
     if (typeof stopMasterTimer === "function") stopMasterTimer();
   }
   if (viewId === "homeView") {
-    document.getElementById("headerSubtitle").textContent = "Personal UPSC CSE India Atlas & Quiz";
+    (() => { const _s = document.getElementById("headerSubtitle"); if (_s) _s.textContent = "Personal UPSC CSE India Atlas & Quiz"; })();
     if (!fromPopState && _navGuardActive && !hasOpenOverlay() && typeof window !== "undefined" && window.history && window.history.back) {
       _navGuardActive = false;
       _suppressNextPop = true;
@@ -843,7 +864,7 @@ function openStatesListView() {
   closeLaunchModal();
   currentSession.moduleId = "states";
   currentSession.mode = "list";
-  document.getElementById("headerSubtitle").textContent = "States & Union Territories Directory";
+  (() => { const _s = document.getElementById("headerSubtitle"); if (_s) _s.textContent = "States & Union Territories Directory"; })();
   switchView("statesListView");
   setStatesListFilter(statesListFilter || "all");
 }
@@ -1013,7 +1034,7 @@ function openEmblemsListView() {
   closeLaunchModal();
   currentSession.moduleId = "emblems";
   currentSession.mode = "list";
-  document.getElementById("headerSubtitle").textContent = "All Emblems List (Sorted)";
+  (() => { const _s = document.getElementById("headerSubtitle"); if (_s) _s.textContent = "All Emblems List (Sorted)"; })();
   switchView("emblemsListView");
   renderEmblemsList();
 }
@@ -1188,7 +1209,7 @@ function openCapitalsListView() {
   closeLaunchModal();
   currentSession.moduleId = "capitals_quiz";
   currentSession.mode = "list";
-  document.getElementById("headerSubtitle").textContent = "Capitals & High Courts Directory";
+  (() => { const _s = document.getElementById("headerSubtitle"); if (_s) _s.textContent = "Capitals & High Courts Directory"; })();
   switchView("capitalsListView");
   renderCapitalsList();
 }
@@ -1302,7 +1323,7 @@ function openTribesListView() {
   closeLaunchModal();
   currentSession.moduleId = "tribes_pvtg";
   currentSession.mode = "list";
-  document.getElementById("headerSubtitle").textContent = "Tribes & PVTGs Directory";
+  (() => { const _s = document.getElementById("headerSubtitle"); if (_s) _s.textContent = "Tribes & PVTGs Directory"; })();
   switchView("tribesListView");
   renderTribesList();
 }
@@ -1433,7 +1454,7 @@ function openDistrictsListView() {
   closeLaunchModal();
   currentSession.moduleId = "districts";
   currentSession.mode = "list";
-  document.getElementById("headerSubtitle").textContent = "Districts Directory (36 States & UTs)";
+  (() => { const _s = document.getElementById("headerSubtitle"); if (_s) _s.textContent = "Districts Directory (36 States & UTs)"; })();
   switchView("districtsListView");
   renderDistrictsListFilters();
   renderDistrictsList();
@@ -1994,7 +2015,7 @@ function openGenericListView(moduleId) {
   const div = (typeof MODULE_DIVISIONS !== "undefined")
     ? MODULE_DIVISIONS.find((d) => d.id === mod.division)
     : null;
-  document.getElementById("headerSubtitle").textContent = `${mod.title} Directory`;
+  (() => { const _s = document.getElementById("headerSubtitle"); if (_s) _s.textContent = `${mod.title} Directory`; })();
   document.getElementById("genericListBadge").textContent = `${mod.icon || "📍"} ${(div ? div.shortTitle : "UPSC CSE").toUpperCase()} DIRECTORY`;
   document.getElementById("genericListTitle").textContent = mod.title;
   document.getElementById("genericListSubtitle").textContent = `${mod.subtitle} • Tap any card to expand`;

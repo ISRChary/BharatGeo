@@ -11,7 +11,7 @@
   <meta http-equiv="Expires" content="0" />
   <link rel="icon" type="image/png" href="assets/images/app_icon.png" />
   <link rel="apple-touch-icon" href="assets/images/app_icon.png" />
-  <title>BharatGeo PRO — UPSC CSE India Atlas &amp; Quiz</title>
+  <title>Indian Atlas — UPSC CSE India Atlas &amp; Quiz</title>
 
   <!-- Core Libraries (100% Local-first vendor bundle for offline laptop & Android APK) -->
   <script src="assets/vendor/tailwindcss.js"></script>
@@ -39,102 +39,101 @@
 <body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 min-h-screen flex flex-col overflow-x-hidden">
 
   <!-- TOP FROSTED GLASS APP BAR -->
-  <header class="sticky top-0 z-30 glass-panel border-b border-slate-200/80 dark:border-slate-800/80 px-3 sm:px-5 py-2.5 flex items-center justify-between gap-2">
-    <div class="flex items-center gap-2.5 min-w-0">
-      <button id="backHomeBtn" onclick="handleBackNavigation()" class="hidden p-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition" aria-label="Go Back">
-        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+  <header class="sticky top-0 z-30 glass-panel border-b border-slate-200/80 dark:border-slate-800/80 px-2.5 sm:px-5 py-2 flex flex-nowrap items-center justify-between gap-2 sm:gap-3">
+    <div class="flex items-center gap-1.5 sm:gap-2 min-w-0 shrink-0">
+      <button id="backHomeBtn" onclick="handleBackNavigation()" class="hidden p-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition shrink-0" aria-label="Go Back">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
       </button>
-      <img src="assets/images/app_icon.png" alt="BharatGeo PRO" class="w-9 h-9 rounded-2xl shadow-sm shrink-0 object-cover" />
-      <div class="min-w-0">
-        <div class="flex items-center gap-1.5">
-          <h1 class="text-sm sm:text-base font-extrabold tracking-tight truncate">BharatGeo</h1>
-          <span class="px-1.5 py-0.5 rounded-md bg-gradient-to-r from-amber-500 to-orange-500 text-[9px] font-black text-white tracking-wider shrink-0">UPSC PRO</span>
-        </div>
-        <p id="headerSubtitle" class="text-[11px] font-medium text-slate-500 dark:text-slate-400 truncate">Personal UPSC CSE India Atlas &amp; Quiz</p>
-      </div>
+      <img src="assets/images/app_icon.png" alt="Indian Atlas" class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl sm:rounded-2xl shadow-sm shrink-0 object-cover" />
+      <h1 class="text-sm sm:text-lg font-black tracking-tight whitespace-nowrap">Indian Atlas</h1>
     </div>
 
-    <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
-      <div title="Daily Study Streak" class="hidden sm:flex px-2.5 py-1 rounded-full bg-orange-100 dark:bg-orange-950/60 border border-orange-300/70 dark:border-orange-700/60 text-orange-800 dark:text-orange-300 text-xs font-extrabold items-center gap-1">
-        <span>🔥</span>
-        <span id="dailyStreakCounter">1d</span>
+    <!-- Header Global Search Bar (compact & centered between branding and menu) -->
+    <div id="headerSearchWrap" class="sm:relative flex-1 min-w-0 max-w-[280px] sm:max-w-[300px] mx-auto">
+      <div class="relative">
+        <span class="absolute left-2.5 sm:left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs pointer-events-none">🔍</span>
+        <input id="homeModuleSearch" type="text" oninput="if (window.updateHeaderSearchClear) updateHeaderSearchClear(); renderModulesGrid(); if (window.renderGlobalAtlasSearch) renderGlobalAtlasSearch();" onfocus="if (typeof closeHeaderMenu === 'function') closeHeaderMenu(); if (this.value.trim().length >= 2 && window.renderGlobalAtlasSearch) renderGlobalAtlasSearch();" placeholder="Search 52 modules..." class="w-full pl-7 sm:pl-8 pr-7 py-1.5 text-xs sm:text-sm rounded-2xl bg-slate-100 dark:bg-slate-800/90 border border-slate-200 dark:border-slate-700 focus:outline-none focus:border-teal-500 transition" />
+        <button id="homeSearchClearBtn" type="button" onclick="clearGlobalAtlasSearch()" aria-label="Clear search" class="hidden absolute right-1.5 top-1/2 -translate-y-1/2 w-5 h-5 rounded-full bg-slate-200 dark:bg-slate-700 hover:bg-slate-300 dark:hover:bg-slate-600 text-slate-600 dark:text-slate-200 text-xs font-bold flex items-center justify-center transition">×</button>
       </div>
-      <div class="px-2.5 py-1 rounded-full bg-amber-100 dark:bg-amber-950/60 border border-amber-300/70 dark:border-amber-700/60 text-amber-800 dark:text-amber-300 text-xs font-extrabold flex items-center gap-1">
-        <span>⭐</span>
-        <span id="xpCounter">0 XP</span>
-      </div>
-      <button onclick="openApkModal()" class="px-2.5 py-1.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-bold shadow-sm transition flex items-center gap-1">
-        <span>📲</span>
-        <span class="hidden xs:inline">Offline</span>
+      <div id="globalAtlasSearchResults" class="hidden absolute left-2 right-2 sm:left-1/2 sm:right-auto sm:-translate-x-1/2 sm:w-[420px] top-full mt-2 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 shadow-2xl p-2 space-y-1.5 z-50 max-h-[70vh] overflow-y-auto"></div>
+    </div>
+
+    <div class="relative shrink-0">
+      <button id="headerMenuBtn" type="button" onclick="toggleHeaderMenu(event)" aria-label="Open menu" aria-expanded="false" aria-controls="headerMenuDropdown" class="p-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 border border-slate-200/80 dark:border-slate-700/80 text-slate-700 dark:text-slate-200 transition flex items-center justify-center">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/></svg>
       </button>
-      <div class="flex items-center rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200/80 dark:border-slate-700/80 overflow-hidden shrink-0" role="group" aria-label="Adjust font size">
-        <button id="fontDecBtn" type="button" onclick="adjustAppFontSize(-1)" title="Decrease font size" aria-label="Decrease font size" class="px-2 py-1.5 text-xs font-black text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700 disabled:opacity-35 disabled:pointer-events-none transition">A−</button>
-        <button id="fontResetBtn" type="button" onclick="resetAppFontSize()" title="Reset font size to 100%" aria-label="Reset font size" class="hidden sm:inline-flex items-center justify-center px-1.5 py-1.5 text-[10px] font-extrabold text-teal-700 dark:text-teal-300 border-x border-slate-200/80 dark:border-slate-700/80 hover:bg-slate-200 dark:hover:bg-slate-700 transition tabular-nums min-w-[34px]">100%</button>
-        <button id="fontIncBtn" type="button" onclick="adjustAppFontSize(1)" title="Increase font size" aria-label="Increase font size" class="px-2 py-1.5 text-xs font-black text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700 disabled:opacity-35 disabled:pointer-events-none transition">A+</button>
+
+      <!-- Header Options Dropdown Menu (100% Opaque, Top-to-Bottom) -->
+      <div id="headerMenuDropdown" class="hidden absolute right-0 top-full mt-2 w-64 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 shadow-2xl p-2.5 flex flex-col gap-1.5 z-50">
+        <!-- Daily Streak -->
+        <div title="Daily Study Streak" class="w-full px-3 py-2 rounded-xl bg-orange-50 dark:bg-orange-950/60 border border-orange-200/80 dark:border-orange-800/60 text-orange-800 dark:text-orange-300 text-xs font-extrabold flex items-center justify-between">
+          <span class="flex items-center gap-2"><span>🔥</span><span>Daily Streak</span></span>
+          <span id="dailyStreakCounter">1d</span>
+        </div>
+
+        <!-- XP -->
+        <div title="Experience Points" class="w-full px-3 py-2 rounded-xl bg-amber-50 dark:bg-amber-950/60 border border-amber-200/80 dark:border-amber-800/60 text-amber-800 dark:text-amber-300 text-xs font-extrabold flex items-center justify-between">
+          <span class="flex items-center gap-2"><span>⭐</span><span>XP</span></span>
+          <span id="xpCounter">0 XP</span>
+        </div>
+
+        <!-- Modules -->
+        <div class="w-full px-3 py-1.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200/80 dark:border-slate-700 text-xs font-bold flex items-center justify-between">
+          <span class="text-slate-600 dark:text-slate-300">Modules</span>
+          <span id="statActiveModules" class="font-black text-emerald-600 dark:text-emerald-300">52 / 52</span>
+        </div>
+
+        <!-- Items -->
+        <div class="w-full px-3 py-1.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200/80 dark:border-slate-700 text-xs font-bold flex items-center justify-between">
+          <span class="text-slate-600 dark:text-slate-300">Items</span>
+          <span id="statTotalItems" class="font-black text-amber-600 dark:text-amber-300">0</span>
+        </div>
+
+        <!-- Mastery -->
+        <div class="w-full px-3 py-1.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200/80 dark:border-slate-700 text-xs font-bold flex items-center justify-between">
+          <span class="text-slate-600 dark:text-slate-300">Mastery</span>
+          <span id="statAvgMastery" class="font-black text-cyan-600 dark:text-cyan-300">0%</span>
+        </div>
+
+        <hr class="border-slate-200 dark:border-slate-800 my-0.5" />
+
+        <!-- Text Size Controls -->
+        <div class="w-full px-3 py-1.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200/80 dark:border-slate-700 flex items-center justify-between gap-2">
+          <span class="text-xs font-bold text-slate-700 dark:text-slate-200">Text Size</span>
+          <div class="flex items-center rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 overflow-hidden shrink-0" role="group" aria-label="Adjust font size">
+            <button id="fontDecBtn" type="button" onclick="adjustAppFontSize(-1)" title="Decrease font size" aria-label="Decrease font size" class="px-2 py-1 text-xs font-black text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 disabled:opacity-35 disabled:pointer-events-none transition">A−</button>
+            <button id="fontResetBtn" type="button" onclick="resetAppFontSize()" title="Reset font size to 100%" aria-label="Reset font size" class="inline-flex items-center justify-center px-1.5 py-1 text-[10px] font-extrabold text-teal-700 dark:text-teal-300 border-x border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 transition tabular-nums min-w-[36px]">100%</button>
+            <button id="fontIncBtn" type="button" onclick="adjustAppFontSize(1)" title="Increase font size" aria-label="Increase font size" class="px-2 py-1 text-xs font-black text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 disabled:opacity-35 disabled:pointer-events-none transition">A+</button>
+          </div>
+        </div>
+
+        <!-- Theme Toggle -->
+        <button type="button" onclick="toggleTheme()" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 border border-slate-200/80 dark:border-slate-700 text-slate-800 dark:text-slate-100 text-xs font-bold transition flex items-center justify-center gap-2" aria-label="Toggle Theme">
+          <span id="themeIcon">🌙</span>
+          <span>Theme</span>
+        </button>
+
+        <!-- Offline -->
+        <button type="button" onclick="closeHeaderMenu(); openApkModal();" class="w-full px-3 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-bold shadow-sm transition flex items-center justify-center gap-2">
+          <span>📲</span>
+          <span>Offline</span>
+        </button>
       </div>
-      <button onclick="toggleTheme()" class="p-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 transition" aria-label="Toggle Theme">
-        <span id="themeIcon">🌙</span>
-      </button>
     </div>
   </header>
 
   <!-- VIEW 1: HOME DASHBOARD -->
-  <main id="homeView" class="flex-1 max-w-4xl w-full mx-auto px-3 sm:px-5 py-4 space-y-5">
-    <!-- Premium Obsidian-Teal UPSC Hero Banner -->
-    <section class="rounded-3xl bg-gradient-to-br from-slate-900 via-teal-950 to-emerald-950 text-white p-5 sm:p-6 shadow-xl border border-teal-800/40 relative overflow-hidden">
-      <div class="absolute -right-16 -top-16 w-56 h-56 rounded-full bg-teal-500/15 blur-3xl pointer-events-none"></div>
-      <div class="absolute -left-12 -bottom-16 w-48 h-48 rounded-full bg-emerald-500/15 blur-3xl pointer-events-none"></div>
-
-      <div class="relative z-10 space-y-4">
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <div class="space-y-1.5">
-            <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-white/10 border border-white/15 text-[11px] font-bold tracking-wide">
-              <span id="mapStatusDot" class="w-2 h-2 rounded-full bg-amber-300 animate-pulse"></span>
-              <span id="mapStatusText">Loading Official Boundaries...</span>
-            </div>
-            <h2 class="text-xl sm:text-2xl font-black tracking-tight">Master India's Geography</h2>
-            <p class="text-xs sm:text-sm text-teal-100/85 max-w-lg">
-              Complete 52-module UPSC CSE vector atlas across Political (8), Physical (12), Ecology (9), Resources (14) &amp; History (9) — 2,563 items &amp; 776 curated Prelims MCQs.
-            </p>
-          </div>
-          <div class="flex sm:flex-col gap-2 shrink-0">
-            <button onclick="openAtlasExplorer()" class="flex-1 sm:flex-none px-4 py-2.5 rounded-2xl bg-white text-slate-900 font-extrabold text-xs sm:text-sm shadow hover:bg-teal-50 transition flex items-center justify-center gap-1.5">
-              <span>🧭</span>
-              <span>Explore Full Atlas</span>
-            </button>
-            <button type="button" onclick="openMasterQuizModal()" class="flex-1 sm:flex-none px-4 py-2.5 rounded-2xl bg-gradient-to-r from-amber-400 via-orange-500 to-rose-500 hover:brightness-105 text-slate-950 sm:text-white font-extrabold text-xs sm:text-sm shadow-lg shadow-orange-950/30 border border-amber-200/50 transition flex items-center justify-center gap-1.5">
-              <span>🏆</span>
-              <span>Master Quiz</span>
-            </button>
-          </div>
-        </div>
-
-        <!-- 3-Column UPSC Readiness Stats Strip -->
-        <div class="grid grid-cols-3 gap-2.5 pt-1">
-          <div class="rounded-2xl bg-white/10 border border-white/10 px-3.5 py-2.5 backdrop-blur-xs">
-            <div id="statActiveModules" class="text-base sm:text-lg font-black text-emerald-300">51 / 51</div>
-            <div class="text-[10px] font-bold uppercase tracking-wider text-teal-100/75">Active Modules</div>
-          </div>
-          <div class="rounded-2xl bg-white/10 border border-white/10 px-3.5 py-2.5 backdrop-blur-xs">
-            <div id="statTotalItems" class="text-base sm:text-lg font-black text-amber-300">0</div>
-            <div class="text-[10px] font-bold uppercase tracking-wider text-teal-100/75">Total Atlas Items</div>
-          </div>
-          <div class="rounded-2xl bg-white/10 border border-white/10 px-3.5 py-2.5 backdrop-blur-xs">
-            <div id="statAvgMastery" class="text-base sm:text-lg font-black text-cyan-300">0%</div>
-            <div class="text-[10px] font-bold uppercase tracking-wider text-teal-100/75">Avg Mastery</div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- Module Discovery Search & Division Filter Bar -->
-    <section class="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 p-3.5 shadow-xs space-y-2.5">
-      <div class="relative">
-        <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-sm">🔍</span>
-        <input id="homeModuleSearch" type="text" oninput="renderModulesGrid(); if (window.renderGlobalAtlasSearch) renderGlobalAtlasSearch();" placeholder="Search 51 active modules, 2,500+ features & 758 MCQs (e.g. Loktak, Sarnath, Khavda, Umling La...)" class="w-full pl-9 pr-3 py-2 text-xs sm:text-sm rounded-2xl bg-slate-100 dark:bg-slate-800/90 border border-slate-200 dark:border-slate-700 focus:outline-none focus:border-teal-500 transition" />
-      </div>
-      <div id="homeDivisionFilters" class="flex gap-1.5 overflow-x-auto no-scrollbar pb-0.5"></div>
-      <div id="globalAtlasSearchResults" class="hidden space-y-1.5 pt-1"></div>
+  <main id="homeView" class="flex-1 max-w-4xl w-full mx-auto px-3 sm:px-5 py-4 space-y-4">
+    <!-- Quick Launch Actions (Explore Full Atlas & Master Quiz) -->
+    <section class="grid grid-cols-2 gap-2.5">
+      <button type="button" onclick="openAtlasExplorer()" class="px-4 py-3 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-900 dark:text-slate-100 font-extrabold text-xs sm:text-sm shadow-sm hover:bg-teal-50 dark:hover:bg-slate-800 transition flex items-center justify-center gap-2">
+        <span>🧭</span>
+        <span>Explore Full Atlas</span>
+      </button>
+      <button type="button" onclick="openMasterQuizModal()" class="px-4 py-3 rounded-2xl bg-gradient-to-r from-amber-400 via-orange-500 to-rose-500 hover:brightness-105 text-white font-extrabold text-xs sm:text-sm shadow-md border border-amber-300/50 transition flex items-center justify-center gap-2">
+        <span>🏆</span>
+        <span>Master Quiz</span>
+      </button>
     </section>
 
     <!-- Daily UPSC Pointer, Daily MCQ, Weak-Spots & Bookmarks Bars -->
@@ -265,7 +264,7 @@
           </linearGradient>
         </defs>
 
-        <rect id="oceanBackdropRect" x="-2000" y="-2000" width="4800" height="4920" fill="url(#oceanBathymetryGrad)" />
+        <rect id="oceanBackdropRect" x="-6000" y="-6000" width="12800" height="12920" fill="url(#oceanBathymetryGrad)" />
 
         <g id="mapZoomGroup">
           <g id="graticuleLayer" pointer-events="none"></g>
@@ -1060,11 +1059,11 @@
 
   <!-- CORE ENGINE FILES -->
   <script src="js/core/state.js?v=20261226o"></script>
-  <script src="js/core/mapEngine.js?v=20261226o"></script>
-  <script src="js/core/ui.js?v=20261226o"></script>
-  <script src="js/core/quizEngine.js?v=20261226o"></script>
-  <script src="js/core/masterQuiz.js?v=20261226o"></script>
-  <script src="js/core/studyExtras.js?v=20261226h"></script>
+  <script src="js/core/mapEngine.js?v=20261227a"></script>
+  <script src="js/core/ui.js?v=20261227c"></script>
+  <script src="js/core/quizEngine.js?v=20261227b"></script>
+  <script src="js/core/masterQuiz.js?v=20261227b"></script>
+  <script src="js/core/studyExtras.js?v=20261227d"></script>
   <script src="js/app.js?v=20261224f"></script>
 </body>
 </html>

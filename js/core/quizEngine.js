@@ -114,7 +114,7 @@ function openAtlasExplorer() {
   configureVisibleLayersForModule("atlas");
   hideAllStudyBars();
 
-  document.getElementById("headerSubtitle").textContent = "Full Interactive India Atlas";
+  (() => { const _s = document.getElementById("headerSubtitle"); if (_s) _s.textContent = "Full Interactive India Atlas"; })();
   document.getElementById("modeBadge").textContent = "ATLAS EXPLORER";
   document.getElementById("promptLabel").textContent = "Explore India";
   document.getElementById("promptTarget").textContent = "Toggle any module below & tap any feature on the map";
@@ -228,7 +228,7 @@ async function startModuleStudy() {
     ? currentDistrictsData.length
     : (mod ? (mod.count || (isGenericModule(mod) ? getGenericModuleData(mod).length : 0)) : 0);
 
-  document.getElementById("headerSubtitle").textContent = headerTitle;
+  (() => { const _s = document.getElementById("headerSubtitle"); if (_s) _s.textContent = headerTitle; })();
   document.getElementById("modeBadge").textContent = "STUDY MODE";
   document.getElementById("questionCounter").textContent = `${itemCount} Items`;
   document.getElementById("promptLabel").textContent = currentSession.moduleId === "districts" ? distScopeLabel : (mod ? mod.title : "Atlas");
@@ -456,7 +456,7 @@ async function startModuleQuiz() {
   const distQuizTitle = (modId === "districts" && typeof getDistrictQuizScopeLabel === "function")
     ? `${getDistrictQuizScopeLabel()} Districts`
     : `${activeDistrictState.name} Districts`;
-  document.getElementById("headerSubtitle").textContent = modId === "districts" ? distQuizTitle : (mod ? mod.title : "Quiz");
+  (() => { const _s = document.getElementById("headerSubtitle"); if (_s) _s.textContent = modId === "districts" ? distQuizTitle : (mod ? mod.title : "Quiz"); })();
   document.getElementById("modeBadge").textContent = "QUIZ MODE";
   document.getElementById("switchDirectoryBtn").classList.add("hidden");
   document.getElementById("skipQuestionBtn").classList.remove("hidden");

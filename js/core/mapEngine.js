@@ -869,8 +869,8 @@ async function initOfficialIndiaMap(forceRefresh = false) {
   if (!rawData) {
     msgEl.textContent = "Offline & local map not found. Run tools/download_offline_assets.py or upload GeoJSON.";
     retryBtn.classList.remove("hidden");
-    statusDot.className = "w-2 h-2 rounded-full bg-rose-400";
-    statusText.textContent = "Map Offline — Tap Retry or Upload";
+    if (statusDot) statusDot.className = "w-2 h-2 rounded-full bg-rose-400";
+    if (statusText) statusText.textContent = "Map Offline — Tap Retry or Upload";
     return;
   }
 
@@ -879,8 +879,8 @@ async function initOfficialIndiaMap(forceRefresh = false) {
 
   overlay.classList.add("hidden");
   mapReady = true;
-  statusDot.className = "w-2 h-2 rounded-full bg-emerald-300";
-  statusText.textContent = "Official Boundaries Ready (28 States & 8 UTs)";
+  if (statusDot) statusDot.className = "w-2 h-2 rounded-full bg-emerald-300";
+  if (statusText) statusText.textContent = "Official Boundaries Ready (28 States & 8 UTs)";
 }
 
 function buildVectorMapFromTopology(rawData) {
@@ -2003,7 +2003,7 @@ function setupD3Zoom() {
   };
 
   d3ZoomBehavior = d3.zoom()
-    .scaleExtent([1, 14])
+    .scaleExtent([0.35, 16])
     .clickDistance(8)
     .filter((event) => {
       if (event.type === "dblclick") return false;
