@@ -1,9 +1,9 @@
 const MODULE_DIVISIONS = [
-  { id: "div_political", title: "Political & Administrative", shortTitle: "Political", subtitle: "Complete 8/8: States & UTs (incl. Details, Tropic & IST), Capitals & High Courts, Emblems, Districts, Cities, Borders, Channels & Tribes", icon: "🗺️" },
-  { id: "div_physical", title: "Physical Geography", shortTitle: "Physical", subtitle: "Rivers, glaciers, physiographic divisions, mountains, passes, plateaus, lakes, waterfalls, coasts & soils", icon: "🏔️" },
-  { id: "div_nature", title: "Ecology, Wildlife & Wetlands", shortTitle: "Ecology", subtitle: "Tiger & elephant reserves, national parks, biosphere reserves, 103 Ramsar wetlands, mangroves & coral reefs", icon: "🌿" },
-  { id: "div_resources", title: "Resources, Mining & Infrastructure", shortTitle: "Resources", subtitle: "Dams, nuclear plants, ports, airports, critical minerals, coal/iron/oil, corridors, highways & waterways", icon: "🏭" },
-  { id: "div_history", title: "History, Heritage & Culture", shortTitle: "History", subtitle: "UNESCO Heritage, classical dances, GI tags, Indus Valley, Ashoka's edicts, temple architecture & geo-monuments", icon: "🏛️" }
+  { id: "div_political", title: "Political & Administrative", shortTitle: "Political", subtitle: "Complete 9/9: States & UTs, Capitals & HC, Emblems, Districts, Cities, Borders, Channels, Tribes & 5th/6th Schedules + Art. 371", icon: "🗺️" },
+  { id: "div_physical", title: "Physical Geography", shortTitle: "Physical", subtitle: "13/13: Rivers, Glaciers, Physiographic, Mountains, Passes, Plateaus, Lakes, Waterfalls, Coasts, Soils, Climate & Seismic/Hazards", icon: "🏔️" },
+  { id: "div_nature", title: "Ecology, Wildlife & Wetlands", shortTitle: "Ecology", subtitle: "11/11: Tiger & Elephant Reserves, NPs, Biosphere, 103 Ramsar, Wildlife Sanctuaries, Forest Types, Mangroves & Coral Reefs", icon: "🌿" },
+  { id: "div_resources", title: "Resources, Mining & Infrastructure", shortTitle: "Resources", subtitle: "16/16: Dams, Nuclear, Ports, Airports, Highways, Corridors, Railways, ISRO & Defence, Critical Minerals & Oil/Coal/Iron", icon: "🏭" },
+  { id: "div_history", title: "History, Heritage & Culture", shortTitle: "History", subtitle: "11/11: UNESCO Heritage, Dances, GI Tags, Indus Valley, INC & Freedom, Ancient Ports, Ashoka, Temples & Geo-Monuments", icon: "🏛️" }
 ];
 
 const MODULES_CONFIG = [
@@ -83,8 +83,29 @@ const MODULES_CONFIG = [
     ]
   },
   { id: "tribes_pvtg", division: "div_political", title: "Tribes & PVTGs of India", subtitle: "All 75 Notified PVTGs (69 Entries) • Documentary Photos & 18 MCQs", icon: "🪶", color: "from-rose-600 to-pink-700", count: TRIBES_DATA.length, xpReward: 20, active: true, directDirectory: "tribes" },
+  {
+    id: "schedules_371",
+    division: "div_political",
+    title: "5th & 6th Schedules & Art. 371",
+    subtitle: "All 10 Sixth Schedule ADCs, 10 Fifth Schedule States, Art. 371–371J & Ladakh LAHDC 2026 • 16 MCQs",
+    icon: "⚖️",
+    color: "from-violet-600 to-purple-700",
+    count: SCHEDULES_371_DATA.length,
+    xpReward: 25,
+    active: true,
+    dataVar: "SCHEDULES_371_DATA",
+    prelimsVar: "SCHEDULES_371_PRELIMS_QS",
+    pinColor: "#7C3AED",
+    hasDirectory: true,
+    studyFilters: [
+      { key: "sixth", label: "🟣 6th Schedule ADCs (10)", field: "category", value: "Sixth Schedule ADC" },
+      { key: "fifth", label: "🟢 5th Schedule States (10)", field: "category", value: "Fifth Schedule State" },
+      { key: "art371", label: "🟠 Art. 371–371J (11)", field: "category", value: "Article 371 Special Provision" },
+      { key: "lahdc", label: "🔵 Ladakh LAHDC 2026 (1)", field: "category", value: "Related Hill Council (2026)" }
+    ]
+  },
 
-  // 2. Physical Geography (12 modules)
+  // 2. Physical Geography (13 modules)
   {
     id: "rivers",
     division: "div_physical",
@@ -359,8 +380,31 @@ const MODULES_CONFIG = [
       { key: "winds", label: "💨 Local Winds & WD (2)", field: "category", value: "Local Winds & Disturbances" }
     ]
   },
+  {
+    id: "seismic_hazards",
+    division: "div_physical",
+    title: "Seismic Zones, Volcanoes & Hazards",
+    subtitle: "IS 1893:2016 Zones II–V (Mar 2026 Zone VI Rollback!), 3 Volcanoes, Faults, Cyclones, GLOFs & Drought Belts • 14 MCQs",
+    icon: "🌋",
+    color: "from-red-600 to-orange-700",
+    count: SEISMIC_HAZARDS_DATA.length,
+    xpReward: 25,
+    active: true,
+    dataVar: "SEISMIC_HAZARDS_DATA",
+    prelimsVar: "SEISMIC_HAZARDS_PRELIMS_QS",
+    pinColor: "#DC2626",
+    hasDirectory: true,
+    studyFilters: [
+      { key: "zones", label: "🟥 Seismic Zones II–V (4)", field: "category", value: "Seismic Zone (IS 1893:2016)" },
+      { key: "volcano", label: "🌋 Volcanoes (3)", field: "category", value: "Volcano" },
+      { key: "faults", label: "⚡ Faults & Lineaments (5)", field: "category", value: "Major Fault / Lineament" },
+      { key: "cyclone", label: "🌀 Cyclone Hotspots (5)", field: "category", value: "Cyclone Hotspot" },
+      { key: "flood", label: "🌊 Flood / GLOF / Landslide (5)", field: "category", value: "Flood, Landslide & GLOF" },
+      { key: "drought", label: "☀️ Drought-Prone Belts (4)", field: "category", value: "Drought-Prone Belt" }
+    ]
+  },
 
-  // 3. Ecology, Wildlife & Wetlands (9 modules)
+  // 3. Ecology, Wildlife & Wetlands (11 modules)
   {
     id: "reserves",
     division: "div_nature",
@@ -567,7 +611,50 @@ const MODULES_CONFIG = [
     ]
   },
 
-  // 4. Resources, Mining & Infrastructure (13 modules)
+  {
+    id: "forest_types",
+    division: "div_nature",
+    title: "Forest Types, Hotspots & Sacred Groves",
+    subtitle: "16 Champion & Seth Types (ISFR 2023: 25.17% Total Cover), 4 Biodiversity Hotspots & 6 Sacred Groves • 14 MCQs",
+    icon: "🌳",
+    color: "from-green-700 to-emerald-800",
+    count: FOREST_TYPES_DATA.length,
+    xpReward: 25,
+    active: true,
+    dataVar: "FOREST_TYPES_DATA",
+    prelimsVar: "FOREST_TYPES_PRELIMS_QS",
+    pinColor: "#15803D",
+    hasDirectory: true,
+    studyFilters: [
+      { key: "types", label: "🌲 Forest Types (16)", field: "category", value: "Forest Type (Champion & Seth)" },
+      { key: "hotspots", label: "🔥 Biodiversity Hotspots (4)", field: "category", value: "Biodiversity Hotspot" },
+      { key: "groves", label: "🪔 Sacred Groves (6)", field: "category", value: "Sacred Grove Tradition" }
+    ]
+  },
+  {
+    id: "wildlife_sanctuaries",
+    division: "div_nature",
+    title: "Wildlife Sanctuaries (WLS)",
+    subtitle: "36 Flagship Non-NP/TR Sanctuaries • Marine, Riverine, Arid, Himalayan & Western Ghats • 16 MCQs",
+    icon: "🦌",
+    color: "from-emerald-600 to-teal-700",
+    count: WILDLIFE_SANCTUARIES_DATA.length,
+    xpReward: 25,
+    active: true,
+    dataVar: "WILDLIFE_SANCTUARIES_DATA",
+    prelimsVar: "WILDLIFE_SANCTUARIES_PRELIMS_QS",
+    pinColor: "#059669",
+    hasDirectory: true,
+    studyFilters: [
+      { key: "marine", label: "🐢 Marine & Coastal (6)", field: "category", value: "Marine & Coastal WLS" },
+      { key: "riverine", label: "🐊 Riverine & Wetland (7)", field: "category", value: "Riverine & Wetland WLS" },
+      { key: "arid", label: "🌾 Arid & Grassland (7)", field: "category", value: "Arid & Grassland WLS" },
+      { key: "him_ne", label: "🏔️ Himalayan & NE (8)", field: "category", value: "Himalayan & North-East WLS" },
+      { key: "pen_wg", label: "🌳 Peninsular & W. Ghats (8)", field: "category", value: "Peninsular & Western Ghats WLS" }
+    ]
+  },
+
+  // 4. Resources, Mining & Infrastructure (16 modules)
   {
     id: "dams",
     division: "div_resources",
@@ -753,6 +840,46 @@ const MODULES_CONFIG = [
     ]
   },
   {
+    id: "railway_zones",
+    division: "div_resources",
+    title: "Railway Zones & Strategic Links",
+    subtitle: "All 19 Zones (Incl. SCoR Visakhapatnam Jun 2026!) + 9 Strategic Bridges & Rail Links • 16 MCQs",
+    icon: "🚆",
+    color: "from-sky-700 to-indigo-800",
+    count: RAILWAY_ZONES_DATA.length,
+    xpReward: 25,
+    active: true,
+    dataVar: "RAILWAY_ZONES_DATA",
+    prelimsVar: "RAILWAY_ZONES_PRELIMS_QS",
+    pinColor: "#0369A1",
+    hasDirectory: true,
+    studyFilters: [
+      { key: "zones", label: "🏢 Railway Zone HQs (19)", field: "category", value: "Railway Zone HQ" },
+      { key: "links", label: "🌉 Strategic Links & Bridges (9)", field: "category", value: "Strategic Rail Link & Bridge" }
+    ]
+  },
+  {
+    id: "science_defence",
+    division: "div_resources",
+    title: "ISRO, Defence & Mega Science",
+    subtitle: "32 Sites: Sriharikota (TLP/NISAR/NVS-03), Kulasekarapattinam, DRDO, Naval Bases & LIGO-India • 16 MCQs",
+    icon: "🚀",
+    color: "from-indigo-700 to-slate-800",
+    count: SCIENCE_DEFENCE_DATA.length,
+    xpReward: 25,
+    active: true,
+    dataVar: "SCIENCE_DEFENCE_DATA",
+    prelimsVar: "SCIENCE_DEFENCE_PRELIMS_QS",
+    pinColor: "#4338CA",
+    hasDirectory: true,
+    studyFilters: [
+      { key: "isro", label: "🚀 ISRO & Spaceports (11)", field: "category", value: "ISRO & Spaceports" },
+      { key: "drdo", label: "🎯 DRDO & Missile Ranges (7)", field: "category", value: "DRDO & Missile Ranges" },
+      { key: "naval", label: "⚓ Defence & Naval Bases (7)", field: "category", value: "Strategic Defence & Naval Bases" },
+      { key: "mega", label: "🔭 Mega Science & Obs. (7)", field: "category", value: "Mega Science & Observatories" }
+    ]
+  },
+  {
     id: "critical_minerals",
     division: "div_resources",
     title: "Critical & Atomic Minerals",
@@ -871,7 +998,7 @@ const MODULES_CONFIG = [
     ]
   },
 
-  // 5. History, Heritage & Culture (9 modules)
+  // 5. History, Heritage & Culture (11 modules)
   {
     id: "heritage_sites",
     division: "div_history",
@@ -1068,6 +1195,46 @@ const MODULES_CONFIG = [
       { key: "west", label: "🌋 Western (11)", field: "region", value: "Western" },
       { key: "south", label: "🪨 Southern (10)", field: "region", value: "Southern" },
       { key: "ne", label: "🕳️ North-East (4)", field: "region", value: "North-Eastern" }
+    ]
+  },
+  {
+    id: "inc_sessions",
+    division: "div_history",
+    title: "INC Sessions & Freedom Movement",
+    subtitle: "20 Landmark INC Sessions (1885–1940), 10 Satyagrahas & 8 Revolt / Tribal Uprisings • 16 MCQs",
+    icon: "🇮🇳",
+    color: "from-orange-600 to-emerald-700",
+    count: INC_SESSIONS_DATA.length,
+    xpReward: 25,
+    active: true,
+    dataVar: "INC_SESSIONS_DATA",
+    prelimsVar: "INC_SESSIONS_PRELIMS_QS",
+    pinColor: "#EA580C",
+    hasDirectory: true,
+    studyFilters: [
+      { key: "inc", label: "🏛️ INC Sessions (20)", field: "category", value: "INC Session" },
+      { key: "satya", label: "✊ Satyagraha & Movements (10)", field: "category", value: "Satyagraha & National Movement" },
+      { key: "revolt", label: "⚔️ 1857 & Tribal Uprisings (8)", field: "category", value: "1857 Revolt & Tribal Uprisings" }
+    ]
+  },
+  {
+    id: "ancient_ports",
+    division: "div_history",
+    title: "Ancient Ports, Capitals & Trade Routes",
+    subtitle: "14 Ancient Ports, 14 Historic Capitals & Uttarapatha / Dakshinapatha Routes • 16 MCQs",
+    icon: "⛵",
+    color: "from-amber-700 to-rose-800",
+    count: ANCIENT_PORTS_DATA.length,
+    xpReward: 25,
+    active: true,
+    dataVar: "ANCIENT_PORTS_DATA",
+    prelimsVar: "ANCIENT_PORTS_PRELIMS_QS",
+    pinColor: "#B45309",
+    hasDirectory: true,
+    studyFilters: [
+      { key: "ports", label: "⚓ Ancient Ports (14)", field: "category", value: "Ancient Port & Trade Hub" },
+      { key: "capitals", label: "👑 Dynasty Capitals (14)", field: "category", value: "Historic Dynasty Capital" },
+      { key: "routes", label: "🛤️ Trade Routes (2)", field: "category", value: "Ancient Trade Route" }
     ]
   }
 ];

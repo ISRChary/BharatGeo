@@ -378,7 +378,7 @@ function renderGenericModuleLayer(mod) {
 
       const polyFill = item.fillColor || fillHex;
       const isPlateauPoly = item.isPlateau === true;
-      const isThematicArea = ["soils", "monsoon_climate", "coastal_plains", "mahajanapadas"].includes(mod.id);
+      const isThematicArea = ["soils", "monsoon_climate", "coastal_plains", "mahajanapadas", "schedules_371", "seismic_hazards", "forest_types"].includes(mod.id);
       const polyPath = document.createElementNS("http://www.w3.org/2000/svg", "path");
       polyPath.setAttribute("d", rings.join(" "));
       polyPath.setAttribute("fill", polyFill);

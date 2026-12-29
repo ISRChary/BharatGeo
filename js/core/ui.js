@@ -73,12 +73,88 @@ document.addEventListener("click", (e) => {
 });
 
 document.addEventListener("keydown", (e) => {
+  const tag = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : "";
   if (e.key === "Escape") {
     closeHeaderMenu();
     const searchBox = document.getElementById("globalAtlasSearchResults");
     if (searchBox) searchBox.classList.add("hidden");
+    const sheet = document.getElementById("studyBottomSheet");
+    if (sheet && !sheet.classList.contains("hidden")) {
+      closeBottomSheet();
+      return;
+    }
+    if (isMapFullscreen()) {
+      setMapFullscreen(false);
+    }
+    return;
+  }
+  if ((e.key === "f" || e.key === "F") && !e.ctrlKey && !e.metaKey && !e.altKey && tag !== "input" && tag !== "textarea" && tag !== "select") {
+    const ws = document.getElementById("workspaceView");
+    if (ws && !ws.classList.contains("hidden")) {
+      toggleMapFullscreen();
+    }
   }
 });
+
+function isMapFullscreen() {
+  const vp = document.getElementById("mapViewport");
+  return !!(vp && vp.classList.contains("is-map-fullscreen"));
+}
+
+function syncFullscreenPromptChip() {
+  const chip = document.getElementById("fullscreenPromptChip");
+  const active = isMapFullscreen() && typeof isQuizActiveInWorkspace === "function" && isQuizActiveInWorkspace();
+  if (chip) {
+    if (!active) {
+      chip.classList.add("hidden");
+    } else {
+      const lbl = document.getElementById("fullscreenPromptLabel");
+      const tgt = document.getElementById("fullscreenPromptTarget");
+      if (lbl) lbl.textContent = document.getElementById("promptLabel")?.textContent || "";
+      if (tgt) tgt.textContent = document.getElementById("promptTarget")?.textContent || "";
+      chip.classList.remove("hidden");
+    }
+  }
+  ["corridorLegendPanel", "nhLegendPanel"].forEach((id) => {
+    const panel = document.getElementById(id);
+    if (!panel) return;
+    panel.classList.toggle("top-16", active);
+    panel.classList.toggle("top-3", !active);
+  });
+}
+
+function setMapFullscreen(expand) {
+  const vp = document.getElementById("mapViewport");
+  if (!vp) return;
+  vp.classList.toggle("is-map-fullscreen", !!expand);
+  document.body.classList.toggle("map-fullscreen-active", !!expand);
+  const btn = document.getElementById("mapFullscreenBtn");
+  const expandIcon = document.getElementById("mapFsExpandIcon");
+  const collapseIcon = document.getElementById("mapFsCollapseIcon");
+  const label = document.getElementById("mapFsBtnLabel");
+  if (btn) {
+    btn.setAttribute("aria-pressed", expand ? "true" : "false");
+    btn.setAttribute("aria-label", expand ? "Exit full screen map" : "Expand map to full screen");
+    btn.title = expand ? "Exit full screen (Esc / F)" : "Expand map to full screen (F)";
+    btn.classList.toggle("bg-slate-900", !!expand);
+    btn.classList.toggle("text-white", !!expand);
+    btn.classList.toggle("dark:bg-white", !!expand);
+    btn.classList.toggle("dark:text-slate-900", !!expand);
+    btn.classList.toggle("bg-white/95", !expand);
+    btn.classList.toggle("text-slate-800", !expand);
+    btn.classList.toggle("dark:bg-slate-800/95", !expand);
+    btn.classList.toggle("dark:text-slate-100", !expand);
+  }
+  if (expandIcon) expandIcon.classList.toggle("hidden", !!expand);
+  if (collapseIcon) collapseIcon.classList.toggle("hidden", !expand);
+  if (label) label.classList.toggle("hidden", !expand);
+  syncFullscreenPromptChip();
+  if (expand && typeof armBackGuard === "function") armBackGuard();
+}
+
+function toggleMapFullscreen() {
+  setMapFullscreen(!isMapFullscreen());
+}
 
 function renderHomeDivisionFilters() {
   homeDivisionFilter = "all";
@@ -343,6 +419,7 @@ function handleHardwareBack() {
   if (isOpen("launchModal")) { closeLaunchModal(); if (getActiveViewId() !== "homeView") armBackGuard(); return; }
   if (isOpen("apkModal")) { closeApkModal(); if (getActiveViewId() !== "homeView") armBackGuard(); return; }
   if (isOpen("studyBottomSheet")) { closeBottomSheet(); armBackGuard(); return; }
+  if (isMapFullscreen()) { setMapFullscreen(false); armBackGuard(); return; }
   if (isQuizActiveInWorkspace()) { openQuizExitModal(); return; }
   if (getActiveViewId() !== "homeView") {
     performBackNavigation(true);
@@ -374,6 +451,7 @@ function switchView(viewId, fromPopState = false) {
   });
   document.getElementById("backHomeBtn").classList.toggle("hidden", viewId === "homeView");
   if (viewId !== "workspaceView") {
+    setMapFullscreen(false);
     closeBottomSheet();
     if (typeof stopMasterTimer === "function") stopMasterTimer();
   }

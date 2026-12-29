@@ -68,3 +68,20 @@ html, body {
 ::-webkit-scrollbar { width: 5px; height: 5px; }
 ::-webkit-scrollbar-track { background: transparent; }
 ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.42); border-radius: 9999px; }
+
+/* Full-screen expanded map overlay (above header z-30, below bottom sheet z-40 & modals z-50) */
+body.map-fullscreen-active {
+  overflow: hidden;
+}
+#mapViewport.is-map-fullscreen {
+  position: fixed;
+  inset: 0;
+  z-index: 35;
+  width: 100vw;
+  height: 100dvh;
+  max-width: none;
+  border-radius: 0 !important;
+  border-width: 0 !important;
+  margin: 0 !important;
+}
+

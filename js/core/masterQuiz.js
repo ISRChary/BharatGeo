@@ -188,7 +188,15 @@ function getMasterShortLabel(mod) {
     temple_arch: "Temple Arch.",
     stone_age: "Stone Age",
     geological: "Geo Monuments",
-    indus_valley: "Indus Valley"
+    indus_valley: "Indus Valley",
+    schedules_371: "5th/6th & 371",
+    seismic_hazards: "Seismic & Hazards",
+    forest_types: "Forest Types",
+    wildlife_sanctuaries: "Wildlife Sanct.",
+    science_defence: "ISRO & Defence",
+    railway_zones: "Railways",
+    inc_sessions: "INC & Freedom",
+    ancient_ports: "Ancient Ports"
   };
   return map[mod.id] || mod.title;
 }
