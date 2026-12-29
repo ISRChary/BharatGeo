@@ -1335,7 +1335,7 @@ function resetShapeStyle(pathEl, st) {
 }
 
 function renderOverlayLayers() {
-  // Rivers (color-coded by basin with smooth Natural Earth curves)
+  // Rivers (color-coded by basin with EXACT GIS polylines, transboundary outside-India trace & origin markers!)
   const riverColors = {
     "Indus System": "#0284C7",
     "Ganga System": "#2563EB",
@@ -1345,51 +1345,146 @@ function renderOverlayLayers() {
   };
   const riversLayer = document.getElementById("riversLayer");
   riversLayer.innerHTML = "";
+  const exactLineGen = d3.line();
   const lineGen = d3.line().curve(d3.curveCatmullRom.alpha(0.5));
+  const isDarkRiv = document.documentElement.classList.contains("dark");
 
-  RIVERS_DATA.forEach((riv) => {
-    const pts = riv.coords.map((c) => geoProjection(c)).filter(Boolean);
+  // Layered SVG groups: unclipped outside-India stretches -> clipped full-strength India stems -> hits -> origin/mouth pins
+  const rivOuterGrp = document.createElementNS("http://www.w3.org/2000/svg", "g");
+  rivOuterGrp.setAttribute("class", "river-outer-group");
+  const rivInnerGrp = document.createElementNS("http://www.w3.org/2000/svg", "g");
+  rivInnerGrp.setAttribute("class", "river-inner-group");
+  rivInnerGrp.setAttribute("clip-path", "url(#indiaOfficialClip)");
+  const rivHitGrp = document.createElementNS("http://www.w3.org/2000/svg", "g");
+  rivHitGrp.setAttribute("class", "river-hit-group");
+  const rivMarkersGrp = document.createElementNS("http://www.w3.org/2000/svg", "g");
+  rivMarkersGrp.setAttribute("class", "river-markers-group");
+
+  // Draw small rivers underneath tributaries underneath major rivers so trunk stems stand out clearly
+  const sizeOrder = { small: 0, tributary: 1, major: 2 };
+  const sortedRivers = [...RIVERS_DATA].sort((a, b) => (sizeOrder[a.sizeClass] ?? 1) - (sizeOrder[b.sizeClass] ?? 1));
+
+  sortedRivers.forEach((riv) => {
+    const pts = (Array.isArray(riv.coords) ? riv.coords : []).map((c) => geoProjection(c)).filter(Boolean);
     if (pts.length < 2) return;
     riv.cx = pts[Math.floor(pts.length / 2)][0];
     riv.cy = pts[Math.floor(pts.length / 2)][1];
     const baseColor = riverColors[riv.category] || "#0284C7";
-
-    const hitPath = document.createElementNS("http://www.w3.org/2000/svg", "path");
-    hitPath.setAttribute("d", lineGen(pts));
-    hitPath.setAttribute("fill", "none");
-    hitPath.setAttribute("stroke", "transparent");
-    hitPath.setAttribute("data-item-id", riv.id);
-    hitPath.classList.add("zoom-scale-line", "generic-hit-line");
-    hitPath.setAttribute("data-base-sw", "14");
-    hitPath.style.pointerEvents = "stroke";
-    applyZoomScaleToElement(hitPath);
-    hitPath.style.cursor = "pointer";
-
-    const visPath = document.createElementNS("http://www.w3.org/2000/svg", "path");
-    visPath.setAttribute("id", `shape_${riv.id}`);
-    visPath.setAttribute("d", lineGen(pts));
-    visPath.setAttribute("fill", "none");
-    visPath.setAttribute("stroke", baseColor);
-    visPath.setAttribute("stroke-linecap", "round");
-    visPath.setAttribute("stroke-linejoin", "round");
-    visPath.setAttribute("data-item-id", riv.id);
-    visPath.setAttribute("data-base-color", baseColor);
-    visPath.classList.add("zoom-scale-line", "generic-boundary-line");
-    visPath.setAttribute("data-base-sw", "2.6");
-    applyZoomScaleToElement(visPath);
-    visPath.style.cursor = "pointer";
+    const baseSw = riv.sizeClass === "major" ? 2.6 : (riv.sizeClass === "small" ? 1.25 : 1.85);
+    const outerOpacity = riv.sizeClass === "major" ? "0.62" : (riv.sizeClass === "small" ? "0.48" : "0.55");
+    const dStr = exactLineGen(pts);
 
     const onTap = (e) => {
       if (dragMoved) return;
       e.stopPropagation();
       handleFeatureTap("rivers", riv);
     };
-    hitPath.addEventListener("click", onTap);
-    visPath.addEventListener("click", onTap);
 
-    riversLayer.appendChild(visPath);
-    riversLayer.appendChild(hitPath);
+    // Unclipped outer trace (clearly shows transboundary Tibet/Nepal/Bhutan/Pakistan/BD stretches!)
+    const outerPath = document.createElementNS("http://www.w3.org/2000/svg", "path");
+    outerPath.setAttribute("d", dStr);
+    outerPath.setAttribute("fill", "none");
+    outerPath.setAttribute("stroke", baseColor);
+    outerPath.setAttribute("stroke-linecap", "round");
+    outerPath.setAttribute("stroke-linejoin", "round");
+    outerPath.setAttribute("stroke-dasharray", riv.sizeClass === "small" ? "3 2.5" : "4.5 2.5");
+    outerPath.setAttribute("data-item-id", riv.id);
+    outerPath.setAttribute("data-role", "outer");
+    outerPath.setAttribute("data-default-stroke", baseColor);
+    outerPath.setAttribute("data-default-opacity", outerOpacity);
+    outerPath.setAttribute("data-base-sw", String(Math.max(1.0, baseSw * 0.85)));
+    outerPath.classList.add("zoom-scale-line", "river-outer-line", "generic-boundary-line");
+    outerPath.style.opacity = outerOpacity;
+    outerPath.style.pointerEvents = "none";
+    applyZoomScaleToElement(outerPath);
+    rivOuterGrp.appendChild(outerPath);
+
+    // Clipped full-opacity solid course inside India
+    const visPath = document.createElementNS("http://www.w3.org/2000/svg", "path");
+    visPath.setAttribute("id", `shape_${riv.id}`);
+    visPath.setAttribute("d", dStr);
+    visPath.setAttribute("fill", "none");
+    visPath.setAttribute("stroke", baseColor);
+    visPath.setAttribute("stroke-linecap", "round");
+    visPath.setAttribute("stroke-linejoin", "round");
+    visPath.setAttribute("data-item-id", riv.id);
+    visPath.setAttribute("data-base-color", baseColor);
+    visPath.setAttribute("data-default-stroke", baseColor);
+    visPath.setAttribute("data-default-opacity", "0.95");
+    visPath.classList.add("zoom-scale-line", "generic-boundary-line");
+    visPath.setAttribute("data-base-sw", String(baseSw));
+    visPath.style.opacity = "0.95";
+    visPath.style.cursor = "pointer";
+    applyZoomScaleToElement(visPath);
+    visPath.addEventListener("click", onTap);
+    rivInnerGrp.appendChild(visPath);
+
+    // Wide transparent hit stroke (unclipped so outside-India headstreams are also tappable!)
+    const hitPath = document.createElementNS("http://www.w3.org/2000/svg", "path");
+    hitPath.setAttribute("d", dStr);
+    hitPath.setAttribute("fill", "none");
+    hitPath.setAttribute("stroke", "transparent");
+    hitPath.setAttribute("data-item-id", riv.id);
+    hitPath.classList.add("zoom-scale-line", "generic-hit-line");
+    hitPath.setAttribute("data-base-sw", riv.sizeClass === "small" ? "11" : "14");
+    hitPath.style.pointerEvents = "stroke";
+    hitPath.style.cursor = "pointer";
+    applyZoomScaleToElement(hitPath);
+    hitPath.addEventListener("click", onTap);
+    rivHitGrp.appendChild(hitPath);
+
+    // Starting-point Origin Marker (ALWAYS shown: amber/rose ring = Outside India, crisp teal/white = Inside India)
+    const origCoord = Array.isArray(riv.originCoords) && riv.originCoords.length >= 2 ? riv.originCoords : riv.coords[0];
+    const origPt = geoProjection(origCoord);
+    if (origPt) {
+      const outside = Boolean(riv.originCountry && riv.originCountry !== "India");
+      const oDot = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+      oDot.setAttribute("cx", origPt[0]);
+      oDot.setAttribute("cy", origPt[1]);
+      oDot.setAttribute("fill", outside ? "#F59E0B" : (isDarkRiv ? "#E0F2FE" : "#FFFFFF"));
+      oDot.setAttribute("stroke", outside ? "#9F1239" : baseColor);
+      oDot.setAttribute("data-item-id", riv.id);
+      oDot.setAttribute("data-role", "origin");
+      oDot.setAttribute("data-outside", outside ? "true" : "false");
+      oDot.setAttribute("data-default-opacity", outside ? "0.98" : (riv.sizeClass === "major" ? "0.92" : "0.72"));
+      oDot.classList.add("generic-route-node", "river-origin-dot");
+      initZoomScalablePin(oDot, outside ? 3.8 : (riv.sizeClass === "major" ? 2.9 : 2.1), outside ? 1.3 : 1.0);
+      oDot.style.opacity = oDot.getAttribute("data-default-opacity");
+      oDot.style.cursor = "pointer";
+      oDot.addEventListener("click", onTap);
+      const oTitle = document.createElementNS("http://www.w3.org/2000/svg", "title");
+      oTitle.textContent = `${riv.name} — Origin: ${riv.origin}${outside ? ` (${riv.originCountry})` : ""}`;
+      oDot.appendChild(oTitle);
+      rivMarkersGrp.appendChild(oDot);
+    }
+
+    // Mouth / Confluence Marker (hidden at rest to prevent clutter; revealed when river is highlighted!)
+    const mouthCoord = Array.isArray(riv.mouthCoords) && riv.mouthCoords.length >= 2 ? riv.mouthCoords : riv.coords[riv.coords.length - 1];
+    const mouthPt = geoProjection(mouthCoord);
+    if (mouthPt) {
+      const mDot = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+      mDot.setAttribute("cx", mouthPt[0]);
+      mDot.setAttribute("cy", mouthPt[1]);
+      mDot.setAttribute("fill", "#6366F1");
+      mDot.setAttribute("stroke", "#FFFFFF");
+      mDot.setAttribute("data-item-id", riv.id);
+      mDot.setAttribute("data-role", "mouth");
+      mDot.setAttribute("data-default-opacity", "0");
+      mDot.classList.add("generic-route-node", "river-mouth-dot");
+      initZoomScalablePin(mDot, 3.6, 1.2);
+      mDot.style.opacity = "0";
+      mDot.style.pointerEvents = "none";
+      const mTitle = document.createElementNS("http://www.w3.org/2000/svg", "title");
+      mTitle.textContent = `${riv.name} — Mouth: ${riv.mouth}`;
+      mDot.appendChild(mTitle);
+      rivMarkersGrp.appendChild(mDot);
+    }
   });
+
+  riversLayer.appendChild(rivOuterGrp);
+  riversLayer.appendChild(rivInnerGrp);
+  riversLayer.appendChild(rivHitGrp);
+  riversLayer.appendChild(rivMarkersGrp);
 
   // Mountains (smooth curved ridgelines with generous hit strokes + summit triangles)
   const mtnLayer = document.getElementById("mountainsLayer");
@@ -2126,8 +2221,36 @@ function highlightFeatureOnMap(category, item, hexColor, pulse) {
     if (el) {
       if (category === "rivers" || item.type === "range") {
         el.setAttribute("stroke", hexColor);
-        el.setAttribute("data-active-sw", "6");
+        el.setAttribute("data-active-sw", category === "rivers" ? "5.2" : "6");
+        el.style.opacity = "1";
+        if (el.parentNode) el.parentNode.appendChild(el);
         applyZoomScaleToElement(el);
+        if (category === "rivers") {
+          document.querySelectorAll(`#riversLayer .river-outer-line[data-item-id="${item.id}"]`).forEach((ln) => {
+            ln.setAttribute("stroke", hexColor);
+            ln.setAttribute("data-active-sw", "4.0");
+            ln.style.opacity = "0.9";
+            if (ln.parentNode) ln.parentNode.appendChild(ln);
+            applyZoomScaleToElement(ln);
+          });
+          document.querySelectorAll(`#riversLayer .river-origin-dot[data-item-id="${item.id}"]`).forEach((od) => {
+            od.setAttribute("fill", "#10B981");
+            od.setAttribute("stroke", "#FFFFFF");
+            od.setAttribute("data-active-r", "6.8");
+            od.style.opacity = "1";
+            if (od.parentNode) od.parentNode.appendChild(od);
+            applyZoomScaleToElement(od);
+            if (pulse) od.classList.add("animate-target-pulse");
+          });
+          document.querySelectorAll(`#riversLayer .river-mouth-dot[data-item-id="${item.id}"]`).forEach((md) => {
+            md.setAttribute("fill", "#4F46E5");
+            md.setAttribute("stroke", "#FFFFFF");
+            md.setAttribute("data-active-r", "5.8");
+            md.style.opacity = "1";
+            if (md.parentNode) md.parentNode.appendChild(md);
+            applyZoomScaleToElement(md);
+          });
+        }
       } else {
         el.setAttribute("fill", hexColor);
         el.setAttribute("data-active-r", "10.5");
@@ -2214,10 +2337,36 @@ function resetAllMapHighlights() {
       el.setAttribute("fill", "none");
       el.setAttribute("stroke", el.getAttribute("data-base-color") || "#0284C7");
       el.style.display = "";
-      el.style.opacity = "1";
+      el.style.opacity = el.getAttribute("data-default-opacity") || "0.95";
       el.style.pointerEvents = "auto";
       applyZoomScaleToElement(el);
     }
+    document.querySelectorAll(`#riversLayer .river-outer-line[data-item-id="${riv.id}"]`).forEach((ln) => {
+      ln.removeAttribute("data-active-sw");
+      ln.setAttribute("stroke", ln.getAttribute("data-default-stroke") || "#0284C7");
+      ln.style.display = "";
+      ln.style.opacity = ln.getAttribute("data-default-opacity") || "0.55";
+      applyZoomScaleToElement(ln);
+    });
+    document.querySelectorAll(`#riversLayer .river-origin-dot[data-item-id="${riv.id}"]`).forEach((od) => {
+      const outside = od.getAttribute("data-outside") === "true";
+      const baseC = el ? (el.getAttribute("data-base-color") || "#0284C7") : "#0284C7";
+      od.classList.remove("animate-target-pulse");
+      od.removeAttribute("data-active-r");
+      od.setAttribute("fill", outside ? "#F59E0B" : (isDark ? "#E0F2FE" : "#FFFFFF"));
+      od.setAttribute("stroke", outside ? "#9F1239" : baseC);
+      od.style.display = "";
+      od.style.opacity = od.getAttribute("data-default-opacity") || "0.85";
+      od.style.pointerEvents = "auto";
+      applyZoomScaleToElement(od);
+    });
+    document.querySelectorAll(`#riversLayer .river-mouth-dot[data-item-id="${riv.id}"]`).forEach((md) => {
+      md.removeAttribute("data-active-r");
+      md.style.display = "";
+      md.style.opacity = "0";
+      md.style.pointerEvents = "none";
+      applyZoomScaleToElement(md);
+    });
     document.querySelectorAll(`#riversLayer .generic-hit-line[data-item-id="${riv.id}"]`).forEach((hl) => {
       hl.style.display = "";
       hl.style.pointerEvents = "stroke";

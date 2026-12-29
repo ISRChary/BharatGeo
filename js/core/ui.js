@@ -2396,30 +2396,42 @@ function renderGenericList() {
     container.appendChild(strip);
   }
 
-  // Dedicated Rivers Spotlight Card
+  // Dedicated Rivers Spotlight Card (Dynamic counts across all basins + Transboundary + Small Rivers)
   if (mod.id === "rivers" && !query) {
+    const gangaCnt = items.filter((it) => it.category === "Ganga System").length;
+    const indusCnt = items.filter((it) => it.category === "Indus System").length;
+    const brahmaCnt = items.filter((it) => it.category === "Brahmaputra & NE").length;
+    const westCnt = items.filter((it) => it.category === "West-Flowing").length;
+    const eastCnt = items.filter((it) => it.category === "East-Flowing Peninsular").length;
+    const extCnt = items.filter((it) => it.originCountry && it.originCountry !== "India").length;
+    const smallCnt = items.filter((it) => it.isSmallRiver).length;
     const strip = document.createElement("div");
     strip.className = "bg-gradient-to-br from-blue-950 via-cyan-950 to-slate-900 text-white rounded-3xl p-3.5 shadow-sm border border-cyan-700/40 space-y-2.5";
     strip.innerHTML = `
       <div class="flex items-center justify-between gap-2">
         <div>
-          <span class="text-[10px] font-black uppercase tracking-wider text-cyan-300">🌊 Color-Coded by Basin • Natural Earth 10m Curves</span>
-          <h3 class="text-sm font-black leading-tight mt-0.5">70 Major Indian Rivers &amp; Key Tributaries</h3>
+          <span class="text-[10px] font-black uppercase tracking-wider text-cyan-300">🌊 Exact GIS Routes (NE 10m + OSM) • Full Source→Mouth • Districts</span>
+          <h3 class="text-sm font-black leading-tight mt-0.5">${items.length} Major &amp; Small Rivers of India</h3>
         </div>
-        <span class="px-2 py-0.5 rounded-full bg-white/15 text-[10px] font-extrabold shrink-0">IWT • Tributaries</span>
+        <span class="px-2 py-0.5 rounded-full bg-amber-500/20 border border-amber-400/40 text-amber-200 text-[10px] font-extrabold shrink-0">🟡 ${extCnt} Outside-India Origins</span>
       </div>
-      <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
-        <button type="button" onclick="setGenericListFilter('ganga')" class="rounded-2xl p-2.5 text-left border transition ${genericListFilter === "ganga" ? "bg-blue-600 border-blue-300 text-white shadow" : "bg-white/10 hover:bg-white/20 border-white/15 text-white"}">
-          <div class="text-xs font-black">🕉️ Ganga–Yamuna System</div>
-          <div class="text-[10px] text-white/85 font-semibold mt-0.5">19 rivers • Longest: Yamuna | Vol: Ghaghara</div>
+      <p class="text-[10px] text-cyan-100/90 leading-snug">Amber rings mark starting points in <strong>Tibet, Nepal, Bhutan, Pakistan &amp; Myanmar</strong>; dashed lines trace transboundary stretches outside India. Tap any river for ordered districts, Rigvedic name, dams &amp; disputes.</p>
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+        <button type="button" onclick="setGenericListFilter('ganga')" class="rounded-2xl p-2 text-left border transition ${genericListFilter === "ganga" ? "bg-blue-600 border-blue-300 text-white shadow" : "bg-white/10 hover:bg-white/20 border-white/15 text-white"}">
+          <div class="text-xs font-black">🕉️ Ganga–Yamuna</div>
+          <div class="text-[10px] text-white/85 font-semibold mt-0.5">${gangaCnt} rivers • Panch Prayag</div>
         </button>
-        <button type="button" onclick="setGenericListFilter('west')" class="rounded-2xl p-2.5 text-left border transition ${genericListFilter === "west" ? "bg-violet-600 border-violet-300 text-white shadow" : "bg-white/10 hover:bg-white/20 border-white/15 text-white"}">
-          <div class="text-xs font-black">🌅 West-Flowing Estuaries</div>
-          <div class="text-[10px] text-white/85 font-semibold mt-0.5">12 rivers • Narmada, Mahi (2x Tropic), Luni</div>
+        <button type="button" onclick="setGenericListFilter('indus')" class="rounded-2xl p-2 text-left border transition ${genericListFilter === "indus" ? "bg-sky-600 border-sky-300 text-white shadow" : "bg-white/10 hover:bg-white/20 border-white/15 text-white"}">
+          <div class="text-xs font-black">❄️ Indus &amp; NE</div>
+          <div class="text-[10px] text-white/85 font-semibold mt-0.5">${indusCnt} Indus • ${brahmaCnt} NE</div>
         </button>
-        <button type="button" onclick="setGenericListFilter('east')" class="rounded-2xl p-2.5 text-left border transition ${genericListFilter === "east" ? "bg-sky-600 border-sky-300 text-white shadow" : "bg-white/10 hover:bg-white/20 border-white/15 text-white"}">
-          <div class="text-xs font-black">🌊 East-Flowing Peninsular</div>
-          <div class="text-[10px] text-white/85 font-semibold mt-0.5">20 rivers • Godavari, Krishna, Kaveri</div>
+        <button type="button" onclick="setGenericListFilter('ext_origin')" class="rounded-2xl p-2 text-left border transition ${genericListFilter === "ext_origin" ? "bg-amber-600 border-amber-300 text-white shadow" : "bg-white/10 hover:bg-white/20 border-white/15 text-white"}">
+          <div class="text-xs font-black">🌐 Foreign Origins</div>
+          <div class="text-[10px] text-white/85 font-semibold mt-0.5">${extCnt} start outside India</div>
+        </button>
+        <button type="button" onclick="setGenericListFilter('small')" class="rounded-2xl p-2 text-left border transition ${genericListFilter === "small" ? "bg-teal-600 border-teal-300 text-white shadow" : "bg-white/10 hover:bg-white/20 border-white/15 text-white"}">
+          <div class="text-xs font-black">💧 Small &amp; Coastal</div>
+          <div class="text-[10px] text-white/85 font-semibold mt-0.5">${smallCnt} rivers • ${westCnt}W / ${eastCnt}E</div>
         </button>
       </div>
     `;
@@ -2675,7 +2687,12 @@ function renderGenericList() {
         item.dynasty ? `<span class="px-2 py-0.5 rounded-lg bg-purple-50 dark:bg-purple-950/60 text-purple-800 dark:text-purple-300 font-bold">👑 ${escapeHtml(item.dynasty)}</span>` : "",
         item.heightM ? `<span class="px-2 py-0.5 rounded-lg bg-cyan-50 dark:bg-cyan-950/50 text-cyan-800 dark:text-cyan-300 font-bold">📏 ${escapeHtml(item.heightM)}</span>` : "",
         item.capacity ? `<span class="px-2 py-0.5 rounded-lg bg-emerald-50 dark:bg-emerald-950/50 text-emerald-800 dark:text-emerald-300 font-bold">⚡ ${escapeHtml(item.capacity)}</span>` : "",
-        item.lengthKm ? `<span class="px-2 py-0.5 rounded-lg bg-cyan-50 dark:bg-cyan-950/50 text-cyan-800 dark:text-cyan-300 font-bold">📏 ${escapeHtml(item.lengthKm)}</span>` : "",
+        item.origin ? `<span class="px-2 py-0.5 rounded-lg ${item.originCountry && item.originCountry !== "India" ? "bg-amber-100 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300" : "bg-blue-50 dark:bg-blue-950/50 text-blue-800 dark:text-blue-300"} font-bold">⛲ ${escapeHtml(item.originCountry && item.originCountry !== "India" ? item.originCountry : "India Origin")}</span>` : "",
+        item.drainageType ? `<span class="px-2 py-0.5 rounded-lg bg-indigo-50 dark:bg-indigo-950/50 text-indigo-800 dark:text-indigo-300 font-bold">➔ ${escapeHtml(item.drainageType)}</span>` : "",
+        item.rigvedicName ? `<span class="px-2 py-0.5 rounded-lg bg-orange-50 dark:bg-orange-950/50 text-orange-800 dark:text-orange-300 font-bold">📜 Rigvedic: ${escapeHtml(item.rigvedicName)}</span>` : "",
+        item.nationalWaterway ? `<span class="px-2 py-0.5 rounded-lg bg-teal-50 dark:bg-teal-950/50 text-teal-800 dark:text-teal-300 font-bold">🚢 ${escapeHtml(item.nationalWaterway)}</span>` : "",
+        item.sizeClass === "small" ? `<span class="px-2 py-0.5 rounded-lg bg-cyan-50 dark:bg-cyan-950/50 text-cyan-800 dark:text-cyan-300 font-bold">💧 Small / Minor River</span>` : "",
+        item.lengthKm ? `<span class="px-2 py-0.5 rounded-lg bg-cyan-50 dark:bg-cyan-950/50 text-cyan-800 dark:text-cyan-300 font-bold">📏 ${escapeHtml(typeof item.lengthKm === "number" ? `${item.lengthKm} km` : item.lengthKm)}</span>` : "",
         item.elevation ? `<span class="px-2 py-0.5 rounded-lg bg-indigo-50 dark:bg-indigo-950/50 text-indigo-800 dark:text-indigo-300 font-bold">⛰️ ${escapeHtml(item.elevation)}</span>` : "",
         item.extent ? `<span class="px-2 py-0.5 rounded-lg bg-cyan-50 dark:bg-cyan-950/50 text-cyan-800 dark:text-cyan-300 font-bold">📐 ${escapeHtml(item.extent)}</span>` : "",
         item.width ? `<span class="px-2 py-0.5 rounded-lg bg-cyan-50 dark:bg-cyan-950/50 text-cyan-800 dark:text-cyan-300 font-bold">📏 ${escapeHtml(item.width)}</span>` : "",
@@ -2716,6 +2733,14 @@ function renderGenericList() {
         item.range ? `<p class="text-slate-700 dark:text-slate-200"><strong>🏔️ Mountain Range:</strong> ${escapeHtml(item.range)}</p>` : "",
         item.oldNumber ? `<p class="text-slate-700 dark:text-slate-200"><strong>🪧 Former / Designation:</strong> ${escapeHtml(item.oldNumber)}</p>` : "",
         item.status && Array.isArray(item.districts) ? `<p class="text-slate-700 dark:text-slate-200"><strong>🚧 Status:</strong> ${escapeHtml(item.status)}</p>` : "",
+        item.origin ? `<p class="text-slate-700 dark:text-slate-200"><strong>⛲ Starting Point (Origin):</strong> ${escapeHtml(item.origin)}${Array.isArray(item.originCoords) ? ` <span class="text-slate-500">(${item.originCoords[1].toFixed(2)}°N, ${item.originCoords[0].toFixed(2)}°E)</span>` : ""}</p>` : "",
+        item.mouth ? `<p class="text-slate-700 dark:text-slate-200"><strong>➔ Mouth / Confluence:</strong> ${escapeHtml(item.mouth)}</p>` : "",
+        item.tributariesLeft ? `<p class="text-slate-700 dark:text-slate-200"><strong>⬅️ Left-Bank Tributaries:</strong> ${escapeHtml(item.tributariesLeft)}</p>` : "",
+        item.tributariesRight ? `<p class="text-slate-700 dark:text-slate-200"><strong>➡️ Right-Bank Tributaries:</strong> ${escapeHtml(item.tributariesRight)}</p>` : "",
+        item.majorDams ? `<p class="text-slate-700 dark:text-slate-200"><strong>🏗️ Major Dams / Projects:</strong> ${escapeHtml(item.majorDams)}</p>` : "",
+        item.protectedAreas ? `<p class="text-emerald-800 dark:text-emerald-200"><strong>🌿 NPs / TRs / Ramsar:</strong> ${escapeHtml(item.protectedAreas)}</p>` : "",
+        item.citiesOnBank ? `<p class="text-slate-700 dark:text-slate-200"><strong>🏙️ Key Cities / Sites on Bank:</strong> ${escapeHtml(item.citiesOnBank)}</p>` : "",
+        item.waterDispute ? `<p class="text-rose-700 dark:text-rose-300 bg-rose-50/75 dark:bg-rose-950/30 px-2.5 py-1.5 rounded-xl border border-rose-200/70 dark:border-rose-800/50"><strong>⚖️ Treaty / Dispute:</strong> ${escapeHtml(item.waterDispute)}</p>` : "",
         Array.isArray(item.districts) && item.districts.length
           ? `<div class="space-y-1 pt-0.5"><p class="text-[10px] font-black uppercase tracking-wide text-slate-500 dark:text-slate-400">📍 Exact Districts Passed Through (${item.districts.length} • Ordered):</p><div class="flex flex-wrap gap-1">${item.districts.map((d, i) => `<span class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-[10px] font-bold text-slate-700 dark:text-slate-200">${i + 1}. ${escapeHtml(d)}</span>`).join("")}</div></div>`
           : "",
@@ -3092,7 +3117,9 @@ function applyGenericStudyFilter(moduleId, filterKey) {
     });
     document.querySelectorAll(`.generic-route-halo[data-item-id="${item.id}"], .generic-route-node[data-item-id="${item.id}"]`).forEach((el2) => {
       el2.style.display = show ? "" : "none";
-      el2.style.opacity = show ? "" : "0";
+      const defOp = el2.getAttribute("data-default-opacity");
+      el2.style.opacity = show ? (defOp !== null ? defOp : "") : "0";
+      if (el2.classList.contains("river-mouth-dot")) el2.style.pointerEvents = "none";
     });
     document.querySelectorAll(`.generic-hit-line[data-item-id="${item.id}"]`).forEach((hl) => {
       hl.style.display = show ? "" : "none";
@@ -3340,6 +3367,15 @@ function openBottomSheet(category, item) {
     }
 
     const factParts = [
+      item.rigvedicName ? `📜 Rigvedic: ${item.rigvedicName}` : "",
+      item.originCountry && item.originCountry !== "India" ? `🌐 Origin Country: ${item.originCountry}` : "",
+      item.tributariesLeft ? `⬅️ Left-bank: ${item.tributariesLeft}` : "",
+      item.tributariesRight ? `➡️ Right-bank: ${item.tributariesRight}` : "",
+      item.majorDams ? `🏗️ Dams: ${item.majorDams}` : "",
+      item.protectedAreas ? `🌿 Protected Areas: ${item.protectedAreas}` : "",
+      item.citiesOnBank ? `🏙️ Cities: ${item.citiesOnBank}` : "",
+      item.nationalWaterway ? `🚢 ${item.nationalWaterway}` : "",
+      item.waterDispute ? `⚖️ ${item.waterDispute}` : "",
       item.riversMeeting ? `🔱 ${item.riversMeeting}${item.resultingRiver ? ` ➔ ${item.resultingRiver}` : ""}` : "",
       item.recentUpdate ? `🆕 ${item.recentUpdate}` : "",
       item.harborType ? `⚓ ${item.harborType}` : "",

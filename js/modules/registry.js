@@ -110,7 +110,7 @@ const MODULES_CONFIG = [
     id: "rivers",
     division: "div_physical",
     title: "Rivers & Tributaries",
-    subtitle: "70 Rivers • Real Natural Earth Curves, Photos & 18 Prelims MCQs",
+    subtitle: "158 Major & Small Rivers • Exact GIS Routes, Foreign Origins, Districts & 28 MCQs",
     icon: "🌊",
     color: "from-blue-600 to-cyan-600",
     count: RIVERS_DATA.length,
@@ -121,11 +121,14 @@ const MODULES_CONFIG = [
     pinColor: "#0284C7",
     hasDirectory: true,
     studyFilters: [
-      { key: "indus", label: "❄️ Indus System (10)", field: "category", value: "Indus System" },
-      { key: "ganga", label: "🕉️ Ganga–Yamuna (19)", field: "category", value: "Ganga System" },
-      { key: "brahmaputra", label: "🌿 Brahmaputra & NE (9)", field: "category", value: "Brahmaputra & NE" },
-      { key: "west", label: "🌅 West-Flowing (12)", field: "category", value: "West-Flowing" },
-      { key: "east", label: "🌊 East-Flowing Peninsular (20)", field: "category", value: "East-Flowing Peninsular" }
+      { key: "indus", label: "❄️ Indus System (19)", field: "category", value: "Indus System" },
+      { key: "ganga", label: "🕉️ Ganga–Yamuna (43)", field: "category", value: "Ganga System" },
+      { key: "brahmaputra", label: "🌿 Brahmaputra & NE (23)", field: "category", value: "Brahmaputra & NE" },
+      { key: "west", label: "🌅 West-Flowing (33)", field: "category", value: "West-Flowing" },
+      { key: "east", label: "🌊 East-Flowing (40)", field: "category", value: "East-Flowing Peninsular" },
+      { key: "ext_origin", label: "🌐 Foreign Origins (19)", field: "isOutsideIndiaOrigin", value: true },
+      { key: "small", label: "💧 Small & Minor (91)", field: "isSmallRiver", value: true },
+      { key: "estuary_inland", label: "🏖️ Estuaries & Inland (35)", field: "isEstuaryOrInland", value: true }
     ]
   },
   {

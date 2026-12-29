@@ -605,7 +605,11 @@ function loadQuestion() {
         const el = document.getElementById(`shape_${it.id}`);
         if (el) el.style.opacity = keep ? "1" : "0.18";
         document.querySelectorAll(`.generic-boundary-line[data-item-id="${it.id}"]`).forEach((ln) => {
-          ln.style.opacity = keep ? "1" : "0.12";
+          ln.style.opacity = keep ? (ln.getAttribute("data-default-opacity") || "1") : "0.12";
+        });
+        document.querySelectorAll(`.generic-route-node[data-item-id="${it.id}"]`).forEach((nd) => {
+          const defOp = nd.getAttribute("data-default-opacity") || "1";
+          nd.style.opacity = keep ? defOp : (defOp === "0" ? "0" : "0.12");
         });
         document.querySelectorAll(`.generic-region-poly[data-item-id="${it.id}"]`).forEach((poly) => {
           poly.style.opacity = keep ? "1" : "0.08";
@@ -725,8 +729,13 @@ function loadQuestion() {
           hc.style.pointerEvents = show ? "all" : "none";
         });
         document.querySelectorAll(`.generic-boundary-line[data-item-id="${it.id}"]`).forEach((ln) => {
-          ln.style.opacity = show ? "0.9" : "0.10";
+          ln.style.opacity = show ? (ln.getAttribute("data-default-opacity") || "0.9") : "0.10";
           ln.style.pointerEvents = show ? "auto" : "none";
+        });
+        document.querySelectorAll(`.generic-route-node[data-item-id="${it.id}"]`).forEach((nd) => {
+          const defOp = nd.getAttribute("data-default-opacity") || "1";
+          nd.style.opacity = show ? defOp : "0";
+          nd.style.pointerEvents = (show && defOp !== "0") ? "auto" : "none";
         });
         document.querySelectorAll(`.generic-region-poly[data-item-id="${it.id}"]`).forEach((poly) => {
           poly.style.opacity = show ? "0.9" : "0.08";
@@ -740,7 +749,7 @@ function loadQuestion() {
       }
     } else if (sub === "point_identify") {
       mcqBox.className = "grid grid-cols-2 gap-2";
-      const featureNoun = mod.id === "glaciers" ? "Glacier" : mod.id === "physiographic" ? "Division" : mod.id === "plateaus" ? (q.isPlateau ? "Plateau" : "Hill Range") : mod.id === "cities" ? "City" : mod.id === "dams" ? "Dam / Project" : mod.id === "sea_ports" ? "Sea Port" : mod.id === "river_confluences" ? (q.isPanchPrayag ? "Panch Prayag" : "Confluence / Sangam") : mod.id === "ramsar" ? "Ramsar Wetland" : (q.category || "Point");
+      const featureNoun = mod.id === "rivers" ? "River" : mod.id === "glaciers" ? "Glacier" : mod.id === "physiographic" ? "Division" : mod.id === "plateaus" ? (q.isPlateau ? "Plateau" : "Hill Range") : mod.id === "cities" ? "City" : mod.id === "dams" ? "Dam / Project" : mod.id === "sea_ports" ? "Sea Port" : mod.id === "river_confluences" ? (q.isPanchPrayag ? "Panch Prayag" : "Confluence / Sangam") : mod.id === "ramsar" ? "Ramsar Wetland" : (q.category || "Point");
       document.getElementById("promptLabel").textContent = `${mod.icon || "🔍"} Identify Highlighted ${featureNoun}`;
       document.getElementById("promptTarget").textContent = `Which ${featureNoun.toLowerCase()} is highlighted in amber?`;
       getGenericModuleData(mod).forEach((it) => {
@@ -750,6 +759,10 @@ function loadQuestion() {
         if (el) el.style.opacity = isTarget ? "1" : (inScope ? "0.35" : "0.12");
         document.querySelectorAll(`.generic-boundary-line[data-item-id="${it.id}"]`).forEach((ln) => {
           ln.style.opacity = isTarget ? "1" : (inScope ? "0.28" : "0.08");
+        });
+        document.querySelectorAll(`.generic-route-node[data-item-id="${it.id}"]`).forEach((nd) => {
+          const defOp = nd.getAttribute("data-default-opacity") || "1";
+          nd.style.opacity = isTarget ? (nd.getAttribute("data-role") === "mouth" ? "1" : defOp) : (defOp === "0" ? "0" : (inScope ? "0.22" : "0.06"));
         });
         document.querySelectorAll(`.generic-region-poly[data-item-id="${it.id}"]`).forEach((poly) => {
           poly.style.opacity = isTarget ? "1" : (inScope ? "0.20" : "0.06");
@@ -1205,6 +1218,9 @@ function revealSingleGenericPin(modId, target, hexColor) {
     });
     document.querySelectorAll(`.generic-hit-line[data-item-id="${item.id}"]`).forEach((hl) => {
       hl.style.display = item.id === target.id ? "" : "none";
+    });
+    document.querySelectorAll(`.generic-route-node[data-item-id="${item.id}"]`).forEach((nd) => {
+      nd.style.display = item.id === target.id ? "" : "none";
     });
     document.querySelectorAll(`.generic-pin-hit[data-item-id="${item.id}"]`).forEach((hc) => {
       hc.style.display = item.id === target.id ? "" : "none";
