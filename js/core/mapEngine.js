@@ -378,7 +378,7 @@ function renderGenericModuleLayer(mod) {
 
       const polyFill = item.fillColor || fillHex;
       const isPlateauPoly = item.isPlateau === true;
-      const isThematicArea = ["soils", "monsoon_climate", "coastal_plains", "mahajanapadas", "schedules_371", "seismic_hazards", "forest_types"].includes(mod.id);
+      const isThematicArea = ["soils", "monsoon_climate", "coastal_plains", "mahajanapadas", "schedules_371", "seismic_hazards", "forest_types", "agro_climatic", "water_disputes"].includes(mod.id);
       const polyPath = document.createElementNS("http://www.w3.org/2000/svg", "path");
       polyPath.setAttribute("d", rings.join(" "));
       polyPath.setAttribute("fill", polyFill);
@@ -583,7 +583,7 @@ function renderGenericModuleLayer(mod) {
         const baseSw = rp.width || 2.6;
         const baseOp = rp.opacity != null ? String(rp.opacity) : "0.92";
 
-        if (mod.id === "industrial_corridors" || mod.id === "national_highways") {
+        if (mod.id === "industrial_corridors" || mod.id === "national_highways" || mod.id === "pipelines_power") {
           const haloPath = document.createElementNS("http://www.w3.org/2000/svg", "path");
           haloPath.setAttribute("d", rD);
           haloPath.setAttribute("fill", "none");
@@ -592,7 +592,7 @@ function renderGenericModuleLayer(mod) {
           haloPath.setAttribute("stroke-linejoin", "round");
           haloPath.setAttribute("data-module-id", mod.id);
           haloPath.setAttribute("data-item-id", item.id);
-          haloPath.setAttribute("data-base-sw", String(baseSw + (mod.id === "national_highways" ? 1.5 : 2.0)));
+          haloPath.setAttribute("data-base-sw", String(baseSw + (mod.id === "industrial_corridors" ? 2.0 : 1.5)));
           haloPath.classList.add("zoom-scale-line", "generic-route-halo");
           haloPath.style.opacity = isDarkTheme ? "0.62" : "0.75";
           haloPath.style.pointerEvents = "none";

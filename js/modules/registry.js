@@ -1,9 +1,9 @@
 const MODULE_DIVISIONS = [
   { id: "div_political", title: "Political & Administrative", shortTitle: "Political", subtitle: "Complete 9/9: States & UTs, Capitals & HC, Emblems, Districts, Cities, Borders, Channels, Tribes & 5th/6th Schedules + Art. 371", icon: "🗺️" },
-  { id: "div_physical", title: "Physical Geography", shortTitle: "Physical", subtitle: "13/13: Rivers, Glaciers, Physiographic, Mountains, Passes, Plateaus, Lakes, Waterfalls, Coasts, Soils, Climate & Seismic/Hazards", icon: "🏔️" },
+  { id: "div_physical", title: "Physical Geography", shortTitle: "Physical", subtitle: "14/14: Rivers, Glaciers, Physiographic, Mountains, Passes, Plateaus, Lakes, Coasts, Soils, Climate, Hazards & Water Disputes", icon: "🏔️" },
   { id: "div_nature", title: "Ecology, Wildlife & Wetlands", shortTitle: "Ecology", subtitle: "11/11: Tiger & Elephant Reserves, NPs, Biosphere, 103 Ramsar, Wildlife Sanctuaries, Forest Types, Mangroves & Coral Reefs", icon: "🌿" },
-  { id: "div_resources", title: "Resources, Mining & Infrastructure", shortTitle: "Resources", subtitle: "16/16: Dams, Nuclear, Ports, Airports, Highways, Corridors, Railways, ISRO & Defence, Critical Minerals & Oil/Coal/Iron", icon: "🏭" },
-  { id: "div_history", title: "History, Heritage & Culture", shortTitle: "History", subtitle: "11/11: UNESCO Heritage, Dances, GI Tags, Indus Valley, INC & Freedom, Ancient Ports, Ashoka, Temples & Geo-Monuments", icon: "🏛️" }
+  { id: "div_resources", title: "Resources, Mining & Infrastructure", shortTitle: "Resources", subtitle: "18/18: Dams, Nuclear, Pipelines & Power, Agro-Climatic & Crops, Ports, Highways, Corridors, Railways, ISRO & Minerals", icon: "🏭" },
+  { id: "div_history", title: "History, Heritage & Culture", shortTitle: "History", subtitle: "13/13: UNESCO Heritage, ICH & Paintings, Dances, GI Tags, Battles & Bhakti, Indus Valley, INC, Ancient Ports & Ashoka", icon: "🏛️" }
 ];
 
 const MODULES_CONFIG = [
@@ -404,6 +404,26 @@ const MODULES_CONFIG = [
       { key: "cyclone", label: "🌀 Cyclone Hotspots (5)", field: "category", value: "Cyclone Hotspot" },
       { key: "flood", label: "🌊 Flood / GLOF / Landslide (5)", field: "category", value: "Flood, Landslide & GLOF" },
       { key: "drought", label: "☀️ Drought-Prone Belts (4)", field: "category", value: "Drought-Prone Belt" }
+    ]
+  },
+  {
+    id: "water_disputes",
+    division: "div_physical",
+    title: "Inter-State Water Disputes & Basins",
+    subtitle: "8 ISRWDA Tribunals (Cauvery Nov 2026!), 5 Dam Frictions & 5 Transboundary Treaties (IWT, Farakka 2026) • 16 MCQs",
+    icon: "💧",
+    color: "from-sky-600 to-blue-800",
+    count: WATER_DISPUTES_DATA.length,
+    xpReward: 25,
+    active: true,
+    dataVar: "WATER_DISPUTES_DATA",
+    prelimsVar: "WATER_DISPUTES_PRELIMS_QS",
+    pinColor: "#0284C7",
+    hasDirectory: true,
+    studyFilters: [
+      { key: "tribunal", label: "⚖️ ISRWDA Tribunals (8)", field: "category", value: "ISRWDA Tribunal Dispute" },
+      { key: "dam", label: "🚧 Dam & Canal Friction (5)", field: "category", value: "Inter-State Dam & Canal Friction" },
+      { key: "treaty", label: "🌐 Transboundary Treaties (5)", field: "category", value: "Transboundary River Treaty" }
     ]
   },
 
@@ -1000,8 +1020,48 @@ const MODULES_CONFIG = [
       { key: "ref", label: "🏭 Refineries (21)", field: "category", value: "Refinery" }
     ]
   },
+  {
+    id: "agro_climatic",
+    division: "div_resources",
+    title: "Agro-Climatic Zones & Crop Belts",
+    subtitle: "All 15 Planning Commission Zones, 10 Major Crop Belts & 5 Canals/River Links (Ken–Betwa 2026) • 16 MCQs",
+    icon: "🌾",
+    color: "from-lime-700 to-emerald-800",
+    count: AGRO_CLIMATIC_DATA.length,
+    xpReward: 25,
+    active: true,
+    dataVar: "AGRO_CLIMATIC_DATA",
+    prelimsVar: "AGRO_CLIMATIC_PRELIMS_QS",
+    pinColor: "#65A30D",
+    hasDirectory: true,
+    studyFilters: [
+      { key: "zones", label: "🗺️ Agro-Climatic Zones (15)", field: "category", value: "Agro-Climatic Zone" },
+      { key: "crops", label: "🌾 Major Crop Belts (10)", field: "category", value: "Major Crop Belt" },
+      { key: "canals", label: "💧 Canals & River Links (5)", field: "category", value: "Canal & River Link" }
+    ]
+  },
+  {
+    id: "pipelines_power",
+    division: "div_resources",
+    title: "Pipelines, Thermal & Hydro Power",
+    subtitle: "9 Oil/Gas Pipelines (Urja Ganga, IGGL NE Grid 2026), 14 Thermal/UMPPs & 9 Hydro/PSP Stations • 16 MCQs",
+    icon: "⚡",
+    color: "from-amber-600 to-orange-700",
+    count: PIPELINES_POWER_DATA.length,
+    xpReward: 25,
+    active: true,
+    dataVar: "PIPELINES_POWER_DATA",
+    prelimsVar: "PIPELINES_POWER_PRELIMS_QS",
+    pinColor: "#D97706",
+    hasDirectory: true,
+    studyFilters: [
+      { key: "pipelines", label: "🛢️ Oil & Gas Pipelines (9)", field: "category", value: "Oil & Gas Pipeline" },
+      { key: "thermal", label: "🔥 Thermal Stations (14)", field: "category", value: "Thermal Power Station" },
+      { key: "hydro", label: "💧 Hydro & PSP (9)", field: "category", value: "Hydro & Pumped Storage" }
+    ]
+  },
 
-  // 5. History, Heritage & Culture (11 modules)
+  // 5. History, Heritage & Culture (13 modules)
   {
     id: "heritage_sites",
     division: "div_history",
@@ -1238,6 +1298,47 @@ const MODULES_CONFIG = [
       { key: "ports", label: "⚓ Ancient Ports (14)", field: "category", value: "Ancient Port & Trade Hub" },
       { key: "capitals", label: "👑 Dynasty Capitals (14)", field: "category", value: "Historic Dynasty Capital" },
       { key: "routes", label: "🛤️ Trade Routes (2)", field: "category", value: "Ancient Trade Route" }
+    ]
+  },
+  {
+    id: "history_maps",
+    division: "div_history",
+    title: "Battles, Uprisings, Bhakti & Factories",
+    subtitle: "12 Historic Battles, 8 Peasant/Tribal Uprisings, 8 Bhakti–Sufi Centers & 8 European Trading Factories • 16 MCQs",
+    icon: "⚔️",
+    color: "from-red-700 to-amber-800",
+    count: HISTORY_MAPS_DATA.length,
+    xpReward: 25,
+    active: true,
+    dataVar: "HISTORY_MAPS_DATA",
+    prelimsVar: "HISTORY_MAPS_PRELIMS_QS",
+    pinColor: "#B91C1C",
+    hasDirectory: true,
+    studyFilters: [
+      { key: "battles", label: "⚔️ Historic Battles (12)", field: "category", value: "Historic Battle" },
+      { key: "uprisings", label: "✊ Peasant & Tribal (8)", field: "category", value: "Peasant & Tribal Uprising" },
+      { key: "bhakti", label: "🕉️ Bhakti & Sufi (8)", field: "category", value: "Bhakti & Sufi Center" },
+      { key: "factories", label: "⚓ European Factories (8)", field: "category", value: "European Trading Factory" }
+    ]
+  },
+  {
+    id: "culture_heritage",
+    division: "div_history",
+    title: "ICH, Paintings & Martial Arts",
+    subtitle: "All 17 UNESCO ICH Elements (Deepavali 2025, Henna Dec 2026!), 12 Paintings & 8 Martial Arts • 16 MCQs",
+    icon: "🎨",
+    color: "from-purple-700 to-teal-700",
+    count: CULTURE_HERITAGE_DATA.length,
+    xpReward: 25,
+    active: true,
+    dataVar: "CULTURE_HERITAGE_DATA",
+    prelimsVar: "CULTURE_HERITAGE_PRELIMS_QS",
+    pinColor: "#7C3AED",
+    hasDirectory: true,
+    studyFilters: [
+      { key: "ich", label: "🌐 UNESCO ICH (17)", field: "category", value: "UNESCO Intangible Heritage" },
+      { key: "paintings", label: "🎨 Paintings (12)", field: "category", value: "Traditional Painting" },
+      { key: "martial", label: "🥋 Martial Arts (8)", field: "category", value: "Traditional Martial Art" }
     ]
   }
 ];

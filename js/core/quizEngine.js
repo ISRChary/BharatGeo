@@ -318,8 +318,8 @@ async function startModuleStudy() {
     : currentSession.moduleId === "districts" ? "Tap any district polygon to inspect UPSC facts"
     : currentSession.moduleId === "industrial_corridors" ? "Tap any corridor route, node, or flagship hub to inspect UPSC facts"
     : currentSession.moduleId === "national_highways" ? "Tap any highway route or district node to inspect exact districts & UPSC facts"
-    : ["soils", "coastal_plains", "monsoon_climate", "mahajanapadas", "physiographic", "plateaus", "schedules_371", "seismic_hazards", "forest_types"].includes(currentSession.moduleId) ? "Tap any highlighted area or feature to inspect UPSC facts"
-    : ["railway_zones", "ancient_ports"].includes(currentSession.moduleId) ? "Tap any route, link, or highlighted pin to inspect UPSC facts"
+    : ["soils", "coastal_plains", "monsoon_climate", "mahajanapadas", "physiographic", "plateaus", "schedules_371", "seismic_hazards", "forest_types", "agro_climatic", "water_disputes"].includes(currentSession.moduleId) ? "Tap any highlighted area or feature to inspect UPSC facts"
+    : ["railway_zones", "ancient_ports", "pipelines_power"].includes(currentSession.moduleId) ? "Tap any route, link, or highlighted pin to inspect UPSC facts"
     : (mod && isGenericModule(mod)) ? "Tap any highlighted pin to inspect UPSC facts"
     : "Tap any highlighted feature to inspect UPSC facts";
 

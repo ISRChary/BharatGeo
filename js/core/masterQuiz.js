@@ -196,7 +196,12 @@ function getMasterShortLabel(mod) {
     science_defence: "ISRO & Defence",
     railway_zones: "Railways",
     inc_sessions: "INC & Freedom",
-    ancient_ports: "Ancient Ports"
+    ancient_ports: "Ancient Ports",
+    agro_climatic: "Agro-Climatic",
+    pipelines_power: "Pipelines & Power",
+    water_disputes: "Water Disputes",
+    history_maps: "Battles & Bhakti",
+    culture_heritage: "ICH & Paintings"
   };
   return map[mod.id] || mod.title;
 }
