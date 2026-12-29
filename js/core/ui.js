@@ -136,14 +136,12 @@ function setMapFullscreen(expand) {
     btn.setAttribute("aria-pressed", expand ? "true" : "false");
     btn.setAttribute("aria-label", expand ? "Exit full screen map" : "Expand map to full screen");
     btn.title = expand ? "Exit full screen (Esc / F)" : "Expand map to full screen (F)";
-    btn.classList.toggle("bg-slate-900", !!expand);
-    btn.classList.toggle("text-white", !!expand);
-    btn.classList.toggle("dark:bg-white", !!expand);
-    btn.classList.toggle("dark:text-slate-900", !!expand);
-    btn.classList.toggle("bg-white/95", !expand);
-    btn.classList.toggle("text-slate-800", !expand);
-    btn.classList.toggle("dark:bg-slate-800/95", !expand);
-    btn.classList.toggle("dark:text-slate-100", !expand);
+    btn.classList.toggle("atlas-map-ctrl", !expand);
+    btn.classList.toggle("bg-[#182229]", !!expand);
+    btn.classList.toggle("text-[#F6F4EE]", !!expand);
+    btn.classList.toggle("dark:bg-[#EDEBE5]", !!expand);
+    btn.classList.toggle("dark:text-[#151B22]", !!expand);
+    btn.classList.toggle("shadow-md", !!expand);
   }
   if (expandIcon) expandIcon.classList.toggle("hidden", !!expand);
   if (collapseIcon) collapseIcon.classList.toggle("hidden", !expand);
@@ -182,7 +180,7 @@ function renderModulesGrid() {
 
   const query = (document.getElementById("homeModuleSearch")?.value || "").trim().toLowerCase();
   if (headingEl) {
-    headingEl.textContent = `Curriculum Divisions (${MODULES_CONFIG.length} UPSC CSE Modules)`;
+    headingEl.textContent = `Curriculum Divisions`;
   }
   container.innerHTML = "";
 
@@ -205,34 +203,29 @@ function renderModulesGrid() {
     const isExpanded = Boolean(query) || expandedHomeDivisions.has(div.id);
 
     const sectionEl = document.createElement("div");
-    sectionEl.className = "bg-white/80 dark:bg-slate-900/70 rounded-3xl border border-slate-200/90 dark:border-slate-800 shadow-xs overflow-hidden transition";
+    sectionEl.className = "atlas-division-card rounded-2xl overflow-hidden transition";
 
     const headerBtn = document.createElement("button");
     headerBtn.type = "button";
     headerBtn.setAttribute("aria-expanded", String(isExpanded));
     headerBtn.setAttribute("data-div-toggle", div.id);
     headerBtn.onclick = () => toggleHomeDivision(div.id);
-    headerBtn.className = "w-full p-3.5 sm:p-4 flex items-center justify-between gap-3 text-left hover:bg-slate-50 dark:hover:bg-slate-800/60 transition";
+    headerBtn.className = "w-full px-4 py-3.5 sm:px-5 sm:py-4 flex items-center justify-between gap-3 text-left hover:bg-[var(--atlas-bg-subtle)]/60 transition";
     headerBtn.innerHTML = `
-      <div class="min-w-0 flex items-center gap-3">
-        <div class="w-10 h-10 rounded-2xl bg-slate-100 dark:bg-slate-800 border border-slate-200/80 dark:border-slate-700 flex items-center justify-center text-lg shrink-0">
+      <div class="min-w-0 flex items-center gap-3.5">
+        <div class="w-10 h-10 rounded-xl atlas-icon-well flex items-center justify-center text-lg shrink-0">
           ${div.icon}
         </div>
         <div class="min-w-0 space-y-0.5">
-          <div class="flex items-center gap-2 flex-wrap">
-            <h4 class="text-sm sm:text-base font-black text-slate-900 dark:text-white leading-tight">${div.title}</h4>
-            <span class="px-2 py-0.5 rounded-full bg-teal-50 dark:bg-teal-950/60 text-teal-700 dark:text-teal-300 border border-teal-200/60 dark:border-teal-800/50 text-[10px] font-extrabold shrink-0">
-              ${readyInDiv}/${divModules.length} ready
-            </span>
-          </div>
-          <p class="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400 truncate">${div.subtitle}</p>
+          <h4 class="atlas-serif text-[15px] sm:text-base font-semibold text-[var(--atlas-ink)] leading-tight">${div.title}</h4>
+          <p class="text-xs text-[var(--atlas-ink-muted)] truncate">${div.subtitle}</p>
         </div>
       </div>
-      <div class="flex items-center gap-2 shrink-0">
-        <span class="hidden sm:inline px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-[10px] font-bold text-slate-500 dark:text-slate-400">
-          ${divModules.length} modules
+      <div class="flex items-center gap-2.5 shrink-0">
+        <span class="px-2.5 py-0.5 rounded-full bg-[var(--atlas-bg-subtle)] text-[11px] font-medium text-[var(--atlas-ink-muted)] tabular-nums">
+          ${readyInDiv}/${divModules.length}
         </span>
-        <span class="w-7 h-7 rounded-xl bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-slate-500 dark:text-slate-400 text-xs font-black transition-transform duration-200 ${isExpanded ? "rotate-180" : ""}">
+        <span class="w-6 h-6 flex items-center justify-center text-[var(--atlas-ink-muted)] text-xs transition-transform duration-200 ${isExpanded ? "rotate-180" : ""}">
           ▾
         </span>
       </div>
@@ -240,7 +233,7 @@ function renderModulesGrid() {
 
     const cardsGrid = document.createElement("div");
     cardsGrid.className = isExpanded
-      ? "grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 px-3.5 pb-3.5 pt-2 border-t border-slate-100 dark:border-slate-800/80"
+      ? "grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2.5 p-3 sm:p-4 bg-[var(--atlas-bg-subtle)]/55 border-t atlas-divider"
       : "hidden";
 
     divModules.forEach((mod) => {
@@ -266,35 +259,31 @@ function renderModulesGrid() {
       };
 
       card.className = isReady
-        ? "group text-left bg-white dark:bg-slate-900 rounded-3xl border border-slate-200/90 dark:border-slate-800 p-3.5 shadow-sm hover:shadow-md hover:-translate-y-0.5 hover:border-teal-500/60 transition flex flex-col justify-between gap-3"
-        : "group text-left bg-white/70 dark:bg-slate-900/55 rounded-3xl border border-dashed border-slate-300 dark:border-slate-700/80 p-3.5 opacity-75 hover:opacity-95 transition flex flex-col justify-between gap-3";
+        ? "group text-left atlas-module-tile rounded-xl p-3.5 flex flex-col justify-between gap-3"
+        : "group text-left atlas-module-tile-locked rounded-xl p-3.5 flex flex-col justify-between gap-3";
 
       card.innerHTML = `
-        <div class="flex items-start justify-between gap-2 w-full">
-          <div class="w-11 h-11 rounded-2xl bg-gradient-to-br ${mod.color} ${isReady ? "" : "grayscale opacity-65"} flex items-center justify-center text-xl text-white shadow-sm shrink-0 group-hover:scale-105 transition">
+        <div class="flex items-center justify-between gap-2 w-full">
+          <div class="w-9 h-9 rounded-lg atlas-icon-well ${isReady ? "" : "grayscale opacity-60"} flex items-center justify-center text-base shrink-0">
             ${isReady ? mod.icon : "🔒"}
           </div>
-          <span class="px-2 py-0.5 rounded-full text-[10px] font-bold shrink-0 ${
-            isReady
-              ? "bg-teal-50 dark:bg-teal-950/60 text-teal-700 dark:text-teal-300 border border-teal-200/70 dark:border-teal-800/60"
-              : "bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400"
-          }">
-            ${itemCount} items
+          <span class="text-[11px] font-medium text-[var(--atlas-ink-muted)] tabular-nums shrink-0">
+            ${itemCount}
           </span>
         </div>
-        <div class="min-w-0 w-full">
-          <h5 class="text-xs sm:text-sm font-extrabold text-slate-900 dark:text-white leading-snug line-clamp-2">${mod.title}</h5>
-          <p class="text-[11px] text-slate-500 dark:text-slate-400 truncate mt-0.5">${mod.subtitle}</p>
+        <div class="min-w-0 w-full space-y-0.5">
+          <h5 class="text-[13px] font-semibold text-[var(--atlas-ink)] leading-snug line-clamp-2 group-hover:text-[var(--atlas-accent-ink)] transition">${mod.title}</h5>
+          <p class="text-[11px] text-[var(--atlas-ink-muted)] truncate">${mod.subtitle}</p>
         </div>
-        <div class="w-full space-y-1">
-          <div class="flex items-center justify-between text-[10px] font-bold">
-            <span class="${isReady ? "text-teal-600 dark:text-teal-400" : "text-slate-400 dark:text-slate-500"}">
-              ${isReady ? `${pct}% • Ready` : "🔒 Coming Soon"}
+        <div class="w-full space-y-1.5">
+          <div class="flex items-center justify-between text-[10.5px] tabular-nums">
+            <span class="${isReady ? "text-[var(--atlas-ink-muted)]" : "text-[var(--atlas-ink-faint)]"}">
+              ${isReady ? `${pct}% mastered` : "Coming soon"}
             </span>
-            ${weakCount > 0 ? `<span class="text-rose-500">${weakCount} weak</span>` : ""}
+            ${weakCount > 0 ? `<span class="text-[var(--atlas-rose)] font-medium">${weakCount} weak</span>` : ""}
           </div>
-          <div class="w-full h-1.5 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
-            <div class="h-full rounded-full ${isReady ? "bg-gradient-to-r from-teal-500 to-emerald-500" : "bg-slate-300 dark:bg-slate-700"}" style="width: ${pct}%"></div>
+          <div class="w-full h-[3px] rounded-full bg-[var(--atlas-line)] overflow-hidden">
+            <div class="h-full rounded-full ${isReady ? "bg-[var(--atlas-accent)]" : "bg-transparent"}" style="width: ${pct}%"></div>
           </div>
         </div>
       `;
@@ -307,7 +296,7 @@ function renderModulesGrid() {
   });
 
   if (renderedCount === 0) {
-    container.innerHTML = `<div class="p-8 text-center text-xs font-bold text-slate-500 bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800">No modules match your search filter.</div>`;
+    container.innerHTML = `<div class="p-8 text-center text-xs text-[var(--atlas-ink-muted)] atlas-surface rounded-2xl">No modules match your search filter.</div>`;
   }
 }
 
@@ -737,13 +726,13 @@ function updateGenericTargetToggleButtons(target) {
   const stBtn = document.getElementById("targetStateBtn");
   if (ptsBtn) {
     ptsBtn.className = target === "points"
-      ? "py-2 px-2.5 rounded-xl border-2 border-cyan-600 bg-cyan-50/80 dark:bg-cyan-950/50 text-xs font-extrabold text-cyan-800 dark:text-cyan-200 transition"
-      : "py-2 px-2.5 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-extrabold text-slate-700 dark:text-slate-300 hover:border-cyan-400 transition";
+      ? "py-2 px-2.5 rounded-xl border border-[var(--atlas-accent)] bg-[var(--atlas-accent-soft)] text-xs font-semibold text-[var(--atlas-accent-ink)] transition"
+      : "py-2 px-2.5 rounded-xl border border-[var(--atlas-line)] bg-[var(--atlas-bg-subtle)] text-xs font-medium text-[var(--atlas-ink-body)] hover:bg-[var(--atlas-bg-hover)] transition";
   }
   if (stBtn) {
     stBtn.className = target === "state"
-      ? "py-2 px-2.5 rounded-xl border-2 border-teal-600 bg-teal-50/80 dark:bg-teal-950/50 text-xs font-extrabold text-teal-800 dark:text-teal-200 transition"
-      : "py-2 px-2.5 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-extrabold text-slate-700 dark:text-slate-300 hover:border-teal-400 transition";
+      ? "py-2 px-2.5 rounded-xl border border-[var(--atlas-accent)] bg-[var(--atlas-accent-soft)] text-xs font-semibold text-[var(--atlas-accent-ink)] transition"
+      : "py-2 px-2.5 rounded-xl border border-[var(--atlas-line)] bg-[var(--atlas-bg-subtle)] text-xs font-medium text-[var(--atlas-ink-body)] hover:bg-[var(--atlas-bg-hover)] transition";
   }
 }
 
@@ -787,9 +776,9 @@ function renderGenericLaunchModes(mod, target, preferredSub = null) {
     btn.setAttribute("data-sub", m.id);
     btn.onclick = () => selectSubMode(m.id);
     btn.innerHTML = `
-      <div class="text-base mb-0.5">${m.icon}</div>
-      <div class="text-xs font-extrabold">${m.title}</div>
-      <div class="text-[10px] text-slate-500 dark:text-slate-400">${m.desc}</div>
+      <div class="text-base mb-1">${m.icon}</div>
+      <div class="text-[12.5px] font-semibold text-[var(--atlas-ink)]">${m.title}</div>
+      <div class="text-[11px] text-[var(--atlas-ink-muted)] mt-0.5">${m.desc}</div>
     `;
     modeGrid.appendChild(btn);
   });
@@ -836,10 +825,8 @@ function selectLaunchScope(scopeId) {
   document.querySelectorAll("#launchScopePills button").forEach((btn) => {
     const active = btn.getAttribute("data-scope") === scopeId;
     btn.className = active
-      ? (currentSession.moduleId === "districts"
-          ? "px-2.5 py-1 rounded-full bg-indigo-600 text-white text-[11px] font-extrabold transition shadow-xs"
-          : "px-2.5 py-1 rounded-full bg-teal-600 text-white text-[11px] font-extrabold transition")
-      : "px-2.5 py-1 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 text-[11px] font-bold hover:bg-slate-200 dark:hover:bg-slate-700 transition";
+      ? "px-2.5 py-1 rounded-full bg-[var(--atlas-accent)] text-white text-[11px] font-medium transition"
+      : "px-2.5 py-1 rounded-full bg-[var(--atlas-bg-subtle)] text-[var(--atlas-ink-body)] text-[11px] font-medium hover:bg-[var(--atlas-bg-hover)] transition";
   });
 }
 
@@ -848,8 +835,8 @@ function selectSubMode(sub) {
   document.querySelectorAll("#launchModeGrid button").forEach((btn) => {
     const active = btn.getAttribute("data-sub") === sub;
     btn.className = active
-      ? "p-2.5 rounded-2xl border-2 border-teal-600 bg-teal-50/70 dark:bg-teal-950/40 text-left transition"
-      : "p-2.5 rounded-2xl border border-slate-200 dark:border-slate-700 text-left hover:border-teal-400 transition";
+      ? "p-3 rounded-xl border-2 border-[var(--atlas-accent)] bg-[var(--atlas-accent-soft)] text-left transition"
+      : "p-3 rounded-xl border border-[var(--atlas-line)] bg-[var(--atlas-bg-elevated)] text-left hover:border-[var(--atlas-line-strong)] transition";
   });
 }
 
@@ -858,8 +845,8 @@ function selectRunLength(len) {
   document.querySelectorAll(".runlen-btn").forEach((btn) => {
     const active = Number(btn.getAttribute("data-len")) === len;
     btn.className = active
-      ? "runlen-btn py-2 px-2 rounded-xl border-2 border-teal-600 bg-teal-50/60 dark:bg-teal-950/40 text-xs font-extrabold"
-      : "runlen-btn py-2 px-2 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-extrabold";
+      ? "runlen-btn py-2 px-2 rounded-xl border border-[var(--atlas-accent)] bg-[var(--atlas-accent-soft)] text-[var(--atlas-accent-ink)] text-xs font-semibold transition"
+      : "runlen-btn py-2 px-2 rounded-xl border border-[var(--atlas-line)] bg-[var(--atlas-bg-subtle)] text-[var(--atlas-ink-body)] text-xs font-medium hover:bg-[var(--atlas-bg-hover)] transition";
   });
 }
 
@@ -874,8 +861,8 @@ function clearDistrictStatesInQuiz() {
   document.querySelectorAll("#launchScopePills button").forEach((btn) => {
     const active = btn.getAttribute("data-scope") === "custom";
     btn.className = active
-      ? "px-2.5 py-1 rounded-full bg-indigo-600 text-white text-[11px] font-extrabold transition shadow-xs"
-      : "px-2.5 py-1 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 text-[11px] font-bold transition";
+      ? "px-2.5 py-1 rounded-full bg-[var(--atlas-accent)] text-white text-[11px] font-medium transition"
+      : "px-2.5 py-1 rounded-full bg-[var(--atlas-bg-subtle)] text-[var(--atlas-ink-body)] text-[11px] font-medium transition";
   });
   renderDistrictStatesGrid(document.getElementById("districtStateSearch")?.value || "");
 }
@@ -894,17 +881,17 @@ function renderDistrictStatesGrid(filterText = "") {
       const btn = document.createElement("button");
       btn.type = "button";
       btn.className = isSelected
-        ? "p-2 rounded-xl border-2 border-indigo-600 bg-indigo-50/90 dark:bg-indigo-950/60 text-left flex items-center justify-between gap-1.5 transition"
-        : "p-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 hover:border-indigo-400 text-left flex items-center justify-between gap-1.5 transition";
+        ? "p-2 rounded-xl border border-[var(--atlas-accent)] bg-[var(--atlas-accent-soft)] text-left flex items-center justify-between gap-1.5 transition"
+        : "p-2 rounded-xl border border-[var(--atlas-line)] bg-[var(--atlas-bg-elevated)] hover:border-[var(--atlas-line-strong)] text-left flex items-center justify-between gap-1.5 transition";
       btn.innerHTML = `
         <div class="min-w-0">
-          <div class="text-xs font-extrabold truncate text-slate-900 dark:text-white">${escapeHtml(st.name)}</div>
-          <div class="text-[10px] text-slate-500 dark:text-slate-400">${escapeHtml(st.region)} • ${distCount} dist.</div>
+          <div class="text-xs font-medium truncate text-[var(--atlas-ink)]">${escapeHtml(st.name)}</div>
+          <div class="text-[10px] text-[var(--atlas-ink-muted)] tabular-nums">${escapeHtml(st.region)} · ${distCount}</div>
         </div>
-        <span class="w-4 h-4 rounded-md border flex items-center justify-center text-[10px] font-black shrink-0 ${
+        <span class="w-4 h-4 rounded-md border flex items-center justify-center text-[10px] font-semibold shrink-0 ${
           isSelected
-            ? "bg-indigo-600 border-indigo-600 text-white"
-            : "border-slate-300 dark:border-slate-600 text-transparent"
+            ? "bg-[var(--atlas-accent)] border-[var(--atlas-accent)] text-white"
+            : "border-[var(--atlas-line-strong)] text-transparent"
         }">✓</span>
       `;
       btn.onclick = () => {
@@ -919,8 +906,8 @@ function renderDistrictStatesGrid(filterText = "") {
         document.querySelectorAll("#launchScopePills button").forEach((pb) => {
           const active = pb.getAttribute("data-scope") === currentSession.scope;
           pb.className = active
-            ? "px-2.5 py-1 rounded-full bg-indigo-600 text-white text-[11px] font-extrabold transition shadow-xs"
-            : "px-2.5 py-1 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 text-[11px] font-bold transition";
+            ? "px-2.5 py-1 rounded-full bg-[var(--atlas-accent)] text-white text-[11px] font-medium transition"
+            : "px-2.5 py-1 rounded-full bg-[var(--atlas-bg-subtle)] text-[var(--atlas-ink-body)] text-[11px] font-medium transition";
         });
         if (typeof saveAppPrefs === "function") saveAppPrefs();
         renderDistrictStatesGrid(document.getElementById("districtStateSearch")?.value || "");
@@ -953,8 +940,8 @@ function setStatesListFilter(filterType) {
   document.querySelectorAll(".stlist-filter-btn").forEach((btn) => {
     const active = btn.getAttribute("data-stlistfilter") === statesListFilter;
     btn.className = active
-      ? "stlist-filter-btn px-3 py-1.5 rounded-xl bg-teal-600 text-white text-xs font-extrabold shrink-0 transition"
-      : "stlist-filter-btn px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 text-xs font-extrabold shrink-0 hover:bg-slate-200 dark:hover:bg-slate-700 transition";
+      ? "stlist-filter-btn px-3 py-1 rounded-full bg-[var(--atlas-accent)] text-white text-xs font-medium shrink-0 transition"
+      : "stlist-filter-btn px-3 py-1 rounded-full bg-[var(--atlas-bg-subtle)] text-[var(--atlas-ink-body)] text-xs font-medium shrink-0 hover:bg-[var(--atlas-bg-hover)] transition";
   });
   renderStatesList();
 }
@@ -986,33 +973,33 @@ function renderStatesList() {
 
   container.innerHTML = "";
 
-  // Obsidian-Teal Spotlight Card (India 2026 Overview)
+  // Editorial Obsidian Spotlight Card (India 2026 Overview)
   if (!query) {
     const spot = document.createElement("div");
-    spot.className = "bg-gradient-to-br from-slate-950 via-teal-950 to-emerald-950 text-white rounded-3xl p-3.5 shadow-sm border border-teal-700/40 space-y-2.5";
+    spot.className = "atlas-spotlight-strip rounded-2xl p-4 space-y-3";
     spot.innerHTML = `
-      <div class="flex items-center justify-between gap-2">
+      <div class="flex items-start justify-between gap-2">
         <div>
-          <span class="text-[10px] font-black uppercase tracking-wider text-teal-300">🇮🇳 REPUBLIC OF INDIA • 32,87,263 KM² (RANK #7)</span>
-          <h3 class="text-sm font-black leading-tight mt-0.5">28 States &amp; 8 UTs • Merged Atlas &amp; Polity Details</h3>
+          <span class="text-[10px] font-medium uppercase tracking-wider text-teal-200/80">Republic of India · 32,87,263 km² (Rank #7)</span>
+          <h3 class="atlas-serif text-[15px] font-semibold leading-tight mt-0.5">28 States &amp; 8 UTs · Merged Atlas &amp; Polity</h3>
         </div>
-        <span class="px-2 py-0.5 rounded-full bg-white/15 text-[10px] font-extrabold shrink-0">ISFR 2023 • 25.17%</span>
+        <span class="px-2 py-0.5 rounded-full bg-white/10 text-[10px] font-medium text-slate-200 shrink-0 tabular-nums">ISFR 2023 · 25.17%</span>
       </div>
       <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
-        <button type="button" onclick="setStatesListFilter('tropic')" class="rounded-2xl p-2.5 text-left border transition ${statesListFilter === "tropic" ? "bg-amber-600 border-amber-300 text-white shadow" : "bg-white/10 hover:bg-white/20 border-white/15 text-white"}">
-          <div class="text-xs font-black">☀️ Tropic of Cancer (8)</div>
-          <div class="text-[10px] text-white/85 font-semibold mt-0.5">GJ → RJ → MP → CG → JH → WB → TR → MZ</div>
+        <button type="button" onclick="setStatesListFilter('tropic')" class="rounded-xl p-2.5 text-left border transition ${statesListFilter === "tropic" ? "bg-[var(--atlas-accent)] border-teal-300/60 text-white" : "bg-white/[0.07] hover:bg-white/[0.12] border-white/10 text-white"}">
+          <div class="text-xs font-semibold">Tropic of Cancer (8)</div>
+          <div class="text-[10.5px] text-slate-300 mt-0.5">GJ → RJ → MP → CG → JH → WB → TR → MZ</div>
         </button>
-        <button type="button" onclick="setStatesListFilter('ist')" class="rounded-2xl p-2.5 text-left border transition ${statesListFilter === "ist" ? "bg-cyan-600 border-cyan-300 text-white shadow" : "bg-white/10 hover:bg-white/20 border-white/15 text-white"}">
-          <div class="text-xs font-black">🧭 IST 82°30'E (5)</div>
-          <div class="text-[10px] text-white/85 font-semibold mt-0.5">UP → MP → CG → OD → AP (× in CG)</div>
+        <button type="button" onclick="setStatesListFilter('ist')" class="rounded-xl p-2.5 text-left border transition ${statesListFilter === "ist" ? "bg-[var(--atlas-accent)] border-teal-300/60 text-white" : "bg-white/[0.07] hover:bg-white/[0.12] border-white/10 text-white"}">
+          <div class="text-xs font-semibold">IST 82°30'E (5)</div>
+          <div class="text-[10.5px] text-slate-300 mt-0.5">UP → MP → CG → OD → AP (× in CG)</div>
         </button>
-        <button type="button" onclick="setStatesListFilter('bicameral')" class="rounded-2xl p-2.5 text-left border transition ${statesListFilter === "bicameral" ? "bg-indigo-600 border-indigo-300 text-white shadow" : "bg-white/10 hover:bg-white/20 border-white/15 text-white"}">
-          <div class="text-xs font-black">🏛️ Bicameral States (6)</div>
-          <div class="text-[10px] text-white/85 font-semibold mt-0.5">UP, BR, MH, KA, AP, TS • 543 LS</div>
+        <button type="button" onclick="setStatesListFilter('bicameral')" class="rounded-xl p-2.5 text-left border transition ${statesListFilter === "bicameral" ? "bg-[var(--atlas-accent)] border-teal-300/60 text-white" : "bg-white/[0.07] hover:bg-white/[0.12] border-white/10 text-white"}">
+          <div class="text-xs font-semibold">Bicameral States (6)</div>
+          <div class="text-[10.5px] text-slate-300 mt-0.5">UP, BR, MH, KA, AP, TS · 543 LS</div>
         </button>
       </div>
-      <p class="text-[10px] text-teal-100/90 leading-snug">Tropic shortest: <strong>RJ</strong> (~26 km) • longest: <strong>MP</strong> (14 dist.) • closest capital: <strong>Ranchi</strong> • <strong>Mahi River</strong> cuts Tropic twice • IST × Tropic: <strong>Koriya/Surajpur (CG)</strong> • ~2 hr lag (Guhar Moti ↔ Kibithu).</p>
+      <p class="text-[11px] text-slate-300/90 leading-relaxed">Tropic shortest: <strong>RJ</strong> (~26 km) · longest: <strong>MP</strong> (14 dist.) · closest capital: <strong>Ranchi</strong> · <strong>Mahi River</strong> cuts Tropic twice · IST × Tropic: <strong>Koriya/Surajpur (CG)</strong> · ~2 hr lag (Guhar Moti ↔ Kibithu).</p>
     `;
     container.appendChild(spot);
   }
@@ -1045,11 +1032,11 @@ function renderStatesList() {
   filtered.forEach((st) => {
     const isExpanded = expandedStateIds.has(st.id);
     const card = document.createElement("div");
-    card.className = "bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xs overflow-hidden";
+    card.className = "atlas-dir-card rounded-2xl overflow-hidden";
 
     const headerBtn = document.createElement("button");
     headerBtn.type = "button";
-    headerBtn.className = "w-full p-3 flex items-center justify-between gap-3 text-left hover:bg-slate-50 dark:hover:bg-slate-800/50 transition";
+    headerBtn.className = "w-full px-4 py-3 flex items-center justify-between gap-3 text-left hover:bg-[var(--atlas-bg-subtle)]/55 transition";
     headerBtn.onclick = () => toggleStateCardExpand(st.id);
 
     const embSrc = st.localImg || `assets/images/emblems/IN.svg`;
@@ -1060,11 +1047,11 @@ function renderStatesList() {
         </div>
         <div class="min-w-0 space-y-0.5">
           <div class="flex items-center gap-1.5 flex-wrap">
-            <h4 class="text-sm font-extrabold text-slate-900 dark:text-white">${escapeHtml(st.name)}</h4>
+            <h4 class="text-[13.5px] font-semibold text-[var(--atlas-ink)]">${escapeHtml(st.name)}</h4>
             <span class="px-2 py-0.5 rounded-full text-[10px] font-black ${st.type === "UT" ? "bg-indigo-100 dark:bg-indigo-950/70 text-indigo-700 dark:text-indigo-300" : "bg-teal-100 dark:bg-teal-950/70 text-teal-800 dark:text-teal-300"}">${st.type === "UT" ? "UT" : "State"}</span>
             ${st.areaRank ? `<span class="px-1.5 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 text-[10px] font-bold">Area #${st.areaRank}</span>` : ""}
-            ${st.tropic ? `<span class="px-1.5 py-0.5 rounded-full bg-amber-100 dark:bg-amber-950/70 text-amber-800 dark:text-amber-300 text-[10px] font-bold">☀️ Tropic</span>` : ""}
-            ${st.ist ? `<span class="px-1.5 py-0.5 rounded-full bg-cyan-100 dark:bg-cyan-950/70 text-cyan-800 dark:text-cyan-300 text-[10px] font-bold">🧭 IST</span>` : ""}
+            ${st.tropic ? `<span class="px-1.5 py-0.5 rounded-full bg-[var(--atlas-ochre-soft)] text-[var(--atlas-ochre)] text-[10.5px] font-medium">☀️ Tropic</span>` : ""}
+            ${st.ist ? `<span class="px-1.5 py-0.5 rounded-full bg-[var(--atlas-bg-subtle)] text-[var(--atlas-ink-body)] text-[10.5px] font-medium">🧭 IST</span>` : ""}
           </div>
           <p class="text-[11px] text-slate-500 dark:text-slate-400 truncate">${escapeHtml(st.capital)} • ${st.region} • Pop: ${st.pop2011 || "—"} • ${st.areaKm2.toLocaleString()} km²</p>
         </div>
@@ -1093,10 +1080,10 @@ function renderStatesList() {
         <p class="text-[11px] text-slate-600 dark:text-slate-300"><strong>Languages:</strong> ${escapeHtml(st.officialLanguages || "—")} • <strong>Special Status:</strong> ${escapeHtml(st.specialProvision || "None")}</p>
         <p class="text-[11px] text-slate-600 dark:text-slate-300"><strong>Symbols:</strong> 🐾 ${escapeHtml(st.stateAnimal || "—")} • 🐦 ${escapeHtml(st.stateBird || "—")} • 🌸 ${escapeHtml(st.stateFlower || "—")} • 🌳 ${escapeHtml(st.stateTree || "—")}</p>
         <p class="text-[11px] text-slate-600 dark:text-slate-300"><strong>Borders:</strong> ${st.neighbors && st.neighbors.length ? st.neighbors.join(", ") : "Island territory"}${st.intlBorders && st.intlBorders.length ? ` • <span class="text-rose-600 dark:text-rose-400 font-bold">Intl: ${st.intlBorders.join(", ")}</span>` : ""}</p>
-        <p class="text-slate-700 dark:text-slate-200 bg-teal-50/70 dark:bg-teal-950/30 p-2.5 rounded-xl border border-teal-200/70 dark:border-teal-800/60"><strong>🎯 UPSC Pointer:</strong> ${escapeHtml(st.upscNote || st.fact)}</p>
+        <p class="atlas-pointer-callout"><strong>UPSC Pointer:</strong> ${escapeHtml(st.upscNote || st.fact)}</p>
         <div class="flex justify-end gap-2 pt-1">
           <button type="button" onclick="openModuleModal('states')" class="px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-slate-200 text-xs font-extrabold hover:opacity-90 transition">🚀 Quiz</button>
-          <button type="button" onclick="locateStateOnMap('${st.id}')" class="px-3 py-1.5 rounded-xl bg-teal-600 text-white text-xs font-extrabold hover:bg-teal-700 transition">🗺️ Study on Map</button>
+          <button type="button" onclick="locateStateOnMap('${st.id}')" class="px-3.5 py-1.5 rounded-lg atlas-btn-primary text-xs font-semibold">Study on Map</button>
         </div>
       `;
       card.appendChild(body);
@@ -1123,8 +1110,8 @@ function setEmblemsListFilter(filterType) {
   document.querySelectorAll(".emb-filter-btn").forEach((btn) => {
     const active = btn.getAttribute("data-embfilter") === filterType;
     btn.className = active
-      ? "emb-filter-btn px-3 py-1.5 rounded-xl bg-orange-600 text-white text-xs font-extrabold shrink-0"
-      : "emb-filter-btn px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 text-xs font-extrabold shrink-0";
+      ? "emb-filter-btn px-3 py-1 rounded-full bg-[var(--atlas-accent)] text-white text-xs font-medium shrink-0"
+      : "emb-filter-btn px-3 py-1 rounded-full bg-[var(--atlas-bg-subtle)] text-[var(--atlas-ink-body)] text-xs font-medium shrink-0 hover:bg-[var(--atlas-bg-hover)]";
   });
   renderEmblemsList();
 }
@@ -1191,11 +1178,11 @@ function renderEmblemsList() {
     items.forEach((emb) => {
       const isExpanded = expandedEmblemIds.has(emb.id);
       const card = document.createElement("div");
-      card.className = "bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xs overflow-hidden transition";
+      card.className = "atlas-dir-card rounded-2xl overflow-hidden";
 
       const headerBtn = document.createElement("button");
       headerBtn.type = "button";
-      headerBtn.className = "w-full p-3 flex items-center justify-between gap-3 text-left hover:bg-slate-50 dark:hover:bg-slate-800/50 transition";
+      headerBtn.className = "w-full px-4 py-3 flex items-center justify-between gap-3 text-left hover:bg-[var(--atlas-bg-subtle)]/55 transition";
       headerBtn.onclick = () => toggleEmblemCardExpand(emb.id);
 
       const leftWrap = document.createElement("div");
@@ -1212,8 +1199,8 @@ function renderEmblemsList() {
       textWrap.className = "min-w-0";
       textWrap.innerHTML = `
         <div class="flex items-center gap-1.5 flex-wrap">
-          <h4 class="text-sm font-extrabold text-slate-900 dark:text-white">${emb.name}</h4>
-          <span class="px-2 py-0.5 rounded-full bg-amber-100 dark:bg-amber-950/70 text-amber-800 dark:text-amber-300 text-[10px] font-bold">📅 ${emb.year}</span>
+          <h4 class="text-[13.5px] font-semibold text-[var(--atlas-ink)]">${emb.name}</h4>
+          <span class="px-2 py-0.5 rounded-full bg-[var(--atlas-ochre-soft)] text-[var(--atlas-ochre)] text-[10.5px] font-medium">📅 ${emb.year}</span>
         </div>
         <p class="text-[11px] text-slate-500 dark:text-slate-400 truncate mt-0.5">${emb.keySymbols}</p>
       `;
@@ -1259,10 +1246,10 @@ function renderEmblemsList() {
             <span class="px-2.5 py-1 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 text-[11px] font-bold">📜 ${emb.motto}</span>
           </div>
           <p class="text-xs font-semibold text-slate-800 dark:text-slate-200"><strong>Key Symbols:</strong> ${emb.keySymbols}</p>
-          <p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">${emb.fullDetails}</p>
+          <p class="atlas-prose max-w-[68ch]">${emb.fullDetails}</p>
           <div class="flex items-center justify-between pt-1">
             <span class="text-[10px] text-slate-400">Source: NLC Bharat Official Emblems</span>
-            <button type="button" onclick="locateEmblemOnMap('${emb.stateId}')" class="px-3 py-1.5 rounded-xl bg-teal-600 text-white text-xs font-extrabold hover:bg-teal-700 transition">🗺️ Locate on Map</button>
+            <button type="button" onclick="locateEmblemOnMap('${emb.stateId}')" class="px-3.5 py-1.5 rounded-lg atlas-btn-primary text-xs font-semibold">Locate on Map</button>
           </div>
         `;
         topRow.appendChild(bigImgBox);
@@ -1298,8 +1285,8 @@ function setCapitalsListFilter(filterType) {
   document.querySelectorAll(".caplist-filter-btn").forEach((btn) => {
     const active = btn.getAttribute("data-caplistfilter") === filterType;
     btn.className = active
-      ? "caplist-filter-btn px-3 py-1.5 rounded-xl bg-amber-600 text-white text-xs font-extrabold shrink-0"
-      : "caplist-filter-btn px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 text-xs font-extrabold shrink-0";
+      ? "caplist-filter-btn px-3 py-1 rounded-full bg-[var(--atlas-accent)] text-white text-xs font-medium shrink-0"
+      : "caplist-filter-btn px-3 py-1 rounded-full bg-[var(--atlas-bg-subtle)] text-[var(--atlas-ink-body)] text-xs font-medium shrink-0 hover:bg-[var(--atlas-bg-hover)]";
   });
   renderCapitalsList();
 }
@@ -1350,18 +1337,18 @@ function renderCapitalsList() {
   filtered.forEach((cap) => {
     const isExpanded = expandedCapitalIds.has(cap.id);
     const card = document.createElement("div");
-    card.className = "bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xs overflow-hidden";
+    card.className = "atlas-dir-card rounded-2xl overflow-hidden";
 
     const headerBtn = document.createElement("button");
     headerBtn.type = "button";
-    headerBtn.className = "w-full p-3.5 flex items-center justify-between gap-3 text-left hover:bg-slate-50 dark:hover:bg-slate-800/50 transition";
+    headerBtn.className = "w-full px-4 py-3 flex items-center justify-between gap-3 text-left hover:bg-[var(--atlas-bg-subtle)]/55 transition";
     headerBtn.onclick = () => toggleCapitalCardExpand(cap.id);
     headerBtn.innerHTML = `
       <div class="flex items-center gap-3 min-w-0">
         ${cap.localImg ? `<div class="w-12 h-12 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 overflow-hidden shrink-0" onclick="event.stopPropagation(); openGenericItemLightbox({name:'${escapeHtml(cap.hcCaption || cap.highCourt).replace(/'/g, "\\'")}',state:'${escapeHtml(cap.stateName).replace(/'/g, "\\'")}',localImg:'${cap.localImg}',fact:'${escapeHtml(cap.upscNote).replace(/'/g, "\\'")}'}, {title:'Capitals & High Courts',pinColor:'#D97706'});"><img src="${cap.localImg}" alt="${escapeHtml(cap.highCourt)}" loading="lazy" class="w-full h-full object-cover" onerror="this.parentElement.style.display='none';" /></div>` : ""}
         <div class="min-w-0 space-y-0.5">
           <div class="flex items-center gap-1.5 flex-wrap">
-            <h4 class="text-sm font-extrabold text-slate-900 dark:text-white">${cap.stateName}</h4>
+            <h4 class="text-[13.5px] font-semibold text-[var(--atlas-ink)]">${cap.stateName}</h4>
             <span class="px-2 py-0.5 rounded-full bg-amber-100 dark:bg-amber-950/70 text-amber-800 dark:text-amber-300 text-[10px] font-black">🏛️ ${cap.capital}</span>
             ${cap.diffJudicial ? `<span class="px-2 py-0.5 rounded-full bg-rose-100 dark:bg-rose-950/70 text-rose-700 dark:text-rose-300 text-[10px] font-bold">⚖️ Diff. HC</span>` : ""}
             ${cap.recentChange ? `<span class="px-2 py-0.5 rounded-full bg-teal-100 dark:bg-teal-950/70 text-teal-700 dark:text-teal-300 text-[10px] font-bold">🆕 Updated</span>` : ""}
@@ -1383,9 +1370,9 @@ function renderCapitalsList() {
           <span class="px-2.5 py-1 rounded-xl bg-amber-50 dark:bg-amber-950/50 text-amber-800 dark:text-amber-300 font-bold">📍 ${cap.lat.toFixed(2)}°N, ${cap.lon.toFixed(2)}°E</span>
         </div>
         <p class="text-slate-600 dark:text-slate-300"><strong>Geography:</strong> ${cap.geo}</p>
-        <p class="text-slate-700 dark:text-slate-200 bg-amber-50/70 dark:bg-amber-950/30 p-2.5 rounded-xl border border-amber-200/70 dark:border-amber-800/60"><strong>🎯 UPSC Pointer:</strong> ${cap.upscNote}</p>
+        <p class="atlas-pointer-callout"><strong>UPSC Pointer:</strong> ${cap.upscNote}</p>
         <div class="flex justify-end pt-1">
-          <button type="button" onclick="locateCapitalOnMap('${cap.stateId}')" class="px-3 py-1.5 rounded-xl bg-teal-600 text-white text-xs font-extrabold hover:bg-teal-700 transition">🗺️ Locate on Map</button>
+          <button type="button" onclick="locateCapitalOnMap('${cap.stateId}')" class="px-3.5 py-1.5 rounded-lg atlas-btn-primary text-xs font-semibold">Locate on Map</button>
         </div>
       `;
       card.appendChild(body);
@@ -1412,8 +1399,8 @@ function setTribesListFilter(filterType) {
   document.querySelectorAll(".trlist-filter-btn").forEach((btn) => {
     const active = btn.getAttribute("data-trlistfilter") === filterType;
     btn.className = active
-      ? "trlist-filter-btn px-3 py-1.5 rounded-xl bg-rose-600 text-white text-xs font-extrabold shrink-0"
-      : "trlist-filter-btn px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 text-xs font-extrabold shrink-0";
+      ? "trlist-filter-btn px-3 py-1 rounded-full bg-[var(--atlas-accent)] text-white text-xs font-medium shrink-0"
+      : "trlist-filter-btn px-3 py-1 rounded-full bg-[var(--atlas-bg-subtle)] text-[var(--atlas-ink-body)] text-xs font-medium shrink-0 hover:bg-[var(--atlas-bg-hover)]";
   });
   renderTribesList();
 }
@@ -1464,18 +1451,18 @@ function renderTribesList() {
   filtered.forEach((tr) => {
     const isExpanded = expandedTribeIds.has(tr.id);
     const card = document.createElement("div");
-    card.className = "bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xs overflow-hidden";
+    card.className = "atlas-dir-card rounded-2xl overflow-hidden";
 
     const headerBtn = document.createElement("button");
     headerBtn.type = "button";
-    headerBtn.className = "w-full p-3 flex items-center justify-between gap-3 text-left hover:bg-slate-50 dark:hover:bg-slate-800/50 transition";
+    headerBtn.className = "w-full px-4 py-3 flex items-center justify-between gap-3 text-left hover:bg-[var(--atlas-bg-subtle)]/55 transition";
     headerBtn.onclick = () => toggleTribeCardExpand(tr.id);
     headerBtn.innerHTML = `
       <div class="flex items-center gap-3 min-w-0">
         ${tr.localImg ? `<div class="w-12 h-12 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 overflow-hidden shrink-0" onclick="event.stopPropagation(); openGenericItemLightbox(TRIBES_DATA.find(x=>x.id==='${tr.id}'), {title:'Tribes & PVTGs',pinColor:'#E11D48'});"><img src="${tr.localImg}" alt="${escapeHtml(tr.name)}" loading="lazy" class="w-full h-full object-cover" onerror="this.parentElement.style.display='none';" /></div>` : ""}
         <div class="min-w-0 space-y-0.5">
           <div class="flex items-center gap-1.5 flex-wrap">
-            <h4 class="text-sm font-extrabold text-slate-900 dark:text-white">${tr.name}</h4>
+            <h4 class="text-[13.5px] font-semibold text-[var(--atlas-ink)]">${tr.name}</h4>
             <span class="px-2 py-0.5 rounded-full text-[10px] font-black ${
               tr.isPVTG
                 ? "bg-rose-100 dark:bg-rose-950/70 text-rose-700 dark:text-rose-300"
@@ -1496,10 +1483,10 @@ function renderTribesList() {
       body.className = "px-4 pb-4 pt-2 border-t border-slate-100 dark:border-slate-800 space-y-2 text-xs";
       body.innerHTML = `
         ${tr.localImg ? `<div class="rounded-2xl overflow-hidden border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 max-h-48 cursor-zoom-in" onclick="openGenericItemLightbox(TRIBES_DATA.find(x=>x.id==='${tr.id}'), {title:'Tribes & PVTGs',pinColor:'#E11D48'});"><img src="${tr.localImg}" alt="${escapeHtml(tr.name)}" loading="lazy" class="w-full h-44 object-cover" onerror="this.parentElement.style.display='none';" /></div>` : ""}
-        <p class="text-slate-600 dark:text-slate-300 leading-relaxed">${tr.fact}</p>
-        <p class="text-slate-700 dark:text-slate-200 bg-rose-50/70 dark:bg-rose-950/30 p-2.5 rounded-xl border border-rose-200/70 dark:border-rose-800/60"><strong>🎯 UPSC Pointer:</strong> ${tr.upscNote}</p>
+        <p class="atlas-prose max-w-[68ch]">${tr.fact}</p>
+        <p class="atlas-pointer-callout"><strong>UPSC Pointer:</strong> ${tr.upscNote}</p>
         <div class="flex justify-end pt-1">
-          <button type="button" onclick="locateTribeOnMap('${tr.id}')" class="px-3 py-1.5 rounded-xl bg-rose-600 text-white text-xs font-extrabold hover:bg-rose-700 transition">🗺️ Locate on Map</button>
+          <button type="button" onclick="locateTribeOnMap('${tr.id}')" class="px-3.5 py-1.5 rounded-lg atlas-btn-primary text-xs font-semibold">Locate on Map</button>
         </div>
       `;
       card.appendChild(body);
@@ -1578,8 +1565,8 @@ function renderDistrictsListFilters() {
     btn.setAttribute("data-distlistfilter", f.key);
     btn.onclick = () => setDistrictsListFilter(f.key);
     btn.className = active
-      ? "px-3 py-1.5 rounded-xl bg-indigo-600 text-white text-xs font-extrabold shrink-0 transition"
-      : "px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 text-xs font-extrabold shrink-0 hover:bg-slate-200 dark:hover:bg-slate-700 transition";
+      ? "px-3 py-1 rounded-full bg-[var(--atlas-accent)] text-white text-xs font-medium shrink-0 transition"
+      : "px-3 py-1 rounded-full bg-[var(--atlas-bg-subtle)] text-[var(--atlas-ink-body)] text-xs font-medium shrink-0 hover:bg-[var(--atlas-bg-hover)] transition";
     btn.textContent = f.label;
     pillsWrap.appendChild(btn);
   });
@@ -1682,9 +1669,9 @@ function renderDistrictsList() {
     const strip = document.createElement("div");
     strip.className = "grid grid-cols-3 gap-2 pb-1";
     [
-      { id: "north", label: "North India", icon: "🧭", meta: "9 States/UTs • 170", cls: "from-sky-600 to-indigo-700" },
-      { id: "south", label: "South India", icon: "🌴", meta: "8 States/UTs • 135", cls: "from-emerald-600 to-teal-700" },
-      { id: "north_east", label: "North-East", icon: "🏔️", meta: "8 States • 118", cls: "from-violet-600 to-purple-700" }
+      { id: "north", label: "North India", icon: "🧭", meta: "9 States/UTs · 170", cls: "from-[#1A2D33] to-[#233D45]" },
+      { id: "south", label: "South India", icon: "🌴", meta: "8 States/UTs · 135", cls: "from-[#16312F] to-[#1D403D]" },
+      { id: "north_east", label: "North-East", icon: "🏔️", meta: "8 States · 118", cls: "from-[#222B35] to-[#2C3844]" }
     ].forEach((r) => {
       const btn = document.createElement("button");
       btn.type = "button";
@@ -1719,11 +1706,11 @@ function renderDistrictsList() {
     const distNames = districtNamesIndexCache[st.id] || null;
 
     const card = document.createElement("div");
-    card.className = "bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xs overflow-hidden transition";
+    card.className = "atlas-dir-card rounded-2xl overflow-hidden";
 
     const headerBtn = document.createElement("button");
     headerBtn.type = "button";
-    headerBtn.className = "w-full p-3.5 flex items-center justify-between gap-3 text-left hover:bg-slate-50 dark:hover:bg-slate-800/50 transition";
+    headerBtn.className = "w-full px-4 py-3 flex items-center justify-between gap-3 text-left hover:bg-[var(--atlas-bg-subtle)]/55 transition";
     headerBtn.onclick = () => toggleDistrictStateExpand(st.id);
 
     const leftWrap = document.createElement("div");
@@ -1746,8 +1733,8 @@ function renderDistrictsList() {
     textWrap.className = "min-w-0 space-y-0.5";
     textWrap.innerHTML = `
       <div class="flex items-center gap-1.5 flex-wrap">
-        <h4 class="text-sm font-extrabold text-slate-900 dark:text-white">${escapeHtml(st.name)}</h4>
-        <span class="px-2 py-0.5 rounded-full bg-indigo-100 dark:bg-indigo-950/70 text-indigo-800 dark:text-indigo-300 text-[10px] font-bold">${mappedCount} ${mappedCount === 1 ? "district" : "districts"}</span>
+        <h4 class="text-[13.5px] font-semibold text-[var(--atlas-ink)]">${escapeHtml(st.name)}</h4>
+        <span class="px-2 py-0.5 rounded-full bg-[var(--atlas-bg-subtle)] text-[var(--atlas-ink-body)] text-[10.5px] font-medium">${mappedCount} ${mappedCount === 1 ? "district" : "districts"}</span>
         <span class="px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 text-[10px] font-bold">${escapeHtml(st.type)}</span>
       </div>
       <p class="text-[11px] text-slate-500 dark:text-slate-400 truncate">Capital: ${escapeHtml(st.capital)} • ${escapeHtml(st.region)} India</p>
@@ -1808,14 +1795,14 @@ function renderDistrictsList() {
       infoWrap.innerHTML = `
         <div class="flex flex-wrap gap-1.5">${tagsHtml}</div>
         ${noteObj && noteObj.highlight ? `<p class="text-slate-700 dark:text-slate-200 font-semibold">${escapeHtml(noteObj.highlight)}</p>` : ""}
-        <p class="text-slate-700 dark:text-slate-200 bg-indigo-50/70 dark:bg-indigo-950/30 p-2.5 rounded-xl border border-indigo-200/70 dark:border-indigo-800/60"><strong>🎯 UPSC Pointer:</strong> ${escapeHtml((noteObj && noteObj.upscNote) || st.upscNote || st.fact)}</p>
+        <p class="atlas-pointer-callout"><strong>UPSC Pointer:</strong> ${escapeHtml((noteObj && noteObj.upscNote) || st.upscNote || st.fact)}</p>
       `;
 
       const actionRow = document.createElement("div");
       actionRow.className = "flex items-center justify-end gap-2 pt-1";
       actionRow.innerHTML = `
         <button type="button" onclick="quizSingleStateDistricts('${st.id}')" class="px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-slate-100 text-xs font-extrabold hover:opacity-90 transition">🎯 Quiz ${escapeHtml(st.id)}</button>
-        <button type="button" onclick="studyStateDistrictsOnMap('${st.id}')" class="px-3 py-1.5 rounded-xl bg-indigo-600 text-white text-xs font-extrabold hover:bg-indigo-700 transition">🗺️ Study on Map</button>
+        <button type="button" onclick="studyStateDistrictsOnMap('${st.id}')" class="px-3.5 py-1.5 rounded-lg atlas-btn-primary text-xs font-semibold">Study on Map</button>
       `;
 
       body.appendChild(infoWrap);
@@ -2028,24 +2015,24 @@ function ensureGenericListView() {
   sec.id = "genericListView";
   sec.className = "hidden flex-1 max-w-3xl w-full mx-auto px-3 sm:px-5 py-4 space-y-4";
   sec.innerHTML = `
-    <div class="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 p-4 shadow-sm space-y-3">
-      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+    <div class="atlas-dir-header rounded-2xl p-4 sm:p-5 space-y-3.5">
+      <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
         <div>
-          <span id="genericListBadge" class="px-2 py-0.5 rounded-full bg-teal-100 dark:bg-teal-950 text-teal-800 dark:text-teal-300 text-[10px] font-black tracking-wider">UPSC CSE DIRECTORY</span>
-          <h2 id="genericListTitle" class="text-lg sm:text-xl font-black mt-1">Module Directory</h2>
-          <p id="genericListSubtitle" class="text-xs text-slate-500 dark:text-slate-400">Sorted alphabetically • Tap any card to expand UPSC facts</p>
+          <span id="genericListBadge" class="atlas-kicker text-[var(--atlas-accent-ink)]">UPSC CSE Directory</span>
+          <h2 id="genericListTitle" class="atlas-serif text-xl sm:text-2xl font-semibold text-[var(--atlas-ink)] mt-0.5">Module Directory</h2>
+          <p id="genericListSubtitle" class="text-xs text-[var(--atlas-ink-muted)] mt-0.5">Sorted alphabetically · Tap any card to expand</p>
         </div>
         <div class="flex gap-2 shrink-0">
-          <button id="genericListStudyBtn" type="button" class="px-3 py-2 rounded-2xl bg-slate-100 dark:bg-slate-800 text-xs font-extrabold hover:opacity-90 transition">🗺️ Study Map</button>
-          <button id="genericListQuizBtn" type="button" class="px-3 py-2 rounded-2xl bg-teal-600 text-white text-xs font-extrabold shadow hover:bg-teal-700 transition">🚀 Quiz</button>
+          <button id="genericListStudyBtn" type="button" class="px-3.5 py-2 rounded-xl atlas-btn-secondary text-xs font-medium">Study Map</button>
+          <button id="genericListQuizBtn" type="button" class="px-3.5 py-2 rounded-xl atlas-btn-primary text-xs font-semibold">Quiz</button>
         </div>
       </div>
-      <div class="flex flex-col gap-2">
-        <input id="genericListSearch" type="text" oninput="renderGenericList()" placeholder="Search name, state, category, separates, connects, fact or UPSC note..." class="w-full px-3 py-2 text-xs rounded-2xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:border-teal-500" />
-        <div id="genericListFilterPills" class="flex flex-wrap gap-1.5 pb-0.5"></div>
+      <div class="flex flex-col gap-2.5">
+        <input id="genericListSearch" type="text" oninput="renderGenericList()" placeholder="Search name, state, category, separates, connects, fact or UPSC note..." class="w-full px-3.5 py-2 text-xs sm:text-[13px] rounded-xl atlas-input" />
+        <div id="genericListFilterPills" class="flex flex-wrap gap-1.5 atlas-filter-bar"></div>
       </div>
     </div>
-    <div id="genericListContainer" class="space-y-2.5 pb-8"></div>
+    <div id="genericListContainer" class="space-y-2 pb-10"></div>
   `;
   const summaryView = document.getElementById("summaryView");
   if (summaryView && summaryView.parentNode) {
@@ -2147,8 +2134,8 @@ function renderGenericListFilters() {
     btn.setAttribute("data-genlistfilter", f.key);
     btn.onclick = () => setGenericListFilter(f.key);
     btn.className = active
-      ? "px-3 py-1.5 rounded-xl bg-teal-600 text-white text-xs font-extrabold shrink-0 transition"
-      : "px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 text-xs font-extrabold shrink-0 hover:bg-slate-200 dark:hover:bg-slate-700 transition";
+      ? "px-3 py-1 rounded-full bg-[var(--atlas-accent)] text-white text-xs font-medium shrink-0 transition"
+      : "px-3 py-1 rounded-full bg-[var(--atlas-bg-subtle)] text-[var(--atlas-ink-body)] text-xs font-medium shrink-0 hover:bg-[var(--atlas-bg-hover)] transition";
     btn.textContent = f.label;
     pillsWrap.appendChild(btn);
   });
@@ -2233,7 +2220,7 @@ function renderGenericList() {
     const allMinorCnt = items.filter((it) => it.isMinorProject).length;
     const disputeCnt = items.filter((it) => it.disputedOrIwt).length;
     const strip = document.createElement("div");
-    strip.className = "bg-gradient-to-br from-emerald-900 via-teal-900 to-cyan-950 text-white rounded-3xl p-3.5 shadow-sm border border-emerald-700/40 space-y-2.5";
+    strip.className = "atlas-spotlight-strip rounded-2xl p-4 space-y-3";
     strip.innerHTML = `
       <div class="flex items-center justify-between gap-2">
         <div>
@@ -2243,15 +2230,15 @@ function renderGenericList() {
         <span class="px-2 py-0.5 rounded-full bg-white/15 text-[10px] font-extrabold shrink-0">${allMinorCnt} Projects</span>
       </div>
       <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
-        <button type="button" onclick="setGenericListFilter('ts_minor')" class="rounded-2xl p-2.5 text-left border transition ${genericListFilter === "ts_minor" ? "bg-emerald-500 border-emerald-300 text-white shadow" : "bg-white/10 hover:bg-white/20 border-white/15 text-white"}">
+        <button type="button" onclick="setGenericListFilter('ts_minor')" class="rounded-2xl p-2.5 text-left border transition ${genericListFilter === "ts_minor" ? "bg-emerald-500 border-emerald-300 text-white shadow" : "bg-white/[0.07] hover:bg-white/[0.13] border-white/10 text-white"}">
           <div class="text-xs font-black">🏛️ Telangana Minor & Med</div>
           <div class="text-[10px] text-white/85 font-semibold mt-0.5">${tsMinorCnt} dams • Kakatiya, Manair, Nizam</div>
         </button>
-        <button type="button" onclick="setGenericListFilter('all_minor')" class="rounded-2xl p-2.5 text-left border transition ${genericListFilter === "all_minor" ? "bg-amber-500 border-amber-300 text-white shadow" : "bg-white/10 hover:bg-white/20 border-white/15 text-white"}">
+        <button type="button" onclick="setGenericListFilter('all_minor')" class="rounded-2xl p-2.5 text-left border transition ${genericListFilter === "all_minor" ? "bg-amber-500 border-amber-300 text-white shadow" : "bg-white/[0.07] hover:bg-white/[0.13] border-white/10 text-white"}">
           <div class="text-xs font-black">🔧 All-State Minor & Med</div>
           <div class="text-[10px] text-white/85 font-semibold mt-0.5">${allMinorCnt} dams • TS, AP, KA, KL, TN, MH, MP, OD…</div>
         </button>
-        <button type="button" onclick="setGenericListFilter('disputes')" class="rounded-2xl p-2.5 text-left border transition ${genericListFilter === "disputes" ? "bg-rose-500 border-rose-300 text-white shadow" : "bg-white/10 hover:bg-white/20 border-white/15 text-white"}">
+        <button type="button" onclick="setGenericListFilter('disputes')" class="rounded-2xl p-2.5 text-left border transition ${genericListFilter === "disputes" ? "bg-rose-500 border-rose-300 text-white shadow" : "bg-white/[0.07] hover:bg-white/[0.13] border-white/10 text-white"}">
           <div class="text-xs font-black">⚠️ Disputes, IWT & NDSA</div>
           <div class="text-[10px] text-white/85 font-semibold mt-0.5">${disputeCnt} flashpoints • IWT 2025, Medigadda</div>
         </button>
@@ -2266,7 +2253,7 @@ function renderGenericList() {
     const minorCnt = items.filter((it) => it.isMinorPort).length;
     const h2Cnt = items.filter((it) => it.greenH2Hub).length;
     const strip = document.createElement("div");
-    strip.className = "bg-gradient-to-br from-blue-950 via-indigo-950 to-slate-900 text-white rounded-3xl p-3.5 shadow-sm border border-blue-700/40 space-y-2.5";
+    strip.className = "atlas-spotlight-strip rounded-2xl p-4 space-y-3";
     strip.innerHTML = `
       <div class="flex items-center justify-between gap-2">
         <div>
@@ -2276,15 +2263,15 @@ function renderGenericList() {
         <span class="px-2 py-0.5 rounded-full bg-white/15 text-[10px] font-extrabold shrink-0">9 States • 4 UTs</span>
       </div>
       <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
-        <button type="button" onclick="setGenericListFilter('major')" class="rounded-2xl p-2.5 text-left border transition ${genericListFilter === "major" ? "bg-blue-600 border-blue-300 text-white shadow" : "bg-white/10 hover:bg-white/20 border-white/15 text-white"}">
+        <button type="button" onclick="setGenericListFilter('major')" class="rounded-2xl p-2.5 text-left border transition ${genericListFilter === "major" ? "bg-blue-600 border-blue-300 text-white shadow" : "bg-white/[0.07] hover:bg-white/[0.13] border-white/10 text-white"}">
           <div class="text-xs font-black">⚓ Major & Mega Ports</div>
           <div class="text-[10px] text-white/85 font-semibold mt-0.5">${majorCnt} ports • 12 Op + Haldia + Vadhavan + Galathea</div>
         </button>
-        <button type="button" onclick="setGenericListFilter('all_minor')" class="rounded-2xl p-2.5 text-left border transition ${genericListFilter === "all_minor" ? "bg-cyan-600 border-cyan-300 text-white shadow" : "bg-white/10 hover:bg-white/20 border-white/15 text-white"}">
+        <button type="button" onclick="setGenericListFilter('all_minor')" class="rounded-2xl p-2.5 text-left border transition ${genericListFilter === "all_minor" ? "bg-cyan-600 border-cyan-300 text-white shadow" : "bg-white/[0.07] hover:bg-white/[0.13] border-white/10 text-white"}">
           <div class="text-xs font-black">🔧 Minor / Non-Major Ports</div>
           <div class="text-[10px] text-white/85 font-semibold mt-0.5">${minorCnt} ports • West, East & Island UTs</div>
         </button>
-        <button type="button" onclick="setGenericListFilter('green_h2')" class="rounded-2xl p-2.5 text-left border transition ${genericListFilter === "green_h2" ? "bg-emerald-600 border-emerald-300 text-white shadow" : "bg-white/10 hover:bg-white/20 border-white/15 text-white"}">
+        <button type="button" onclick="setGenericListFilter('green_h2')" class="rounded-2xl p-2.5 text-left border transition ${genericListFilter === "green_h2" ? "bg-emerald-600 border-emerald-300 text-white shadow" : "bg-white/[0.07] hover:bg-white/[0.13] border-white/10 text-white"}">
           <div class="text-xs font-black">⚡ Green Hydrogen Hubs</div>
           <div class="text-[10px] text-white/85 font-semibold mt-0.5">${h2Cnt} hubs • Kandla, Paradip, VOC</div>
         </button>
@@ -2299,7 +2286,7 @@ function renderGenericList() {
     const trivCnt = items.filter((it) => it.isTriveni).length;
     const penCnt = items.filter((it) => it.category === "Peninsular Sacred Sangams").length;
     const strip = document.createElement("div");
-    strip.className = "bg-gradient-to-br from-sky-950 via-indigo-950 to-slate-900 text-white rounded-3xl p-3.5 shadow-sm border border-sky-700/40 space-y-2.5";
+    strip.className = "atlas-spotlight-strip rounded-2xl p-4 space-y-3";
     strip.innerHTML = `
       <div class="flex items-center justify-between gap-2">
         <div>
@@ -2310,15 +2297,15 @@ function renderGenericList() {
       </div>
       <p class="text-[10px] text-sky-100/90 leading-snug">Memory trick: <strong>V-N-K-R-D</strong> along Alaknanda — Dhauliganga • Nandakini • Pindar • Mandakini • Bhagirathi (= Ganga). Zoom into Uttarakhand on Study Map for crisp river valleys!</p>
       <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
-        <button type="button" onclick="setGenericListFilter('panch_prayag_cat')" class="rounded-2xl p-2.5 text-left border transition ${genericListFilter === "panch_prayag_cat" || genericListFilter === "only_panch" ? "bg-sky-500 border-sky-300 text-white shadow" : "bg-white/10 hover:bg-white/20 border-white/15 text-white"}">
+        <button type="button" onclick="setGenericListFilter('panch_prayag_cat')" class="rounded-2xl p-2.5 text-left border transition ${genericListFilter === "panch_prayag_cat" || genericListFilter === "only_panch" ? "bg-sky-500 border-sky-300 text-white shadow" : "bg-white/[0.07] hover:bg-white/[0.13] border-white/10 text-white"}">
           <div class="text-xs font-black">🔱 Panch Prayag & Headstreams</div>
           <div class="text-[10px] text-white/85 font-semibold mt-0.5">${ppCnt} sites • Real OSM valleys</div>
         </button>
-        <button type="button" onclick="setGenericListFilter('triveni')" class="rounded-2xl p-2.5 text-left border transition ${genericListFilter === "triveni" ? "bg-amber-500 border-amber-300 text-white shadow" : "bg-white/10 hover:bg-white/20 border-white/15 text-white"}">
+        <button type="button" onclick="setGenericListFilter('triveni')" class="rounded-2xl p-2.5 text-left border transition ${genericListFilter === "triveni" ? "bg-amber-500 border-amber-300 text-white shadow" : "bg-white/[0.07] hover:bg-white/[0.13] border-white/10 text-white"}">
           <div class="text-xs font-black">✨ Triveni & 5-River Sangams</div>
           <div class="text-[10px] text-white/85 font-semibold mt-0.5">${trivCnt} sites • Maha Kumbh 2025, Pachnada</div>
         </button>
-        <button type="button" onclick="setGenericListFilter('peninsular')" class="rounded-2xl p-2.5 text-left border transition ${genericListFilter === "peninsular" ? "bg-emerald-600 border-emerald-300 text-white shadow" : "bg-white/10 hover:bg-white/20 border-white/15 text-white"}">
+        <button type="button" onclick="setGenericListFilter('peninsular')" class="rounded-2xl p-2.5 text-left border transition ${genericListFilter === "peninsular" ? "bg-emerald-600 border-emerald-300 text-white shadow" : "bg-white/[0.07] hover:bg-white/[0.13] border-white/10 text-white"}">
           <div class="text-xs font-black">🌴 Peninsular Sacred Sangams</div>
           <div class="text-[10px] text-white/85 font-semibold mt-0.5">${penCnt} sites • Kaleshwaram, Sangameshwaram</div>
         </button>
@@ -2334,7 +2321,7 @@ function renderGenericList() {
     const tnCnt = items.filter((it) => it.stateId === "TN").length;
     const upCnt = items.filter((it) => it.stateId === "UP").length;
     const strip = document.createElement("div");
-    strip.className = "bg-gradient-to-br from-emerald-950 via-teal-950 to-slate-900 text-white rounded-3xl p-3.5 shadow-sm border border-emerald-700/40 space-y-2.5";
+    strip.className = "atlas-spotlight-strip rounded-2xl p-4 space-y-3";
     strip.innerHTML = `
       <div class="flex items-center justify-between gap-2">
         <div>
@@ -2345,15 +2332,15 @@ function renderGenericList() {
       </div>
       <p class="text-[10px] text-emerald-100/90 leading-snug">Latest (15 Oct 2026): <strong>Sauj Jheel (UP)</strong> &amp; <strong>Sukhna Lake (Chandigarh)</strong>. Zero sites yet in TS, NL, ML, DL, PY, D&amp;D, A&amp;N, LD. Montreux: Keoladeo &amp; Loktak (Chilika removed 2002).</p>
       <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
-        <button type="button" onclick="setGenericListFilter('new_25_26')" class="rounded-2xl p-2.5 text-left border transition ${genericListFilter === "new_25_26" ? "bg-amber-500 border-amber-300 text-white shadow" : "bg-white/10 hover:bg-white/20 border-white/15 text-white"}">
+        <button type="button" onclick="setGenericListFilter('new_25_26')" class="rounded-2xl p-2.5 text-left border transition ${genericListFilter === "new_25_26" ? "bg-amber-500 border-amber-300 text-white shadow" : "bg-white/[0.07] hover:bg-white/[0.13] border-white/10 text-white"}">
           <div class="text-xs font-black">🆕 2025–26 Additions</div>
           <div class="text-[10px] text-white/85 font-semibold mt-0.5">${newCnt} sites • Glaw, Kopra, Sukhna, Sauj</div>
         </button>
-        <button type="button" onclick="setGenericListFilter('montreux')" class="rounded-2xl p-2.5 text-left border transition ${genericListFilter === "montreux" ? "bg-rose-600 border-rose-300 text-white shadow" : "bg-white/10 hover:bg-white/20 border-white/15 text-white"}">
+        <button type="button" onclick="setGenericListFilter('montreux')" class="rounded-2xl p-2.5 text-left border transition ${genericListFilter === "montreux" ? "bg-rose-600 border-rose-300 text-white shadow" : "bg-white/[0.07] hover:bg-white/[0.13] border-white/10 text-white"}">
           <div class="text-xs font-black">🚨 Montreux Record</div>
           <div class="text-[10px] text-white/85 font-semibold mt-0.5">${mrCnt} current • Keoladeo &amp; Loktak</div>
         </button>
-        <button type="button" onclick="setGenericListFilter('tn')" class="rounded-2xl p-2.5 text-left border transition ${genericListFilter === "tn" ? "bg-emerald-600 border-emerald-300 text-white shadow" : "bg-white/10 hover:bg-white/20 border-white/15 text-white"}">
+        <button type="button" onclick="setGenericListFilter('tn')" class="rounded-2xl p-2.5 text-left border transition ${genericListFilter === "tn" ? "bg-emerald-600 border-emerald-300 text-white shadow" : "bg-white/[0.07] hover:bg-white/[0.13] border-white/10 text-white"}">
           <div class="text-xs font-black">🏆 Top States: TN #1, UP #2</div>
           <div class="text-[10px] text-white/85 font-semibold mt-0.5">Tamil Nadu (${tnCnt}) • Uttar Pradesh (${upCnt})</div>
         </button>
@@ -2368,7 +2355,7 @@ function renderGenericList() {
     const nw = items.filter((it) => it.isNewRecent).length;
     const mp = items.filter((it) => it.stateId === "MP").length;
     const strip = document.createElement("div");
-    strip.className = "bg-gradient-to-br from-emerald-950 via-green-950 to-slate-900 text-white rounded-3xl p-3.5 shadow-sm border border-emerald-700/40 space-y-2.5";
+    strip.className = "atlas-spotlight-strip rounded-2xl p-4 space-y-3";
     strip.innerHTML = `
       <div class="flex items-center justify-between gap-2">
         <div>
@@ -2379,15 +2366,15 @@ function renderGenericList() {
       </div>
       <p class="text-[10px] text-emerald-100/90 leading-snug">Newest (58th): <strong>Madhav TR (MP, Mar 2025)</strong>. Largest total &amp; core: Nagarjunsagar–Srisailam. Smallest total: Nameri; Smallest core: Orang. Trap: Gir, Dachigam, Hemis &amp; Bhitarkanika are NOT Tiger Reserves.</p>
       <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
-        <button type="button" onclick="setGenericListFilter('first9')" class="rounded-2xl p-2.5 text-left border transition ${genericListFilter === "first9" ? "bg-emerald-600 border-emerald-300 text-white shadow" : "bg-white/10 hover:bg-white/20 border-white/15 text-white"}">
+        <button type="button" onclick="setGenericListFilter('first9')" class="rounded-2xl p-2.5 text-left border transition ${genericListFilter === "first9" ? "bg-emerald-600 border-emerald-300 text-white shadow" : "bg-white/[0.07] hover:bg-white/[0.13] border-white/10 text-white"}">
           <div class="text-xs font-black">🏆 Original 1973 Project Tiger</div>
           <div class="text-[10px] text-white/85 font-semibold mt-0.5">${f9} founding reserves • Corbett to Bandipur</div>
         </button>
-        <button type="button" onclick="setGenericListFilter('new21_25')" class="rounded-2xl p-2.5 text-left border transition ${genericListFilter === "new21_25" ? "bg-amber-500 border-amber-300 text-white shadow" : "bg-white/10 hover:bg-white/20 border-white/15 text-white"}">
+        <button type="button" onclick="setGenericListFilter('new21_25')" class="rounded-2xl p-2.5 text-left border transition ${genericListFilter === "new21_25" ? "bg-amber-500 border-amber-300 text-white shadow" : "bg-white/[0.07] hover:bg-white/[0.13] border-white/10 text-white"}">
           <div class="text-xs font-black">🆕 2021–2025 Additions</div>
           <div class="text-[10px] text-white/85 font-semibold mt-0.5">${nw} newest (#51–#58) • Ratapani, Madhav</div>
         </button>
-        <button type="button" onclick="setGenericListFilter('mp')" class="rounded-2xl p-2.5 text-left border transition ${genericListFilter === "mp" ? "bg-teal-600 border-teal-300 text-white shadow" : "bg-white/10 hover:bg-white/20 border-white/15 text-white"}">
+        <button type="button" onclick="setGenericListFilter('mp')" class="rounded-2xl p-2.5 text-left border transition ${genericListFilter === "mp" ? "bg-teal-600 border-teal-300 text-white shadow" : "bg-white/[0.07] hover:bg-white/[0.13] border-white/10 text-white"}">
           <div class="text-xs font-black">🥇 Top State: MP (785 Tigers)</div>
           <div class="text-[10px] text-white/85 font-semibold mt-0.5">${mp} reserves • MH (6) • KA/RJ/TN (5 each)</div>
         </button>
@@ -2406,7 +2393,7 @@ function renderGenericList() {
     const extCnt = items.filter((it) => it.originCountry && it.originCountry !== "India").length;
     const smallCnt = items.filter((it) => it.isSmallRiver).length;
     const strip = document.createElement("div");
-    strip.className = "bg-gradient-to-br from-blue-950 via-cyan-950 to-slate-900 text-white rounded-3xl p-3.5 shadow-sm border border-cyan-700/40 space-y-2.5";
+    strip.className = "atlas-spotlight-strip rounded-2xl p-4 space-y-3";
     strip.innerHTML = `
       <div class="flex items-center justify-between gap-2">
         <div>
@@ -2417,19 +2404,19 @@ function renderGenericList() {
       </div>
       <p class="text-[10px] text-cyan-100/90 leading-snug">Amber rings mark starting points in <strong>Tibet, Nepal, Bhutan, Pakistan &amp; Myanmar</strong>; dashed lines trace transboundary stretches outside India. Tap any river for ordered districts, Rigvedic name, dams &amp; disputes.</p>
       <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
-        <button type="button" onclick="setGenericListFilter('ganga')" class="rounded-2xl p-2 text-left border transition ${genericListFilter === "ganga" ? "bg-blue-600 border-blue-300 text-white shadow" : "bg-white/10 hover:bg-white/20 border-white/15 text-white"}">
+        <button type="button" onclick="setGenericListFilter('ganga')" class="rounded-2xl p-2 text-left border transition ${genericListFilter === "ganga" ? "bg-blue-600 border-blue-300 text-white shadow" : "bg-white/[0.07] hover:bg-white/[0.13] border-white/10 text-white"}">
           <div class="text-xs font-black">🕉️ Ganga–Yamuna</div>
           <div class="text-[10px] text-white/85 font-semibold mt-0.5">${gangaCnt} rivers • Panch Prayag</div>
         </button>
-        <button type="button" onclick="setGenericListFilter('indus')" class="rounded-2xl p-2 text-left border transition ${genericListFilter === "indus" ? "bg-sky-600 border-sky-300 text-white shadow" : "bg-white/10 hover:bg-white/20 border-white/15 text-white"}">
+        <button type="button" onclick="setGenericListFilter('indus')" class="rounded-2xl p-2 text-left border transition ${genericListFilter === "indus" ? "bg-sky-600 border-sky-300 text-white shadow" : "bg-white/[0.07] hover:bg-white/[0.13] border-white/10 text-white"}">
           <div class="text-xs font-black">❄️ Indus &amp; NE</div>
           <div class="text-[10px] text-white/85 font-semibold mt-0.5">${indusCnt} Indus • ${brahmaCnt} NE</div>
         </button>
-        <button type="button" onclick="setGenericListFilter('ext_origin')" class="rounded-2xl p-2 text-left border transition ${genericListFilter === "ext_origin" ? "bg-amber-600 border-amber-300 text-white shadow" : "bg-white/10 hover:bg-white/20 border-white/15 text-white"}">
+        <button type="button" onclick="setGenericListFilter('ext_origin')" class="rounded-2xl p-2 text-left border transition ${genericListFilter === "ext_origin" ? "bg-amber-600 border-amber-300 text-white shadow" : "bg-white/[0.07] hover:bg-white/[0.13] border-white/10 text-white"}">
           <div class="text-xs font-black">🌐 Foreign Origins</div>
           <div class="text-[10px] text-white/85 font-semibold mt-0.5">${extCnt} start outside India</div>
         </button>
-        <button type="button" onclick="setGenericListFilter('small')" class="rounded-2xl p-2 text-left border transition ${genericListFilter === "small" ? "bg-teal-600 border-teal-300 text-white shadow" : "bg-white/10 hover:bg-white/20 border-white/15 text-white"}">
+        <button type="button" onclick="setGenericListFilter('small')" class="rounded-2xl p-2 text-left border transition ${genericListFilter === "small" ? "bg-teal-600 border-teal-300 text-white shadow" : "bg-white/[0.07] hover:bg-white/[0.13] border-white/10 text-white"}">
           <div class="text-xs font-black">💧 Small &amp; Coastal</div>
           <div class="text-[10px] text-white/85 font-semibold mt-0.5">${smallCnt} rivers • ${westCnt}W / ${eastCnt}E</div>
         </button>
@@ -2443,7 +2430,7 @@ function renderGenericList() {
     const pkCnt = items.filter((it) => it.type === "peak").length;
     const rgCnt = items.filter((it) => it.type === "range").length;
     const strip = document.createElement("div");
-    strip.className = "bg-gradient-to-br from-amber-950 via-stone-900 to-slate-900 text-white rounded-3xl p-3.5 shadow-sm border border-amber-700/40 space-y-2.5";
+    strip.className = "atlas-spotlight-strip rounded-2xl p-4 space-y-3";
     strip.innerHTML = `
       <div class="flex items-center justify-between gap-2">
         <div>
@@ -2453,15 +2440,15 @@ function renderGenericList() {
         <span class="px-2 py-0.5 rounded-full bg-white/15 text-[10px] font-extrabold shrink-0">${rgCnt} Ranges • ${pkCnt} Peaks</span>
       </div>
       <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
-        <button type="button" onclick="setGenericListFilter('trans')" class="rounded-2xl p-2.5 text-left border transition ${genericListFilter === "trans" ? "bg-cyan-600 border-cyan-300 text-white shadow" : "bg-white/10 hover:bg-white/20 border-white/15 text-white"}">
+        <button type="button" onclick="setGenericListFilter('trans')" class="rounded-2xl p-2.5 text-left border transition ${genericListFilter === "trans" ? "bg-cyan-600 border-cyan-300 text-white shadow" : "bg-white/[0.07] hover:bg-white/[0.13] border-white/10 text-white"}">
           <div class="text-xs font-black">❄️ Trans-Himalaya</div>
           <div class="text-[10px] text-white/85 font-semibold mt-0.5">Karakoram → Ladakh → Zanskar (K2)</div>
         </button>
-        <button type="button" onclick="setGenericListFilter('ne')" class="rounded-2xl p-2.5 text-left border transition ${genericListFilter === "ne" ? "bg-amber-600 border-amber-300 text-white shadow" : "bg-white/10 hover:bg-white/20 border-white/15 text-white"}">
+        <button type="button" onclick="setGenericListFilter('ne')" class="rounded-2xl p-2.5 text-left border transition ${genericListFilter === "ne" ? "bg-amber-600 border-amber-300 text-white shadow" : "bg-white/[0.07] hover:bg-white/[0.13] border-white/10 text-white"}">
           <div class="text-xs font-black">🌄 NE &amp; Purvanchal</div>
           <div class="text-[10px] text-white/85 font-semibold mt-0.5">Dafla–Miri–Abor–Mishmi • Patkai–Mizo</div>
         </button>
-        <button type="button" onclick="setGenericListFilter('peaks')" class="rounded-2xl p-2.5 text-left border transition ${genericListFilter === "peaks" ? "bg-orange-600 border-orange-300 text-white shadow" : "bg-white/10 hover:bg-white/20 border-white/15 text-white"}">
+        <button type="button" onclick="setGenericListFilter('peaks')" class="rounded-2xl p-2.5 text-left border transition ${genericListFilter === "peaks" ? "bg-orange-600 border-orange-300 text-white shadow" : "bg-white/[0.07] hover:bg-white/[0.13] border-white/10 text-white"}">
           <div class="text-xs font-black">🔺 Iconic Summits</div>
           <div class="text-[10px] text-white/85 font-semibold mt-0.5">Nanda Devi, Anamudi, Jindhagada, Saddle</div>
         </button>
@@ -2476,7 +2463,7 @@ function renderGenericList() {
     const glCnt = items.filter((it) => it.category === "Glacial & High-Altitude").length;
     const lgCnt = items.filter((it) => it.category === "Brackish & Lagoon").length;
     const strip = document.createElement("div");
-    strip.className = "bg-gradient-to-br from-cyan-950 via-sky-950 to-slate-900 text-white rounded-3xl p-3.5 shadow-sm border border-cyan-700/40 space-y-2.5";
+    strip.className = "atlas-spotlight-strip rounded-2xl p-4 space-y-3";
     strip.innerHTML = `
       <div class="flex items-center justify-between gap-2">
         <div>
@@ -2486,15 +2473,15 @@ function renderGenericList() {
         <span class="px-2 py-0.5 rounded-full bg-white/15 text-[10px] font-extrabold shrink-0">${rsCnt} Ramsar Lakes</span>
       </div>
       <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
-        <button type="button" onclick="setGenericListFilter('ramsar')" class="rounded-2xl p-2.5 text-left border transition ${genericListFilter === "ramsar" ? "bg-teal-600 border-teal-300 text-white shadow" : "bg-white/10 hover:bg-white/20 border-white/15 text-white"}">
+        <button type="button" onclick="setGenericListFilter('ramsar')" class="rounded-2xl p-2.5 text-left border transition ${genericListFilter === "ramsar" ? "bg-teal-600 border-teal-300 text-white shadow" : "bg-white/[0.07] hover:bg-white/[0.13] border-white/10 text-white"}">
           <div class="text-xs font-black">🌾 Ramsar Lakes</div>
           <div class="text-[10px] text-white/85 font-semibold mt-0.5">${rsCnt} sites • Loktak, Chilika, Renuka, Sukhna</div>
         </button>
-        <button type="button" onclick="setGenericListFilter('glacial')" class="rounded-2xl p-2.5 text-left border transition ${genericListFilter === "glacial" ? "bg-sky-600 border-sky-300 text-white shadow" : "bg-white/10 hover:bg-white/20 border-white/15 text-white"}">
+        <button type="button" onclick="setGenericListFilter('glacial')" class="rounded-2xl p-2.5 text-left border transition ${genericListFilter === "glacial" ? "bg-sky-600 border-sky-300 text-white shadow" : "bg-white/[0.07] hover:bg-white/[0.13] border-white/10 text-white"}">
           <div class="text-xs font-black">🧊 Glacial &amp; High-Alt</div>
           <div class="text-[10px] text-white/85 font-semibold mt-0.5">${glCnt} lakes • Pangong, Tso Moriri, Gurudongmar</div>
         </button>
-        <button type="button" onclick="setGenericListFilter('lagoon')" class="rounded-2xl p-2.5 text-left border transition ${genericListFilter === "lagoon" ? "bg-indigo-600 border-indigo-300 text-white shadow" : "bg-white/10 hover:bg-white/20 border-white/15 text-white"}">
+        <button type="button" onclick="setGenericListFilter('lagoon')" class="rounded-2xl p-2.5 text-left border transition ${genericListFilter === "lagoon" ? "bg-indigo-600 border-indigo-300 text-white shadow" : "bg-white/[0.07] hover:bg-white/[0.13] border-white/10 text-white"}">
           <div class="text-xs font-black">🏖️ Lagoons &amp; Backwaters</div>
           <div class="text-[10px] text-white/85 font-semibold mt-0.5">${lgCnt} coastal • Vembanad, Chilika, Pulicat</div>
         </button>
@@ -2510,7 +2497,7 @@ function renderGenericList() {
     const mixCnt = items.filter((it) => it.category === "Mixed").length;
     const recCnt = items.filter((it) => it.isRecent2021_26).length;
     const strip = document.createElement("div");
-    strip.className = "bg-gradient-to-br from-rose-950 via-amber-950 to-slate-900 text-white rounded-3xl p-3.5 shadow-sm border border-rose-700/40 space-y-2.5";
+    strip.className = "atlas-spotlight-strip rounded-2xl p-4 space-y-3";
     strip.innerHTML = `
       <div class="flex items-center justify-between gap-2">
         <div>
@@ -2521,15 +2508,15 @@ function renderGenericList() {
       </div>
       <p class="text-[10px] text-rose-100/90 leading-snug">Latest inscriptions: <strong>#45 Sarnath</strong> (Jul 2026, Busan 48th WHC) • <strong>#44 Maratha Military Landscapes</strong> (Jul 2025, 11 MH + Gingee TN) • <strong>#43 Moidams</strong> (Jul 2024, New Delhi 46th WHC).</p>
       <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
-        <button type="button" onclick="setGenericListFilter('recent')" class="rounded-2xl p-2.5 text-left border transition ${genericListFilter === "recent" ? "bg-rose-600 border-rose-300 text-white shadow" : "bg-white/10 hover:bg-white/20 border-white/15 text-white"}">
+        <button type="button" onclick="setGenericListFilter('recent')" class="rounded-2xl p-2.5 text-left border transition ${genericListFilter === "recent" ? "bg-rose-600 border-rose-300 text-white shadow" : "bg-white/[0.07] hover:bg-white/[0.13] border-white/10 text-white"}">
           <div class="text-xs font-black">🆕 2021–2026 Inscriptions</div>
           <div class="text-[10px] text-white/85 font-semibold mt-0.5">${recCnt} sites • Sarnath, Maratha, Moidams</div>
         </button>
-        <button type="button" onclick="setGenericListFilter('natural')" class="rounded-2xl p-2.5 text-left border transition ${genericListFilter === "natural" ? "bg-emerald-600 border-emerald-300 text-white shadow" : "bg-white/10 hover:bg-white/20 border-white/15 text-white"}">
+        <button type="button" onclick="setGenericListFilter('natural')" class="rounded-2xl p-2.5 text-left border transition ${genericListFilter === "natural" ? "bg-emerald-600 border-emerald-300 text-white shadow" : "bg-white/[0.07] hover:bg-white/[0.13] border-white/10 text-white"}">
           <div class="text-xs font-black">🌿 Natural Heritage</div>
           <div class="text-[10px] text-white/85 font-semibold mt-0.5">${natCnt} sites • Kaziranga, Manas, Western Ghats</div>
         </button>
-        <button type="button" onclick="setGenericListFilter('mixed')" class="rounded-2xl p-2.5 text-left border transition ${genericListFilter === "mixed" ? "bg-amber-600 border-amber-300 text-white shadow" : "bg-white/10 hover:bg-white/20 border-white/15 text-white"}">
+        <button type="button" onclick="setGenericListFilter('mixed')" class="rounded-2xl p-2.5 text-left border transition ${genericListFilter === "mixed" ? "bg-amber-600 border-amber-300 text-white shadow" : "bg-white/[0.07] hover:bg-white/[0.13] border-white/10 text-white"}">
           <div class="text-xs font-black">✨ Sole Mixed Site</div>
           <div class="text-[10px] text-white/85 font-semibold mt-0.5">${mixCnt} site • Khangchendzonga NP (2016)</div>
         </button>
@@ -2550,11 +2537,11 @@ function renderGenericList() {
     const isExpanded = expandedGenericIds.has(item.id);
     const hasImg = hasItemImage(item);
     const card = document.createElement("div");
-    card.className = "bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xs overflow-hidden transition";
+    card.className = "atlas-dir-card rounded-2xl overflow-hidden";
 
     const headerBtn = document.createElement("button");
     headerBtn.type = "button";
-    headerBtn.className = "w-full p-3.5 flex items-center justify-between gap-3 text-left hover:bg-slate-50 dark:hover:bg-slate-800/50 transition";
+    headerBtn.className = "w-full px-4 py-3 flex items-center justify-between gap-3 text-left hover:bg-[var(--atlas-bg-subtle)]/55 transition";
     headerBtn.onclick = () => toggleGenericCardExpand(item.id);
 
     const leftWrap = document.createElement("div");
@@ -2579,27 +2566,27 @@ function renderGenericList() {
     textWrap.className = "min-w-0 space-y-0.5";
     const subParts = [item.wetlandType ? item.species?.split(",").slice(0, 2).join(", ").trim() : "", item.riversMeeting || "", item.coast || "", item.river ? item.river.split("(")[0].trim() : "", item.district ? item.district.split("(")[0].trim() : "", item.state, item.lengthKm || item.region].filter(Boolean).join(" • ");
     textWrap.innerHTML = `
-      <div class="flex items-center gap-1.5 flex-wrap">
-        <h4 class="text-sm font-extrabold text-slate-900 dark:text-white">${escapeHtml(item.name)}</h4>
+      <div class="flex items-center gap-1.5 flex-wrap atlas-row-badges">
+        <h4 class="text-[13.5px] font-semibold text-[var(--atlas-ink)]">${escapeHtml(item.name)}</h4>
         ${item.ramsarNo ? `<span class="px-1.5 py-0.5 rounded-full bg-slate-900 dark:bg-slate-200 text-white dark:text-slate-900 text-[10px] font-black">#${escapeHtml(String(item.ramsarNo))}</span>` : ""}
         ${item.montreuxRecord === "current" ? `<span class="px-2 py-0.5 rounded-full bg-rose-600 text-white text-[10px] font-black">🚨 Montreux Record</span>` : ""}
         ${item.montreuxRecord === "removed" ? `<span class="px-2 py-0.5 rounded-full bg-emerald-600 text-white text-[10px] font-black">✅ Ex-Montreux (2002)</span>` : ""}
         ${item.prayagOrder ? `<span class="px-2 py-0.5 rounded-full bg-sky-600 text-white text-[10px] font-black">🔱 Prayag #${escapeHtml(String(item.prayagOrder))}</span>` : ""}
-        ${item.isTriveni ? `<span class="px-2 py-0.5 rounded-full bg-amber-100 dark:bg-amber-950/70 text-amber-800 dark:text-amber-300 text-[10px] font-extrabold">✨ Triveni / Multi-River</span>` : ""}
+        ${item.isTriveni ? `<span class="px-2 py-0.5 rounded-full bg-[var(--atlas-ochre-soft)] text-[var(--atlas-ochre)] text-[10.5px] font-medium">✨ Triveni / Multi-River</span>` : ""}
         ${item.officialCode ? `<span class="px-2 py-0.5 rounded-full bg-slate-900 dark:bg-slate-200 text-white dark:text-slate-900 text-[10px] font-black">${escapeHtml(item.officialCode)}</span>` : ""}
-        ${item.category ? `<span class="px-2 py-0.5 rounded-full bg-teal-100 dark:bg-teal-950/70 text-teal-800 dark:text-teal-300 text-[10px] font-bold">${escapeHtml(item.category)}</span>` : ""}
-        ${item.isMajor ? `<span class="px-2 py-0.5 rounded-full bg-blue-100 dark:bg-blue-950/70 text-blue-800 dark:text-blue-300 text-[10px] font-extrabold">⚓ Major</span>` : ""}
-        ${item.isMinorPort ? `<span class="px-2 py-0.5 rounded-full bg-cyan-100 dark:bg-cyan-950/70 text-cyan-800 dark:text-cyan-300 text-[10px] font-extrabold">🔧 Minor/Non-Major</span>` : ""}
-        ${item.greenH2Hub ? `<span class="px-2 py-0.5 rounded-full bg-emerald-100 dark:bg-emerald-950/70 text-emerald-800 dark:text-emerald-300 text-[10px] font-extrabold">⚡ Green H2 Hub</span>` : ""}
-        ${item.transshipment ? `<span class="px-2 py-0.5 rounded-full bg-purple-100 dark:bg-purple-950/70 text-purple-800 dark:text-purple-300 text-[10px] font-extrabold">🔄 Transshipment</span>` : ""}
-        ${item.glofRisk ? `<span class="px-2 py-0.5 rounded-full bg-rose-100 dark:bg-rose-950/70 text-rose-800 dark:text-rose-300 text-[10px] font-extrabold">⚠️ GLOF Watch</span>` : ""}
-        ${item.disputedOrIwt ? `<span class="px-2 py-0.5 rounded-full bg-rose-100 dark:bg-rose-950/70 text-rose-800 dark:text-rose-300 text-[10px] font-extrabold">⚠️ Dispute/IWT</span>` : ""}
-        ${item.recentUpdate ? `<span class="px-2 py-0.5 rounded-full bg-amber-100 dark:bg-amber-950/70 text-amber-800 dark:text-amber-300 text-[10px] font-extrabold">🆕 2024–26</span>` : ""}
-        ${item.dripProject ? `<span class="px-2 py-0.5 rounded-full bg-sky-100 dark:bg-sky-950/70 text-sky-800 dark:text-sky-300 text-[10px] font-extrabold">🛡️ DRIP</span>` : ""}
-        ${item.isMinorProject ? `<span class="px-2 py-0.5 rounded-full bg-emerald-100 dark:bg-emerald-950/70 text-emerald-800 dark:text-emerald-300 text-[10px] font-extrabold">🔧 Minor/Med</span>` : ""}
-        ${item.isFirst1983 ? `<span class="px-2 py-0.5 rounded-full bg-amber-100 dark:bg-amber-950/70 text-amber-800 dark:text-amber-300 text-[10px] font-extrabold">🏆 1983 First 4</span>` : ""}
+        ${item.category ? `<span class="px-2 py-0.5 rounded-full bg-[var(--atlas-bg-subtle)] text-[var(--atlas-ink-body)] text-[10.5px] font-medium">${escapeHtml(item.category)}</span>` : ""}
+        ${item.isMajor ? `<span class="px-2 py-0.5 rounded-full bg-[var(--atlas-accent-soft)] text-[var(--atlas-accent-ink)] text-[10.5px] font-medium">⚓ Major</span>` : ""}
+        ${item.isMinorPort ? `<span class="px-2 py-0.5 rounded-full bg-[var(--atlas-bg-subtle)] text-[var(--atlas-ink-body)] text-[10.5px] font-medium">🔧 Minor/Non-Major</span>` : ""}
+        ${item.greenH2Hub ? `<span class="px-2 py-0.5 rounded-full bg-[var(--atlas-accent-soft)] text-[var(--atlas-accent-ink)] text-[10.5px] font-medium">⚡ Green H2 Hub</span>` : ""}
+        ${item.transshipment ? `<span class="px-2 py-0.5 rounded-full bg-[var(--atlas-bg-subtle)] text-[var(--atlas-ink-body)] text-[10.5px] font-medium">🔄 Transshipment</span>` : ""}
+        ${item.glofRisk ? `<span class="px-2 py-0.5 rounded-full bg-[var(--atlas-rose-soft)] text-[var(--atlas-rose)] text-[10.5px] font-medium">⚠️ GLOF Watch</span>` : ""}
+        ${item.disputedOrIwt ? `<span class="px-2 py-0.5 rounded-full bg-[var(--atlas-rose-soft)] text-[var(--atlas-rose)] text-[10.5px] font-medium">⚠️ Dispute/IWT</span>` : ""}
+        ${item.recentUpdate ? `<span class="px-2 py-0.5 rounded-full bg-[var(--atlas-ochre-soft)] text-[var(--atlas-ochre)] text-[10.5px] font-medium">🆕 2024–26</span>` : ""}
+        ${item.dripProject ? `<span class="px-2 py-0.5 rounded-full bg-[var(--atlas-bg-subtle)] text-[var(--atlas-ink-body)] text-[10.5px] font-medium">🛡️ DRIP</span>` : ""}
+        ${item.isMinorProject ? `<span class="px-2 py-0.5 rounded-full bg-[var(--atlas-accent-soft)] text-[var(--atlas-accent-ink)] text-[10.5px] font-medium">🔧 Minor/Med</span>` : ""}
+        ${item.isFirst1983 ? `<span class="px-2 py-0.5 rounded-full bg-[var(--atlas-ochre-soft)] text-[var(--atlas-ochre)] text-[10.5px] font-medium">🏆 1983 First 4</span>` : ""}
         ${item.isRecent2021_26 ? `<span class="px-2 py-0.5 rounded-full bg-rose-600 text-white text-[10px] font-black">🆕 ${escapeHtml(String(item.year || "2021–26"))}</span>` : ""}
-        ${!item.isRecent2021_26 && item.siteType && item.year ? `<span class="px-2 py-0.5 rounded-full bg-indigo-100 dark:bg-indigo-950/70 text-indigo-800 dark:text-indigo-300 text-[10px] font-bold">📅 ${escapeHtml(String(item.year))}</span>` : ""}
+        ${!item.isRecent2021_26 && item.siteType && item.year ? `<span class="px-2 py-0.5 rounded-full bg-[var(--atlas-bg-subtle)] text-[var(--atlas-ink-body)] text-[10.5px] font-medium">📅 ${escapeHtml(String(item.year))}</span>` : ""}
       </div>
       <p class="text-[11px] text-slate-500 dark:text-slate-400 truncate">${escapeHtml(subParts || mod.title)}</p>
     `;
@@ -2713,9 +2700,9 @@ function renderGenericList() {
         : "";
 
       const extraDetailsHtml = [
-        item.species ? `<p class="text-emerald-900 dark:text-emerald-200 bg-emerald-50/75 dark:bg-emerald-950/30 px-2.5 py-1.5 rounded-xl border border-emerald-200/70 dark:border-emerald-800/50"><strong>🐾 Famous Fauna / Birds:</strong> ${escapeHtml(item.species)}</p>` : "",
+        item.species ? `<p class="atlas-soft-note"><strong>🐾 Famous Fauna / Birds:</strong> ${escapeHtml(item.species)}</p>` : "",
         item.riversMeeting ? `<p class="text-slate-700 dark:text-slate-200"><strong>🔱 Rivers Meeting:</strong> ${escapeHtml(item.riversMeeting)}${item.resultingRiver ? ` <span class="text-teal-700 dark:text-teal-300 font-bold">➔ ${escapeHtml(item.resultingRiver)}</span>` : ""}</p>` : "",
-        item.recentUpdate ? `<p class="text-amber-800 dark:text-amber-200 bg-amber-50/80 dark:bg-amber-950/30 px-2.5 py-1.5 rounded-xl border border-amber-200/70 dark:border-amber-800/50"><strong>🆕 2024–26 Update:</strong> ${escapeHtml(item.recentUpdate)}</p>` : "",
+        item.recentUpdate ? `<p class="atlas-soft-ochre"><strong>🆕 2024–26 Update:</strong> ${escapeHtml(item.recentUpdate)}</p>` : "",
         routeLegendHtml,
         item.harborType ? `<p class="text-slate-700 dark:text-slate-200"><strong>⚓ Harbour Type:</strong> ${escapeHtml(item.harborType)}</p>` : "",
         item.authority ? `<p class="text-slate-700 dark:text-slate-200"><strong>🏛️ Port Authority / Board:</strong> ${escapeHtml(item.authority)}</p>` : "",
@@ -2740,7 +2727,7 @@ function renderGenericList() {
         item.majorDams ? `<p class="text-slate-700 dark:text-slate-200"><strong>🏗️ Major Dams / Projects:</strong> ${escapeHtml(item.majorDams)}</p>` : "",
         item.protectedAreas ? `<p class="text-emerald-800 dark:text-emerald-200"><strong>🌿 NPs / TRs / Ramsar:</strong> ${escapeHtml(item.protectedAreas)}</p>` : "",
         item.citiesOnBank ? `<p class="text-slate-700 dark:text-slate-200"><strong>🏙️ Key Cities / Sites on Bank:</strong> ${escapeHtml(item.citiesOnBank)}</p>` : "",
-        item.waterDispute ? `<p class="text-rose-700 dark:text-rose-300 bg-rose-50/75 dark:bg-rose-950/30 px-2.5 py-1.5 rounded-xl border border-rose-200/70 dark:border-rose-800/50"><strong>⚖️ Treaty / Dispute:</strong> ${escapeHtml(item.waterDispute)}</p>` : "",
+        item.waterDispute ? `<p class="atlas-soft-alert"><strong>⚖️ Treaty / Dispute:</strong> ${escapeHtml(item.waterDispute)}</p>` : "",
         Array.isArray(item.districts) && item.districts.length
           ? `<div class="space-y-1 pt-0.5"><p class="text-[10px] font-black uppercase tracking-wide text-slate-500 dark:text-slate-400">📍 Exact Districts Passed Through (${item.districts.length} • Ordered):</p><div class="flex flex-wrap gap-1">${item.districts.map((d, i) => `<span class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-[10px] font-bold text-slate-700 dark:text-slate-200">${i + 1}. ${escapeHtml(d)}</span>`).join("")}</div></div>`
           : "",
@@ -2751,17 +2738,17 @@ function renderGenericList() {
       ].filter(Boolean).join("");
 
       infoCol.innerHTML = `
-        ${tagsHtml ? `<div class="flex flex-wrap gap-1.5">${tagsHtml}</div>` : ""}
+        ${tagsHtml ? `<div class="flex flex-wrap gap-1.5 atlas-tag-cloud">${tagsHtml}</div>` : ""}
         ${extraDetailsHtml}
-        ${item.fact ? `<p class="text-slate-600 dark:text-slate-300 leading-relaxed">${escapeHtml(item.fact)}</p>` : ""}
-        ${item.upscNote ? `<p class="text-slate-700 dark:text-slate-200 bg-teal-50/70 dark:bg-teal-950/30 p-2.5 rounded-xl border border-teal-200/70 dark:border-teal-800/60"><strong>🎯 UPSC Pointer:</strong> ${escapeHtml(item.upscNote)}</p>` : ""}
+        ${item.fact ? `<p class="atlas-prose max-w-[68ch]">${escapeHtml(item.fact)}</p>` : ""}
+        ${item.upscNote ? `<p class="atlas-pointer-callout"><strong>UPSC Pointer:</strong> ${escapeHtml(item.upscNote)}</p>` : ""}
       `;
 
       const actionRow = document.createElement("div");
       actionRow.className = "flex justify-end pt-1";
       const locateBtn = document.createElement("button");
       locateBtn.type = "button";
-      locateBtn.className = "px-3 py-1.5 rounded-xl bg-teal-600 text-white text-xs font-extrabold hover:bg-teal-700 transition";
+      locateBtn.className = "px-3.5 py-1.5 rounded-lg atlas-btn-primary text-xs font-semibold";
       locateBtn.textContent = "🗺️ Locate on Map";
       locateBtn.onclick = () => locateGenericItemOnMap(mod.id, item.id);
       actionRow.appendChild(locateBtn);
@@ -2834,8 +2821,8 @@ function applyStatesStudyFilter(filterKey, skipReset = false) {
   document.querySelectorAll(".st-filter-btn").forEach((btn) => {
     const active = btn.getAttribute("data-stfilter") === filterKey;
     btn.className = active
-      ? "st-filter-btn px-2.5 py-1 rounded-full text-xs font-bold bg-teal-600 text-white"
-      : "st-filter-btn px-2.5 py-1 rounded-full text-xs font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300";
+      ? "st-filter-btn px-2.5 py-1 rounded-full text-xs font-medium bg-[var(--atlas-accent)] text-white"
+      : "st-filter-btn px-2.5 py-1 rounded-full text-xs font-medium bg-[var(--atlas-bg-subtle)] text-[var(--atlas-ink-body)]";
   });
 
   if (!skipReset) resetAllMapHighlights();
@@ -2870,8 +2857,8 @@ function applyCapitalsStudyFilter(filterKey, skipReset = false) {
   document.querySelectorAll(".cap-filter-btn").forEach((btn) => {
     const active = btn.getAttribute("data-capfilter") === filterKey;
     btn.className = active
-      ? "cap-filter-btn px-2.5 py-1 rounded-full text-xs font-bold bg-amber-600 text-white"
-      : "cap-filter-btn px-2.5 py-1 rounded-full text-xs font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300";
+      ? "cap-filter-btn px-2.5 py-1 rounded-full text-xs font-medium bg-[var(--atlas-accent)] text-white"
+      : "cap-filter-btn px-2.5 py-1 rounded-full text-xs font-medium bg-[var(--atlas-bg-subtle)] text-[var(--atlas-ink-body)]";
   });
 
   if (!skipReset) resetAllMapHighlights();
@@ -2901,8 +2888,8 @@ function applyTribesStudyFilter(filterKey) {
   document.querySelectorAll(".tr-filter-btn").forEach((btn) => {
     const active = btn.getAttribute("data-trfilter") === filterKey;
     btn.className = active
-      ? "tr-filter-btn px-2.5 py-1 rounded-full text-xs font-bold bg-rose-600 text-white"
-      : "tr-filter-btn px-2.5 py-1 rounded-full text-xs font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300";
+      ? "tr-filter-btn px-2.5 py-1 rounded-full text-xs font-medium bg-[var(--atlas-accent)] text-white"
+      : "tr-filter-btn px-2.5 py-1 rounded-full text-xs font-medium bg-[var(--atlas-bg-subtle)] text-[var(--atlas-ink-body)]";
   });
 
   TRIBES_DATA.forEach((tr) => {
@@ -2941,8 +2928,8 @@ function renderDistrictsStudyFilterBar() {
     const btn = document.createElement("button");
     btn.type = "button";
     btn.className = active
-      ? "px-2.5 py-1 rounded-full text-xs font-extrabold bg-indigo-600 text-white shadow-xs transition"
-      : "px-2.5 py-1 rounded-full text-xs font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition";
+      ? "px-2.5 py-1 rounded-full text-xs font-medium bg-[var(--atlas-accent)] text-white transition"
+      : "px-2.5 py-1 rounded-full text-xs font-medium bg-[var(--atlas-bg-subtle)] text-[var(--atlas-ink-body)] hover:bg-[var(--atlas-bg-hover)] transition";
     btn.textContent = r.label;
     btn.onclick = () => switchDistrictsStudyRegion(r.id);
     bar.appendChild(btn);
@@ -3063,7 +3050,7 @@ function renderGenericStudyFilterBar(mod) {
     const btn = document.createElement("button");
     btn.type = "button";
     btn.setAttribute("data-genfilter", p.key);
-    btn.className = "gen-filter-btn px-2.5 py-1 rounded-full text-xs font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300";
+    btn.className = "gen-filter-btn px-2.5 py-1 rounded-full text-xs font-medium bg-[var(--atlas-bg-subtle)] text-[var(--atlas-ink-body)]";
     btn.textContent = p.label;
     btn.onclick = () => applyGenericStudyFilter(mod.id, p.key);
     bar.appendChild(btn);
@@ -3088,8 +3075,8 @@ function applyGenericStudyFilter(moduleId, filterKey) {
   document.querySelectorAll(".gen-filter-btn").forEach((btn) => {
     const active = btn.getAttribute("data-genfilter") === filterKey;
     btn.className = active
-      ? "gen-filter-btn px-2.5 py-1 rounded-full text-xs font-bold bg-teal-600 text-white"
-      : "gen-filter-btn px-2.5 py-1 rounded-full text-xs font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300";
+      ? "gen-filter-btn px-2.5 py-1 rounded-full text-xs font-medium bg-[var(--atlas-accent)] text-white"
+      : "gen-filter-btn px-2.5 py-1 rounded-full text-xs font-medium bg-[var(--atlas-bg-subtle)] text-[var(--atlas-ink-body)] hover:bg-[var(--atlas-bg-hover)]";
   });
 
   const filterObj = filterKey === "all"
@@ -3180,10 +3167,10 @@ function openBottomSheet(category, item) {
       <span class="px-2 py-0.5 rounded-lg bg-teal-100 dark:bg-teal-950/70 text-teal-800 dark:text-teal-300 text-[10px] font-extrabold">📅 ${escapeHtml(item.formed)}</span>
       <span class="px-2 py-0.5 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 text-[10px] font-bold">📐 ${item.areaKm2.toLocaleString()} km² (#${item.areaRank || "—"})</span>
       ${item.pop2011 ? `<span class="px-2 py-0.5 rounded-lg bg-sky-100 dark:bg-sky-950/70 text-sky-800 dark:text-sky-300 text-[10px] font-bold">👥 ${escapeHtml(item.pop2011)} • Lit ${item.literacy}%</span>` : ""}
-      <span class="px-2 py-0.5 rounded-lg bg-indigo-100 dark:bg-indigo-950/70 text-indigo-800 dark:text-indigo-300 text-[10px] font-bold">🗳️ LS ${item.lokSabha} • RS ${item.rajyaSabha}</span>
+      <span class="px-2 py-0.5 rounded-lg bg-[var(--atlas-bg-subtle)] text-[var(--atlas-ink-body)] text-[10.5px] font-medium">🗳️ LS ${item.lokSabha} • RS ${item.rajyaSabha}</span>
       <span class="px-2 py-0.5 rounded-lg bg-emerald-100 dark:bg-emerald-950/70 text-emerald-800 dark:text-emerald-300 text-[10px] font-bold">🌾 ${item.ramsarCount || 0} Ramsar • 🐅 ${item.tigerReserveCount || 0} TR</span>
-      ${item.tropic ? `<span class="px-2 py-0.5 rounded-lg bg-amber-100 dark:bg-amber-950/70 text-amber-800 dark:text-amber-300 text-[10px] font-extrabold">☀️ Tropic</span>` : ""}
-      ${item.ist ? `<span class="px-2 py-0.5 rounded-lg bg-cyan-100 dark:bg-cyan-950/70 text-cyan-800 dark:text-cyan-300 text-[10px] font-extrabold">🧭 IST 82°30'E</span>` : ""}
+      ${item.tropic ? `<span class="px-2 py-0.5 rounded-lg bg-[var(--atlas-ochre-soft)] text-[var(--atlas-ochre)] text-[10.5px] font-medium">☀️ Tropic</span>` : ""}
+      ${item.ist ? `<span class="px-2 py-0.5 rounded-lg bg-[var(--atlas-bg-subtle)] text-[var(--atlas-ink-body)] text-[10.5px] font-medium">🧭 IST 82°30'E</span>` : ""}
       ${item.intlBorders && item.intlBorders.length ? `<span class="px-2 py-0.5 rounded-lg bg-rose-100 dark:bg-rose-950/70 text-rose-700 dark:text-rose-300 text-[10px] font-extrabold">🚧 ${item.intlBorders.join(", ")}</span>` : ""}
     `;
     quickTags.classList.remove("hidden");
@@ -3211,7 +3198,7 @@ function openBottomSheet(category, item) {
       applyGenericItemImage(document.getElementById("sheetEmblemImg"), hcObj, hcMod, 0, true);
     }
     quickTags.innerHTML = `
-      <span class="px-2 py-0.5 rounded-lg bg-amber-100 dark:bg-amber-950/70 text-amber-800 dark:text-amber-300 text-[10px] font-extrabold">📍 ${item.lat.toFixed(2)}°N, ${item.lon.toFixed(2)}°E</span>
+      <span class="px-2 py-0.5 rounded-lg bg-[var(--atlas-ochre-soft)] text-[var(--atlas-ochre)] text-[10.5px] font-medium">📍 ${item.lat.toFixed(2)}°N, ${item.lon.toFixed(2)}°E</span>
       <span class="px-2 py-0.5 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 text-[10px] font-bold">Secondary: ${item.secondaryCapital}</span>
     `;
     quickTags.classList.remove("hidden");
@@ -3238,7 +3225,7 @@ function openBottomSheet(category, item) {
     emblemBox.classList.remove("hidden");
     applyEmblemImage(document.getElementById("sheetEmblemImg"), item);
     quickTags.innerHTML = `
-      <span class="px-2 py-0.5 rounded-lg bg-amber-100 dark:bg-amber-950/70 text-amber-800 dark:text-amber-300 text-[10px] font-extrabold">📅 ${item.year}</span>
+      <span class="px-2 py-0.5 rounded-lg bg-[var(--atlas-ochre-soft)] text-[var(--atlas-ochre)] text-[10.5px] font-medium">📅 ${item.year}</span>
       <span class="px-2 py-0.5 rounded-lg bg-orange-100 dark:bg-orange-950/70 text-orange-800 dark:text-orange-300 text-[10px] font-extrabold">🎨 ${item.designer}</span>
       <span class="px-2 py-0.5 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 text-[10px] font-bold">🔑 ${item.keySymbols}</span>
     `;
@@ -3262,8 +3249,8 @@ function openBottomSheet(category, item) {
     const tags = [
       `<span class="px-2 py-0.5 rounded-lg bg-indigo-100 dark:bg-indigo-950/70 text-indigo-800 dark:text-indigo-300 text-[10px] font-extrabold">🏛️ ${escapeHtml(item.state)}</span>`,
       item.stateRegion ? `<span class="px-2 py-0.5 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 text-[10px] font-bold">🗺️ ${escapeHtml(item.stateRegion)}</span>` : "",
-      item.dtCode ? `<span class="px-2 py-0.5 rounded-lg bg-teal-100 dark:bg-teal-950/70 text-teal-800 dark:text-teal-300 text-[10px] font-bold">Code: ${escapeHtml(item.dtCode)}</span>` : "",
-      item.mapYear ? `<span class="px-2 py-0.5 rounded-lg bg-amber-100 dark:bg-amber-950/70 text-amber-800 dark:text-amber-300 text-[10px] font-bold">${escapeHtml(item.mapYear)}</span>` : "",
+      item.dtCode ? `<span class="px-2 py-0.5 rounded-lg bg-[var(--atlas-bg-subtle)] text-[var(--atlas-ink-body)] text-[10.5px] font-medium">Code: ${escapeHtml(item.dtCode)}</span>` : "",
+      item.mapYear ? `<span class="px-2 py-0.5 rounded-lg bg-[var(--atlas-ochre-soft)] text-[var(--atlas-ochre)] text-[10.5px] font-medium">${escapeHtml(item.mapYear)}</span>` : "",
       (typeof item.lat === "number" && typeof item.lon === "number")
         ? `<span class="px-2 py-0.5 rounded-lg bg-sky-100 dark:bg-sky-950/70 text-sky-800 dark:text-sky-300 text-[10px] font-bold">📍 ${item.lat.toFixed(2)}°N, ${item.lon.toFixed(2)}°E</span>`
         : ""
@@ -3281,7 +3268,7 @@ function openBottomSheet(category, item) {
     subtitle = item.macroDivision || "ICAR-NBSS&LUP Official Physiographic Map (CC-BY-4.0)";
     const tags = [
       item.officialCode ? `<span class="px-2 py-0.5 rounded-lg bg-slate-900 dark:bg-slate-200 text-white dark:text-slate-900 text-[10px] font-black">${escapeHtml(item.officialCode)}</span>` : "",
-      item.extent ? `<span class="px-2 py-0.5 rounded-lg bg-cyan-100 dark:bg-cyan-950/70 text-cyan-800 dark:text-cyan-300 text-[10px] font-bold">📐 ${escapeHtml(item.extent)}</span>` : "",
+      item.extent ? `<span class="px-2 py-0.5 rounded-lg bg-[var(--atlas-bg-subtle)] text-[var(--atlas-ink-body)] text-[10.5px] font-medium">📐 ${escapeHtml(item.extent)}</span>` : "",
       `<span class="px-2 py-0.5 rounded-lg bg-emerald-100 dark:bg-emerald-950/70 text-emerald-800 dark:text-emerald-300 text-[10px] font-bold">ICAR-NBSS&LUP • CC-BY-4.0</span>`
     ].filter(Boolean);
     quickTags.innerHTML = tags.join("");
@@ -3295,57 +3282,57 @@ function openBottomSheet(category, item) {
     const tags = [];
     if (item.officialCode) tags.push(`<span class="px-2 py-0.5 rounded-lg bg-slate-900 dark:bg-slate-200 text-white dark:text-slate-900 text-[10px] font-black">${escapeHtml(item.officialCode)}</span>`);
     if (item.category) tags.push(`<span class="px-2 py-0.5 rounded-lg bg-teal-100 dark:bg-teal-950/70 text-teal-800 dark:text-teal-300 text-[10px] font-extrabold">${escapeHtml(item.category)}</span>`);
-    if (item.siteType) tags.push(`<span class="px-2 py-0.5 rounded-lg bg-rose-100 dark:bg-rose-950/70 text-rose-800 dark:text-rose-300 text-[10px] font-extrabold">🏛️ ${escapeHtml(item.siteType)}</span>`);
-    if (item.isFirst1983) tags.push(`<span class="px-2 py-0.5 rounded-lg bg-amber-100 dark:bg-amber-950/70 text-amber-800 dark:text-amber-300 text-[10px] font-extrabold">🏆 First 1983</span>`);
+    if (item.siteType) tags.push(`<span class="px-2 py-0.5 rounded-lg bg-[var(--atlas-rose-soft)] text-[var(--atlas-rose)] text-[10.5px] font-medium">🏛️ ${escapeHtml(item.siteType)}</span>`);
+    if (item.isFirst1983) tags.push(`<span class="px-2 py-0.5 rounded-lg bg-[var(--atlas-ochre-soft)] text-[var(--atlas-ochre)] text-[10.5px] font-medium">🏆 First 1983</span>`);
     if (item.isRecent2021_26) tags.push(`<span class="px-2 py-0.5 rounded-lg bg-rose-600 text-white text-[10px] font-black">🆕 2021–2026</span>`);
     if (item.dynasty) tags.push(`<span class="px-2 py-0.5 rounded-lg bg-purple-100 dark:bg-purple-950/70 text-purple-800 dark:text-purple-300 text-[10px] font-bold">👑 ${escapeHtml(item.dynasty)}</span>`);
     if (item.ramsarNo) tags.push(`<span class="px-2 py-0.5 rounded-lg bg-slate-900 dark:bg-slate-200 text-white dark:text-slate-900 text-[10px] font-black">#${escapeHtml(String(item.ramsarNo))}</span>`);
     if (item.montreuxRecord === "current") tags.push(`<span class="px-2 py-0.5 rounded-lg bg-rose-600 text-white text-[10px] font-black">🚨 Montreux Record</span>`);
     if (item.montreuxRecord === "removed") tags.push(`<span class="px-2 py-0.5 rounded-lg bg-emerald-600 text-white text-[10px] font-black">✅ Ex-Montreux (2002)</span>`);
     if (item.designated) tags.push(`<span class="px-2 py-0.5 rounded-lg bg-indigo-100 dark:bg-indigo-950/70 text-indigo-800 dark:text-indigo-300 text-[10px] font-extrabold">📅 ${escapeHtml(item.designated)}</span>`);
-    if (item.areaLabel) tags.push(`<span class="px-2 py-0.5 rounded-lg bg-cyan-100 dark:bg-cyan-950/70 text-cyan-800 dark:text-cyan-300 text-[10px] font-extrabold">📐 ${escapeHtml(item.areaLabel)}</span>`);
+    if (item.areaLabel) tags.push(`<span class="px-2 py-0.5 rounded-lg bg-[var(--atlas-bg-subtle)] text-[var(--atlas-ink-body)] text-[10.5px] font-medium">📐 ${escapeHtml(item.areaLabel)}</span>`);
     if (item.prayagOrder) tags.push(`<span class="px-2 py-0.5 rounded-lg bg-sky-600 text-white text-[10px] font-black">🔱 Prayag #${escapeHtml(String(item.prayagOrder))} (N→S)</span>`);
-    if (item.isTriveni) tags.push(`<span class="px-2 py-0.5 rounded-lg bg-amber-100 dark:bg-amber-950/70 text-amber-800 dark:text-amber-300 text-[10px] font-extrabold">✨ Triveni / Multi-River</span>`);
+    if (item.isTriveni) tags.push(`<span class="px-2 py-0.5 rounded-lg bg-[var(--atlas-ochre-soft)] text-[var(--atlas-ochre)] text-[10.5px] font-medium">✨ Triveni / Multi-River</span>`);
     if (item.macroDivision) tags.push(`<span class="px-2 py-0.5 rounded-lg bg-teal-50 dark:bg-teal-950/60 text-teal-800 dark:text-teal-300 text-[10px] font-bold">🗾 ${escapeHtml(item.macroDivision)}</span>`);
-    if (item.glofRisk) tags.push(`<span class="px-2 py-0.5 rounded-lg bg-rose-100 dark:bg-rose-950/70 text-rose-800 dark:text-rose-300 text-[10px] font-extrabold">⚠️ GLOF Watch</span>`);
-    if (item.disputedOrIwt) tags.push(`<span class="px-2 py-0.5 rounded-lg bg-rose-100 dark:bg-rose-950/70 text-rose-800 dark:text-rose-300 text-[10px] font-extrabold">⚠️ Dispute/IWT</span>`);
-    if (item.recentUpdate) tags.push(`<span class="px-2 py-0.5 rounded-lg bg-amber-100 dark:bg-amber-950/70 text-amber-800 dark:text-amber-300 text-[10px] font-extrabold">🆕 2024–26</span>`);
-    if (item.dripProject) tags.push(`<span class="px-2 py-0.5 rounded-lg bg-sky-100 dark:bg-sky-950/70 text-sky-800 dark:text-sky-300 text-[10px] font-extrabold">🛡️ DRIP</span>`);
-    if (item.isMinorProject) tags.push(`<span class="px-2 py-0.5 rounded-lg bg-emerald-100 dark:bg-emerald-950/70 text-emerald-800 dark:text-emerald-300 text-[10px] font-extrabold">🔧 Minor/Med</span>`);
-    if (item.isMajor) tags.push(`<span class="px-2 py-0.5 rounded-lg bg-blue-100 dark:bg-blue-950/70 text-blue-800 dark:text-blue-300 text-[10px] font-extrabold">⚓ Major</span>`);
-    if (item.isMinorPort) tags.push(`<span class="px-2 py-0.5 rounded-lg bg-cyan-100 dark:bg-cyan-950/70 text-cyan-800 dark:text-cyan-300 text-[10px] font-extrabold">🔧 Minor/Non-Major</span>`);
-    if (item.greenH2Hub) tags.push(`<span class="px-2 py-0.5 rounded-lg bg-emerald-100 dark:bg-emerald-950/70 text-emerald-800 dark:text-emerald-300 text-[10px] font-extrabold">⚡ Green H2 Hub</span>`);
-    if (item.transshipment) tags.push(`<span class="px-2 py-0.5 rounded-lg bg-purple-100 dark:bg-purple-950/70 text-purple-800 dark:text-purple-300 text-[10px] font-extrabold">🔄 Transshipment</span>`);
+    if (item.glofRisk) tags.push(`<span class="px-2 py-0.5 rounded-lg bg-[var(--atlas-rose-soft)] text-[var(--atlas-rose)] text-[10.5px] font-medium">⚠️ GLOF Watch</span>`);
+    if (item.disputedOrIwt) tags.push(`<span class="px-2 py-0.5 rounded-lg bg-[var(--atlas-rose-soft)] text-[var(--atlas-rose)] text-[10.5px] font-medium">⚠️ Dispute/IWT</span>`);
+    if (item.recentUpdate) tags.push(`<span class="px-2 py-0.5 rounded-lg bg-[var(--atlas-ochre-soft)] text-[var(--atlas-ochre)] text-[10.5px] font-medium">🆕 2024–26</span>`);
+    if (item.dripProject) tags.push(`<span class="px-2 py-0.5 rounded-lg bg-[var(--atlas-bg-subtle)] text-[var(--atlas-ink-body)] text-[10.5px] font-medium">🛡️ DRIP</span>`);
+    if (item.isMinorProject) tags.push(`<span class="px-2 py-0.5 rounded-lg bg-[var(--atlas-accent-soft)] text-[var(--atlas-accent-ink)] text-[10.5px] font-medium">🔧 Minor/Med</span>`);
+    if (item.isMajor) tags.push(`<span class="px-2 py-0.5 rounded-lg bg-[var(--atlas-accent-soft)] text-[var(--atlas-accent-ink)] text-[10.5px] font-medium">⚓ Major</span>`);
+    if (item.isMinorPort) tags.push(`<span class="px-2 py-0.5 rounded-lg bg-[var(--atlas-bg-subtle)] text-[var(--atlas-ink-body)] text-[10.5px] font-medium">🔧 Minor/Non-Major</span>`);
+    if (item.greenH2Hub) tags.push(`<span class="px-2 py-0.5 rounded-lg bg-[var(--atlas-accent-soft)] text-[var(--atlas-accent-ink)] text-[10.5px] font-medium">⚡ Green H2 Hub</span>`);
+    if (item.transshipment) tags.push(`<span class="px-2 py-0.5 rounded-lg bg-[var(--atlas-bg-subtle)] text-[var(--atlas-ink-body)] text-[10.5px] font-medium">🔄 Transshipment</span>`);
     if (item.coast) tags.push(`<span class="px-2 py-0.5 rounded-lg bg-blue-50 dark:bg-blue-950/60 text-blue-800 dark:text-blue-300 text-[10px] font-bold">🧭 ${escapeHtml(item.coast)}</span>`);
-    if (item.draftM) tags.push(`<span class="px-2 py-0.5 rounded-lg bg-cyan-100 dark:bg-cyan-950/70 text-cyan-800 dark:text-cyan-300 text-[10px] font-extrabold">📐 ${escapeHtml(item.draftM)}</span>`);
-    if (item.cargoFY26) tags.push(`<span class="px-2 py-0.5 rounded-lg bg-emerald-100 dark:bg-emerald-950/70 text-emerald-800 dark:text-emerald-300 text-[10px] font-extrabold">📦 ${escapeHtml(item.cargoFY26)}</span>`);
+    if (item.draftM) tags.push(`<span class="px-2 py-0.5 rounded-lg bg-[var(--atlas-bg-subtle)] text-[var(--atlas-ink-body)] text-[10.5px] font-medium">📐 ${escapeHtml(item.draftM)}</span>`);
+    if (item.cargoFY26) tags.push(`<span class="px-2 py-0.5 rounded-lg bg-[var(--atlas-accent-soft)] text-[var(--atlas-accent-ink)] text-[10.5px] font-medium">📦 ${escapeHtml(item.cargoFY26)}</span>`);
     if (!item.designated && item.year) tags.push(`<span class="px-2 py-0.5 rounded-lg bg-indigo-100 dark:bg-indigo-950/70 text-indigo-800 dark:text-indigo-300 text-[10px] font-extrabold">📅 ${escapeHtml(item.year)}</span>`);
-    if (item.heightM) tags.push(`<span class="px-2 py-0.5 rounded-lg bg-cyan-100 dark:bg-cyan-950/70 text-cyan-800 dark:text-cyan-300 text-[10px] font-extrabold">📏 ${escapeHtml(item.heightM)}</span>`);
-    if (item.capacity) tags.push(`<span class="px-2 py-0.5 rounded-lg bg-emerald-100 dark:bg-emerald-950/70 text-emerald-800 dark:text-emerald-300 text-[10px] font-extrabold">⚡ ${escapeHtml(item.capacity)}</span>`);
-    if (item.ntcaNo) tags.push(`<span class="px-2 py-0.5 rounded-lg bg-emerald-100 dark:bg-emerald-950/70 text-emerald-800 dark:text-emerald-300 text-[10px] font-extrabold">NTCA #${escapeHtml(item.ntcaNo)}</span>`);
-    if (item.isFirst9) tags.push(`<span class="px-2 py-0.5 rounded-lg bg-amber-100 dark:bg-amber-950/70 text-amber-800 dark:text-amber-300 text-[10px] font-extrabold">🏆 Original 1973</span>`);
-    if (item.isNewRecent) tags.push(`<span class="px-2 py-0.5 rounded-lg bg-rose-100 dark:bg-rose-950/70 text-rose-800 dark:text-rose-300 text-[10px] font-extrabold">🆕 2021–2025</span>`);
-    if (item.areaKm2) tags.push(`<span class="px-2 py-0.5 rounded-lg bg-cyan-100 dark:bg-cyan-950/70 text-cyan-800 dark:text-cyan-300 text-[10px] font-bold">📐 ${escapeHtml(item.areaKm2)} km²${item.coreKm2 ? ` (Core ${escapeHtml(item.coreKm2)})` : ""}</span>`);
-    if (item.notifiedYear) tags.push(`<span class="px-2 py-0.5 rounded-lg bg-indigo-100 dark:bg-indigo-950/70 text-indigo-800 dark:text-indigo-300 text-[10px] font-bold">📅 ${escapeHtml(item.notifiedYear)}</span>`);
+    if (item.heightM) tags.push(`<span class="px-2 py-0.5 rounded-lg bg-[var(--atlas-bg-subtle)] text-[var(--atlas-ink-body)] text-[10.5px] font-medium">📏 ${escapeHtml(item.heightM)}</span>`);
+    if (item.capacity) tags.push(`<span class="px-2 py-0.5 rounded-lg bg-[var(--atlas-accent-soft)] text-[var(--atlas-accent-ink)] text-[10.5px] font-medium">⚡ ${escapeHtml(item.capacity)}</span>`);
+    if (item.ntcaNo) tags.push(`<span class="px-2 py-0.5 rounded-lg bg-[var(--atlas-accent-soft)] text-[var(--atlas-accent-ink)] text-[10.5px] font-medium">NTCA #${escapeHtml(item.ntcaNo)}</span>`);
+    if (item.isFirst9) tags.push(`<span class="px-2 py-0.5 rounded-lg bg-[var(--atlas-ochre-soft)] text-[var(--atlas-ochre)] text-[10.5px] font-medium">🏆 Original 1973</span>`);
+    if (item.isNewRecent) tags.push(`<span class="px-2 py-0.5 rounded-lg bg-[var(--atlas-rose-soft)] text-[var(--atlas-rose)] text-[10.5px] font-medium">🆕 2021–2025</span>`);
+    if (item.areaKm2) tags.push(`<span class="px-2 py-0.5 rounded-lg bg-[var(--atlas-bg-subtle)] text-[var(--atlas-ink-body)] text-[10.5px] font-medium">📐 ${escapeHtml(item.areaKm2)} km²${item.coreKm2 ? ` (Core ${escapeHtml(item.coreKm2)})` : ""}</span>`);
+    if (item.notifiedYear) tags.push(`<span class="px-2 py-0.5 rounded-lg bg-[var(--atlas-bg-subtle)] text-[var(--atlas-ink-body)] text-[10.5px] font-medium">📅 ${escapeHtml(item.notifiedYear)}</span>`);
     if (item.riverBasin) tags.push(`<span class="px-2 py-0.5 rounded-lg bg-sky-100 dark:bg-sky-950/70 text-sky-800 dark:text-sky-300 text-[10px] font-bold">🌊 ${escapeHtml(item.riverBasin)}</span>`);
     if (item.isRamsar) tags.push(`<span class="px-2 py-0.5 rounded-lg bg-teal-100 dark:bg-teal-950/70 text-teal-800 dark:text-teal-300 text-[10px] font-extrabold">🌾 Ramsar Site</span>`);
-    if (item.lengthKm) tags.push(`<span class="px-2 py-0.5 rounded-lg bg-cyan-100 dark:bg-cyan-950/70 text-cyan-800 dark:text-cyan-300 text-[10px] font-extrabold">📏 ${escapeHtml(typeof item.lengthKm === "number" ? `${item.lengthKm} km` : item.lengthKm)}</span>`);
+    if (item.lengthKm) tags.push(`<span class="px-2 py-0.5 rounded-lg bg-[var(--atlas-bg-subtle)] text-[var(--atlas-ink-body)] text-[10.5px] font-medium">📏 ${escapeHtml(typeof item.lengthKm === "number" ? `${item.lengthKm} km` : item.lengthKm)}</span>`);
     if (item.origin) tags.push(`<span class="px-2 py-0.5 rounded-lg bg-blue-100 dark:bg-blue-950/70 text-blue-800 dark:text-blue-300 text-[10px] font-bold">⛲ ${escapeHtml(item.origin)}</span>`);
-    if (item.mouth) tags.push(`<span class="px-2 py-0.5 rounded-lg bg-indigo-100 dark:bg-indigo-950/70 text-indigo-800 dark:text-indigo-300 text-[10px] font-bold">➔ ${escapeHtml(item.mouth)}</span>`);
-    if (item.elevation) tags.push(`<span class="px-2 py-0.5 rounded-lg bg-indigo-100 dark:bg-indigo-950/70 text-indigo-800 dark:text-indigo-300 text-[10px] font-bold">⛰️ ${escapeHtml(item.elevation)}</span>`);
-    if (item.extent) tags.push(`<span class="px-2 py-0.5 rounded-lg bg-cyan-100 dark:bg-cyan-950/70 text-cyan-800 dark:text-cyan-300 text-[10px] font-bold">📐 ${escapeHtml(item.extent)}</span>`);
-    if (item.width) tags.push(`<span class="px-2 py-0.5 rounded-lg bg-cyan-100 dark:bg-cyan-950/70 text-cyan-800 dark:text-cyan-300 text-[10px] font-extrabold">📏 ${escapeHtml(item.width)}</span>`);
+    if (item.mouth) tags.push(`<span class="px-2 py-0.5 rounded-lg bg-[var(--atlas-bg-subtle)] text-[var(--atlas-ink-body)] text-[10.5px] font-medium">➔ ${escapeHtml(item.mouth)}</span>`);
+    if (item.elevation) tags.push(`<span class="px-2 py-0.5 rounded-lg bg-[var(--atlas-bg-subtle)] text-[var(--atlas-ink-body)] text-[10.5px] font-medium">⛰️ ${escapeHtml(item.elevation)}</span>`);
+    if (item.extent) tags.push(`<span class="px-2 py-0.5 rounded-lg bg-[var(--atlas-bg-subtle)] text-[var(--atlas-ink-body)] text-[10.5px] font-medium">📐 ${escapeHtml(item.extent)}</span>`);
+    if (item.width) tags.push(`<span class="px-2 py-0.5 rounded-lg bg-[var(--atlas-bg-subtle)] text-[var(--atlas-ink-body)] text-[10.5px] font-medium">📏 ${escapeHtml(item.width)}</span>`);
     if (item.waterBody) tags.push(`<span class="px-2 py-0.5 rounded-lg bg-sky-100 dark:bg-sky-950/70 text-sky-800 dark:text-sky-300 text-[10px] font-bold">🌊 ${escapeHtml(item.waterBody)}</span>`);
     if (item.basin) tags.push(`<span class="px-2 py-0.5 rounded-lg bg-blue-100 dark:bg-blue-950/70 text-blue-800 dark:text-blue-300 text-[10px] font-bold">💧 ${escapeHtml(item.basin)}</span>`);
-    if (item.guardingForce) tags.push(`<span class="px-2 py-0.5 rounded-lg bg-emerald-100 dark:bg-emerald-950/70 text-emerald-800 dark:text-emerald-300 text-[10px] font-extrabold">🛡️ ${escapeHtml(item.guardingForce)}</span>`);
-    if (item.swachhTag) tags.push(`<span class="px-2 py-0.5 rounded-lg bg-emerald-100 dark:bg-emerald-950/70 text-emerald-800 dark:text-emerald-300 text-[10px] font-extrabold">✨ ${escapeHtml(item.swachhTag)}</span>`);
-    if (item.unescoTag) tags.push(`<span class="px-2 py-0.5 rounded-lg bg-purple-100 dark:bg-purple-950/70 text-purple-800 dark:text-purple-300 text-[10px] font-extrabold">🏛️ ${escapeHtml(item.unescoTag)}</span>`);
-    if (item.metroPop) tags.push(`<span class="px-2 py-0.5 rounded-lg bg-indigo-100 dark:bg-indigo-950/70 text-indigo-800 dark:text-indigo-300 text-[10px] font-bold">👥 ${escapeHtml(item.metroPop)}</span>`);
+    if (item.guardingForce) tags.push(`<span class="px-2 py-0.5 rounded-lg bg-[var(--atlas-accent-soft)] text-[var(--atlas-accent-ink)] text-[10.5px] font-medium">🛡️ ${escapeHtml(item.guardingForce)}</span>`);
+    if (item.swachhTag) tags.push(`<span class="px-2 py-0.5 rounded-lg bg-[var(--atlas-accent-soft)] text-[var(--atlas-accent-ink)] text-[10.5px] font-medium">✨ ${escapeHtml(item.swachhTag)}</span>`);
+    if (item.unescoTag) tags.push(`<span class="px-2 py-0.5 rounded-lg bg-[var(--atlas-bg-subtle)] text-[var(--atlas-ink-body)] text-[10.5px] font-medium">🏛️ ${escapeHtml(item.unescoTag)}</span>`);
+    if (item.metroPop) tags.push(`<span class="px-2 py-0.5 rounded-lg bg-[var(--atlas-bg-subtle)] text-[var(--atlas-ink-body)] text-[10.5px] font-medium">👥 ${escapeHtml(item.metroPop)}</span>`);
     if (item.region) tags.push(`<span class="px-2 py-0.5 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 text-[10px] font-bold">🗺️ ${escapeHtml(item.region)}</span>`);
     if (item.river) tags.push(`<span class="px-2 py-0.5 rounded-lg bg-sky-100 dark:bg-sky-950/70 text-sky-800 dark:text-sky-300 text-[10px] font-bold">🌊 ${escapeHtml(item.river)}</span>`);
     if (item.species) tags.push(`<span class="px-2 py-0.5 rounded-lg bg-emerald-100 dark:bg-emerald-950/70 text-emerald-800 dark:text-emerald-300 text-[10px] font-bold">🐾 ${escapeHtml(item.species)}</span>`);
-    if (item.oldNumber) tags.push(`<span class="px-2 py-0.5 rounded-lg bg-amber-100 dark:bg-amber-950/70 text-amber-800 dark:text-amber-300 text-[10px] font-bold">🪧 ${escapeHtml(item.oldNumber)}</span>`);
-    if (Array.isArray(item.districts) && item.districts.length) tags.push(`<span class="px-2 py-0.5 rounded-lg bg-rose-100 dark:bg-rose-950/70 text-rose-800 dark:text-rose-300 text-[10px] font-extrabold">📍 ${item.districts.length} Districts</span>`);
+    if (item.oldNumber) tags.push(`<span class="px-2 py-0.5 rounded-lg bg-[var(--atlas-ochre-soft)] text-[var(--atlas-ochre)] text-[10.5px] font-medium">🪧 ${escapeHtml(item.oldNumber)}</span>`);
+    if (Array.isArray(item.districts) && item.districts.length) tags.push(`<span class="px-2 py-0.5 rounded-lg bg-[var(--atlas-rose-soft)] text-[var(--atlas-rose)] text-[10.5px] font-medium">📍 ${item.districts.length} Districts</span>`);
     if (Array.isArray(item.routePaths) && item.routePaths.length) {
       item.routePaths.forEach((rp) => {
         tags.push(`<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-slate-200 text-[10px] font-bold"><span class="w-2 h-2 rounded-full inline-block" style="background:${escapeHtml(rp.color || "#0284C7")}"></span>${escapeHtml(rp.name || "Branch")}</span>`);

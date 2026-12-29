@@ -72,15 +72,15 @@ function renderAtlasLayerBar() {
   toggleBtn.id = "atlasLayerDrawerToggleBtn";
   toggleBtn.setAttribute("aria-expanded", String(_atlasLayerDrawerOpen));
   toggleBtn.setAttribute("aria-controls", "atlasLayerChipsPanel");
-  toggleBtn.className = "px-3 py-1.5 rounded-full text-xs font-extrabold border border-teal-500/80 dark:border-teal-600 bg-teal-600 text-white hover:bg-teal-700 transition flex items-center gap-1.5 shadow-xs";
-  toggleBtn.innerHTML = `<span>🗂️ Layers (${enabledCount}/${activeMods.length})</span><span>${_atlasLayerDrawerOpen ? "▴" : "▾"}</span>`;
+  toggleBtn.className = "px-3 py-1.5 rounded-full text-xs font-semibold atlas-btn-primary flex items-center gap-1.5";
+  toggleBtn.innerHTML = `<span>Layers (${enabledCount}/${activeMods.length})</span><span>${_atlasLayerDrawerOpen ? "▴" : "▾"}</span>`;
   toggleBtn.onclick = toggleAtlasLayerDrawer;
   headerRow.appendChild(toggleBtn);
 
   const allOnBtn = document.createElement("button");
   allOnBtn.type = "button";
   allOnBtn.id = "atlasBtn_allOn";
-  allOnBtn.className = "px-2.5 py-1.5 rounded-full text-[11px] font-extrabold border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:border-teal-500 transition";
+  allOnBtn.className = "px-3 py-1.5 rounded-full text-xs font-medium atlas-btn-subtle";
   allOnBtn.textContent = enabledCount === activeMods.length ? "Disable All" : "Enable All";
   allOnBtn.onclick = () => setAllAtlasLayers(enabledCount !== activeMods.length);
   headerRow.appendChild(allOnBtn);
@@ -96,7 +96,7 @@ function renderAtlasLayerBar() {
     searchInput.type = "text";
     searchInput.value = _atlasLayerFilterQuery;
     searchInput.placeholder = `Filter ${activeMods.length} layers...`;
-    searchInput.className = "flex-1 min-w-[140px] px-3 py-1.5 text-xs rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:border-teal-500 transition";
+    searchInput.className = "flex-1 min-w-[140px] px-3 py-1.5 text-xs rounded-xl atlas-input";
     searchInput.oninput = (e) => {
       _atlasLayerFilterQuery = e.target.value;
       renderAtlasLayerBar();
@@ -106,7 +106,7 @@ function renderAtlasLayerBar() {
     if (getAtlasLayerEnabled("districts") && typeof STATES_META !== "undefined") {
       const select = document.createElement("select");
       select.id = "atlasDistrictStateSelect";
-      select.className = "px-2.5 py-1.5 rounded-xl text-xs font-bold border border-indigo-400 dark:border-indigo-700 bg-white dark:bg-slate-900 text-indigo-800 dark:text-indigo-200 outline-none";
+      select.className = "px-2.5 py-1.5 rounded-xl text-xs font-medium atlas-input";
       [...STATES_META].sort((a, b) => a.name.localeCompare(b.name)).forEach((st) => {
         const opt = document.createElement("option");
         opt.value = st.id;
@@ -144,22 +144,22 @@ function renderAtlasLayerBar() {
       shown++;
 
       const isOn = getAtlasLayerEnabled(mod.id);
-      const activeCls = ATLAS_PILL_STYLES[mod.id] || "border-teal-400 dark:border-teal-700 bg-teal-50 dark:bg-teal-950/60 text-teal-800 dark:text-teal-200";
-      const offCls = "border-slate-200 dark:border-slate-700/80 bg-slate-100/80 dark:bg-slate-800/50 text-slate-400 dark:text-slate-500 opacity-70";
+      const activeCls = "border-[var(--atlas-accent)] bg-[var(--atlas-accent-soft)] text-[var(--atlas-accent-ink)]";
+      const offCls = "border-[var(--atlas-line)] bg-[var(--atlas-bg-subtle)] text-[var(--atlas-ink-muted)] opacity-70 hover:opacity-100";
 
       const btn = document.createElement("button");
       btn.type = "button";
       btn.id = `atlasBtn_${mod.id}`;
       btn.setAttribute("aria-pressed", String(isOn));
-      btn.className = `px-2.5 py-1 rounded-full text-xs font-bold border transition flex items-center gap-1 ${isOn ? activeCls : offCls}`;
-      btn.innerHTML = `<span>${mod.icon}</span><span>${escapeHtml(shortLabel)}</span><span class="text-[10px] opacity-80">${isOn ? "✓" : "✕"}</span>`;
+      btn.className = `px-2.5 py-1 rounded-full text-xs font-medium border transition flex items-center gap-1 ${isOn ? activeCls : offCls}`;
+      btn.innerHTML = `<span>${mod.icon}</span><span>${escapeHtml(shortLabel)}</span><span class="text-[10px] opacity-80">${isOn ? "✓" : ""}</span>`;
       btn.onclick = () => toggleAtlasLayer(mod.id);
       chipsPanel.appendChild(btn);
     });
 
     if (shown === 0) {
       const empty = document.createElement("span");
-      empty.className = "text-xs text-slate-500 dark:text-slate-400 py-1";
+      empty.className = "text-xs text-[var(--atlas-ink-muted)] py-1";
       empty.textContent = "No matching layers";
       chipsPanel.appendChild(empty);
     }
@@ -889,7 +889,7 @@ function renderFieldMcq(correctItem, field, sourcePool) {
     btn.type = "button";
     btn.textContent = opt[field];
     if (isRightOpt) btn.dataset.isCorrect = "true";
-    btn.className = "p-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 text-xs font-extrabold text-left hover:border-teal-500 transition";
+    btn.className = "p-3 rounded-xl border border-[var(--atlas-line)] bg-[var(--atlas-bg-subtle)] text-[12.5px] font-medium text-[var(--atlas-ink)] text-left hover:bg-[var(--atlas-bg-hover)] hover:border-[var(--atlas-accent-line)] transition";
     btn.onclick = () => {
       if (currentSession.answeredCurrent) return;
       evaluateAnswer(isRightOpt, correctItem, opt[field], btn, opt);
@@ -907,7 +907,7 @@ function renderPrelimsMcq(q) {
     btn.type = "button";
     btn.textContent = optText;
     if (isCorrect) btn.dataset.isCorrect = "true";
-    btn.className = "p-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 text-xs font-extrabold text-left hover:border-teal-500 transition";
+    btn.className = "p-3 rounded-xl border border-[var(--atlas-line)] bg-[var(--atlas-bg-subtle)] text-[12.5px] font-medium text-[var(--atlas-ink)] text-left hover:bg-[var(--atlas-bg-hover)] hover:border-[var(--atlas-accent-line)] transition";
     btn.onclick = () => {
       if (currentSession.answeredCurrent) return;
       const hintEl = document.getElementById("hintText");
@@ -931,7 +931,7 @@ function renderPvtgCheckMcq(tr) {
     btn.type = "button";
     btn.textContent = choice.label;
     if (isCorrect) btn.dataset.isCorrect = "true";
-    btn.className = "p-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 text-xs font-extrabold text-center hover:border-rose-500 transition";
+    btn.className = "p-3 rounded-xl border border-[var(--atlas-line)] bg-[var(--atlas-bg-subtle)] text-[12.5px] font-medium text-[var(--atlas-ink)] text-center hover:bg-[var(--atlas-bg-hover)] hover:border-[var(--atlas-accent-line)] transition";
     btn.onclick = () => {
       if (currentSession.answeredCurrent) return;
       const hintEl = document.getElementById("hintText");
@@ -955,7 +955,7 @@ function renderBorderIntlMcq(st) {
     btn.type = "button";
     btn.textContent = cName;
     if (isCorrect) btn.dataset.isCorrect = "true";
-    btn.className = "p-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 text-xs font-extrabold text-left hover:border-teal-500 transition";
+    btn.className = "p-3 rounded-xl border border-[var(--atlas-line)] bg-[var(--atlas-bg-subtle)] text-[12.5px] font-medium text-[var(--atlas-ink)] text-left hover:bg-[var(--atlas-bg-hover)] hover:border-[var(--atlas-accent-line)] transition";
     btn.onclick = () => {
       if (currentSession.answeredCurrent) return;
       evaluateAnswer(isCorrect, { id: st.id, name: `${st.name} (${st.intlBorders.join(", ")})`, cx: st.cx, cy: st.cy }, cName, btn);
@@ -978,7 +978,7 @@ function renderNeighborCountMcq(st) {
     btn.type = "button";
     btn.textContent = `${n} ${n === 1 ? "State/UT" : "States/UTs"}`;
     if (isCorrect) btn.dataset.isCorrect = "true";
-    btn.className = "p-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 text-xs font-extrabold text-center hover:border-teal-500 transition";
+    btn.className = "p-3 rounded-xl border border-[var(--atlas-line)] bg-[var(--atlas-bg-subtle)] text-[12.5px] font-medium text-[var(--atlas-ink)] text-center hover:bg-[var(--atlas-bg-hover)] hover:border-[var(--atlas-accent-line)] transition";
     btn.onclick = () => {
       if (currentSession.answeredCurrent) return;
       const hintEl = document.getElementById("hintText");
@@ -998,7 +998,7 @@ function renderOrderDrill(q) {
     const btn = document.createElement("button");
     btn.type = "button";
     btn.dataset.ordId = it.id;
-    btn.className = "p-2.5 rounded-xl border-2 border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 text-xs font-extrabold text-center hover:border-teal-500 transition flex items-center justify-center gap-1.5";
+    btn.className = "p-3 rounded-xl border border-[var(--atlas-line)] bg-[var(--atlas-bg-subtle)] text-[12.5px] font-medium text-[var(--atlas-ink)] text-center hover:bg-[var(--atlas-bg-hover)] hover:border-[var(--atlas-accent-line)] transition flex items-center justify-center gap-1.5";
     btn.textContent = label;
     btn.onclick = () => {
       if (currentSession.answeredCurrent) return;
@@ -1011,10 +1011,10 @@ function renderOrderDrill(q) {
         const rawItem = q.items.find((x) => x.id === b.dataset.ordId);
         const rawLbl = q.isCapital ? `${rawItem.capital} (${rawItem.stateId})` : rawItem.name;
         if (pos !== -1) {
-          b.className = "p-2.5 rounded-xl border-2 border-teal-600 bg-teal-50 dark:bg-teal-950/60 text-xs font-extrabold text-center transition";
+          b.className = "p-3 rounded-xl border-2 border-[var(--atlas-accent)] bg-[var(--atlas-accent-soft)] text-[12.5px] font-semibold text-[var(--atlas-accent-ink)] text-center transition";
           b.textContent = `${pos + 1}. ${rawLbl}`;
         } else {
-          b.className = "p-2.5 rounded-xl border-2 border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 text-xs font-extrabold text-center hover:border-teal-500 transition";
+          b.className = "p-3 rounded-xl border border-[var(--atlas-line)] bg-[var(--atlas-bg-subtle)] text-[12.5px] font-medium text-[var(--atlas-ink)] text-center hover:bg-[var(--atlas-bg-hover)] transition";
           b.textContent = rawLbl;
         }
       });
@@ -1115,7 +1115,7 @@ function renderGenericStateMcq(correctItem, sourcePool) {
     btn.type = "button";
     btn.textContent = optLabel;
     if (isCorrect) btn.dataset.isCorrect = "true";
-    btn.className = "p-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 text-xs font-extrabold text-left hover:border-teal-500 transition";
+    btn.className = "p-3 rounded-xl border border-[var(--atlas-line)] bg-[var(--atlas-bg-subtle)] text-[12.5px] font-medium text-[var(--atlas-ink)] text-left hover:bg-[var(--atlas-bg-hover)] hover:border-[var(--atlas-accent-line)] transition";
     btn.onclick = () => {
       if (currentSession.answeredCurrent) return;
       evaluateAnswer(isCorrect, correctItem, optLabel, btn, null);
@@ -1277,15 +1277,15 @@ function evaluateAnswer(isCorrect, target, userChoiceLabel, clickedBtn = null, t
       highlightFeatureOnMap(modId, target, "#10B981", true);
     }
     if (clickedBtn) {
-      clickedBtn.classList.remove("bg-slate-50", "dark:bg-slate-800/80", "bg-white", "dark:bg-slate-800/90", "border-slate-200", "dark:border-slate-700", "hover:border-teal-500", "hover:border-rose-500");
-      clickedBtn.classList.add("bg-emerald-600", "text-white", "border-emerald-600");
+      clickedBtn.classList.remove("bg-slate-50", "dark:bg-slate-800/80", "bg-white", "dark:bg-slate-800/90", "bg-[var(--atlas-bg-subtle)]", "border-slate-200", "dark:border-slate-700", "border-[var(--atlas-line)]", "text-[var(--atlas-ink)]", "hover:border-teal-500", "hover:border-rose-500");
+      clickedBtn.classList.add("bg-[var(--atlas-accent)]", "text-white", "border-[var(--atlas-accent)]");
     }
   } else {
     currentSession.streak = 0;
     document.getElementById("streakDisplay").textContent = "0";
     if (clickedBtn) {
-      clickedBtn.classList.remove("bg-slate-50", "dark:bg-slate-800/80", "bg-white", "dark:bg-slate-800/90", "border-slate-200", "dark:border-slate-700", "hover:border-teal-500", "hover:border-rose-500");
-      clickedBtn.classList.add("bg-rose-600", "text-white", "border-rose-600");
+      clickedBtn.classList.remove("bg-slate-50", "dark:bg-slate-800/80", "bg-white", "dark:bg-slate-800/90", "bg-[var(--atlas-bg-subtle)]", "border-slate-200", "dark:border-slate-700", "border-[var(--atlas-line)]", "text-[var(--atlas-ink)]", "hover:border-teal-500", "hover:border-rose-500");
+      clickedBtn.classList.add("bg-[var(--atlas-rose)]", "text-white", "border-[var(--atlas-rose)]");
     }
 
     if (isStateLinked) {
@@ -1325,8 +1325,8 @@ function evaluateAnswer(isCorrect, target, userChoiceLabel, clickedBtn = null, t
     mcqBox.querySelectorAll("button").forEach((b) => {
       b.disabled = true;
       if (b.dataset.isCorrect === "true") {
-        b.classList.remove("bg-slate-50", "dark:bg-slate-800/80", "bg-white", "dark:bg-slate-800/90", "border-slate-200", "dark:border-slate-700");
-        b.classList.add("bg-emerald-600", "text-white", "border-emerald-600", "ring-2", "ring-emerald-400");
+        b.classList.remove("bg-slate-50", "dark:bg-slate-800/80", "bg-white", "dark:bg-slate-800/90", "bg-[var(--atlas-bg-subtle)]", "border-slate-200", "dark:border-slate-700", "border-[var(--atlas-line)]", "text-[var(--atlas-ink)]");
+        b.classList.add("bg-[var(--atlas-accent)]", "text-white", "border-[var(--atlas-accent)]", "ring-2", "ring-[var(--atlas-accent-line)]");
       } else if (b !== clickedBtn) {
         b.classList.add("opacity-60");
       }
@@ -1346,8 +1346,8 @@ function evaluateAnswer(isCorrect, target, userChoiceLabel, clickedBtn = null, t
   if (fbBar && fbTitle && nextBtn) {
     const isLast = currentSession.currentIndex + 1 >= currentSession.questions.length;
     fbBar.className = isCorrect
-      ? "rounded-2xl border p-2.5 sm:p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 bg-emerald-50 dark:bg-emerald-950/50 border-emerald-300 dark:border-emerald-700 text-emerald-900 dark:text-emerald-100 transition"
-      : "rounded-2xl border p-2.5 sm:p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 bg-rose-50 dark:bg-rose-950/50 border-rose-300 dark:border-rose-700 text-rose-900 dark:text-rose-100 transition";
+      ? "rounded-xl border p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 bg-[var(--atlas-accent-soft)] border-[var(--atlas-accent-line)] text-[var(--atlas-ink)] transition"
+      : "rounded-xl border p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 bg-[var(--atlas-rose-soft)] border-[var(--atlas-rose-line)] text-[var(--atlas-ink)] transition";
     fbTitle.textContent = isCorrect
       ? `✅ Correct! ${answerText}`
       : `❌ ${userChoiceLabel} — Correct Answer: ${answerText}`;
@@ -1377,9 +1377,7 @@ function evaluateAnswer(isCorrect, target, userChoiceLabel, clickedBtn = null, t
       }
     }
 
-    nextBtn.className = isCorrect
-      ? "px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-extrabold shadow-sm shrink-0 transition flex items-center justify-center gap-1.5"
-      : "px-4 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs sm:text-sm font-extrabold shadow-sm shrink-0 transition flex items-center justify-center gap-1.5";
+    nextBtn.className = "px-4 py-2 rounded-xl atlas-btn-primary text-xs sm:text-[13px] font-semibold shrink-0 flex items-center justify-center gap-1.5";
     nextBtn.innerHTML = isLast
       ? `<span>Finish Quiz</span><span>🏆</span>`
       : `<span>Next Question</span><span>➔</span>`;

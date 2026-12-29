@@ -352,7 +352,7 @@ function renderMasterQuizModal() {
   const badgeEl = document.getElementById("masterModuleCountBadge");
   if (badgeEl) badgeEl.textContent = `${selIds.length} / ${activeMods.length}`;
 
-  // Module Chips Grid (mirrors Explore Full Atlas palette!)
+  // Module Chips Grid (calm tonal chips instead of rainbow soup)
   const modGrid = document.getElementById("masterQuizModulesGrid");
   if (modGrid) {
     modGrid.innerHTML = "";
@@ -360,19 +360,17 @@ function renderMasterQuizModal() {
       const isOn = selSet.has(mod.id);
       const pLen = getMasterModulePrelims(mod.id).length;
       const dLen = getMasterModuleItems(mod.id).length;
-      const activeCls = (typeof ATLAS_PILL_STYLES !== "undefined" && ATLAS_PILL_STYLES[mod.id])
-        ? ATLAS_PILL_STYLES[mod.id]
-        : "border-teal-400 dark:border-teal-700 bg-teal-50 dark:bg-teal-950/60 text-teal-800 dark:text-teal-200";
-      const offCls = "border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900/70 text-slate-400 dark:text-slate-500 opacity-75 hover:opacity-100";
+      const activeCls = "border-[var(--atlas-accent)] bg-[var(--atlas-accent-soft)] text-[var(--atlas-accent-ink)]";
+      const offCls = "border-[var(--atlas-line)] bg-[var(--atlas-bg-elevated)] text-[var(--atlas-ink-muted)] opacity-75 hover:opacity-100";
 
       const btn = document.createElement("button");
       btn.type = "button";
       btn.setAttribute("data-master-mod", mod.id);
       btn.setAttribute("aria-pressed", String(isOn));
       btn.onclick = () => toggleMasterQuizModule(mod.id);
-      btn.className = `px-2.5 py-1.5 rounded-xl text-[11px] font-bold border transition flex items-center gap-1.5 ${isOn ? activeCls : offCls}`;
-      const metaBadge = pLen > 0 ? `${dLen} • ${pLen}Q` : `${dLen}`;
-      btn.innerHTML = `<span>${mod.icon}</span><span>${escapeHtml(getMasterShortLabel(mod))}</span><span class="px-1.5 py-0.2 rounded-full bg-black/10 dark:bg-white/10 text-[9px] font-black">${metaBadge}</span><span class="text-[10px]">${isOn ? "✓" : ""}</span>`;
+      btn.className = `px-2.5 py-1.5 rounded-lg text-[11px] font-medium border transition flex items-center gap-1.5 ${isOn ? activeCls : offCls}`;
+      const metaBadge = pLen > 0 ? `${dLen} · ${pLen}Q` : `${dLen}`;
+      btn.innerHTML = `<span>${mod.icon}</span><span>${escapeHtml(getMasterShortLabel(mod))}</span><span class="text-[10px] opacity-70 tabular-nums">${metaBadge}</span>${isOn ? `<span class="text-[10px] font-semibold">✓</span>` : ""}`;
       modGrid.appendChild(btn);
     });
   }
@@ -388,12 +386,12 @@ function renderMasterQuizModal() {
       btn.setAttribute("data-master-mode", m.id);
       btn.onclick = () => selectMasterQuizMode(m.id);
       btn.className = active
-        ? "p-2.5 rounded-2xl border-2 border-amber-500 bg-amber-50 dark:bg-amber-950/45 text-left shadow-xs transition"
-        : "p-2.5 rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800/60 text-left hover:border-amber-400 transition";
+        ? "p-3 rounded-xl border-2 border-[var(--atlas-accent)] bg-[var(--atlas-accent-soft)] text-left transition"
+        : "p-3 rounded-xl border border-[var(--atlas-line)] bg-[var(--atlas-bg-elevated)] text-left hover:border-[var(--atlas-line-strong)] transition";
       btn.innerHTML = `
         <div class="text-base leading-none">${m.icon}</div>
-        <div class="text-xs font-black text-slate-900 dark:text-white mt-1.5 leading-tight">${escapeHtml(m.title)}</div>
-        <div class="text-[10px] font-semibold text-slate-500 dark:text-slate-400 mt-0.5 leading-snug">${escapeHtml(m.desc)}</div>
+        <div class="text-[12.5px] font-semibold text-[var(--atlas-ink)] mt-2 leading-tight">${escapeHtml(m.title)}</div>
+        <div class="text-[11px] text-[var(--atlas-ink-muted)] mt-0.5 leading-snug">${escapeHtml(m.desc)}</div>
       `;
       modeGrid.appendChild(btn);
     });
@@ -415,9 +413,9 @@ function renderMasterQuizModal() {
       btn.disabled = masterQuizMode === "sudden_death";
       btn.onclick = () => selectMasterQuizLength(opt.val);
       btn.className = active
-        ? "px-2.5 py-2 rounded-xl border-2 border-teal-600 bg-teal-50 dark:bg-teal-950/50 text-teal-800 dark:text-teal-200 text-[11px] font-extrabold transition"
-        : "px-2.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800/60 text-slate-700 dark:text-slate-300 text-[11px] font-bold hover:border-teal-400 transition";
-      btn.textContent = opt.val === -1 ? `🔁 Weak (${weakCnt})` : opt.label;
+        ? "px-3 py-1.5 rounded-lg border border-[var(--atlas-accent)] bg-[var(--atlas-accent)] text-white text-xs font-medium transition"
+        : "px-3 py-1.5 rounded-lg border border-[var(--atlas-line)] bg-[var(--atlas-bg-subtle)] text-[var(--atlas-ink-body)] text-xs font-medium hover:bg-[var(--atlas-bg-hover)] transition";
+      btn.textContent = opt.val === -1 ? `Weak (${weakCnt})` : opt.label;
       lenGrid.appendChild(btn);
     });
   }
@@ -428,14 +426,14 @@ function renderMasterQuizModal() {
   const markState = document.getElementById("masterUpscMarkingState");
   if (markBtn && markDesc && markState) {
     markBtn.className = masterQuizUpscMarking
-      ? "w-full px-3 py-2 rounded-xl border-2 border-emerald-500 bg-emerald-50/70 dark:bg-emerald-950/40 text-left transition flex items-center justify-between gap-2"
-      : "w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/60 text-left transition flex items-center justify-between gap-2";
+      ? "w-full px-3 py-2.5 rounded-xl border border-[var(--atlas-accent)] bg-[var(--atlas-accent-soft)] text-left transition flex items-center justify-between gap-2"
+      : "w-full px-3 py-2.5 rounded-xl border border-[var(--atlas-line)] bg-[var(--atlas-bg-subtle)] text-left transition flex items-center justify-between gap-2";
     markDesc.textContent = masterQuizUpscMarking
-      ? "Active • Real Prelims negative marking"
-      : "Off • Simple accuracy & XP only";
+      ? "Active · Real Prelims negative marking"
+      : "Off · Simple accuracy & XP only";
     markState.className = masterQuizUpscMarking
-      ? "px-2 py-0.5 rounded-full bg-emerald-600 text-white text-[10px] font-black"
-      : "px-2 py-0.5 rounded-full bg-slate-300 dark:bg-slate-700 text-slate-700 dark:text-slate-300 text-[10px] font-black";
+      ? "px-2 py-0.5 rounded-full bg-[var(--atlas-accent)] text-white text-[10px] font-semibold"
+      : "px-2 py-0.5 rounded-full bg-[var(--atlas-bg-hover)] text-[var(--atlas-ink-muted)] text-[10px] font-semibold";
     markState.textContent = masterQuizUpscMarking ? "ON" : "OFF";
   }
 
@@ -447,7 +445,7 @@ function renderMasterQuizModal() {
     const bestSurv = Number(userProgress.masterBestSurvival || 0);
     if (bestAcc > 0 || bestStreak > 0 || bestSurv > 0) {
       recEl.classList.remove("hidden");
-      recEl.innerHTML = `<span>🏅 Personal Bests</span><span>Acc: ${bestAcc}% • Streak: ${bestStreak}🔥${bestSurv > 0 ? ` • Survival: ${bestSurv}` : ""}</span>`;
+      recEl.innerHTML = `<span class="font-medium">Personal Bests</span><span class="tabular-nums">Accuracy: ${bestAcc}% · Streak: ${bestStreak}${bestSurv > 0 ? ` · Survival: ${bestSurv}` : ""}</span>`;
     } else {
       recEl.classList.add("hidden");
     }
@@ -1199,16 +1197,16 @@ function evaluateMasterAnswer(isCorrect, q, userChoiceLabel, clickedBtn = null, 
 
   // Color buttons
   if (clickedBtn) {
-    clickedBtn.classList.remove("bg-slate-50", "dark:bg-slate-800/80", "border-slate-200", "dark:border-slate-700", "hover:border-teal-500");
-    clickedBtn.classList.add(isCorrect ? "bg-emerald-600" : "bg-rose-600", "text-white", isCorrect ? "border-emerald-600" : "border-rose-600");
+    clickedBtn.classList.remove("bg-slate-50", "dark:bg-slate-800/80", "bg-[var(--atlas-bg-subtle)]", "border-slate-200", "dark:border-slate-700", "border-[var(--atlas-line)]", "text-[var(--atlas-ink)]", "hover:border-teal-500");
+    clickedBtn.classList.add(isCorrect ? "bg-[var(--atlas-accent)]" : "bg-[var(--atlas-rose)]", "text-white", isCorrect ? "border-[var(--atlas-accent)]" : "border-[var(--atlas-rose)]");
   }
   const mcqBox = document.getElementById("mcqOptionsContainer");
   if (mcqBox && !mcqBox.classList.contains("hidden")) {
     mcqBox.querySelectorAll("button").forEach((b) => {
       b.disabled = true;
       if (b.dataset.isCorrect === "true") {
-        b.classList.remove("bg-slate-50", "dark:bg-slate-800/80", "border-slate-200", "dark:border-slate-700");
-        b.classList.add("bg-emerald-600", "text-white", "border-emerald-600", "ring-2", "ring-emerald-400");
+        b.classList.remove("bg-slate-50", "dark:bg-slate-800/80", "bg-[var(--atlas-bg-subtle)]", "border-slate-200", "dark:border-slate-700", "border-[var(--atlas-line)]", "text-[var(--atlas-ink)]");
+        b.classList.add("bg-[var(--atlas-accent)]", "text-white", "border-[var(--atlas-accent)]", "ring-2", "ring-[var(--atlas-accent-line)]");
       } else if (b !== clickedBtn) {
         b.classList.add("opacity-60");
       }
@@ -1229,8 +1227,8 @@ function evaluateMasterAnswer(isCorrect, q, userChoiceLabel, clickedBtn = null, 
   const isLast = outOfLives || currentSession.currentIndex + 1 >= currentSession.questions.length;
 
   fbBar.className = isCorrect
-    ? "rounded-2xl border p-2.5 sm:p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 bg-emerald-50 dark:bg-emerald-950/50 border-emerald-300 dark:border-emerald-700 text-emerald-900 dark:text-emerald-100 transition"
-    : "rounded-2xl border p-2.5 sm:p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 bg-rose-50 dark:bg-rose-950/50 border-rose-300 dark:border-rose-700 text-rose-900 dark:text-rose-100 transition";
+    ? "rounded-xl border p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 bg-[var(--atlas-accent-soft)] border-[var(--atlas-accent-line)] text-[var(--atlas-ink)] transition"
+    : "rounded-xl border p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 bg-[var(--atlas-rose-soft)] border-[var(--atlas-rose-line)] text-[var(--atlas-ink)] transition";
   fbTitle.textContent = isCorrect
     ? `✅ Correct!${speedBonus ? ` (+${speedBonus} speed XP ⚡)` : ""} ${answerText}`
     : (isSkipped ? `⏭️ Skipped — Answer: ${answerText}` : `❌ ${userChoiceLabel} — Answer: ${answerText}`);
@@ -1246,9 +1244,7 @@ function evaluateMasterAnswer(isCorrect, q, userChoiceLabel, clickedBtn = null, 
     }
   }
 
-  nextBtn.className = isCorrect
-    ? "px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-extrabold shadow-sm shrink-0 transition flex items-center justify-center gap-1.5"
-    : "px-4 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs sm:text-sm font-extrabold shadow-sm shrink-0 transition flex items-center justify-center gap-1.5";
+  nextBtn.className = "px-4 py-2 rounded-xl atlas-btn-primary text-xs sm:text-[13px] font-semibold shrink-0 flex items-center justify-center gap-1.5";
   nextBtn.innerHTML = isLast
     ? `<span>${outOfLives ? "Game Over • View Results" : "Finish Master Quiz"}</span><span>🏆</span>`
     : `<span>Next Question</span><span>➔</span>`;
@@ -1306,16 +1302,16 @@ function finishMasterQuizSession() {
     if (currentSession.masterUpscMarking) {
       const upsc = getMasterUpscScore();
       const maxSc = displayTotal * 2;
-      extraCards.push(`<div class="p-2.5 rounded-2xl bg-indigo-50 dark:bg-indigo-950/40 border border-indigo-200/70 dark:border-indigo-800/50 text-center"><div class="text-sm font-black text-indigo-700 dark:text-indigo-300">${upsc >= 0 ? "+" : ""}${upsc.toFixed(2)}</div><div class="text-[9px] font-bold uppercase text-slate-500">UPSC / ${maxSc}</div></div>`);
+      extraCards.push(`<div class="p-3 rounded-xl bg-[var(--atlas-bg-subtle)] text-center"><div class="text-sm font-semibold text-[var(--atlas-accent-ink)] tabular-nums">${upsc >= 0 ? "+" : ""}${upsc.toFixed(2)}</div><div class="atlas-kicker mt-0.5">UPSC / ${maxSc}</div></div>`);
     }
     if (currentSession.masterMode === "rapid") {
-      extraCards.push(`<div class="p-2.5 rounded-2xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200/70 dark:border-amber-800/50 text-center"><div class="text-sm font-black text-amber-700 dark:text-amber-300">+${speedBonus} XP</div><div class="text-[9px] font-bold uppercase text-slate-500">Speed Bonus</div></div>`);
+      extraCards.push(`<div class="p-3 rounded-xl bg-[var(--atlas-bg-subtle)] text-center"><div class="text-sm font-semibold text-[var(--atlas-ochre)] tabular-nums">+${speedBonus} XP</div><div class="atlas-kicker mt-0.5">Speed Bonus</div></div>`);
     }
     if (currentSession.masterMode === "sudden_death") {
-      extraCards.push(`<div class="p-2.5 rounded-2xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200/70 dark:border-rose-800/50 text-center"><div class="text-sm font-black text-rose-600 dark:text-rose-300">${"❤️".repeat(Math.max(0, currentSession.masterLives || 0)) || "0 Lives"}</div><div class="text-[9px] font-bold uppercase text-slate-500">Lives Left</div></div>`);
+      extraCards.push(`<div class="p-3 rounded-xl bg-[var(--atlas-bg-subtle)] text-center"><div class="text-sm font-semibold text-[var(--atlas-rose)]">${"❤️".repeat(Math.max(0, currentSession.masterLives || 0)) || "0 Lives"}</div><div class="atlas-kicker mt-0.5">Lives Left</div></div>`);
     }
     const modCount = Object.keys(currentSession.masterStats || {}).length;
-    extraCards.push(`<div class="p-2.5 rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 text-center"><div class="text-sm font-black text-slate-800 dark:text-white">${modCount}</div><div class="text-[9px] font-bold uppercase text-slate-500">Modules Tested</div></div>`);
+    extraCards.push(`<div class="p-3 rounded-xl bg-[var(--atlas-bg-subtle)] text-center"><div class="text-sm font-semibold text-[var(--atlas-ink)] tabular-nums">${modCount}</div><div class="atlas-kicker mt-0.5">Modules Tested</div></div>`);
     extras.innerHTML = extraCards.join("");
 
     const rows = Object.entries(currentSession.masterStats || {}).map(([mId, st]) => {
@@ -1326,14 +1322,14 @@ function finishMasterQuizSession() {
     }).sort((a, b) => a.acc - b.acc || b.total - a.total);
 
     breakdown.innerHTML = rows.map((r) => {
-      const barCol = r.acc >= 75 ? "bg-emerald-500" : (r.acc >= 40 ? "bg-amber-500" : "bg-rose-500");
+      const barCol = r.acc >= 75 ? "bg-[var(--atlas-accent)]" : (r.acc >= 40 ? "bg-[var(--atlas-ochre)]" : "bg-[var(--atlas-rose)]");
       return `
-        <div class="p-2 rounded-xl bg-slate-50 dark:bg-slate-800/65 border border-slate-200/70 dark:border-slate-700/70 space-y-1">
-          <div class="flex items-center justify-between text-[11px] font-bold">
+        <div class="p-2.5 rounded-xl bg-[var(--atlas-bg-subtle)] space-y-1.5">
+          <div class="flex items-center justify-between text-xs font-medium text-[var(--atlas-ink)]">
             <span class="truncate">${r.icon} ${escapeHtml(r.label)}</span>
-            <span class="shrink-0 font-black tabular-nums">${r.correct}/${r.total} (${r.acc}%)</span>
+            <span class="shrink-0 font-semibold tabular-nums text-[var(--atlas-ink-body)]">${r.correct}/${r.total} (${r.acc}%)</span>
           </div>
-          <div class="w-full h-1.5 rounded-full bg-slate-200 dark:bg-slate-700 overflow-hidden">
+          <div class="w-full h-1 rounded-full bg-[var(--atlas-line-strong)] overflow-hidden">
             <div class="h-full rounded-full ${barCol}" style="width: ${r.acc}%"></div>
           </div>
         </div>
@@ -1344,7 +1340,7 @@ function finishMasterQuizSession() {
     if (weakBtn) {
       if (_masterLastWeakestModId) {
         const wMod = typeof getModuleConfig === "function" ? getModuleConfig(_masterLastWeakestModId) : null;
-        weakBtn.textContent = `🎯 Practice Weakest: ${wMod ? wMod.icon + " " + getMasterShortLabel(wMod) : _masterLastWeakestModId}`;
+        weakBtn.textContent = `Practice Weakest: ${wMod ? getMasterShortLabel(wMod) : _masterLastWeakestModId}`;
         weakBtn.classList.remove("hidden");
       } else {
         weakBtn.classList.add("hidden");

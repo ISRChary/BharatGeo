@@ -34,104 +34,107 @@
       }
     };
   </script>
-  <link rel="stylesheet" href="css/styles.css?v=20261229a" />
+  <link rel="stylesheet" href="css/styles.css?v=20261229f" />
 </head>
-<body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 min-h-screen flex flex-col overflow-x-hidden">
+<body class="min-h-screen flex flex-col overflow-x-hidden">
 
   <!-- TOP FROSTED GLASS APP BAR -->
-  <header class="sticky top-0 z-30 glass-panel border-b border-slate-200/80 dark:border-slate-800/80 px-2.5 sm:px-5 py-2 flex flex-nowrap items-center justify-between gap-2 sm:gap-3">
-    <div class="flex items-center gap-1.5 sm:gap-2 min-w-0 shrink-0">
-      <button id="backHomeBtn" onclick="handleBackNavigation()" class="hidden p-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition shrink-0" aria-label="Go Back">
-        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+  <header class="sticky top-0 z-30 glass-panel border-b px-3 sm:px-6 py-2.5 flex flex-nowrap items-center justify-between gap-2.5 sm:gap-4">
+    <div class="flex items-center gap-2 sm:gap-2.5 min-w-0 shrink-0">
+      <button id="backHomeBtn" onclick="handleBackNavigation()" class="hidden p-1.5 rounded-xl atlas-btn-subtle transition shrink-0" aria-label="Go Back">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
       </button>
-      <img src="assets/images/app_icon.png" alt="Indian Atlas" class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl sm:rounded-2xl shadow-sm shrink-0 object-cover" />
-      <h1 class="text-sm sm:text-lg font-black tracking-tight whitespace-nowrap">Indian Atlas</h1>
+      <img src="assets/images/app_icon.png" alt="Indian Atlas" class="w-8 h-8 rounded-xl shadow-xs shrink-0 object-cover border border-black/5 dark:border-white/10" />
+      <h1 class="atlas-serif text-[15px] sm:text-lg font-semibold tracking-tight whitespace-nowrap text-[var(--atlas-ink)]">Indian Atlas</h1>
     </div>
 
     <!-- Header Global Search Bar (compact & centered between branding and menu) -->
-    <div id="headerSearchWrap" class="sm:relative flex-1 min-w-0 max-w-[280px] sm:max-w-[300px] mx-auto">
+    <div id="headerSearchWrap" class="sm:relative flex-1 min-w-0 max-w-[270px] sm:max-w-[300px] mx-auto">
       <div class="relative">
-        <span class="absolute left-2.5 sm:left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs pointer-events-none">🔍</span>
-        <input id="homeModuleSearch" type="text" oninput="if (window.updateHeaderSearchClear) updateHeaderSearchClear(); renderModulesGrid(); if (window.renderGlobalAtlasSearch) renderGlobalAtlasSearch();" onfocus="if (typeof closeHeaderMenu === 'function') closeHeaderMenu(); if (this.value.trim().length >= 2 && window.renderGlobalAtlasSearch) renderGlobalAtlasSearch();" placeholder="Search 60 modules..." class="w-full pl-7 sm:pl-8 pr-7 py-1.5 text-xs sm:text-sm rounded-2xl bg-slate-100 dark:bg-slate-800/90 border border-slate-200 dark:border-slate-700 focus:outline-none focus:border-teal-500 transition" />
-        <button id="homeSearchClearBtn" type="button" onclick="clearGlobalAtlasSearch()" aria-label="Clear search" class="hidden absolute right-1.5 top-1/2 -translate-y-1/2 w-5 h-5 rounded-full bg-slate-200 dark:bg-slate-700 hover:bg-slate-300 dark:hover:bg-slate-600 text-slate-600 dark:text-slate-200 text-xs font-bold flex items-center justify-center transition">×</button>
+        <svg class="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-[var(--atlas-ink-faint)] pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path stroke-linecap="round" d="m20 20-3.5-3.5"/></svg>
+        <input id="homeModuleSearch" type="text" oninput="if (window.updateHeaderSearchClear) updateHeaderSearchClear(); renderModulesGrid(); if (window.renderGlobalAtlasSearch) renderGlobalAtlasSearch();" onfocus="if (typeof closeHeaderMenu === 'function') closeHeaderMenu(); if (this.value.trim().length >= 2 && window.renderGlobalAtlasSearch) renderGlobalAtlasSearch();" placeholder="Search atlas..." class="w-full pl-8 pr-7 py-1.5 text-xs sm:text-[13px] rounded-full atlas-input" />
+        <button id="homeSearchClearBtn" type="button" onclick="clearGlobalAtlasSearch()" aria-label="Clear search" class="hidden absolute right-1.5 top-1/2 -translate-y-1/2 w-5 h-5 rounded-full atlas-btn-subtle text-xs font-medium flex items-center justify-center transition">×</button>
       </div>
-      <div id="globalAtlasSearchResults" class="hidden absolute left-2 right-2 sm:left-1/2 sm:right-auto sm:-translate-x-1/2 sm:w-[420px] top-full mt-2 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 shadow-2xl p-2 space-y-1.5 z-50 max-h-[70vh] overflow-y-auto"></div>
+      <div id="globalAtlasSearchResults" class="hidden absolute left-2 right-2 sm:left-1/2 sm:right-auto sm:-translate-x-1/2 sm:w-[440px] top-full mt-2 rounded-2xl bg-white dark:bg-slate-900 atlas-popover-opaque p-2.5 space-y-1.5 z-50 max-h-[70vh] overflow-y-auto"></div>
     </div>
 
     <div class="relative shrink-0">
-      <button id="headerMenuBtn" type="button" onclick="toggleHeaderMenu(event)" aria-label="Open menu" aria-expanded="false" aria-controls="headerMenuDropdown" class="p-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 border border-slate-200/80 dark:border-slate-700/80 text-slate-700 dark:text-slate-200 transition flex items-center justify-center">
-        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/></svg>
+      <button id="headerMenuBtn" type="button" onclick="toggleHeaderMenu(event)" aria-label="Open menu" aria-expanded="false" aria-controls="headerMenuDropdown" class="p-2 rounded-xl atlas-btn-subtle transition flex items-center justify-center">
+        <svg class="w-4 h-4 sm:w-[18px] sm:h-[18px]" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 7h16M4 12h16M4 17h16"/></svg>
       </button>
 
       <!-- Header Options Dropdown Menu (100% Opaque, Top-to-Bottom) -->
-      <div id="headerMenuDropdown" class="hidden absolute right-0 top-full mt-2 w-64 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 shadow-2xl p-2.5 flex flex-col gap-1.5 z-50">
-        <!-- Daily Streak -->
-        <div title="Daily Study Streak" class="w-full px-3 py-2 rounded-xl bg-orange-50 dark:bg-orange-950/60 border border-orange-200/80 dark:border-orange-800/60 text-orange-800 dark:text-orange-300 text-xs font-extrabold flex items-center justify-between">
-          <span class="flex items-center gap-2"><span>🔥</span><span>Daily Streak</span></span>
-          <span id="dailyStreakCounter">1d</span>
+      <div id="headerMenuDropdown" class="hidden absolute right-0 top-full mt-2 w-64 rounded-2xl bg-white dark:bg-slate-900 atlas-popover-opaque p-3 flex flex-col gap-1 z-50">
+        <div class="space-y-0.5 pb-1.5">
+          <!-- Daily Streak -->
+          <div title="Daily Study Streak" class="w-full px-2.5 py-2 rounded-xl text-xs flex items-center justify-between text-[var(--atlas-ink-body)]">
+            <span class="flex items-center gap-2 font-medium"><span class="text-[var(--atlas-ochre)]">●</span><span>Daily Streak</span></span>
+            <span id="dailyStreakCounter" class="font-semibold text-[var(--atlas-ink)] tabular-nums">1d</span>
+          </div>
+
+          <!-- XP -->
+          <div title="Experience Points" class="w-full px-2.5 py-2 rounded-xl text-xs flex items-center justify-between text-[var(--atlas-ink-body)]">
+            <span class="flex items-center gap-2 font-medium"><span class="text-[var(--atlas-ochre)]">★</span><span>XP</span></span>
+            <span id="xpCounter" class="font-semibold text-[var(--atlas-ink)] tabular-nums">0 XP</span>
+          </div>
+
+          <hr class="atlas-divider my-1.5" />
+
+          <!-- Modules -->
+          <div class="w-full px-2.5 py-1.5 text-xs flex items-center justify-between text-[var(--atlas-ink-muted)]">
+            <span>Modules</span>
+            <span id="statActiveModules" class="font-semibold text-[var(--atlas-ink)] tabular-nums">60 / 60</span>
+          </div>
+
+          <!-- Items -->
+          <div class="w-full px-2.5 py-1.5 text-xs flex items-center justify-between text-[var(--atlas-ink-muted)]">
+            <span>Items</span>
+            <span id="statTotalItems" class="font-semibold text-[var(--atlas-ink)] tabular-nums">0</span>
+          </div>
+
+          <!-- Mastery -->
+          <div class="w-full px-2.5 py-1.5 text-xs flex items-center justify-between text-[var(--atlas-ink-muted)]">
+            <span>Mastery</span>
+            <span id="statAvgMastery" class="font-semibold text-[var(--atlas-accent-ink)] tabular-nums">0%</span>
+          </div>
         </div>
 
-        <!-- XP -->
-        <div title="Experience Points" class="w-full px-3 py-2 rounded-xl bg-amber-50 dark:bg-amber-950/60 border border-amber-200/80 dark:border-amber-800/60 text-amber-800 dark:text-amber-300 text-xs font-extrabold flex items-center justify-between">
-          <span class="flex items-center gap-2"><span>⭐</span><span>XP</span></span>
-          <span id="xpCounter">0 XP</span>
-        </div>
-
-        <!-- Modules -->
-        <div class="w-full px-3 py-1.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200/80 dark:border-slate-700 text-xs font-bold flex items-center justify-between">
-          <span class="text-slate-600 dark:text-slate-300">Modules</span>
-          <span id="statActiveModules" class="font-black text-emerald-600 dark:text-emerald-300">60 / 60</span>
-        </div>
-
-        <!-- Items -->
-        <div class="w-full px-3 py-1.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200/80 dark:border-slate-700 text-xs font-bold flex items-center justify-between">
-          <span class="text-slate-600 dark:text-slate-300">Items</span>
-          <span id="statTotalItems" class="font-black text-amber-600 dark:text-amber-300">0</span>
-        </div>
-
-        <!-- Mastery -->
-        <div class="w-full px-3 py-1.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200/80 dark:border-slate-700 text-xs font-bold flex items-center justify-between">
-          <span class="text-slate-600 dark:text-slate-300">Mastery</span>
-          <span id="statAvgMastery" class="font-black text-cyan-600 dark:text-cyan-300">0%</span>
-        </div>
-
-        <hr class="border-slate-200 dark:border-slate-800 my-0.5" />
+        <hr class="atlas-divider my-1" />
 
         <!-- Text Size Controls -->
-        <div class="w-full px-3 py-1.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200/80 dark:border-slate-700 flex items-center justify-between gap-2">
-          <span class="text-xs font-bold text-slate-700 dark:text-slate-200">Text Size</span>
-          <div class="flex items-center rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 overflow-hidden shrink-0" role="group" aria-label="Adjust font size">
-            <button id="fontDecBtn" type="button" onclick="adjustAppFontSize(-1)" title="Decrease font size" aria-label="Decrease font size" class="px-2 py-1 text-xs font-black text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 disabled:opacity-35 disabled:pointer-events-none transition">A−</button>
-            <button id="fontResetBtn" type="button" onclick="resetAppFontSize()" title="Reset font size to 100%" aria-label="Reset font size" class="inline-flex items-center justify-center px-1.5 py-1 text-[10px] font-extrabold text-teal-700 dark:text-teal-300 border-x border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 transition tabular-nums min-w-[36px]">100%</button>
-            <button id="fontIncBtn" type="button" onclick="adjustAppFontSize(1)" title="Increase font size" aria-label="Increase font size" class="px-2 py-1 text-xs font-black text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 disabled:opacity-35 disabled:pointer-events-none transition">A+</button>
+        <div class="w-full px-2.5 py-1.5 flex items-center justify-between gap-2">
+          <span class="text-xs font-medium text-[var(--atlas-ink-body)]">Text Size</span>
+          <div class="flex items-center rounded-lg overflow-hidden shrink-0 border atlas-divider bg-[var(--atlas-bg-subtle)]" role="group" aria-label="Adjust font size">
+            <button id="fontDecBtn" type="button" onclick="adjustAppFontSize(-1)" title="Decrease font size" aria-label="Decrease font size" class="px-2 py-1 text-xs font-medium text-[var(--atlas-ink)] hover:bg-[var(--atlas-bg-hover)] disabled:opacity-35 disabled:pointer-events-none transition">A−</button>
+            <button id="fontResetBtn" type="button" onclick="resetAppFontSize()" title="Reset font size to 100%" aria-label="Reset font size" class="inline-flex items-center justify-center px-1.5 py-1 text-[10px] font-semibold text-[var(--atlas-accent-ink)] border-x atlas-divider hover:bg-[var(--atlas-bg-hover)] transition tabular-nums min-w-[38px]">100%</button>
+            <button id="fontIncBtn" type="button" onclick="adjustAppFontSize(1)" title="Increase font size" aria-label="Increase font size" class="px-2 py-1 text-xs font-medium text-[var(--atlas-ink)] hover:bg-[var(--atlas-bg-hover)] disabled:opacity-35 disabled:pointer-events-none transition">A+</button>
           </div>
         </div>
 
         <!-- Theme Toggle -->
-        <button type="button" onclick="toggleTheme()" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 border border-slate-200/80 dark:border-slate-700 text-slate-800 dark:text-slate-100 text-xs font-bold transition flex items-center justify-center gap-2" aria-label="Toggle Theme">
+        <button type="button" onclick="toggleTheme()" class="w-full px-3 py-2 rounded-xl atlas-menu-row text-xs font-medium flex items-center justify-center gap-2 mt-1" aria-label="Toggle Theme">
           <span id="themeIcon">🌙</span>
-          <span>Theme</span>
+          <span>Switch Theme</span>
         </button>
 
         <!-- Offline -->
-        <button type="button" onclick="closeHeaderMenu(); openApkModal();" class="w-full px-3 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-bold shadow-sm transition flex items-center justify-center gap-2">
-          <span>📲</span>
-          <span>Offline</span>
+        <button type="button" onclick="closeHeaderMenu(); openApkModal();" class="w-full px-3 py-2 rounded-xl atlas-btn-primary text-xs font-semibold flex items-center justify-center gap-2 mt-1">
+          <span>Offline &amp; Backup</span>
         </button>
       </div>
     </div>
   </header>
 
   <!-- VIEW 1: HOME DASHBOARD -->
-  <main id="homeView" class="flex-1 max-w-4xl w-full mx-auto px-3 sm:px-5 py-4 space-y-4">
+  <main id="homeView" class="flex-1 max-w-4xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-6">
     <!-- Quick Launch Actions (Explore Full Atlas & Master Quiz) -->
-    <section class="grid grid-cols-2 gap-2.5">
-      <button type="button" onclick="openAtlasExplorer()" class="px-4 py-3 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-900 dark:text-slate-100 font-extrabold text-xs sm:text-sm shadow-sm hover:bg-teal-50 dark:hover:bg-slate-800 transition flex items-center justify-center gap-2">
-        <span>🧭</span>
+    <section class="grid grid-cols-2 gap-3">
+      <button type="button" onclick="openAtlasExplorer()" class="px-4 py-3.5 rounded-2xl atlas-btn-secondary font-semibold text-[13px] sm:text-sm flex items-center justify-center gap-2.5">
+        <svg class="w-4 h-4 text-[var(--atlas-accent-ink)] shrink-0" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path stroke-linecap="round" stroke-linejoin="round" d="m14.8 9.2-1.8 4.4-4.4 1.8 1.8-4.4 4.4-1.8Z"/></svg>
         <span>Explore Full Atlas</span>
       </button>
-      <button type="button" onclick="openMasterQuizModal()" class="px-4 py-3 rounded-2xl bg-gradient-to-r from-amber-400 via-orange-500 to-rose-500 hover:brightness-105 text-white font-extrabold text-xs sm:text-sm shadow-md border border-amber-300/50 transition flex items-center justify-center gap-2">
-        <span>🏆</span>
+      <button type="button" onclick="openMasterQuizModal()" class="px-4 py-3.5 rounded-2xl atlas-btn-primary font-semibold text-[13px] sm:text-sm flex items-center justify-center gap-2.5">
+        <svg class="w-4 h-4 shrink-0 opacity-90" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 21h8m-4-4v4m-5-17h10v5a5 5 0 0 1-10 0V4Zm0 2H4v1a3 3 0 0 0 3 3m10-4h3v1a3 3 0 0 1-3 3"/></svg>
         <span>Master Quiz</span>
       </button>
     </section>
@@ -143,36 +146,36 @@
     <section id="bookmarkedItemsBar" class="hidden"></section>
 
     <!-- Curriculum Modules Grid -->
-    <section class="space-y-4 pb-8">
-      <div class="flex items-center justify-between px-1">
-        <h3 id="totalModulesHeading" class="text-xs font-extrabold uppercase tracking-wider text-slate-500 dark:text-slate-400">Curriculum Divisions</h3>
-        <span class="text-[11px] font-semibold text-teal-600 dark:text-teal-400">Tap an active module to Study or Quiz</span>
+    <section class="space-y-3.5 pt-2 pb-12">
+      <div class="flex items-baseline justify-between gap-2 px-0.5 border-b atlas-divider pb-2.5">
+        <h3 id="totalModulesHeading" class="atlas-serif text-base sm:text-lg font-semibold text-[var(--atlas-ink)] whitespace-nowrap">Curriculum Divisions</h3>
+        <span class="text-xs text-[var(--atlas-ink-muted)] shrink-0 tabular-nums">60 modules</span>
       </div>
-      <div id="modulesGrid" class="space-y-6"></div>
+      <div id="modulesGrid" class="space-y-3"></div>
     </section>
   </main>
 
   <!-- VIEW 2: INTERACTIVE MAP WORKSPACE (STUDY & QUIZ) -->
-  <section id="workspaceView" class="hidden h-[calc(100dvh-3.75rem)] overflow-hidden flex flex-col max-w-5xl w-full mx-auto px-2 sm:px-4 py-2 gap-2">
+  <section id="workspaceView" class="hidden h-[calc(100dvh-3.75rem)] overflow-hidden flex flex-col max-w-5xl w-full mx-auto px-2.5 sm:px-5 py-2.5 gap-2.5">
     <!-- Top Prompt & HUD Card -->
-    <div id="workspaceHudCard" class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-3 shadow-sm space-y-2 shrink-0 max-h-[46dvh] overflow-y-auto overscroll-contain">
+    <div id="workspaceHudCard" class="atlas-surface rounded-2xl p-3 sm:p-3.5 space-y-2.5 shrink-0 max-h-[46dvh] overflow-y-auto overscroll-contain">
       <div class="flex items-center justify-between gap-2">
-        <div class="flex items-center gap-2">
-          <span id="modeBadge" class="px-2.5 py-0.5 rounded-full bg-teal-100 dark:bg-teal-950 text-teal-800 dark:text-teal-300 text-[10px] font-black tracking-wider">QUIZ MODE</span>
-          <span id="questionCounter" class="text-xs font-extrabold text-slate-600 dark:text-slate-300">1 / 10</span>
+        <div class="flex items-center gap-2.5">
+          <span id="modeBadge" class="px-2.5 py-0.5 rounded-full bg-[var(--atlas-accent-soft)] text-[var(--atlas-accent-ink)] text-[10px] font-semibold tracking-wider">QUIZ MODE</span>
+          <span id="questionCounter" class="text-xs font-medium text-[var(--atlas-ink-muted)] tabular-nums">1 / 10</span>
         </div>
-        <div class="flex items-center gap-2">
-          <button id="switchDirectoryBtn" onclick="openActiveModuleDirectory()" class="hidden px-2.5 py-1 rounded-xl bg-orange-100 dark:bg-orange-950/70 text-orange-800 dark:text-orange-300 text-xs font-bold hover:opacity-90 transition">
-            📋 Directory
+        <div class="flex items-center gap-1.5">
+          <button id="switchDirectoryBtn" onclick="openActiveModuleDirectory()" class="hidden px-2.5 py-1 rounded-lg atlas-btn-subtle text-xs font-medium">
+            Directory
           </button>
-          <div id="streakBox" class="text-xs font-extrabold text-orange-600 dark:text-orange-400 flex items-center gap-1">
+          <div id="streakBox" class="text-xs font-semibold text-[var(--atlas-ochre)] flex items-center gap-1 px-1.5 tabular-nums">
             <span>🔥</span><span id="streakDisplay">0</span>
           </div>
-          <button id="hintBtn" onclick="showQuestionHint()" class="px-2.5 py-1 rounded-xl bg-amber-100 dark:bg-amber-950/70 text-amber-800 dark:text-amber-300 text-xs font-bold hover:opacity-90 transition">
-            💡 Hint
+          <button id="hintBtn" onclick="showQuestionHint()" class="px-2.5 py-1 rounded-lg atlas-btn-subtle text-xs font-medium text-[var(--atlas-ochre)]">
+            Hint
           </button>
-          <button id="skipQuestionBtn" onclick="skipCurrentQuestion()" class="px-2.5 py-1 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 text-xs font-bold hover:opacity-90 transition">
-            Skip ⏭️
+          <button id="skipQuestionBtn" onclick="skipCurrentQuestion()" class="px-2.5 py-1 rounded-lg atlas-btn-subtle text-xs font-medium">
+            Skip
           </button>
         </div>
       </div>
@@ -181,73 +184,73 @@
       <div id="masterQuizMetaBar" class="hidden space-y-1.5 pt-0.5">
         <div class="flex flex-wrap items-center justify-between gap-1.5">
           <div class="flex flex-wrap items-center gap-1.5">
-            <span id="masterSourceBadge" class="px-2 py-0.5 rounded-full bg-indigo-100 dark:bg-indigo-950/70 text-indigo-800 dark:text-indigo-200 text-[10px] font-black">📚 Mixed</span>
-            <span id="masterModeChip" class="px-2 py-0.5 rounded-full bg-amber-100 dark:bg-amber-950/70 text-amber-800 dark:text-amber-200 text-[10px] font-extrabold">Grand Mix</span>
-            <span id="masterLivesChip" class="hidden px-2 py-0.5 rounded-full bg-rose-100 dark:bg-rose-950/70 text-rose-700 dark:text-rose-200 text-[10px] font-black tracking-wide">❤️❤️❤️</span>
-            <span id="masterUpscScoreChip" class="hidden px-2 py-0.5 rounded-full bg-emerald-100 dark:bg-emerald-950/70 text-emerald-800 dark:text-emerald-200 text-[10px] font-black">UPSC: 0.00</span>
+            <span id="masterSourceBadge" class="px-2.5 py-0.5 rounded-full bg-[var(--atlas-bg-subtle)] text-[var(--atlas-ink)] text-[11px] font-medium">Mixed</span>
+            <span id="masterModeChip" class="px-2.5 py-0.5 rounded-full bg-[var(--atlas-ochre-soft)] text-[var(--atlas-ochre)] text-[11px] font-medium">Grand Mix</span>
+            <span id="masterLivesChip" class="hidden px-2 py-0.5 rounded-full bg-[var(--atlas-rose-soft)] text-[var(--atlas-rose)] text-[11px] font-semibold tracking-wide">❤️❤️❤️</span>
+            <span id="masterUpscScoreChip" class="hidden px-2.5 py-0.5 rounded-full bg-[var(--atlas-accent-soft)] text-[var(--atlas-accent-ink)] text-[11px] font-semibold tabular-nums">UPSC: 0.00</span>
           </div>
           <div class="flex items-center gap-1.5">
-            <span id="masterTimerChip" class="hidden px-2 py-0.5 rounded-full bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-[10px] font-black tabular-nums">⏱️ 15s</span>
-            <button type="button" onclick="openMasterQuizModal(true)" class="px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-[10px] font-extrabold transition" title="Change selected modules or mode">
-              ⚙️ Modules
+            <span id="masterTimerChip" class="hidden px-2.5 py-0.5 rounded-full bg-[var(--atlas-ink)] text-[var(--atlas-bg)] text-[11px] font-semibold tabular-nums">⏱ 15s</span>
+            <button type="button" onclick="openMasterQuizModal(true)" class="px-2.5 py-0.5 rounded-full atlas-btn-subtle text-[11px] font-medium transition" title="Change selected modules or mode">
+              Modules
             </button>
           </div>
         </div>
-        <div id="masterTimerTrack" class="hidden w-full h-1.5 rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden">
-          <div id="masterTimerFill" class="h-full rounded-full bg-gradient-to-r from-emerald-500 via-amber-400 to-rose-500 transition-[width] duration-200" style="width: 100%"></div>
+        <div id="masterTimerTrack" class="hidden w-full h-1 rounded-full bg-[var(--atlas-bg-subtle)] overflow-hidden">
+          <div id="masterTimerFill" class="h-full rounded-full bg-[var(--atlas-accent)] transition-[width] duration-200" style="width: 100%"></div>
         </div>
       </div>
 
       <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
         <div class="flex items-center gap-3 min-w-0">
           <!-- Emblem Preview Box for Emblem -> Map Quiz -->
-          <div id="quizEmblemFrame" onclick="openCurrentQuizEmblemLightbox()" title="Tap to enlarge emblem" class="hidden w-28 h-28 sm:w-36 sm:h-36 rounded-2xl bg-white border-2 border-orange-300 dark:border-orange-700 p-2 relative cursor-zoom-in flex items-center justify-center shadow-sm shrink-0 hover:border-orange-500 transition">
+          <div id="quizEmblemFrame" onclick="openCurrentQuizEmblemLightbox()" title="Tap to enlarge emblem" class="hidden w-28 h-28 sm:w-36 sm:h-36 rounded-2xl bg-white border border-[var(--atlas-line-strong)] p-2 relative cursor-zoom-in flex items-center justify-center shadow-xs shrink-0 hover:border-[var(--atlas-accent)] transition">
             <img id="quizEmblemImg" src="" alt="Official State Emblem" class="w-full h-full object-contain" />
-            <span class="absolute bottom-1.5 right-1.5 w-6 h-6 rounded-full bg-slate-900/80 text-white text-xs flex items-center justify-center shadow pointer-events-none">🔍</span>
+            <span class="absolute bottom-1.5 right-1.5 w-6 h-6 rounded-full bg-slate-900/75 text-white text-xs flex items-center justify-center shadow pointer-events-none">🔍</span>
           </div>
           <div class="min-w-0">
-            <p id="promptLabel" class="text-[11px] font-bold uppercase tracking-wider text-teal-600 dark:text-teal-400">Locate State on Map</p>
-            <h2 id="promptTarget" class="text-sm sm:text-lg font-black text-slate-900 dark:text-white leading-snug">Tap Maharashtra</h2>
+            <p id="promptLabel" class="atlas-kicker text-[var(--atlas-accent-ink)]">Locate State on Map</p>
+            <h2 id="promptTarget" class="atlas-serif text-[15px] sm:text-lg font-semibold text-[var(--atlas-ink)] leading-snug mt-0.5">Tap Maharashtra</h2>
           </div>
         </div>
-        <p id="hintText" class="hidden text-xs font-semibold text-amber-700 dark:text-amber-300 bg-amber-50 dark:bg-amber-950/50 px-3 py-1.5 rounded-xl border border-amber-200 dark:border-amber-800"></p>
+        <p id="hintText" class="hidden text-xs atlas-soft-ochre"></p>
       </div>
 
       <!-- Study Overlay Bars (States / Capitals / Tribes / Full Atlas) -->
-      <div id="statesStudyFilterBar" class="hidden flex flex-wrap gap-1.5 pt-1">
-        <button onclick="applyStatesStudyFilter('all')" data-stfilter="all" class="st-filter-btn px-2.5 py-1 rounded-full text-xs font-bold bg-teal-600 text-white">All (36)</button>
-        <button onclick="applyStatesStudyFilter('tropic')" data-stfilter="tropic" class="st-filter-btn px-2.5 py-1 rounded-full text-xs font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">☀️ Tropic of Cancer (8)</button>
-        <button onclick="applyStatesStudyFilter('ist')" data-stfilter="ist" class="st-filter-btn px-2.5 py-1 rounded-full text-xs font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">🧭 IST 82°30'E (5)</button>
-        <button onclick="applyStatesStudyFilter('coastal')" data-stfilter="coastal" class="st-filter-btn px-2.5 py-1 rounded-full text-xs font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">🌊 Coastal (9)</button>
-        <button onclick="applyStatesStudyFilter('intl')" data-stfilter="intl" class="st-filter-btn px-2.5 py-1 rounded-full text-xs font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">🚧 Intl Borders (18)</button>
-        <button onclick="applyStatesStudyFilter('ut_leg')" data-stfilter="ut_leg" class="st-filter-btn px-2.5 py-1 rounded-full text-xs font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">🏛️ UT Legislatures (3)</button>
+      <div id="statesStudyFilterBar" class="hidden flex flex-wrap gap-1.5 pt-1 atlas-filter-bar">
+        <button onclick="applyStatesStudyFilter('all')" data-stfilter="all" class="st-filter-btn px-2.5 py-1 rounded-full text-xs font-medium bg-[var(--atlas-accent)] text-white">All (36)</button>
+        <button onclick="applyStatesStudyFilter('tropic')" data-stfilter="tropic" class="st-filter-btn px-2.5 py-1 rounded-full text-xs font-medium bg-[var(--atlas-bg-subtle)] text-[var(--atlas-ink-body)]">Tropic of Cancer (8)</button>
+        <button onclick="applyStatesStudyFilter('ist')" data-stfilter="ist" class="st-filter-btn px-2.5 py-1 rounded-full text-xs font-medium bg-[var(--atlas-bg-subtle)] text-[var(--atlas-ink-body)]">IST 82°30'E (5)</button>
+        <button onclick="applyStatesStudyFilter('coastal')" data-stfilter="coastal" class="st-filter-btn px-2.5 py-1 rounded-full text-xs font-medium bg-[var(--atlas-bg-subtle)] text-[var(--atlas-ink-body)]">Coastal (9)</button>
+        <button onclick="applyStatesStudyFilter('intl')" data-stfilter="intl" class="st-filter-btn px-2.5 py-1 rounded-full text-xs font-medium bg-[var(--atlas-bg-subtle)] text-[var(--atlas-ink-body)]">Intl Borders (18)</button>
+        <button onclick="applyStatesStudyFilter('ut_leg')" data-stfilter="ut_leg" class="st-filter-btn px-2.5 py-1 rounded-full text-xs font-medium bg-[var(--atlas-bg-subtle)] text-[var(--atlas-ink-body)]">UT Legislatures (3)</button>
       </div>
 
-      <div id="capitalsStudyFilterBar" class="hidden flex flex-wrap gap-1.5 pt-1">
-        <button onclick="applyCapitalsStudyFilter('all')" data-capfilter="all" class="cap-filter-btn px-2.5 py-1 rounded-full text-xs font-bold bg-amber-600 text-white">All (36)</button>
-        <button onclick="applyCapitalsStudyFilter('dual')" data-capfilter="dual" class="cap-filter-btn px-2.5 py-1 rounded-full text-xs font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">🏛️ Dual Capitals (4)</button>
-        <button onclick="applyCapitalsStudyFilter('diff_hc')" data-capfilter="diff_hc" class="cap-filter-btn px-2.5 py-1 rounded-full text-xs font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">⚖️ Diff. High Court</button>
-        <button onclick="applyCapitalsStudyFilter('recent')" data-capfilter="recent" class="cap-filter-btn px-2.5 py-1 rounded-full text-xs font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">🆕 2019–2026 Updates</button>
-        <button onclick="applyCapitalsStudyFilter('tropic')" data-capfilter="tropic" class="cap-filter-btn px-2.5 py-1 rounded-full text-xs font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">☀️ Near Tropic</button>
-        <button onclick="applyCapitalsStudyFilter('shared')" data-capfilter="shared" class="cap-filter-btn px-2.5 py-1 rounded-full text-xs font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">🤝 Shared Capital</button>
+      <div id="capitalsStudyFilterBar" class="hidden flex flex-wrap gap-1.5 pt-1 atlas-filter-bar">
+        <button onclick="applyCapitalsStudyFilter('all')" data-capfilter="all" class="cap-filter-btn px-2.5 py-1 rounded-full text-xs font-medium bg-[var(--atlas-accent)] text-white">All (36)</button>
+        <button onclick="applyCapitalsStudyFilter('dual')" data-capfilter="dual" class="cap-filter-btn px-2.5 py-1 rounded-full text-xs font-medium bg-[var(--atlas-bg-subtle)] text-[var(--atlas-ink-body)]">Dual Capitals (4)</button>
+        <button onclick="applyCapitalsStudyFilter('diff_hc')" data-capfilter="diff_hc" class="cap-filter-btn px-2.5 py-1 rounded-full text-xs font-medium bg-[var(--atlas-bg-subtle)] text-[var(--atlas-ink-body)]">Diff. High Court</button>
+        <button onclick="applyCapitalsStudyFilter('recent')" data-capfilter="recent" class="cap-filter-btn px-2.5 py-1 rounded-full text-xs font-medium bg-[var(--atlas-bg-subtle)] text-[var(--atlas-ink-body)]">2019–2026 Updates</button>
+        <button onclick="applyCapitalsStudyFilter('tropic')" data-capfilter="tropic" class="cap-filter-btn px-2.5 py-1 rounded-full text-xs font-medium bg-[var(--atlas-bg-subtle)] text-[var(--atlas-ink-body)]">Near Tropic</button>
+        <button onclick="applyCapitalsStudyFilter('shared')" data-capfilter="shared" class="cap-filter-btn px-2.5 py-1 rounded-full text-xs font-medium bg-[var(--atlas-bg-subtle)] text-[var(--atlas-ink-body)]">Shared Capital</button>
       </div>
 
-      <div id="tribesStudyFilterBar" class="hidden flex flex-wrap gap-1.5 pt-1">
-        <button onclick="applyTribesStudyFilter('all')" data-trfilter="all" class="tr-filter-btn px-2.5 py-1 rounded-full text-xs font-bold bg-rose-600 text-white">All Tribes (69)</button>
-        <button onclick="applyTribesStudyFilter('pvtg')" data-trfilter="pvtg" class="tr-filter-btn px-2.5 py-1 rounded-full text-xs font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">🔴 PVTGs Only (63)</button>
-        <button onclick="applyTribesStudyFilter('news')" data-trfilter="news" class="tr-filter-btn px-2.5 py-1 rounded-full text-xs font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">📰 Tribes in News</button>
-        <button onclick="applyTribesStudyFilter('an')" data-trfilter="an" class="tr-filter-btn px-2.5 py-1 rounded-full text-xs font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">🏝️ A&amp;N PVTGs (5)</button>
-        <button onclick="applyTribesStudyFilter('fra')" data-trfilter="fra" class="tr-filter-btn px-2.5 py-1 rounded-full text-xs font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">🌳 FRA Habitat Rights</button>
-        <button onclick="applyTribesStudyFilter('sixth')" data-trfilter="sixth" class="tr-filter-btn px-2.5 py-1 rounded-full text-xs font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">📜 6th Schedule</button>
+      <div id="tribesStudyFilterBar" class="hidden flex flex-wrap gap-1.5 pt-1 atlas-filter-bar">
+        <button onclick="applyTribesStudyFilter('all')" data-trfilter="all" class="tr-filter-btn px-2.5 py-1 rounded-full text-xs font-medium bg-[var(--atlas-accent)] text-white">All Tribes (69)</button>
+        <button onclick="applyTribesStudyFilter('pvtg')" data-trfilter="pvtg" class="tr-filter-btn px-2.5 py-1 rounded-full text-xs font-medium bg-[var(--atlas-bg-subtle)] text-[var(--atlas-ink-body)]">PVTGs Only (63)</button>
+        <button onclick="applyTribesStudyFilter('news')" data-trfilter="news" class="tr-filter-btn px-2.5 py-1 rounded-full text-xs font-medium bg-[var(--atlas-bg-subtle)] text-[var(--atlas-ink-body)]">Tribes in News</button>
+        <button onclick="applyTribesStudyFilter('an')" data-trfilter="an" class="tr-filter-btn px-2.5 py-1 rounded-full text-xs font-medium bg-[var(--atlas-bg-subtle)] text-[var(--atlas-ink-body)]">A&amp;N PVTGs (5)</button>
+        <button onclick="applyTribesStudyFilter('fra')" data-trfilter="fra" class="tr-filter-btn px-2.5 py-1 rounded-full text-xs font-medium bg-[var(--atlas-bg-subtle)] text-[var(--atlas-ink-body)]">FRA Habitat Rights</button>
+        <button onclick="applyTribesStudyFilter('sixth')" data-trfilter="sixth" class="tr-filter-btn px-2.5 py-1 rounded-full text-xs font-medium bg-[var(--atlas-bg-subtle)] text-[var(--atlas-ink-body)]">6th Schedule</button>
       </div>
 
-      <div id="districtsStudyFilterBar" class="hidden flex flex-wrap items-center gap-1.5 pt-1"></div>
+      <div id="districtsStudyFilterBar" class="hidden flex flex-wrap items-center gap-1.5 pt-1 atlas-filter-bar"></div>
 
       <div id="atlasLayerBar" class="hidden space-y-2 pt-1"></div>
     </div>
 
     <!-- Interactive Vector Map Stage -->
-    <div id="mapViewport" class="relative flex-1 min-h-0 bg-[#558487] dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 overflow-hidden shadow-inner">
+    <div id="mapViewport" class="relative flex-1 min-h-0 bg-[#558487] dark:bg-slate-900 rounded-2xl border overflow-hidden">
       <svg id="indiaSvg" viewBox="0 0 800 920" preserveAspectRatio="xMidYMid meet" class="w-full h-full touch-none">
         <defs>
           <linearGradient id="oceanBathymetryGrad" x1="0%" y1="0%" x2="0%" y2="100%">
@@ -334,49 +337,49 @@
       </svg>
 
       <!-- Map Loading / Error Overlay -->
-      <div id="mapLoadingOverlay" class="absolute inset-0 bg-white/85 dark:bg-slate-950/85 backdrop-blur-sm flex flex-col items-center justify-center p-4 text-center z-10">
-        <div class="w-10 h-10 border-4 border-teal-600 border-t-transparent rounded-full animate-spin mb-3"></div>
-        <p id="mapLoadingMsg" class="text-sm font-bold text-slate-800 dark:text-slate-100">Fetching Official India Map...</p>
-        <button id="retryMapBtn" onclick="initOfficialIndiaMap(true)" class="hidden mt-3 px-4 py-2 rounded-xl bg-teal-600 text-white text-xs font-bold shadow">
-          🔄 Retry Download
+      <div id="mapLoadingOverlay" class="absolute inset-0 bg-[#F6F4EE]/85 dark:bg-[#0D1116]/85 backdrop-blur-sm flex flex-col items-center justify-center p-4 text-center z-10">
+        <div class="w-9 h-9 border-[3px] border-[var(--atlas-accent)] border-t-transparent rounded-full animate-spin mb-3"></div>
+        <p id="mapLoadingMsg" class="text-sm font-medium text-[var(--atlas-ink)]">Fetching Official India Map...</p>
+        <button id="retryMapBtn" onclick="initOfficialIndiaMap(true)" class="hidden mt-3 px-4 py-2 rounded-xl atlas-btn-primary text-xs font-semibold">
+          Retry Download
         </button>
       </div>
 
       <!-- Full-Screen Expand / Exit Button (Top-Right, avoids legends & zoom stack) -->
-      <button id="mapFullscreenBtn" type="button" onclick="toggleMapFullscreen()" aria-pressed="false" aria-label="Expand map to full screen" title="Expand map to full screen (F)" class="absolute right-3 top-3 z-10 h-10 px-2.5 min-w-[40px] rounded-2xl bg-white/95 dark:bg-slate-800/95 border border-slate-200 dark:border-slate-700 shadow-md text-slate-800 dark:text-slate-100 font-extrabold text-xs flex items-center justify-center gap-1.5 hover:bg-teal-50 dark:hover:bg-slate-700 transition">
-        <svg id="mapFsExpandIcon" class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>
-        <svg id="mapFsCollapseIcon" class="hidden w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg>
+      <button id="mapFullscreenBtn" type="button" onclick="toggleMapFullscreen()" aria-pressed="false" aria-label="Expand map to full screen" title="Expand map to full screen (F)" class="absolute right-3 top-3 z-10 h-10 px-2.5 min-w-[40px] rounded-xl atlas-map-ctrl font-semibold text-xs flex items-center justify-center gap-1.5">
+        <svg id="mapFsExpandIcon" class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>
+        <svg id="mapFsCollapseIcon" class="hidden w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg>
         <span id="mapFsBtnLabel" class="hidden">Exit</span>
       </button>
 
       <!-- Compact Floating Quiz Target Banner (Shown ONLY in fullscreen Quiz mode) -->
       <div id="fullscreenPromptChip" class="hidden absolute left-3 top-3 right-24 z-10 pointer-events-none">
-        <div class="inline-block max-w-full rounded-2xl bg-white/95 dark:bg-slate-900/95 border border-slate-200 dark:border-slate-700 shadow-lg px-3 py-1.5 pointer-events-auto">
-          <div id="fullscreenPromptLabel" class="text-[9px] font-black uppercase tracking-wider text-teal-700 dark:text-teal-300 truncate"></div>
-          <div id="fullscreenPromptTarget" class="text-xs font-extrabold text-slate-900 dark:text-white leading-snug truncate"></div>
+        <div class="inline-block max-w-full rounded-xl atlas-map-ctrl px-3 py-1.5 pointer-events-auto">
+          <div id="fullscreenPromptLabel" class="atlas-kicker text-[var(--atlas-accent-ink)] truncate"></div>
+          <div id="fullscreenPromptTarget" class="atlas-serif text-xs font-semibold text-[var(--atlas-ink)] leading-snug truncate"></div>
         </div>
       </div>
 
       <!-- Floating Pan/Zoom Controls -->
       <div class="absolute right-3 bottom-3 flex flex-col gap-1.5 z-10">
-        <button onclick="zoomMapBy(1.4)" class="w-10 h-10 rounded-2xl bg-white/95 dark:bg-slate-800/95 border border-slate-200 dark:border-slate-700 shadow-md font-black text-lg flex items-center justify-center hover:bg-slate-100" aria-label="Zoom In">+</button>
-        <button onclick="zoomMapBy(0.72)" class="w-10 h-10 rounded-2xl bg-white/95 dark:bg-slate-800/95 border border-slate-200 dark:border-slate-700 shadow-md font-black text-lg flex items-center justify-center hover:bg-slate-100" aria-label="Zoom Out">−</button>
-        <button onclick="resetMapTransform()" class="w-10 h-10 rounded-2xl bg-white/95 dark:bg-slate-800/95 border border-slate-200 dark:border-slate-700 shadow-md font-bold text-sm flex items-center justify-center hover:bg-slate-100" aria-label="Reset Zoom">⟲</button>
+        <button onclick="zoomMapBy(1.4)" class="w-9 h-9 rounded-xl atlas-map-ctrl font-medium text-lg flex items-center justify-center" aria-label="Zoom In">+</button>
+        <button onclick="zoomMapBy(0.72)" class="w-9 h-9 rounded-xl atlas-map-ctrl font-medium text-lg flex items-center justify-center" aria-label="Zoom Out">−</button>
+        <button onclick="resetMapTransform()" class="w-9 h-9 rounded-xl atlas-map-ctrl font-medium text-sm flex items-center justify-center" aria-label="Reset Zoom">⟲</button>
       </div>
 
       <!-- Collapsible Corridor Legend (Shown ONLY on industrial_corridors) -->
-      <div id="corridorLegendPanel" class="hidden absolute left-3 top-3 z-10 max-w-[235px] sm:max-w-[265px] rounded-2xl bg-white/95 dark:bg-slate-900/95 backdrop-blur border border-slate-200 dark:border-slate-700 shadow-lg text-[10px] overflow-hidden">
-        <button type="button" onclick="const b=document.getElementById('corridorLegendBody'); const open=!b.classList.toggle('hidden'); this.querySelector('span:last-child').textContent=open?'▾':'▸';" class="w-full px-2.5 py-1.5 flex items-center justify-between gap-2 font-black text-slate-800 dark:text-slate-100 hover:bg-slate-50 dark:hover:bg-slate-800/80">
-          <span>🗺️ Corridor Legend (11 + 2 + 2)</span><span>▾</span>
+      <div id="corridorLegendPanel" class="hidden absolute left-3 top-3 z-10 max-w-[235px] sm:max-w-[265px] rounded-xl atlas-map-ctrl text-[10px] overflow-hidden">
+        <button type="button" onclick="const b=document.getElementById('corridorLegendBody'); const open=!b.classList.toggle('hidden'); this.querySelector('span:last-child').textContent=open?'▾':'▸';" class="w-full px-2.5 py-1.5 flex items-center justify-between gap-2 font-semibold text-[var(--atlas-ink)] hover:bg-[var(--atlas-bg-subtle)]">
+          <span>Corridor Legend (11 + 2 + 2)</span><span>▾</span>
         </button>
-        <div id="corridorLegendBody" class="px-2.5 pb-2 pt-1 space-y-1.5 border-t border-slate-100 dark:border-slate-800 max-h-[210px] overflow-y-auto">
-          <div class="space-y-0.5 text-[9px] font-bold text-slate-600 dark:text-slate-300">
+        <div id="corridorLegendBody" class="px-2.5 pb-2 pt-1.5 space-y-1.5 border-t atlas-divider max-h-[210px] overflow-y-auto">
+          <div class="space-y-0.5 text-[9.5px] font-medium text-[var(--atlas-ink-body)]">
             <div class="flex items-center gap-1.5"><span class="inline-block w-6 border-t-[2.5px] border-slate-700 dark:border-slate-200"></span><span>Solid = 11 NICDC Corridors</span></div>
             <div class="flex items-center gap-1.5"><span class="inline-block w-6 border-t-[2.5px] border-dashed border-sky-600"></span><span>Dashed = 2 DFC Rail Lines</span></div>
             <div class="flex items-center gap-1.5"><span class="inline-block w-6 border-t-[2.5px] border-dotted border-rose-600"></span><span>Dash-Dot = 2 Defence Corridors</span></div>
             <div class="flex items-center gap-1.5"><span class="inline-block w-2.5 h-2.5 rotate-45 bg-sky-500 border border-white ml-1.5 mr-1.5"></span><span>Diamond = 3 Flagship Hubs</span></div>
           </div>
-          <div class="grid grid-cols-2 gap-x-2 gap-y-0.5 pt-1 border-t border-slate-100 dark:border-slate-800 font-bold text-slate-700 dark:text-slate-200">
+          <div class="grid grid-cols-2 gap-x-2 gap-y-0.5 pt-1 border-t atlas-divider font-medium text-[var(--atlas-ink-body)]">
             <span class="flex items-center gap-1"><i class="w-2.5 h-0.5 rounded bg-[#2563EB] inline-block"></i>DMIC</span>
             <span class="flex items-center gap-1"><i class="w-2.5 h-0.5 rounded bg-[#059669] inline-block"></i>AKIC</span>
             <span class="flex items-center gap-1"><i class="w-2.5 h-0.5 rounded bg-[#EA580C] inline-block"></i>CBIC</span>
@@ -397,18 +400,18 @@
       </div>
 
       <!-- Collapsible National Highways Legend (Shown ONLY on national_highways) -->
-      <div id="nhLegendPanel" class="hidden absolute left-3 top-3 z-10 max-w-[235px] sm:max-w-[265px] rounded-2xl bg-white/95 dark:bg-slate-900/95 backdrop-blur border border-slate-200 dark:border-slate-700 shadow-lg text-[10px] overflow-hidden">
-        <button type="button" onclick="const b=document.getElementById('nhLegendBody'); const open=!b.classList.toggle('hidden'); this.querySelector('span:last-child').textContent=open?'▾':'▸';" class="w-full px-2.5 py-1.5 flex items-center justify-between gap-2 font-black text-slate-800 dark:text-slate-100 hover:bg-slate-50 dark:hover:bg-slate-800/80">
-          <span>🛣️ Highway Legend (30 NH/NE)</span><span>▾</span>
+      <div id="nhLegendPanel" class="hidden absolute left-3 top-3 z-10 max-w-[235px] sm:max-w-[265px] rounded-xl atlas-map-ctrl text-[10px] overflow-hidden">
+        <button type="button" onclick="const b=document.getElementById('nhLegendBody'); const open=!b.classList.toggle('hidden'); this.querySelector('span:last-child').textContent=open?'▾':'▸';" class="w-full px-2.5 py-1.5 flex items-center justify-between gap-2 font-semibold text-[var(--atlas-ink)] hover:bg-[var(--atlas-bg-subtle)]">
+          <span>Highway Legend (30 NH/NE)</span><span>▾</span>
         </button>
-        <div id="nhLegendBody" class="px-2.5 pb-2 pt-1 space-y-1.5 border-t border-slate-100 dark:border-slate-800 max-h-[268px] overflow-y-auto">
-          <div class="space-y-0.5 text-[9px] font-bold text-slate-600 dark:text-slate-300">
+        <div id="nhLegendBody" class="px-2.5 pb-2 pt-1.5 space-y-1.5 border-t atlas-divider max-h-[268px] overflow-y-auto">
+          <div class="space-y-0.5 text-[9.5px] font-medium text-[var(--atlas-ink-body)]">
             <div class="flex items-center gap-1.5"><span class="inline-block w-6 border-t-[3px] border-red-600"></span><span>Bold Solid = 5 Core Trunk (GQ / NS–EW)</span></div>
             <div class="flex items-center gap-1.5"><span class="inline-block w-6 border-t-[2px] border-teal-600"></span><span>Solid = 12 Inter-State &amp; Coastal</span></div>
             <div class="flex items-center gap-1.5"><span class="inline-block w-6 border-t-[2.5px] border-dotted border-rose-700"></span><span>Dash-Dot = 9 Border / NE / Island</span></div>
             <div class="flex items-center gap-1.5"><span class="inline-block w-6 border-t-[2.5px] border-dashed border-emerald-500"></span><span>Long-Dash = 4 National Expressways</span></div>
           </div>
-          <div class="grid grid-cols-2 gap-x-2 gap-y-0.5 pt-1 border-t border-slate-100 dark:border-slate-800 font-bold text-slate-700 dark:text-slate-200 text-[9.5px]">
+          <div class="grid grid-cols-2 gap-x-2 gap-y-0.5 pt-1 border-t atlas-divider font-medium text-[var(--atlas-ink-body)] text-[9.5px]">
             <span class="flex items-center gap-1"><i class="w-2.5 h-1 rounded bg-[#DC2626] inline-block"></i>NH-44 (NS)</span>
             <span class="flex items-center gap-1"><i class="w-2.5 h-1 rounded bg-[#EA580C] inline-block"></i>NH-27 (EW)</span>
             <span class="flex items-center gap-1"><i class="w-2.5 h-1 rounded bg-[#2563EB] inline-block"></i>NH-48 (GQ)</span>
@@ -428,335 +431,335 @@
             <span class="flex items-center gap-1"><i class="w-2.5 h-0.5 border-t-2 border-dashed border-[#F59E0B] inline-block"></i>NE-1 (GJ)</span>
             <span class="flex items-center gap-1"><i class="w-2.5 h-0.5 border-t-2 border-dashed border-[#6366F1] inline-block"></i>NE-7 (BCE)</span>
           </div>
-          <p class="text-[8.5px] text-slate-500 dark:text-slate-400 pt-0.5 border-t border-slate-100 dark:border-slate-800">Hover any dot for exact district • Tap any route for full ordered district list</p>
+          <p class="text-[8.5px] text-[var(--atlas-ink-muted)] pt-0.5 border-t atlas-divider">Hover any dot for exact district • Tap any route for full ordered district list</p>
         </div>
       </div>
 
       <!-- Quick Focus Chips (Context-aware: UTs vs Corridor Regions vs NH Regions) -->
       <div id="quickFocusBar" class="absolute left-3 bottom-3 flex flex-wrap gap-1 max-w-[75%] z-10">
         <div id="quickFocusUTGroup" class="flex flex-wrap gap-1">
-          <button onclick="quickFocusUT('DL')" class="px-2 py-1 rounded-xl bg-white/90 dark:bg-slate-800/90 border border-slate-200 dark:border-slate-700 text-[10px] font-extrabold shadow-sm">Delhi</button>
-          <button onclick="quickFocusUT('CH')" class="px-2 py-1 rounded-xl bg-white/90 dark:bg-slate-800/90 border border-slate-200 dark:border-slate-700 text-[10px] font-extrabold shadow-sm">Chandigarh</button>
-          <button onclick="quickFocusUT('GA')" class="px-2 py-1 rounded-xl bg-white/90 dark:bg-slate-800/90 border border-slate-200 dark:border-slate-700 text-[10px] font-extrabold shadow-sm">Goa</button>
-          <button onclick="quickFocusUT('PY')" class="px-2 py-1 rounded-xl bg-white/90 dark:bg-slate-800/90 border border-slate-200 dark:border-slate-700 text-[10px] font-extrabold shadow-sm">Puducherry</button>
-          <button onclick="quickFocusUT('AN')" class="px-2 py-1 rounded-xl bg-white/90 dark:bg-slate-800/90 border border-slate-200 dark:border-slate-700 text-[10px] font-extrabold shadow-sm">Andaman</button>
+          <button onclick="quickFocusUT('DL')" class="px-2.5 py-1 rounded-lg atlas-map-ctrl text-[10.5px] font-medium">Delhi</button>
+          <button onclick="quickFocusUT('CH')" class="px-2.5 py-1 rounded-lg atlas-map-ctrl text-[10.5px] font-medium">Chandigarh</button>
+          <button onclick="quickFocusUT('GA')" class="px-2.5 py-1 rounded-lg atlas-map-ctrl text-[10.5px] font-medium">Goa</button>
+          <button onclick="quickFocusUT('PY')" class="px-2.5 py-1 rounded-lg atlas-map-ctrl text-[10.5px] font-medium">Puducherry</button>
+          <button onclick="quickFocusUT('AN')" class="px-2.5 py-1 rounded-lg atlas-map-ctrl text-[10.5px] font-medium">Andaman</button>
         </div>
         <div id="quickFocusCorridorGroup" class="hidden flex-wrap gap-1">
-          <button onclick="quickFocusGeoBox(74.2,24.6,82.6,32.0)" class="px-2 py-1 rounded-xl bg-white/95 dark:bg-slate-800/95 border border-slate-200 dark:border-slate-700 text-[10px] font-extrabold shadow-sm">NCR &amp; UP</button>
-          <button onclick="quickFocusGeoBox(71.0,18.2,76.8,26.8)" class="px-2 py-1 rounded-xl bg-white/95 dark:bg-slate-800/95 border border-slate-200 dark:border-slate-700 text-[10px] font-extrabold shadow-sm">West / DMIC</button>
-          <button onclick="quickFocusGeoBox(76.5,20.5,81.0,27.0)" class="px-2 py-1 rounded-xl bg-white/95 dark:bg-slate-800/95 border border-slate-200 dark:border-slate-700 text-[10px] font-extrabold shadow-sm">Central / DNIC</button>
-          <button onclick="quickFocusGeoBox(81.5,16.8,89.0,24.2)" class="px-2 py-1 rounded-xl bg-white/95 dark:bg-slate-800/95 border border-slate-200 dark:border-slate-700 text-[10px] font-extrabold shadow-sm">East / OEC</button>
-          <button onclick="quickFocusGeoBox(76.5,13.5,81.5,21.5)" class="px-2 py-1 rounded-xl bg-white/95 dark:bg-slate-800/95 border border-slate-200 dark:border-slate-700 text-[10px] font-extrabold shadow-sm">Hyderabad</button>
-          <button onclick="quickFocusGeoBox(75.5,9.5,81.0,14.5)" class="px-2 py-1 rounded-xl bg-white/95 dark:bg-slate-800/95 border border-slate-200 dark:border-slate-700 text-[10px] font-extrabold shadow-sm">TN &amp; Kochi</button>
+          <button onclick="quickFocusGeoBox(74.2,24.6,82.6,32.0)" class="px-2.5 py-1 rounded-lg atlas-map-ctrl text-[10.5px] font-medium">NCR &amp; UP</button>
+          <button onclick="quickFocusGeoBox(71.0,18.2,76.8,26.8)" class="px-2.5 py-1 rounded-lg atlas-map-ctrl text-[10.5px] font-medium">West / DMIC</button>
+          <button onclick="quickFocusGeoBox(76.5,20.5,81.0,27.0)" class="px-2.5 py-1 rounded-lg atlas-map-ctrl text-[10.5px] font-medium">Central / DNIC</button>
+          <button onclick="quickFocusGeoBox(81.5,16.8,89.0,24.2)" class="px-2.5 py-1 rounded-lg atlas-map-ctrl text-[10.5px] font-medium">East / OEC</button>
+          <button onclick="quickFocusGeoBox(76.5,13.5,81.5,21.5)" class="px-2.5 py-1 rounded-lg atlas-map-ctrl text-[10.5px] font-medium">Hyderabad</button>
+          <button onclick="quickFocusGeoBox(75.5,9.5,81.0,14.5)" class="px-2.5 py-1 rounded-lg atlas-map-ctrl text-[10.5px] font-medium">TN &amp; Kochi</button>
         </div>
         <div id="quickFocusNHGroup" class="hidden flex-wrap gap-1">
-          <button onclick="quickFocusGeoBox(73.2,29.0,80.8,35.3)" class="px-2 py-1 rounded-xl bg-white/95 dark:bg-slate-800/95 border border-slate-200 dark:border-slate-700 text-[10px] font-extrabold shadow-sm">North / Leh</button>
-          <button onclick="quickFocusGeoBox(68.8,18.2,77.6,31.2)" class="px-2 py-1 rounded-xl bg-white/95 dark:bg-slate-800/95 border border-slate-200 dark:border-slate-700 text-[10px] font-extrabold shadow-sm">West / Expwy</button>
-          <button onclick="quickFocusGeoBox(75.0,18.0,84.5,27.5)" class="px-2 py-1 rounded-xl bg-white/95 dark:bg-slate-800/95 border border-slate-200 dark:border-slate-700 text-[10px] font-extrabold shadow-sm">Central</button>
-          <button onclick="quickFocusGeoBox(79.0,12.5,89.0,23.2)" class="px-2 py-1 rounded-xl bg-white/95 dark:bg-slate-800/95 border border-slate-200 dark:border-slate-700 text-[10px] font-extrabold shadow-sm">East Coast</button>
-          <button onclick="quickFocusGeoBox(73.5,7.8,81.2,17.8)" class="px-2 py-1 rounded-xl bg-white/95 dark:bg-slate-800/95 border border-slate-200 dark:border-slate-700 text-[10px] font-extrabold shadow-sm">South</button>
-          <button onclick="quickFocusGeoBox(87.8,22.0,97.2,28.8)" class="px-2 py-1 rounded-xl bg-white/95 dark:bg-slate-800/95 border border-slate-200 dark:border-slate-700 text-[10px] font-extrabold shadow-sm">NE / Sikkim</button>
-          <button onclick="quickFocusGeoBox(91.5,10.8,94.0,14.0)" class="px-2 py-1 rounded-xl bg-white/95 dark:bg-slate-800/95 border border-slate-200 dark:border-slate-700 text-[10px] font-extrabold shadow-sm">Andaman</button>
+          <button onclick="quickFocusGeoBox(73.2,29.0,80.8,35.3)" class="px-2.5 py-1 rounded-lg atlas-map-ctrl text-[10.5px] font-medium">North / Leh</button>
+          <button onclick="quickFocusGeoBox(68.8,18.2,77.6,31.2)" class="px-2.5 py-1 rounded-lg atlas-map-ctrl text-[10.5px] font-medium">West / Expwy</button>
+          <button onclick="quickFocusGeoBox(75.0,18.0,84.5,27.5)" class="px-2.5 py-1 rounded-lg atlas-map-ctrl text-[10.5px] font-medium">Central</button>
+          <button onclick="quickFocusGeoBox(79.0,12.5,89.0,23.2)" class="px-2.5 py-1 rounded-lg atlas-map-ctrl text-[10.5px] font-medium">East Coast</button>
+          <button onclick="quickFocusGeoBox(73.5,7.8,81.2,17.8)" class="px-2.5 py-1 rounded-lg atlas-map-ctrl text-[10.5px] font-medium">South</button>
+          <button onclick="quickFocusGeoBox(87.8,22.0,97.2,28.8)" class="px-2.5 py-1 rounded-lg atlas-map-ctrl text-[10.5px] font-medium">NE / Sikkim</button>
+          <button onclick="quickFocusGeoBox(91.5,10.8,94.0,14.0)" class="px-2.5 py-1 rounded-lg atlas-map-ctrl text-[10.5px] font-medium">Andaman</button>
         </div>
       </div>
     </div>
 
     <!-- Bottom Quiz Controls Dock (Options & Answer Feedback / Next Question) -->
-    <div id="quizBottomDock" class="hidden shrink-0 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-2.5 sm:p-3 shadow-sm space-y-2 max-h-[45dvh] overflow-y-auto">
+    <div id="quizBottomDock" class="hidden shrink-0 atlas-surface rounded-2xl p-3 space-y-2.5 max-h-[45dvh] overflow-y-auto">
       <!-- Multiple Choice / Ordering / Prelims Container -->
       <div id="mcqOptionsContainer" class="hidden grid grid-cols-2 gap-2"></div>
 
       <!-- Inline Quiz Answer Feedback & Manual Next Bar -->
-      <div id="quizFeedbackBar" class="hidden rounded-2xl border p-2.5 sm:p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 transition">
+      <div id="quizFeedbackBar" class="hidden rounded-xl border p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 transition">
         <div class="min-w-0 space-y-0.5">
-          <p id="quizFeedbackTitle" class="text-xs sm:text-sm font-black leading-snug"></p>
-          <p id="quizFeedbackNote" class="hidden text-[11px] font-semibold leading-snug opacity-90"></p>
+          <p id="quizFeedbackTitle" class="text-[13px] sm:text-sm font-semibold leading-snug"></p>
+          <p id="quizFeedbackNote" class="hidden text-xs leading-relaxed opacity-90"></p>
         </div>
-        <button id="nextQuestionBtn" type="button" onclick="goToNextQuestion()" class="px-4 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs sm:text-sm font-extrabold shadow-sm shrink-0 transition flex items-center justify-center gap-1.5">
-          <span>Next Question</span><span>➔</span>
+        <button id="nextQuestionBtn" type="button" onclick="goToNextQuestion()" class="px-4 py-2 rounded-xl atlas-btn-primary text-xs sm:text-[13px] font-semibold shrink-0 flex items-center justify-center gap-1.5">
+          <span>Next Question</span><span>→</span>
         </button>
       </div>
     </div>
   </section>
 
   <!-- VIEW 2A: STATES & UNION TERRITORIES DIRECTORY (Merged State Details) -->
-  <section id="statesListView" class="hidden flex-1 max-w-3xl w-full mx-auto px-3 sm:px-5 py-4 space-y-4">
-    <div class="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 p-4 shadow-sm space-y-3">
-      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+  <section id="statesListView" class="hidden flex-1 max-w-3xl w-full mx-auto px-4 sm:px-6 py-5 space-y-4">
+    <div class="atlas-dir-header rounded-2xl p-4 sm:p-5 space-y-3.5">
+      <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
         <div>
-          <span class="px-2 py-0.5 rounded-full bg-teal-100 dark:bg-teal-950 text-teal-800 dark:text-teal-300 text-[10px] font-black tracking-wider">🗺️ POLITICAL DIRECTORY • MERGED DETAILS</span>
-          <h2 class="text-lg sm:text-xl font-black mt-1">States &amp; Union Territories</h2>
-          <p class="text-xs text-slate-500 dark:text-slate-400">28 States &amp; 8 UTs • Census, Seats, Symbols, ISFR 2023, Ramsar &amp; Tiger Reserves</p>
+          <span class="atlas-kicker text-[var(--atlas-accent-ink)]">Political Directory · Merged Details</span>
+          <h2 class="atlas-serif text-xl sm:text-2xl font-semibold text-[var(--atlas-ink)] mt-0.5">States &amp; Union Territories</h2>
+          <p class="text-xs text-[var(--atlas-ink-muted)] mt-0.5">28 States &amp; 8 UTs · Census, Seats, Symbols, ISFR 2023, Ramsar &amp; Tiger Reserves</p>
         </div>
         <div class="flex gap-2 shrink-0">
-          <button onclick="currentSession.moduleId='states'; startModuleStudy();" class="px-3 py-2 rounded-2xl bg-slate-100 dark:bg-slate-800 text-xs font-extrabold hover:opacity-90 transition">🗺️ Study Map</button>
-          <button onclick="openModuleModal('states')" class="px-3 py-2 rounded-2xl bg-teal-600 text-white text-xs font-extrabold shadow hover:bg-teal-700 transition">🚀 Quiz</button>
+          <button onclick="currentSession.moduleId='states'; startModuleStudy();" class="px-3.5 py-2 rounded-xl atlas-btn-secondary text-xs font-medium">Study Map</button>
+          <button onclick="openModuleModal('states')" class="px-3.5 py-2 rounded-xl atlas-btn-primary text-xs font-semibold">Quiz</button>
         </div>
       </div>
 
-      <input id="statesListSearch" type="text" oninput="renderStatesList()" placeholder="Search state, capital, language, Article 371, animal, bird, Ramsar or border..." class="w-full px-3 py-2 text-xs rounded-2xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:border-teal-500" />
+      <input id="statesListSearch" type="text" oninput="renderStatesList()" placeholder="Search state, capital, language, Article 371, animal, bird, Ramsar or border..." class="w-full px-3.5 py-2 text-xs sm:text-[13px] rounded-xl atlas-input" />
 
-      <div class="flex flex-wrap gap-1.5">
-        <button onclick="setStatesListFilter('all')" data-stlistfilter="all" class="stlist-filter-btn px-3 py-1.5 rounded-xl bg-teal-600 text-white text-xs font-extrabold shrink-0">All (36)</button>
-        <button onclick="setStatesListFilter('State')" data-stlistfilter="State" class="stlist-filter-btn px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 text-xs font-extrabold shrink-0">States (28)</button>
-        <button onclick="setStatesListFilter('UT')" data-stlistfilter="UT" class="stlist-filter-btn px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 text-xs font-extrabold shrink-0">UTs (8)</button>
-        <button onclick="setStatesListFilter('tropic')" data-stlistfilter="tropic" class="stlist-filter-btn px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 text-xs font-extrabold shrink-0">☀️ Tropic (8)</button>
-        <button onclick="setStatesListFilter('ist')" data-stlistfilter="ist" class="stlist-filter-btn px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 text-xs font-extrabold shrink-0">🧭 IST 82°30'E (5)</button>
-        <button onclick="setStatesListFilter('coastal')" data-stlistfilter="coastal" class="stlist-filter-btn px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 text-xs font-extrabold shrink-0">🌊 Coastal (9+4)</button>
-        <button onclick="setStatesListFilter('intl')" data-stlistfilter="intl" class="stlist-filter-btn px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 text-xs font-extrabold shrink-0">🚧 Intl Borders</button>
-        <button onclick="setStatesListFilter('bicameral')" data-stlistfilter="bicameral" class="stlist-filter-btn px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 text-xs font-extrabold shrink-0">🏛️ Bicameral (6)</button>
-        <button onclick="setStatesListFilter('schedule')" data-stlistfilter="schedule" class="stlist-filter-btn px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 text-xs font-extrabold shrink-0">📜 5th / 6th Sched.</button>
-        <button onclick="setStatesListFilter('art371')" data-stlistfilter="art371" class="stlist-filter-btn px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 text-xs font-extrabold shrink-0">⚖️ Art. 371</button>
+      <div class="flex flex-wrap gap-1.5 atlas-filter-bar">
+        <button onclick="setStatesListFilter('all')" data-stlistfilter="all" class="stlist-filter-btn px-3 py-1 rounded-full bg-[var(--atlas-accent)] text-white text-xs font-medium shrink-0">All (36)</button>
+        <button onclick="setStatesListFilter('State')" data-stlistfilter="State" class="stlist-filter-btn px-3 py-1 rounded-full bg-[var(--atlas-bg-subtle)] text-[var(--atlas-ink-body)] text-xs font-medium shrink-0">States (28)</button>
+        <button onclick="setStatesListFilter('UT')" data-stlistfilter="UT" class="stlist-filter-btn px-3 py-1 rounded-full bg-[var(--atlas-bg-subtle)] text-[var(--atlas-ink-body)] text-xs font-medium shrink-0">UTs (8)</button>
+        <button onclick="setStatesListFilter('tropic')" data-stlistfilter="tropic" class="stlist-filter-btn px-3 py-1 rounded-full bg-[var(--atlas-bg-subtle)] text-[var(--atlas-ink-body)] text-xs font-medium shrink-0">Tropic (8)</button>
+        <button onclick="setStatesListFilter('ist')" data-stlistfilter="ist" class="stlist-filter-btn px-3 py-1 rounded-full bg-[var(--atlas-bg-subtle)] text-[var(--atlas-ink-body)] text-xs font-medium shrink-0">IST 82°30'E (5)</button>
+        <button onclick="setStatesListFilter('coastal')" data-stlistfilter="coastal" class="stlist-filter-btn px-3 py-1 rounded-full bg-[var(--atlas-bg-subtle)] text-[var(--atlas-ink-body)] text-xs font-medium shrink-0">Coastal (9+4)</button>
+        <button onclick="setStatesListFilter('intl')" data-stlistfilter="intl" class="stlist-filter-btn px-3 py-1 rounded-full bg-[var(--atlas-bg-subtle)] text-[var(--atlas-ink-body)] text-xs font-medium shrink-0">Intl Borders</button>
+        <button onclick="setStatesListFilter('bicameral')" data-stlistfilter="bicameral" class="stlist-filter-btn px-3 py-1 rounded-full bg-[var(--atlas-bg-subtle)] text-[var(--atlas-ink-body)] text-xs font-medium shrink-0">Bicameral (6)</button>
+        <button onclick="setStatesListFilter('schedule')" data-stlistfilter="schedule" class="stlist-filter-btn px-3 py-1 rounded-full bg-[var(--atlas-bg-subtle)] text-[var(--atlas-ink-body)] text-xs font-medium shrink-0">5th / 6th Sched.</button>
+        <button onclick="setStatesListFilter('art371')" data-stlistfilter="art371" class="stlist-filter-btn px-3 py-1 rounded-full bg-[var(--atlas-bg-subtle)] text-[var(--atlas-ink-body)] text-xs font-medium shrink-0">Art. 371</button>
       </div>
     </div>
-    <div id="statesListContainer" class="space-y-2.5 pb-8"></div>
+    <div id="statesListContainer" class="space-y-2 pb-10"></div>
   </section>
 
   <!-- VIEW 2B: ALL EMBLEMS DIRECTORY -->
-  <section id="emblemsListView" class="hidden flex-1 max-w-3xl w-full mx-auto px-3 sm:px-5 py-4 space-y-4">
-    <div class="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 p-4 shadow-sm space-y-3">
-      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+  <section id="emblemsListView" class="hidden flex-1 max-w-3xl w-full mx-auto px-4 sm:px-6 py-5 space-y-4">
+    <div class="atlas-dir-header rounded-2xl p-4 sm:p-5 space-y-3.5">
+      <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
         <div>
-          <span class="px-2 py-0.5 rounded-full bg-orange-100 dark:bg-orange-950 text-orange-800 dark:text-orange-300 text-[10px] font-black tracking-wider">OFFICIAL NLC BHARAT DIRECTORY</span>
-          <h2 class="text-lg sm:text-xl font-black mt-1">State &amp; UT Emblems List</h2>
-          <p class="text-xs text-slate-500 dark:text-slate-400">Sorted alphabetically • Tap any card to expand full seal details</p>
+          <span class="atlas-kicker text-[var(--atlas-accent-ink)]">Official NLC Bharat Directory</span>
+          <h2 class="atlas-serif text-xl sm:text-2xl font-semibold text-[var(--atlas-ink)] mt-0.5">State &amp; UT Emblems</h2>
+          <p class="text-xs text-[var(--atlas-ink-muted)] mt-0.5">Sorted alphabetically · Tap any card to inspect full seal details</p>
         </div>
         <div class="flex gap-2 shrink-0">
-          <button onclick="currentSession.moduleId='emblems'; startModuleStudy();" class="px-3 py-2 rounded-2xl bg-slate-100 dark:bg-slate-800 text-xs font-extrabold hover:opacity-90 transition">🗺️ Map View</button>
-          <button onclick="openModuleModal('emblems')" class="px-3 py-2 rounded-2xl bg-orange-600 text-white text-xs font-extrabold shadow hover:bg-orange-700 transition">🚀 Quiz</button>
+          <button onclick="currentSession.moduleId='emblems'; startModuleStudy();" class="px-3.5 py-2 rounded-xl atlas-btn-secondary text-xs font-medium">Map View</button>
+          <button onclick="openModuleModal('emblems')" class="px-3.5 py-2 rounded-xl atlas-btn-primary text-xs font-semibold">Quiz</button>
         </div>
       </div>
-      <div class="flex flex-col sm:flex-row gap-2">
-        <input id="emblemsListSearch" type="text" oninput="renderEmblemsList()" placeholder="Search state, symbol, year or designer..." class="flex-1 px-3 py-2 text-xs rounded-2xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:border-orange-500" />
-        <div class="flex gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
-          <button onclick="setEmblemsListFilter('all')" data-embfilter="all" class="emb-filter-btn px-3 py-1.5 rounded-xl bg-orange-600 text-white text-xs font-extrabold shrink-0">All (36)</button>
-          <button onclick="setEmblemsListFilter('State')" data-embfilter="State" class="emb-filter-btn px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 text-xs font-extrabold shrink-0">States (28)</button>
-          <button onclick="setEmblemsListFilter('UT')" data-embfilter="UT" class="emb-filter-btn px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 text-xs font-extrabold shrink-0">UTs (8)</button>
-          <button onclick="setEmblemsListFilter('distinct')" data-embfilter="distinct" class="emb-filter-btn px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 text-xs font-extrabold shrink-0">Distinct Seals (26)</button>
+      <div class="flex flex-col sm:flex-row gap-2.5">
+        <input id="emblemsListSearch" type="text" oninput="renderEmblemsList()" placeholder="Search state, symbol, year or designer..." class="flex-1 px-3.5 py-2 text-xs sm:text-[13px] rounded-xl atlas-input" />
+        <div class="flex gap-1.5 flex-wrap atlas-filter-bar">
+          <button onclick="setEmblemsListFilter('all')" data-embfilter="all" class="emb-filter-btn px-3 py-1 rounded-full bg-[var(--atlas-accent)] text-white text-xs font-medium shrink-0">All (36)</button>
+          <button onclick="setEmblemsListFilter('State')" data-embfilter="State" class="emb-filter-btn px-3 py-1 rounded-full bg-[var(--atlas-bg-subtle)] text-[var(--atlas-ink-body)] text-xs font-medium shrink-0">States (28)</button>
+          <button onclick="setEmblemsListFilter('UT')" data-embfilter="UT" class="emb-filter-btn px-3 py-1 rounded-full bg-[var(--atlas-bg-subtle)] text-[var(--atlas-ink-body)] text-xs font-medium shrink-0">UTs (8)</button>
+          <button onclick="setEmblemsListFilter('distinct')" data-embfilter="distinct" class="emb-filter-btn px-3 py-1 rounded-full bg-[var(--atlas-bg-subtle)] text-[var(--atlas-ink-body)] text-xs font-medium shrink-0">Distinct (26)</button>
         </div>
       </div>
     </div>
-    <div id="emblemsListContainer" class="space-y-4 pb-8"></div>
+    <div id="emblemsListContainer" class="space-y-4 pb-10"></div>
   </section>
 
   <!-- VIEW 2C: CAPITALS DIRECTORY -->
-  <section id="capitalsListView" class="hidden flex-1 max-w-3xl w-full mx-auto px-3 sm:px-5 py-4 space-y-4">
-    <div class="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 p-4 shadow-sm space-y-3">
-      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+  <section id="capitalsListView" class="hidden flex-1 max-w-3xl w-full mx-auto px-4 sm:px-6 py-5 space-y-4">
+    <div class="atlas-dir-header rounded-2xl p-4 sm:p-5 space-y-3.5">
+      <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
         <div>
-          <span class="px-2 py-0.5 rounded-full bg-amber-100 dark:bg-amber-950 text-amber-800 dark:text-amber-300 text-[10px] font-black tracking-wider">UPSC CSE 2026 DIRECTORY</span>
-          <h2 class="text-lg sm:text-xl font-black mt-1">Capitals &amp; High Courts Directory</h2>
-          <p class="text-xs text-slate-500 dark:text-slate-400">Administrative, seasonal &amp; judicial seats • Tap to expand Prelims traps</p>
+          <span class="atlas-kicker text-[var(--atlas-accent-ink)]">UPSC CSE 2026 Directory</span>
+          <h2 class="atlas-serif text-xl sm:text-2xl font-semibold text-[var(--atlas-ink)] mt-0.5">Capitals &amp; High Courts</h2>
+          <p class="text-xs text-[var(--atlas-ink-muted)] mt-0.5">Administrative, seasonal &amp; judicial seats · Tap to expand Prelims traps</p>
         </div>
         <div class="flex gap-2 shrink-0">
-          <button onclick="currentSession.moduleId='capitals_quiz'; startModuleStudy();" class="px-3 py-2 rounded-2xl bg-slate-100 dark:bg-slate-800 text-xs font-extrabold hover:opacity-90 transition">🗺️ Study Map</button>
-          <button onclick="openModuleModal('capitals_quiz')" class="px-3 py-2 rounded-2xl bg-amber-600 text-white text-xs font-extrabold shadow hover:bg-amber-700 transition">🚀 Quiz</button>
+          <button onclick="currentSession.moduleId='capitals_quiz'; startModuleStudy();" class="px-3.5 py-2 rounded-xl atlas-btn-secondary text-xs font-medium">Study Map</button>
+          <button onclick="openModuleModal('capitals_quiz')" class="px-3.5 py-2 rounded-xl atlas-btn-primary text-xs font-semibold">Quiz</button>
         </div>
       </div>
-      <div class="flex flex-col sm:flex-row gap-2">
-        <input id="capitalsListSearch" type="text" oninput="renderCapitalsList()" placeholder="Search state, capital, High Court or river..." class="flex-1 px-3 py-2 text-xs rounded-2xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:border-amber-500" />
-        <div class="flex gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
-          <button onclick="setCapitalsListFilter('all')" data-caplistfilter="all" class="caplist-filter-btn px-3 py-1.5 rounded-xl bg-amber-600 text-white text-xs font-extrabold shrink-0">All (36)</button>
-          <button onclick="setCapitalsListFilter('dual')" data-caplistfilter="dual" class="caplist-filter-btn px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 text-xs font-extrabold shrink-0">Dual Capitals</button>
-          <button onclick="setCapitalsListFilter('diff_hc')" data-caplistfilter="diff_hc" class="caplist-filter-btn px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 text-xs font-extrabold shrink-0">Diff. High Court</button>
-          <button onclick="setCapitalsListFilter('recent')" data-caplistfilter="recent" class="caplist-filter-btn px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 text-xs font-extrabold shrink-0">2019–2026 Changes</button>
+      <div class="flex flex-col sm:flex-row gap-2.5">
+        <input id="capitalsListSearch" type="text" oninput="renderCapitalsList()" placeholder="Search state, capital, High Court or river..." class="flex-1 px-3.5 py-2 text-xs sm:text-[13px] rounded-xl atlas-input" />
+        <div class="flex gap-1.5 flex-wrap atlas-filter-bar">
+          <button onclick="setCapitalsListFilter('all')" data-caplistfilter="all" class="caplist-filter-btn px-3 py-1 rounded-full bg-[var(--atlas-accent)] text-white text-xs font-medium shrink-0">All (36)</button>
+          <button onclick="setCapitalsListFilter('dual')" data-caplistfilter="dual" class="caplist-filter-btn px-3 py-1 rounded-full bg-[var(--atlas-bg-subtle)] text-[var(--atlas-ink-body)] text-xs font-medium shrink-0">Dual Capitals</button>
+          <button onclick="setCapitalsListFilter('diff_hc')" data-caplistfilter="diff_hc" class="caplist-filter-btn px-3 py-1 rounded-full bg-[var(--atlas-bg-subtle)] text-[var(--atlas-ink-body)] text-xs font-medium shrink-0">Diff. High Court</button>
+          <button onclick="setCapitalsListFilter('recent')" data-caplistfilter="recent" class="caplist-filter-btn px-3 py-1 rounded-full bg-[var(--atlas-bg-subtle)] text-[var(--atlas-ink-body)] text-xs font-medium shrink-0">2019–2026</button>
         </div>
       </div>
     </div>
-    <div id="capitalsListContainer" class="space-y-4 pb-8"></div>
+    <div id="capitalsListContainer" class="space-y-2 pb-10"></div>
   </section>
 
   <!-- VIEW 2D: TRIBES & PVTGs DIRECTORY -->
-  <section id="tribesListView" class="hidden flex-1 max-w-3xl w-full mx-auto px-3 sm:px-5 py-4 space-y-4">
-    <div class="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 p-4 shadow-sm space-y-3">
-      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+  <section id="tribesListView" class="hidden flex-1 max-w-3xl w-full mx-auto px-4 sm:px-6 py-5 space-y-4">
+    <div class="atlas-dir-header rounded-2xl p-4 sm:p-5 space-y-3.5">
+      <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
         <div>
-          <span class="px-2 py-0.5 rounded-full bg-rose-100 dark:bg-rose-950 text-rose-800 dark:text-rose-300 text-[10px] font-black tracking-wider">UPSC CSE 2026 TRIBES &amp; PVTGs DIRECTORY</span>
-          <h2 class="text-lg sm:text-xl font-black mt-1">Tribes &amp; PVTGs of India</h2>
-          <p class="text-xs text-slate-500 dark:text-slate-400">Sorted alphabetically • Tap any community to expand UPSC Prelims facts</p>
+          <span class="atlas-kicker text-[var(--atlas-accent-ink)]">UPSC CSE 2026 Directory</span>
+          <h2 class="atlas-serif text-xl sm:text-2xl font-semibold text-[var(--atlas-ink)] mt-0.5">Tribes &amp; PVTGs of India</h2>
+          <p class="text-xs text-[var(--atlas-ink-muted)] mt-0.5">Sorted alphabetically · Tap any community to read Prelims facts</p>
         </div>
         <div class="flex gap-2 shrink-0">
-          <button onclick="currentSession.moduleId='tribes_pvtg'; startModuleStudy();" class="px-3 py-2 rounded-2xl bg-slate-100 dark:bg-slate-800 text-xs font-extrabold hover:opacity-90 transition">🗺️ Study Map</button>
-          <button onclick="openModuleModal('tribes_pvtg')" class="px-3 py-2 rounded-2xl bg-rose-600 text-white text-xs font-extrabold shadow hover:bg-rose-700 transition">🚀 Quiz</button>
+          <button onclick="currentSession.moduleId='tribes_pvtg'; startModuleStudy();" class="px-3.5 py-2 rounded-xl atlas-btn-secondary text-xs font-medium">Study Map</button>
+          <button onclick="openModuleModal('tribes_pvtg')" class="px-3.5 py-2 rounded-xl atlas-btn-primary text-xs font-semibold">Quiz</button>
         </div>
       </div>
 
-      <!-- 4-Pill UPSC Quick-Facts Strip -->
-      <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
-        <div class="p-2.5 rounded-2xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200/70 dark:border-rose-800/60">
-          <div class="text-xs font-black text-rose-800 dark:text-rose-300">75 PVTGs</div>
-          <div class="text-[10px] font-semibold text-slate-500 dark:text-slate-400">Dhebar Commission</div>
+      <!-- 4-Stat Editorial Summary Strip -->
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-0.5">
+        <div class="p-2.5 rounded-xl bg-[var(--atlas-bg-subtle)]">
+          <div class="text-xs font-semibold text-[var(--atlas-ink)] tabular-nums">75 PVTGs</div>
+          <div class="text-[10.5px] text-[var(--atlas-ink-muted)]">Dhebar Commission</div>
         </div>
-        <div class="p-2.5 rounded-2xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200/70 dark:border-amber-800/60">
-          <div class="text-xs font-black text-amber-800 dark:text-amber-300">18 States + 1 UT</div>
-          <div class="text-[10px] font-semibold text-slate-500 dark:text-slate-400">PVTG Spread (A&amp;N UT)</div>
+        <div class="p-2.5 rounded-xl bg-[var(--atlas-bg-subtle)]">
+          <div class="text-xs font-semibold text-[var(--atlas-ink)] tabular-nums">18 States + 1 UT</div>
+          <div class="text-[10.5px] text-[var(--atlas-ink-muted)]">PVTG Spread (A&amp;N)</div>
         </div>
-        <div class="p-2.5 rounded-2xl bg-teal-50 dark:bg-teal-950/40 border border-teal-200/70 dark:border-teal-800/60">
-          <div class="text-xs font-black text-teal-800 dark:text-teal-300">Odisha Highest (13)</div>
-          <div class="text-[10px] font-semibold text-slate-500 dark:text-slate-400">Top PVTG State</div>
+        <div class="p-2.5 rounded-xl bg-[var(--atlas-bg-subtle)]">
+          <div class="text-xs font-semibold text-[var(--atlas-ink)] tabular-nums">Odisha (13)</div>
+          <div class="text-[10.5px] text-[var(--atlas-ink-muted)]">Highest PVTG State</div>
         </div>
-        <div class="p-2.5 rounded-2xl bg-indigo-50 dark:bg-indigo-950/40 border border-indigo-200/70 dark:border-indigo-800/60">
-          <div class="text-xs font-black text-indigo-800 dark:text-indigo-300">PM-JANMAN ₹24,104 Cr</div>
-          <div class="text-[10px] font-semibold text-slate-500 dark:text-slate-400">9 Ministries • 11 Int.</div>
+        <div class="p-2.5 rounded-xl bg-[var(--atlas-bg-subtle)]">
+          <div class="text-xs font-semibold text-[var(--atlas-ink)] tabular-nums">₹24,104 Cr</div>
+          <div class="text-[10.5px] text-[var(--atlas-ink-muted)]">PM-JANMAN · 9 Min.</div>
         </div>
       </div>
 
-      <div class="flex flex-col sm:flex-row gap-2">
-        <input id="tribesListSearch" type="text" oninput="renderTribesList()" placeholder="Search tribe, state, language or FRA note..." class="flex-1 px-3 py-2 text-xs rounded-2xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:border-rose-500" />
-        <div class="flex gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
-          <button onclick="setTribesListFilter('all')" data-trlistfilter="all" class="trlist-filter-btn px-3 py-1.5 rounded-xl bg-rose-600 text-white text-xs font-extrabold shrink-0">All (69)</button>
-          <button onclick="setTribesListFilter('pvtg')" data-trlistfilter="pvtg" class="trlist-filter-btn px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 text-xs font-extrabold shrink-0">PVTGs (63)</button>
-          <button onclick="setTribesListFilter('news')" data-trlistfilter="news" class="trlist-filter-btn px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 text-xs font-extrabold shrink-0">In News</button>
-          <button onclick="setTribesListFilter('an')" data-trlistfilter="an" class="trlist-filter-btn px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 text-xs font-extrabold shrink-0">A&amp;N Islands</button>
-          <button onclick="setTribesListFilter('fra')" data-trlistfilter="fra" class="trlist-filter-btn px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 text-xs font-extrabold shrink-0">FRA Habitat</button>
+      <div class="flex flex-col sm:flex-row gap-2.5">
+        <input id="tribesListSearch" type="text" oninput="renderTribesList()" placeholder="Search tribe, state, language or FRA note..." class="flex-1 px-3.5 py-2 text-xs sm:text-[13px] rounded-xl atlas-input" />
+        <div class="flex gap-1.5 flex-wrap atlas-filter-bar">
+          <button onclick="setTribesListFilter('all')" data-trlistfilter="all" class="trlist-filter-btn px-3 py-1 rounded-full bg-[var(--atlas-accent)] text-white text-xs font-medium shrink-0">All (69)</button>
+          <button onclick="setTribesListFilter('pvtg')" data-trlistfilter="pvtg" class="trlist-filter-btn px-3 py-1 rounded-full bg-[var(--atlas-bg-subtle)] text-[var(--atlas-ink-body)] text-xs font-medium shrink-0">PVTGs (63)</button>
+          <button onclick="setTribesListFilter('news')" data-trlistfilter="news" class="trlist-filter-btn px-3 py-1 rounded-full bg-[var(--atlas-bg-subtle)] text-[var(--atlas-ink-body)] text-xs font-medium shrink-0">In News</button>
+          <button onclick="setTribesListFilter('an')" data-trlistfilter="an" class="trlist-filter-btn px-3 py-1 rounded-full bg-[var(--atlas-bg-subtle)] text-[var(--atlas-ink-body)] text-xs font-medium shrink-0">A&amp;N Islands</button>
+          <button onclick="setTribesListFilter('fra')" data-trlistfilter="fra" class="trlist-filter-btn px-3 py-1 rounded-full bg-[var(--atlas-bg-subtle)] text-[var(--atlas-ink-body)] text-xs font-medium shrink-0">FRA Habitat</button>
         </div>
       </div>
     </div>
-    <div id="tribesListContainer" class="space-y-2.5 pb-8"></div>
+    <div id="tribesListContainer" class="space-y-2 pb-10"></div>
   </section>
 
-  <!-- VIEW 2E: DISTRICTS DIRECTORY (Inspired by International Borders) -->
-  <section id="districtsListView" class="hidden flex-1 max-w-3xl w-full mx-auto px-3 sm:px-5 py-4 space-y-4">
-    <div class="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 p-4 shadow-sm space-y-3">
-      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+  <!-- VIEW 2E: DISTRICTS DIRECTORY -->
+  <section id="districtsListView" class="hidden flex-1 max-w-3xl w-full mx-auto px-4 sm:px-6 py-5 space-y-4">
+    <div class="atlas-dir-header rounded-2xl p-4 sm:p-5 space-y-3.5">
+      <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
         <div>
-          <span class="px-2 py-0.5 rounded-full bg-indigo-100 dark:bg-indigo-950 text-indigo-800 dark:text-indigo-300 text-[10px] font-black tracking-wider">🏘️ POLITICAL DIRECTORY</span>
-          <h2 class="text-lg sm:text-xl font-black mt-1">Districts of India</h2>
-          <p class="text-xs text-slate-500 dark:text-slate-400">36 States &amp; UTs • 723 Mapped Districts • Tap any State to inspect &amp; explore</p>
+          <span class="atlas-kicker text-[var(--atlas-accent-ink)]">Political Directory</span>
+          <h2 class="atlas-serif text-xl sm:text-2xl font-semibold text-[var(--atlas-ink)] mt-0.5">Districts of India</h2>
+          <p class="text-xs text-[var(--atlas-ink-muted)] mt-0.5">36 States &amp; UTs · 723 Mapped Districts · Tap any State to inspect &amp; explore</p>
         </div>
         <div class="flex gap-2 shrink-0">
-          <button type="button" onclick="currentSession.moduleId='districts'; startModuleStudy();" class="px-3 py-2 rounded-2xl bg-slate-100 dark:bg-slate-800 text-xs font-extrabold hover:opacity-90 transition">🗺️ Study Map</button>
-          <button type="button" onclick="openModuleModal('districts')" class="px-3 py-2 rounded-2xl bg-indigo-600 text-white text-xs font-extrabold shadow hover:bg-indigo-700 transition">🚀 Quiz</button>
+          <button type="button" onclick="currentSession.moduleId='districts'; startModuleStudy();" class="px-3.5 py-2 rounded-xl atlas-btn-secondary text-xs font-medium">Study Map</button>
+          <button type="button" onclick="openModuleModal('districts')" class="px-3.5 py-2 rounded-xl atlas-btn-primary text-xs font-semibold">Quiz</button>
         </div>
       </div>
 
-      <div class="flex flex-col gap-2">
-        <input id="districtsListSearch" type="text" oninput="onDistrictsListSearchInput()" placeholder="Search state, UT, district, capital or UPSC note..." class="w-full px-3 py-2 text-xs rounded-2xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:border-indigo-500" />
-        <div id="districtsListFilterPills" class="flex flex-wrap gap-1.5 pb-0.5"></div>
+      <div class="flex flex-col gap-2.5">
+        <input id="districtsListSearch" type="text" oninput="onDistrictsListSearchInput()" placeholder="Search state, UT, district, capital or UPSC note..." class="w-full px-3.5 py-2 text-xs sm:text-[13px] rounded-xl atlas-input" />
+        <div id="districtsListFilterPills" class="flex flex-wrap gap-1.5 atlas-filter-bar"></div>
       </div>
     </div>
-    <div id="districtsListContainer" class="space-y-2.5 pb-8"></div>
+    <div id="districtsListContainer" class="space-y-2 pb-10"></div>
   </section>
 
   <!-- VIEW 3: QUIZ SUMMARY SCREEN -->
-  <section id="summaryView" class="hidden flex-1 max-w-xl w-full mx-auto px-4 py-6 flex flex-col justify-center">
-    <div class="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 p-6 shadow-lg text-center space-y-5">
-      <div class="w-16 h-16 mx-auto rounded-3xl bg-gradient-to-br from-amber-400 to-orange-500 flex items-center justify-center text-3xl shadow">
+  <section id="summaryView" class="hidden flex-1 max-w-lg w-full mx-auto px-4 py-8 flex flex-col justify-center">
+    <div class="atlas-surface-md rounded-3xl p-6 sm:p-8 text-center space-y-6">
+      <div class="w-14 h-14 mx-auto rounded-2xl bg-[var(--atlas-ochre-soft)] border border-[var(--atlas-ochre-line)] flex items-center justify-center text-2xl">
         🏆
       </div>
       <div>
-        <h2 class="text-2xl font-black">Module Complete!</h2>
-        <p id="summarySubtitle" class="text-xs font-semibold text-slate-500 dark:text-slate-400 mt-1">States &amp; Capitals</p>
+        <h2 class="atlas-serif text-2xl font-semibold text-[var(--atlas-ink)]">Session Complete</h2>
+        <p id="summarySubtitle" class="text-xs text-[var(--atlas-ink-muted)] mt-1">States &amp; Capitals</p>
       </div>
       <div class="grid grid-cols-3 gap-2.5">
-        <div class="p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/70">
-          <div id="summaryScore" class="text-xl font-black text-teal-600 dark:text-teal-400">8/10</div>
-          <div class="text-[10px] font-bold text-slate-500 uppercase">Score</div>
+        <div class="p-3.5 rounded-2xl bg-[var(--atlas-bg-subtle)]">
+          <div id="summaryScore" class="text-xl font-semibold text-[var(--atlas-accent-ink)] tabular-nums">8/10</div>
+          <div class="atlas-kicker mt-0.5">Score</div>
         </div>
-        <div class="p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/70">
-          <div id="summaryAccuracy" class="text-xl font-black text-emerald-600 dark:text-emerald-400">80%</div>
-          <div class="text-[10px] font-bold text-slate-500 uppercase">Accuracy</div>
+        <div class="p-3.5 rounded-2xl bg-[var(--atlas-bg-subtle)]">
+          <div id="summaryAccuracy" class="text-xl font-semibold text-[var(--atlas-ink)] tabular-nums">80%</div>
+          <div class="atlas-kicker mt-0.5">Accuracy</div>
         </div>
-        <div class="p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/70">
-          <div id="summaryXp" class="text-xl font-black text-amber-600 dark:text-amber-400">+120</div>
-          <div class="text-[10px] font-bold text-slate-500 uppercase">XP Earned</div>
+        <div class="p-3.5 rounded-2xl bg-[var(--atlas-bg-subtle)]">
+          <div id="summaryXp" class="text-xl font-semibold text-[var(--atlas-ochre)] tabular-nums">+120</div>
+          <div class="atlas-kicker mt-0.5">XP</div>
         </div>
       </div>
       <div id="masterSummaryPanel" class="hidden text-left space-y-3 pt-1">
         <div id="masterSummaryExtras" class="grid grid-cols-2 sm:grid-cols-3 gap-2"></div>
-        <div class="space-y-1.5">
+        <div class="space-y-2">
           <div class="flex items-center justify-between px-0.5">
-            <h4 class="text-[11px] font-black uppercase tracking-wider text-slate-500 dark:text-slate-400">Module Breakdown</h4>
-            <span class="text-[10px] font-bold text-slate-400">Weakest first</span>
+            <h4 class="atlas-kicker">Module Breakdown</h4>
+            <span class="text-[11px] text-[var(--atlas-ink-muted)]">Weakest first</span>
           </div>
           <div id="masterSummaryBreakdown" class="space-y-1.5 max-h-52 overflow-y-auto pr-1"></div>
         </div>
-        <button id="masterPracticeWeakestBtn" type="button" onclick="practiceWeakestMasterModule()" class="hidden w-full py-2.5 rounded-2xl bg-amber-50 dark:bg-amber-950/40 border border-amber-300 dark:border-amber-700 text-amber-800 dark:text-amber-200 text-xs font-extrabold hover:opacity-90 transition">
-          🎯 Practice Weakest Module
+        <button id="masterPracticeWeakestBtn" type="button" onclick="practiceWeakestMasterModule()" class="hidden w-full py-2.5 rounded-xl atlas-soft-ochre text-xs font-semibold text-center hover:opacity-90 transition">
+          Practice Weakest Module
         </button>
       </div>
-      <div class="flex gap-2.5 pt-2">
-        <button id="summaryBackBtn" onclick="handleBackNavigation()" class="flex-1 py-3 rounded-2xl bg-slate-100 dark:bg-slate-800 font-extrabold text-sm hover:opacity-90 transition">
+      <div class="flex gap-2.5 pt-1">
+        <button id="summaryBackBtn" onclick="handleBackNavigation()" class="flex-1 py-3 rounded-xl atlas-btn-secondary font-medium text-sm">
           All Modules
         </button>
-        <button onclick="retryCurrentQuiz()" class="flex-1 py-3 rounded-2xl bg-teal-600 text-white font-extrabold text-sm shadow hover:bg-teal-700 transition">
+        <button onclick="retryCurrentQuiz()" class="flex-1 py-3 rounded-xl atlas-btn-primary font-semibold text-sm">
           Play Again
         </button>
       </div>
     </div>
   </section>
 
-  <!-- MODAL 1: LUXURY MODULE LAUNCH MODAL -->
-  <div id="launchModal" class="hidden fixed inset-0 z-40 bg-black/55 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
-    <div class="bg-white dark:bg-slate-900 w-full max-w-lg rounded-t-3xl sm:rounded-3xl border border-slate-200 dark:border-slate-800 overflow-hidden shadow-2xl max-h-[90vh] flex flex-col">
+  <!-- MODAL 1: EDITORIAL MODULE LAUNCH MODAL -->
+  <div id="launchModal" class="hidden fixed inset-0 z-40 bg-black/45 backdrop-blur-[3px] flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="atlas-surface-lg w-full max-w-lg rounded-t-3xl sm:rounded-3xl overflow-hidden max-h-[90vh] flex flex-col">
       <!-- Obsidian-Teal Modal Header Banner -->
-      <div class="bg-gradient-to-r from-slate-900 via-teal-950 to-emerald-950 text-white px-5 py-4 flex items-start justify-between gap-3 shrink-0">
+      <div class="atlas-obsidian-header px-5 py-4 sm:py-5 flex items-start justify-between gap-3 shrink-0">
         <div>
           <div class="flex items-center gap-2">
-            <span id="launchModalMastery" class="px-2 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-400/30 text-emerald-300 text-[10px] font-black">0% MASTERY</span>
-            <span id="launchModalWeakBadge" class="hidden px-2 py-0.5 rounded-full bg-rose-500/25 border border-rose-400/40 text-rose-200 text-[10px] font-black">0 WEAK SPOTS</span>
+            <span id="launchModalMastery" class="px-2 py-0.5 rounded-full bg-white/10 text-teal-200 text-[10px] font-medium tabular-nums">0% MASTERY</span>
+            <span id="launchModalWeakBadge" class="hidden px-2 py-0.5 rounded-full bg-rose-500/20 text-rose-200 text-[10px] font-medium tabular-nums">0 WEAK SPOTS</span>
           </div>
-          <h3 id="launchModalTitle" class="text-lg font-black mt-1">States &amp; Union Territories</h3>
-          <p id="launchModalDesc" class="text-xs text-teal-100/80">28 States &amp; 8 Union Territories</p>
+          <h3 id="launchModalTitle" class="atlas-serif text-xl font-semibold mt-1.5">States &amp; Union Territories</h3>
+          <p id="launchModalDesc" class="text-xs text-slate-300 mt-0.5">28 States &amp; 8 Union Territories</p>
         </div>
-        <button onclick="closeLaunchModal()" class="p-2 rounded-full bg-white/10 hover:bg-white/20 text-white text-xs font-bold">✕</button>
+        <button onclick="closeLaunchModal()" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 text-white text-xs font-medium flex items-center justify-center transition">✕</button>
       </div>
 
       <div class="p-5 space-y-4 overflow-y-auto">
         <!-- Scope Filter Pills (States, Capitals, Tribes, Districts, Generic) -->
-        <div id="launchScopeWrap" class="hidden space-y-1.5">
-          <p id="launchScopeTitle" class="text-[11px] font-bold text-slate-500 uppercase tracking-wider">UPSC Scope Filter</p>
+        <div id="launchScopeWrap" class="hidden space-y-2">
+          <p id="launchScopeTitle" class="atlas-kicker">UPSC Scope Filter</p>
           <div id="launchScopePills" class="flex flex-wrap gap-1.5"></div>
         </div>
 
         <!-- State Multi-Selector for Districts Module -->
-        <div id="districtStateSelector" class="hidden space-y-2 rounded-2xl bg-indigo-50/50 dark:bg-indigo-950/25 border border-indigo-200/70 dark:border-indigo-800/50 p-3">
+        <div id="districtStateSelector" class="hidden space-y-2.5 rounded-2xl bg-[var(--atlas-bg-subtle)] p-3.5">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div class="flex items-center gap-2">
-              <p class="text-[11px] font-extrabold text-indigo-800 dark:text-indigo-300 uppercase tracking-wider">Select States / UTs</p>
-              <span id="districtSelectedSummary" class="px-2 py-0.5 rounded-full bg-indigo-100 dark:bg-indigo-900/70 text-indigo-800 dark:text-indigo-200 text-[10px] font-black">1 state • 33 dist.</span>
+              <p class="atlas-kicker text-[var(--atlas-ink)]">Select States / UTs</p>
+              <span id="districtSelectedSummary" class="px-2 py-0.5 rounded-full bg-[var(--atlas-accent-soft)] text-[var(--atlas-accent-ink)] text-[10px] font-semibold tabular-nums">1 state • 33 dist.</span>
             </div>
             <div class="flex items-center gap-1.5">
-              <button type="button" onclick="selectAllDistrictStatesInQuiz()" class="px-2 py-0.5 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-[10px] font-extrabold text-slate-700 dark:text-slate-200 hover:border-indigo-400">All 36</button>
-              <button type="button" onclick="clearDistrictStatesInQuiz()" class="px-2 py-0.5 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-[10px] font-extrabold text-slate-700 dark:text-slate-200 hover:border-rose-400">Clear</button>
+              <button type="button" onclick="selectAllDistrictStatesInQuiz()" class="px-2.5 py-0.5 rounded-lg atlas-btn-secondary text-[10.5px] font-medium">All 36</button>
+              <button type="button" onclick="clearDistrictStatesInQuiz()" class="px-2.5 py-0.5 rounded-lg atlas-btn-secondary text-[10.5px] font-medium text-[var(--atlas-rose)]">Clear</button>
             </div>
           </div>
-          <input id="districtStateSearch" type="text" oninput="filterDistrictStates(this.value)" placeholder="Filter states or regions (e.g. Kerala, North-East, Telangana)..." class="w-full px-2.5 py-1.5 text-xs rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 focus:outline-none focus:border-indigo-500" />
+          <input id="districtStateSearch" type="text" oninput="filterDistrictStates(this.value)" placeholder="Filter states or regions (e.g. Kerala, North-East, Telangana)..." class="w-full px-3 py-1.5 text-xs rounded-xl bg-[var(--atlas-bg-elevated)] border atlas-divider focus:outline-none focus:border-[var(--atlas-accent)]" />
           <div id="districtStatesGrid" class="grid grid-cols-2 gap-1.5 max-h-44 overflow-y-auto pr-1"></div>
         </div>
 
         <!-- Quiz Target Toggle (Generic Point/Line Modules: Points vs State/UT) -->
-        <div id="launchTargetToggleWrap" class="hidden space-y-1.5">
-          <p class="text-[11px] font-bold text-slate-500 uppercase tracking-wider">Quiz Focus</p>
+        <div id="launchTargetToggleWrap" class="hidden space-y-2">
+          <p class="atlas-kicker">Quiz Focus</p>
           <div class="grid grid-cols-2 gap-2">
-            <button type="button" id="targetPointsBtn" onclick="selectGenericQuizTarget('points')" class="py-2 px-2.5 rounded-xl border-2 border-cyan-600 bg-cyan-50/70 dark:bg-cyan-950/40 text-xs font-extrabold text-cyan-800 dark:text-cyan-200 transition">📍 By Points / Lines</button>
-            <button type="button" id="targetStateBtn" onclick="selectGenericQuizTarget('state')" class="py-2 px-2.5 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-extrabold text-slate-700 dark:text-slate-300 transition">🗺️ By State / UT</button>
+            <button type="button" id="targetPointsBtn" onclick="selectGenericQuizTarget('points')" class="py-2 px-2.5 rounded-xl border border-[var(--atlas-accent)] bg-[var(--atlas-accent-soft)] text-xs font-medium text-[var(--atlas-accent-ink)] transition">By Points / Lines</button>
+            <button type="button" id="targetStateBtn" onclick="selectGenericQuizTarget('state')" class="py-2 px-2.5 rounded-xl border border-[var(--atlas-line)] bg-[var(--atlas-bg-subtle)] text-xs font-medium text-[var(--atlas-ink-body)] transition">By State / UT</button>
           </div>
         </div>
 
         <!-- Dynamic Quiz Mode Grid -->
-        <div id="launchModeWrap" class="space-y-1.5">
-          <p class="text-[11px] font-bold text-slate-500 uppercase tracking-wider">Select Quiz Mode</p>
+        <div id="launchModeWrap" class="space-y-2">
+          <p class="atlas-kicker">Select Quiz Mode</p>
           <div id="launchModeGrid" class="grid grid-cols-2 sm:grid-cols-3 gap-2"></div>
         </div>
 
         <!-- Quiz Length Selector -->
-        <div class="space-y-1.5">
-          <p class="text-[11px] font-bold text-slate-500 uppercase tracking-wider">Quiz Length</p>
+        <div class="space-y-2">
+          <p class="atlas-kicker">Quiz Length</p>
           <div class="grid grid-cols-3 gap-2">
-            <button onclick="selectRunLength(10)" data-len="10" class="runlen-btn py-2 px-2 rounded-xl border-2 border-teal-600 bg-teal-50/60 dark:bg-teal-950/40 text-xs font-extrabold">⚡ Quick 10</button>
-            <button onclick="selectRunLength(999)" data-len="999" class="runlen-btn py-2 px-2 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-extrabold">🎯 Full</button>
-            <button id="weakSpotsRunBtn" onclick="selectRunLength(-1)" data-len="-1" class="hidden runlen-btn py-2 px-2 rounded-xl border border-rose-300 dark:border-rose-700 text-rose-700 dark:text-rose-300 text-xs font-extrabold">🔁 Weak Spots</button>
+            <button onclick="selectRunLength(10)" data-len="10" class="runlen-btn py-2 px-2 rounded-xl border border-[var(--atlas-accent)] bg-[var(--atlas-accent-soft)] text-[var(--atlas-accent-ink)] text-xs font-semibold">Quick 10</button>
+            <button onclick="selectRunLength(999)" data-len="999" class="runlen-btn py-2 px-2 rounded-xl border border-[var(--atlas-line)] bg-[var(--atlas-bg-subtle)] text-[var(--atlas-ink-body)] text-xs font-medium">Full</button>
+            <button id="weakSpotsRunBtn" onclick="selectRunLength(-1)" data-len="-1" class="hidden runlen-btn py-2 px-2 rounded-xl border border-[var(--atlas-rose-line)] bg-[var(--atlas-rose-soft)] text-[var(--atlas-rose)] text-xs font-semibold">Weak Spots</button>
           </div>
         </div>
 
         <!-- Action Buttons -->
-        <div class="grid grid-cols-2 gap-2.5 pt-1">
-          <button id="launchStudyBtn" onclick="startModuleStudy()" class="py-3 rounded-2xl bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-slate-100 font-extrabold text-xs sm:text-sm hover:opacity-90 transition">
-            📖 Study Atlas
+        <div class="grid grid-cols-2 gap-2.5 pt-2">
+          <button id="launchStudyBtn" onclick="startModuleStudy()" class="py-3 rounded-xl atlas-btn-secondary font-medium text-xs sm:text-sm">
+            Study Atlas
           </button>
-          <button onclick="startModuleQuiz()" class="py-3 rounded-2xl bg-gradient-to-r from-teal-600 to-emerald-600 text-white font-extrabold text-xs sm:text-sm shadow-md hover:opacity-95 transition">
-            🚀 Start Quiz
+          <button onclick="startModuleQuiz()" class="py-3 rounded-xl atlas-btn-primary font-semibold text-xs sm:text-sm">
+            Start Quiz
           </button>
         </div>
       </div>
@@ -764,185 +767,182 @@
   </div>
 
   <!-- MODAL 2: STUDY INFO BOTTOM SHEET (Compact by default across all modules) -->
-  <div id="studyBottomSheet" class="hidden fixed inset-x-0 bottom-0 z-40 max-w-xl mx-auto p-2 sm:p-3">
-    <div id="studyBottomSheetCard" class="bg-white dark:bg-slate-900 rounded-2xl sm:rounded-3xl border border-slate-200 dark:border-slate-700 p-3 sm:p-3.5 shadow-2xl space-y-2 max-h-[65vh] overflow-y-auto">
-      <div class="flex items-start justify-between gap-2.5">
-        <div class="flex items-center gap-2.5 min-w-0 flex-1">
-          <div id="sheetEmblemBox" onclick="openSheetEmblemLightbox()" title="Tap to enlarge image" class="hidden w-14 h-14 sm:w-16 sm:h-16 rounded-xl bg-white border border-slate-200 dark:border-slate-700 p-1 relative cursor-zoom-in flex items-center justify-center shrink-0 shadow-xs hover:border-orange-400 transition overflow-hidden">
+  <div id="studyBottomSheet" class="hidden fixed inset-x-0 bottom-0 z-40 max-w-md sm:max-w-[440px] mx-auto p-2.5 sm:p-3">
+    <div id="studyBottomSheetCard" class="rounded-2xl p-3.5 sm:p-4 space-y-2.5 max-h-[68vh] overflow-y-auto">
+      <div class="flex items-start justify-between gap-3">
+        <div class="flex items-center gap-3 min-w-0 flex-1">
+          <div id="sheetEmblemBox" onclick="openSheetEmblemLightbox()" title="Tap to enlarge image" class="hidden w-14 h-14 sm:w-16 sm:h-16 rounded-xl bg-white border border-[var(--atlas-line-strong)] p-1 relative cursor-zoom-in flex items-center justify-center shrink-0 hover:border-[var(--atlas-accent)] transition overflow-hidden">
             <img id="sheetEmblemImg" src="" alt="Feature preview" class="w-full h-full object-contain rounded-lg" />
-            <span id="sheetGalleryBadge" class="hidden absolute top-1 left-1 px-1 py-0 rounded-full bg-slate-900/80 text-white text-[8px] font-extrabold shadow pointer-events-none">📷 2</span>
-            <span class="absolute bottom-1 right-1 w-4 h-4 sm:w-5 sm:h-5 rounded-full bg-slate-900/80 text-white text-[9px] sm:text-[10px] flex items-center justify-center shadow pointer-events-none">🔍</span>
+            <span id="sheetGalleryBadge" class="hidden absolute top-1 left-1 px-1 py-0 rounded-full bg-slate-900/80 text-white text-[8px] font-semibold shadow pointer-events-none">📷 2</span>
+            <span class="absolute bottom-1 right-1 w-4 h-4 sm:w-5 sm:h-5 rounded-full bg-slate-900/75 text-white text-[9px] flex items-center justify-center pointer-events-none">🔍</span>
           </div>
           <div class="min-w-0 flex-1">
-            <span id="sheetBadge" class="inline-block max-w-full truncate px-2 py-0.5 rounded-full bg-teal-100 dark:bg-teal-950 text-teal-800 dark:text-teal-300 text-[9px] sm:text-[10px] font-black align-middle">INDIAN STATE</span>
-            <h4 id="sheetTitle" class="text-base sm:text-lg font-black mt-0.5 leading-tight truncate">Maharashtra</h4>
-            <p id="sheetSubtitle" class="text-[11px] sm:text-xs font-bold text-teal-600 dark:text-teal-400 mt-0.5 truncate">Capital: Mumbai • Western India</p>
+            <span id="sheetBadge" class="inline-block max-w-full truncate atlas-kicker text-[var(--atlas-accent-ink)] align-middle">INDIAN STATE</span>
+            <h4 id="sheetTitle" class="atlas-serif text-base sm:text-lg font-semibold text-[var(--atlas-ink)] mt-0.5 leading-tight truncate">Maharashtra</h4>
+            <p id="sheetSubtitle" class="text-xs text-[var(--atlas-ink-muted)] mt-0.5 truncate">Capital: Mumbai • Western India</p>
           </div>
         </div>
-        <div class="flex items-center gap-1 shrink-0">
-          <button id="sheetBookmarkBtn" type="button" onclick="toggleCurrentSheetBookmark()" title="Bookmark for quick revision" class="px-2 py-1 rounded-full bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-[11px] font-extrabold text-slate-600 dark:text-slate-300 hover:border-amber-400 transition">☆ Save</button>
-          <button onclick="closeBottomSheet()" aria-label="Close details" class="w-7 h-7 rounded-full bg-slate-100 dark:bg-slate-800 text-xs font-bold flex items-center justify-center">✕</button>
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button id="sheetBookmarkBtn" type="button" onclick="toggleCurrentSheetBookmark()" title="Bookmark for quick revision" class="px-2.5 py-1 rounded-lg atlas-btn-subtle text-[11px] font-medium">☆ Save</button>
+          <button onclick="closeBottomSheet()" aria-label="Close details" class="w-7 h-7 rounded-lg atlas-btn-subtle text-xs font-medium flex items-center justify-center">✕</button>
         </div>
       </div>
 
       <!-- Details Expand/Collapse Toggle -->
-      <button id="sheetDetailsToggleBtn" type="button" onclick="toggleSheetDetails()" aria-expanded="false" aria-controls="sheetDetailsPanel" class="w-full py-1.5 px-3 rounded-xl bg-teal-50 dark:bg-teal-950/60 hover:bg-teal-100 dark:hover:bg-teal-900/70 border border-teal-200/80 dark:border-teal-800/70 text-teal-800 dark:text-teal-200 text-xs font-extrabold transition flex items-center justify-center gap-1.5">
+      <button id="sheetDetailsToggleBtn" type="button" onclick="toggleSheetDetails()" aria-expanded="false" aria-controls="sheetDetailsPanel" class="w-full py-2 px-3 rounded-xl atlas-btn-subtle text-xs font-medium text-[var(--atlas-accent-ink)] flex items-center justify-center gap-1.5">
         <span>Show Details</span><span>▾</span>
       </button>
 
       <!-- Collapsible Secondary Details Panel -->
-      <div id="sheetDetailsPanel" class="hidden space-y-2.5 pt-2 border-t border-slate-200/80 dark:border-slate-800">
-        <div id="sheetQuickTags" class="hidden flex flex-wrap gap-1.5"></div>
-        <p id="sheetFact" class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed"></p>
+      <div id="sheetDetailsPanel" class="hidden space-y-3 pt-2.5 border-t atlas-divider">
+        <div id="sheetQuickTags" class="hidden flex flex-wrap gap-1.5 atlas-tag-cloud"></div>
+        <p id="sheetFact" class="atlas-prose"></p>
 
-        <div id="sheetViewMoreWrap" class="hidden space-y-2 pt-1">
-          <div id="sheetFullDetails" class="hidden text-xs sm:text-sm text-slate-700 dark:text-slate-200 leading-relaxed bg-slate-50 dark:bg-slate-800/70 p-3 rounded-2xl border border-slate-200 dark:border-slate-700 space-y-2"></div>
-          <button id="sheetViewMoreBtn" onclick="toggleSheetViewMore()" class="text-xs font-extrabold text-orange-600 dark:text-orange-400 hover:underline flex items-center gap-1">
+        <div id="sheetViewMoreWrap" class="hidden space-y-2 pt-0.5">
+          <div id="sheetFullDetails" class="hidden atlas-soft-note text-xs sm:text-[13px] leading-relaxed space-y-2"></div>
+          <button id="sheetViewMoreBtn" onclick="toggleSheetViewMore()" class="text-xs font-semibold text-[var(--atlas-accent-ink)] hover:underline flex items-center gap-1">
             <span>View More Details</span><span>▾</span>
           </button>
         </div>
 
-        <div id="sheetNoteSection" class="pt-2 border-t border-slate-200/80 dark:border-slate-800 space-y-1.5">
+        <div id="sheetNoteSection" class="pt-2.5 border-t atlas-divider space-y-1.5">
           <div class="flex items-center justify-between gap-2">
-            <span class="text-[10px] font-black uppercase tracking-wider text-slate-500 dark:text-slate-400">📝 Personal Note</span>
+            <span class="atlas-kicker">Personal Note</span>
             <div class="flex items-center gap-2">
-              <span id="sheetNoteSavedBadge" class="hidden text-[10px] font-bold text-emerald-600 dark:text-emerald-400">Saved</span>
-              <button type="button" onclick="copyCurrentSheetFact()" class="px-2 py-0.5 rounded-lg bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-[10px] font-extrabold text-slate-600 dark:text-slate-300 hover:border-teal-400 transition">📋 Copy Fact</button>
+              <span id="sheetNoteSavedBadge" class="hidden text-[11px] font-medium text-[var(--atlas-accent-ink)]">Saved</span>
+              <button type="button" onclick="copyCurrentSheetFact()" class="px-2 py-0.5 rounded-lg atlas-btn-subtle text-[11px] font-medium">Copy Fact</button>
             </div>
           </div>
-          <textarea id="sheetPersonalNote" rows="2" oninput="saveCurrentSheetNote(this.value)" placeholder="Add your own mnemonic, PYQ year, or mains point (auto-saved offline)..." class="w-full px-3 py-1.5 text-xs rounded-xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 focus:outline-none focus:border-teal-500 resize-none transition"></textarea>
+          <textarea id="sheetPersonalNote" rows="2" oninput="saveCurrentSheetNote(this.value)" placeholder="Add your own mnemonic, PYQ year, or mains point (auto-saved offline)..." class="w-full px-3 py-2 text-xs rounded-xl atlas-input resize-none"></textarea>
         </div>
       </div>
     </div>
   </div>
 
   <!-- MODAL 3: OFFLINE & ANDROID APK GUIDE -->
-  <div id="apkModal" class="hidden fixed inset-0 z-40 bg-black/55 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
-    <div class="bg-white dark:bg-slate-900 w-full max-w-md rounded-t-3xl sm:rounded-3xl border border-slate-200 dark:border-slate-800 p-5 space-y-4 shadow-2xl">
-      <div class="flex items-start justify-between">
+  <div id="apkModal" class="hidden fixed inset-0 z-40 bg-black/45 backdrop-blur-[3px] flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="atlas-surface-lg w-full max-w-md rounded-t-3xl sm:rounded-3xl p-5 sm:p-6 space-y-4">
+      <div class="flex items-start justify-between gap-3">
         <div>
-          <h3 class="text-lg font-black">Offline Laptop &amp; Android APK</h3>
-          <p class="text-xs text-slate-500">Modular BharatGeo runs 100% offline</p>
+          <h3 class="atlas-serif text-xl font-semibold text-[var(--atlas-ink)]">Offline &amp; Backup</h3>
+          <p class="text-xs text-[var(--atlas-ink-muted)] mt-0.5">Indian Atlas runs 100% offline</p>
         </div>
-        <button onclick="closeApkModal()" class="p-2 rounded-full bg-slate-100 dark:bg-slate-800 text-sm font-bold">✕</button>
+        <button onclick="closeApkModal()" class="w-8 h-8 rounded-lg atlas-btn-subtle text-xs font-medium flex items-center justify-center">✕</button>
       </div>
-      <div class="space-y-2.5 text-xs text-slate-600 dark:text-slate-300">
-        <div class="p-3 rounded-2xl bg-teal-50 dark:bg-teal-950/40 border border-teal-200 dark:border-teal-800 space-y-2">
+      <div class="space-y-2.5 text-xs text-[var(--atlas-ink-body)] leading-relaxed">
+        <div class="p-3.5 rounded-2xl bg-[var(--atlas-bg-subtle)] space-y-2">
           <div class="flex items-center justify-between gap-2">
-            <p class="font-extrabold text-teal-900 dark:text-teal-200">1. Persistent Browser Offline Storage</p>
-            <span id="offlineStorageBadge" class="px-2 py-0.5 rounded-full bg-white/80 dark:bg-slate-900 text-[10px] font-black text-teal-700 dark:text-teal-300">Checking...</span>
+            <p class="font-semibold text-[var(--atlas-ink)]">1. Persistent Browser Storage</p>
+            <span id="offlineStorageBadge" class="px-2 py-0.5 rounded-full bg-[var(--atlas-bg-elevated)] text-[10px] font-medium text-[var(--atlas-accent-ink)]">Checking...</span>
           </div>
-          <p id="offlineStorageStatus" class="text-[11px] leading-snug">Save all 36 State &amp; District maps, Emblems, Indus Valley &amp; International Borders images + progress directly into browser storage (localStorage &amp; CacheStorage).</p>
-          <button id="saveOfflineStorageBtn" onclick="runOfflineStorageSync()" class="w-full py-2 rounded-xl bg-teal-700 hover:bg-teal-800 text-white font-extrabold text-xs shadow transition">
-            💾 Save Everything to Local Browser Storage
+          <p id="offlineStorageStatus" class="text-[11.5px] leading-relaxed">Save all 36 State &amp; District maps, Emblems, images, and progress directly into local browser storage.</p>
+          <button id="saveOfflineStorageBtn" onclick="runOfflineStorageSync()" class="w-full py-2 rounded-xl atlas-btn-primary font-semibold text-xs">
+            Save Everything Offline
           </button>
         </div>
-        <div class="p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 space-y-1">
-          <p class="font-extrabold text-slate-900 dark:text-white">2. Local Disk Bundle &amp; Android APK</p>
-          <p>Local assets in <code class="font-mono">assets/</code> work 100% offline and wrap directly with Capacitor (<code class="font-mono">npx cap add android</code>).</p>
+        <div class="p-3.5 rounded-2xl bg-[var(--atlas-bg-subtle)] space-y-1">
+          <p class="font-semibold text-[var(--atlas-ink)]">2. Local Disk Bundle &amp; Android APK</p>
+          <p class="text-[11.5px]">Assets in <code class="font-mono">assets/</code> work offline and wrap directly with Capacitor (<code class="font-mono">npx cap add android</code>).</p>
         </div>
-        <div class="p-3 rounded-2xl bg-indigo-50/70 dark:bg-indigo-950/35 border border-indigo-200 dark:border-indigo-800/80 space-y-2">
-          <p class="font-extrabold text-indigo-900 dark:text-indigo-200">3. Progress Backup &amp; Restore (JSON)</p>
-          <p id="backupRestoreStatus" class="text-[11px] leading-snug text-slate-600 dark:text-slate-300">Export or restore XP, Mastery %, Streak, Weak Spots &amp; Quiz preferences between laptop and Android APK.</p>
+        <div class="p-3.5 rounded-2xl bg-[var(--atlas-bg-subtle)] space-y-2">
+          <p class="font-semibold text-[var(--atlas-ink)]">3. Progress Backup &amp; Restore</p>
+          <p id="backupRestoreStatus" class="text-[11.5px] leading-relaxed">Export or restore XP, Mastery, Streak, Weak Spots &amp; Quiz preferences between laptop and Android APK.</p>
           <div class="grid grid-cols-2 gap-2">
-            <button type="button" onclick="exportBharatGeoBackup()" class="py-2 px-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold text-[11px] shadow transition">
-              ⬇️ Export JSON
+            <button type="button" onclick="exportBharatGeoBackup()" class="py-2 px-2 rounded-xl atlas-btn-secondary font-medium text-[11.5px]">
+              Export JSON
             </button>
-            <label class="py-2 px-2 rounded-xl bg-white dark:bg-slate-900 hover:bg-slate-100 dark:hover:bg-slate-800 border border-indigo-300 dark:border-indigo-700 text-indigo-800 dark:text-indigo-200 font-extrabold text-[11px] text-center cursor-pointer shadow-xs transition">
-              ⬆️ Import JSON
+            <label class="py-2 px-2 rounded-xl atlas-btn-secondary font-medium text-[11.5px] text-center cursor-pointer">
+              Import JSON
               <input id="importBackupFileInput" type="file" accept=".json,application/json" onchange="importBharatGeoBackup(event)" class="hidden" />
             </label>
           </div>
         </div>
-        <div class="p-3 rounded-2xl bg-amber-50/60 dark:bg-amber-950/25 border border-amber-200/80 dark:border-amber-800/70 space-y-1">
-          <p class="font-extrabold text-amber-900 dark:text-amber-200">4. Data Sources &amp; Media Attribution</p>
-          <p class="text-[10.5px] leading-snug text-slate-600 dark:text-slate-300">Boundaries: Survey of India aligned TopoJSON &amp; Natural Earth (public domain). Official records: NTCA (58 Tiger Reserves), Ramsar Sites (103), MoTA (75 PVTGs), WII &amp; ICAR-NBSS&amp;LUP, CWC/MoJS, MoPSW, ASI. Local photos sourced from Wikimedia Commons / Wikipedia under Creative Commons licenses for educational study.</p>
+        <div class="p-3 rounded-2xl border atlas-divider space-y-1">
+          <p class="font-semibold text-[var(--atlas-ink)] text-[11px]">4. Sources &amp; Attribution</p>
+          <p class="text-[10.5px] leading-relaxed text-[var(--atlas-ink-muted)]">Boundaries: Survey of India aligned TopoJSON &amp; Natural Earth (public domain). Official records: NTCA (58 Tiger Reserves), Ramsar Sites (103), MoTA (75 PVTGs), WII &amp; ICAR-NBSS&amp;LUP, CWC/MoJS, MoPSW, ASI. Local photos sourced from Wikimedia Commons / Wikipedia under Creative Commons licenses.</p>
         </div>
       </div>
       <div class="flex gap-2">
-        <button id="pwaInstallBtn" onclick="triggerPwaInstall()" class="hidden flex-1 py-3 rounded-2xl bg-emerald-600 text-white font-extrabold text-xs shadow">📲 Install WebAPK</button>
-        <button onclick="closeApkModal()" class="flex-1 py-3 rounded-2xl bg-teal-600 text-white font-extrabold text-xs shadow hover:bg-teal-700 transition">Got It</button>
+        <button id="pwaInstallBtn" onclick="triggerPwaInstall()" class="hidden flex-1 py-3 rounded-xl atlas-btn-secondary font-semibold text-xs">Install WebAPK</button>
+        <button onclick="closeApkModal()" class="flex-1 py-3 rounded-xl atlas-btn-primary font-semibold text-xs">Done</button>
       </div>
     </div>
   </div>
 
   <!-- MODAL 3B: REVISION HUB (NOTES, BOOKMARKS, ANKI CSV & PRINT SHEET) -->
-  <div id="revisionHubModal" class="hidden fixed inset-0 z-40 bg-black/55 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
-    <div class="bg-white dark:bg-slate-900 w-full max-w-lg max-h-[88dvh] rounded-t-3xl sm:rounded-3xl border border-slate-200 dark:border-slate-800 p-4 sm:p-5 flex flex-col gap-3 shadow-2xl">
-      <div class="flex items-center justify-between gap-2">
+  <div id="revisionHubModal" class="hidden fixed inset-0 z-40 bg-black/45 backdrop-blur-[3px] flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="atlas-surface-lg w-full max-w-lg max-h-[88dvh] rounded-t-3xl sm:rounded-3xl p-5 flex flex-col gap-3.5">
+      <div class="flex items-start justify-between gap-2">
         <div>
-          <h3 class="text-base sm:text-lg font-black">📚 Revision Hub</h3>
-          <p id="revisionHubSubtitle" class="text-[11px] text-slate-500 dark:text-slate-400">Saved pins, personal notes &amp; 1-tap Anki/PDF export</p>
+          <h3 class="atlas-serif text-xl font-semibold text-[var(--atlas-ink)]">Revision Hub</h3>
+          <p id="revisionHubSubtitle" class="text-xs text-[var(--atlas-ink-muted)] mt-0.5">Saved pins, personal notes &amp; 1-tap Anki/PDF export</p>
         </div>
-        <button type="button" onclick="closeRevisionHub()" class="p-2 rounded-full bg-slate-100 dark:bg-slate-800 text-xs font-bold">✕</button>
+        <button type="button" onclick="closeRevisionHub()" class="w-8 h-8 rounded-lg atlas-btn-subtle text-xs font-medium flex items-center justify-center">✕</button>
       </div>
 
-      <div class="flex items-center gap-1.5 flex-wrap">
-        <button type="button" id="revTabAll" onclick="setRevisionHubTab('all')" class="px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-teal-600 text-white">All</button>
-        <button type="button" id="revTabSaved" onclick="setRevisionHubTab('saved')" class="px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">★ Saved</button>
-        <button type="button" id="revTabNotes" onclick="setRevisionHubTab('notes')" class="px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">📝 Notes</button>
-        <button type="button" id="revTabWeak" onclick="setRevisionHubTab('weak')" class="px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">🔁 Weak Spots</button>
+      <div class="flex items-center gap-1.5 flex-wrap atlas-filter-bar">
+        <button type="button" id="revTabAll" onclick="setRevisionHubTab('all')" class="px-3 py-1 rounded-full text-xs font-medium bg-[var(--atlas-accent)] text-white">All</button>
+        <button type="button" id="revTabSaved" onclick="setRevisionHubTab('saved')" class="px-3 py-1 rounded-full text-xs font-medium bg-[var(--atlas-bg-subtle)] text-[var(--atlas-ink-body)]">★ Saved</button>
+        <button type="button" id="revTabNotes" onclick="setRevisionHubTab('notes')" class="px-3 py-1 rounded-full text-xs font-medium bg-[var(--atlas-bg-subtle)] text-[var(--atlas-ink-body)]">Notes</button>
+        <button type="button" id="revTabWeak" onclick="setRevisionHubTab('weak')" class="px-3 py-1 rounded-full text-xs font-medium bg-[var(--atlas-bg-subtle)] text-[var(--atlas-ink-body)]">Weak Spots</button>
       </div>
 
-      <input id="revisionHubSearch" type="text" oninput="renderRevisionHubList()" placeholder="Filter your saved pins, notes, or weak spots..." class="w-full px-3 py-1.5 text-xs rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:border-teal-500" />
+      <input id="revisionHubSearch" type="text" oninput="renderRevisionHubList()" placeholder="Filter your saved pins, notes, or weak spots..." class="w-full px-3.5 py-2 text-xs rounded-xl atlas-input" />
 
       <div id="revisionHubList" class="flex-1 overflow-y-auto space-y-2 pr-0.5 min-h-[140px]"></div>
 
-      <div class="pt-2 border-t border-slate-200 dark:border-slate-800 space-y-2">
-        <div class="flex items-center justify-between gap-2 text-[11px]">
-          <span class="font-bold text-slate-500 dark:text-slate-400">Export scope:</span>
-          <select id="revisionExportScope" class="px-2.5 py-1 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-[11px] font-bold">
+      <div class="pt-3 border-t atlas-divider space-y-2.5">
+        <div class="flex items-center justify-between gap-2 text-xs">
+          <span class="text-[var(--atlas-ink-muted)]">Export scope:</span>
+          <select id="revisionExportScope" class="px-2.5 py-1 rounded-lg atlas-input text-xs font-medium">
             <option value="hub">Saved + Notes</option>
             <option value="weak">Weak Spots</option>
-            <option value="all_atlas">Full Atlas (All 20 Modules)</option>
+            <option value="all_atlas">Full Atlas (All 60 Modules)</option>
           </select>
         </div>
         <div class="grid grid-cols-3 gap-2">
-          <button type="button" onclick="startRevisionFlashcards()" class="py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-extrabold shadow transition">🃏 Cards</button>
-          <button type="button" onclick="exportAnkiCsv()" class="py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-extrabold shadow transition">📇 Anki CSV</button>
-          <button type="button" onclick="openPrintableRevisionSheet()" class="py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold shadow transition">🖨️ Print PDF</button>
+          <button type="button" onclick="startRevisionFlashcards()" class="py-2 rounded-xl atlas-btn-secondary text-xs font-medium">Flashcards</button>
+          <button type="button" onclick="exportAnkiCsv()" class="py-2 rounded-xl atlas-btn-secondary text-xs font-medium">Anki CSV</button>
+          <button type="button" onclick="openPrintableRevisionSheet()" class="py-2 rounded-xl atlas-btn-primary text-xs font-semibold">Print PDF</button>
         </div>
       </div>
     </div>
   </div>
 
   <!-- MODAL 4: IN-APP EMBLEM LIGHTBOX -->
-  <div id="emblemLightboxModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4" onclick="closeEmblemLightbox()">
+  <div id="emblemLightboxModal" class="hidden fixed inset-0 z-50 bg-black/82 backdrop-blur-sm flex items-center justify-center p-4" onclick="closeEmblemLightbox()">
     <div class="relative w-full max-w-md flex flex-col items-center gap-3" onclick="event.stopPropagation()">
-      <button type="button" onclick="closeEmblemLightbox()" class="self-end w-10 h-10 rounded-full bg-white/15 hover:bg-white/25 text-white text-base font-black flex items-center justify-center backdrop-blur-md transition" aria-label="Close Lightbox">✕</button>
+      <button type="button" onclick="closeEmblemLightbox()" class="self-end w-9 h-9 rounded-full bg-white/15 hover:bg-white/25 text-white text-sm font-medium flex items-center justify-center backdrop-blur-md transition" aria-label="Close Lightbox">✕</button>
       <div class="relative w-[84vw] max-w-[440px] aspect-square bg-white rounded-3xl p-4 flex items-center justify-center shadow-2xl overflow-hidden">
         <img id="lightboxEmblemImg" src="" alt="Official State Emblem" class="w-full h-full object-contain rounded-2xl" />
         <div id="lightboxGalleryNav" class="hidden">
-          <button type="button" onclick="stepLightboxGallery(-1)" aria-label="Previous image" class="absolute left-2.5 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-slate-900/75 hover:bg-slate-900 text-white text-lg font-black flex items-center justify-center shadow-lg transition">‹</button>
-          <button type="button" onclick="stepLightboxGallery(1)" aria-label="Next image" class="absolute right-2.5 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-slate-900/75 hover:bg-slate-900 text-white text-lg font-black flex items-center justify-center shadow-lg transition">›</button>
-          <span id="lightboxGalleryCounter" class="absolute bottom-2.5 left-1/2 -translate-x-1/2 px-2.5 py-0.5 rounded-full bg-slate-900/80 text-white text-[11px] font-extrabold shadow">1 / 2</span>
+          <button type="button" onclick="stepLightboxGallery(-1)" aria-label="Previous image" class="absolute left-2.5 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-slate-900/75 hover:bg-slate-900 text-white text-lg font-medium flex items-center justify-center shadow-lg transition">‹</button>
+          <button type="button" onclick="stepLightboxGallery(1)" aria-label="Next image" class="absolute right-2.5 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-slate-900/75 hover:bg-slate-900 text-white text-lg font-medium flex items-center justify-center shadow-lg transition">›</button>
+          <span id="lightboxGalleryCounter" class="absolute bottom-2.5 left-1/2 -translate-x-1/2 px-2.5 py-0.5 rounded-full bg-slate-900/80 text-white text-[11px] font-medium tabular-nums shadow">1 / 2</span>
         </div>
       </div>
       <div class="text-center text-white max-w-sm px-2 space-y-1">
-        <h3 id="lightboxEmblemTitle" class="text-lg sm:text-xl font-black tracking-tight">Official State / UT Emblem</h3>
-        <p id="lightboxEmblemSubtitle" class="text-xs sm:text-sm font-semibold text-amber-300"></p>
-        <p id="lightboxEmblemSymbols" class="text-[11px] sm:text-xs text-slate-300 leading-snug"></p>
+        <h3 id="lightboxEmblemTitle" class="atlas-serif text-lg sm:text-xl font-semibold tracking-tight">Official State / UT Emblem</h3>
+        <p id="lightboxEmblemSubtitle" class="text-xs sm:text-sm font-medium text-amber-200"></p>
+        <p id="lightboxEmblemSymbols" class="text-xs text-slate-300 leading-relaxed"></p>
       </div>
     </div>
   </div>
 
   <!-- MODAL 5: CONFIRM QUIZ EXIT POPUP -->
-  <div id="quizExitModal" class="hidden fixed inset-0 z-50 bg-black/65 backdrop-blur-xs flex items-center justify-center p-4" onclick="cancelQuizExit()">
-    <div class="bg-white dark:bg-slate-900 w-full max-w-sm rounded-3xl border border-slate-200 dark:border-slate-800 p-5 shadow-2xl space-y-4 text-center" onclick="event.stopPropagation()">
-      <div class="w-12 h-12 mx-auto rounded-2xl bg-amber-100 dark:bg-amber-950/70 text-amber-600 dark:text-amber-300 flex items-center justify-center text-2xl shadow-xs">
-        🚪
-      </div>
-      <div class="space-y-1">
-        <h3 class="text-lg font-black text-slate-900 dark:text-white">Exit Quiz?</h3>
-        <p id="quizExitSubtitle" class="text-xs font-semibold text-slate-500 dark:text-slate-400 leading-relaxed">
+  <div id="quizExitModal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-[3px] flex items-center justify-center p-4" onclick="cancelQuizExit()">
+    <div class="atlas-surface-lg w-full max-w-sm rounded-3xl p-6 space-y-4 text-center" onclick="event.stopPropagation()">
+      <div class="space-y-1.5">
+        <h3 class="atlas-serif text-xl font-semibold text-[var(--atlas-ink)]">Exit Quiz?</h3>
+        <p id="quizExitSubtitle" class="text-xs text-[var(--atlas-ink-muted)] leading-relaxed">
           Your current quiz progress won't be saved if you leave now.
         </p>
       </div>
       <div class="flex gap-2.5 pt-1">
-        <button type="button" id="quizExitCancelBtn" onclick="cancelQuizExit()" class="flex-1 py-2.5 rounded-2xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-extrabold shadow transition">
+        <button type="button" id="quizExitCancelBtn" onclick="cancelQuizExit()" class="flex-1 py-2.5 rounded-xl atlas-btn-primary text-xs font-semibold">
           Keep Playing
         </button>
-        <button type="button" id="quizExitConfirmBtn" onclick="confirmQuizExit()" class="flex-1 py-2.5 rounded-2xl bg-rose-50 hover:bg-rose-100 dark:bg-rose-950/60 dark:hover:bg-rose-900/70 border border-rose-200 dark:border-rose-800 text-rose-700 dark:text-rose-300 text-xs font-extrabold transition">
+        <button type="button" id="quizExitConfirmBtn" onclick="confirmQuizExit()" class="flex-1 py-2.5 rounded-xl border border-[var(--atlas-rose-line)] bg-[var(--atlas-rose-soft)] text-[var(--atlas-rose)] text-xs font-semibold hover:opacity-90 transition">
           Exit Quiz
         </button>
       </div>
@@ -950,79 +950,75 @@
   </div>
 
   <!-- MODAL 6: MASTER QUIZ ARENA LAUNCHER -->
-  <div id="masterQuizModal" class="hidden fixed inset-0 z-40 bg-black/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4" onclick="closeMasterQuizModal()">
-    <div class="bg-white dark:bg-slate-900 w-full max-w-2xl rounded-t-3xl sm:rounded-3xl border border-slate-200 dark:border-slate-800 overflow-hidden shadow-2xl max-h-[92dvh] flex flex-col" onclick="event.stopPropagation()">
-      <!-- Obsidian-Amber Header Banner -->
-      <div class="bg-gradient-to-br from-slate-900 via-indigo-950 to-teal-950 text-white p-4 sm:p-5 flex items-start justify-between gap-3 shrink-0">
+  <div id="masterQuizModal" class="hidden fixed inset-0 z-40 bg-black/45 backdrop-blur-[3px] flex items-end sm:items-center justify-center p-0 sm:p-4" onclick="closeMasterQuizModal()">
+    <div class="atlas-surface-lg w-full max-w-2xl rounded-t-3xl sm:rounded-3xl overflow-hidden max-h-[92dvh] flex flex-col" onclick="event.stopPropagation()">
+      <!-- Obsidian-Teal Header Banner -->
+      <div class="atlas-obsidian-header px-5 py-4 sm:py-5 flex items-start justify-between gap-3 shrink-0">
         <div class="space-y-1">
-          <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-amber-400/20 border border-amber-300/40 text-amber-200 text-[10px] font-black tracking-wider">
-            <span>🏆</span>
-            <span>ALL-INDIA MASTER QUIZ ARENA</span>
-          </div>
-          <h3 class="text-lg sm:text-xl font-black tracking-tight">Cross-Module UPSC Challenge</h3>
-          <p id="masterQuizLiveSubtitle" class="text-[11px] sm:text-xs text-teal-100/85 font-semibold">Select any combination of modules, mode &amp; marking format</p>
+          <span class="atlas-kicker text-teal-200/90">All-India Master Quiz Arena</span>
+          <h3 class="atlas-serif text-xl font-semibold tracking-tight">Cross-Module UPSC Challenge</h3>
+          <p id="masterQuizLiveSubtitle" class="text-xs text-slate-300">Select any combination of modules, mode &amp; marking format</p>
         </div>
-        <button type="button" onclick="closeMasterQuizModal()" class="w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 text-white text-sm font-bold flex items-center justify-center shrink-0 transition" aria-label="Close Master Quiz">✕</button>
+        <button type="button" onclick="closeMasterQuizModal()" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 text-white text-xs font-medium flex items-center justify-center shrink-0 transition" aria-label="Close Master Quiz">✕</button>
       </div>
 
       <!-- Scrollable Config Body -->
-      <div class="p-4 sm:p-5 space-y-4 overflow-y-auto flex-1">
-        <!-- Module Selection (Explore Full Atlas style) -->
-        <div class="space-y-2 rounded-2xl bg-slate-50 dark:bg-slate-800/45 border border-slate-200 dark:border-slate-800 p-3">
+      <div class="p-5 space-y-5 overflow-y-auto flex-1">
+        <!-- Module Selection -->
+        <div class="space-y-2.5">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div class="flex items-center gap-2">
-              <p class="text-[11px] font-black uppercase tracking-wider text-slate-700 dark:text-slate-200">Select Modules</p>
-              <span id="masterModuleCountBadge" class="px-2 py-0.5 rounded-full bg-teal-100 dark:bg-teal-950/70 text-teal-800 dark:text-teal-200 text-[10px] font-black">19 / 19</span>
+              <p class="atlas-kicker text-[var(--atlas-ink)]">Select Modules</p>
+              <span id="masterModuleCountBadge" class="px-2 py-0.5 rounded-full bg-[var(--atlas-accent-soft)] text-[var(--atlas-accent-ink)] text-[10px] font-semibold tabular-nums">60 / 60</span>
             </div>
             <div class="flex flex-wrap items-center gap-1">
-              <button type="button" onclick="setMasterQuizPreset('all')" class="px-2 py-0.5 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-[10px] font-extrabold text-slate-700 dark:text-slate-200 hover:border-teal-500 transition">All</button>
-              <button type="button" onclick="setMasterQuizPreset('prelims')" class="px-2 py-0.5 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-[10px] font-extrabold text-amber-700 dark:text-amber-300 hover:border-amber-500 transition">Prelims (15)</button>
-              <button type="button" onclick="setMasterQuizPreset('div_political')" class="px-2 py-0.5 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-[10px] font-extrabold text-slate-700 dark:text-slate-200 hover:border-indigo-400 transition">Political</button>
-              <button type="button" onclick="setMasterQuizPreset('div_physical')" class="px-2 py-0.5 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-[10px] font-extrabold text-slate-700 dark:text-slate-200 hover:border-sky-400 transition">Physical</button>
-              <button type="button" onclick="setMasterQuizPreset('div_nature')" class="px-2 py-0.5 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-[10px] font-extrabold text-slate-700 dark:text-slate-200 hover:border-emerald-400 transition">Ecology</button>
-              <button type="button" onclick="setMasterQuizPreset('div_resources')" class="px-2 py-0.5 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-[10px] font-extrabold text-slate-700 dark:text-slate-200 hover:border-cyan-400 transition">Resources</button>
-              <button type="button" onclick="setMasterQuizPreset('div_history')" class="px-2 py-0.5 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-[10px] font-extrabold text-slate-700 dark:text-slate-200 hover:border-yellow-400 transition">History</button>
-              <button type="button" onclick="setMasterQuizPreset('none')" class="px-2 py-0.5 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-[10px] font-extrabold text-rose-600 dark:text-rose-400 hover:border-rose-400 transition">Clear</button>
+              <button type="button" onclick="setMasterQuizPreset('all')" class="px-2 py-0.5 rounded-md atlas-btn-subtle text-[10.5px] font-medium">All</button>
+              <button type="button" onclick="setMasterQuizPreset('prelims')" class="px-2 py-0.5 rounded-md atlas-btn-subtle text-[10.5px] font-medium text-[var(--atlas-ochre)]">Prelims</button>
+              <button type="button" onclick="setMasterQuizPreset('div_political')" class="px-2 py-0.5 rounded-md atlas-btn-subtle text-[10.5px] font-medium">Political</button>
+              <button type="button" onclick="setMasterQuizPreset('div_physical')" class="px-2 py-0.5 rounded-md atlas-btn-subtle text-[10.5px] font-medium">Physical</button>
+              <button type="button" onclick="setMasterQuizPreset('div_nature')" class="px-2 py-0.5 rounded-md atlas-btn-subtle text-[10.5px] font-medium">Ecology</button>
+              <button type="button" onclick="setMasterQuizPreset('div_resources')" class="px-2 py-0.5 rounded-md atlas-btn-subtle text-[10.5px] font-medium">Resources</button>
+              <button type="button" onclick="setMasterQuizPreset('div_history')" class="px-2 py-0.5 rounded-md atlas-btn-subtle text-[10.5px] font-medium">History</button>
+              <button type="button" onclick="setMasterQuizPreset('none')" class="px-2 py-0.5 rounded-md atlas-btn-subtle text-[10.5px] font-medium text-[var(--atlas-rose)]">Clear</button>
             </div>
           </div>
-          <div id="masterQuizModulesGrid" class="flex flex-wrap gap-1.5 max-h-44 overflow-y-auto pr-1 pt-0.5"></div>
+          <div id="masterQuizModulesGrid" class="flex flex-wrap gap-1.5 max-h-44 overflow-y-auto p-2.5 rounded-2xl bg-[var(--atlas-bg-subtle)]"></div>
         </div>
 
         <!-- 6 Quiz Modes -->
-        <div class="space-y-1.5">
-          <p class="text-[11px] font-black uppercase tracking-wider text-slate-500 dark:text-slate-400">Choose Quiz Mode</p>
+        <div class="space-y-2">
+          <p class="atlas-kicker">Choose Quiz Mode</p>
           <div id="masterQuizModeGrid" class="grid grid-cols-2 sm:grid-cols-3 gap-2"></div>
         </div>
 
         <!-- Length + UPSC Marking -->
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div id="masterLengthWrap" class="space-y-1.5">
-            <p class="text-[11px] font-black uppercase tracking-wider text-slate-500 dark:text-slate-400">Quiz Length</p>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+          <div id="masterLengthWrap" class="space-y-2">
+            <p class="atlas-kicker">Quiz Length</p>
             <div id="masterLengthGrid" class="flex flex-wrap gap-1.5"></div>
           </div>
-          <div class="space-y-1.5">
-            <p class="text-[11px] font-black uppercase tracking-wider text-slate-500 dark:text-slate-400">Scoring Rules</p>
-            <button id="masterUpscMarkingBtn" type="button" onclick="toggleMasterUpscMarking()" class="w-full px-3 py-2 rounded-xl border-2 border-emerald-500 bg-emerald-50/70 dark:bg-emerald-950/40 text-left transition flex items-center justify-between gap-2">
+          <div class="space-y-2">
+            <p class="atlas-kicker">Scoring Rules</p>
+            <button id="masterUpscMarkingBtn" type="button" onclick="toggleMasterUpscMarking()" class="w-full px-3 py-2.5 rounded-xl border border-[var(--atlas-accent)] bg-[var(--atlas-accent-soft)] text-left transition flex items-center justify-between gap-2">
               <div>
-                <div class="text-xs font-extrabold text-emerald-900 dark:text-emerald-200">UPSC Marking (+2 / −0.66)</div>
-                <div id="masterUpscMarkingDesc" class="text-[10px] font-semibold text-emerald-700/85 dark:text-emerald-300/85">Active • Real Prelims negative marking</div>
+                <div class="text-xs font-semibold text-[var(--atlas-ink)]">UPSC Marking (+2 / −0.66)</div>
+                <div id="masterUpscMarkingDesc" class="text-[11px] text-[var(--atlas-ink-muted)]">Active · Real Prelims negative marking</div>
               </div>
-              <span id="masterUpscMarkingState" class="px-2 py-0.5 rounded-full bg-emerald-600 text-white text-[10px] font-black">ON</span>
+              <span id="masterUpscMarkingState" class="px-2 py-0.5 rounded-full bg-[var(--atlas-accent)] text-white text-[10px] font-semibold">ON</span>
             </button>
           </div>
         </div>
 
         <!-- High-Score Strip -->
-        <div id="masterQuizRecordStrip" class="hidden flex items-center justify-between gap-2 px-3 py-2 rounded-2xl bg-amber-50/80 dark:bg-amber-950/30 border border-amber-200/80 dark:border-amber-800/60 text-[11px] font-bold text-amber-900 dark:text-amber-200"></div>
+        <div id="masterQuizRecordStrip" class="hidden flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl bg-[var(--atlas-ochre-soft)] border border-[var(--atlas-ochre-line)] text-xs text-[var(--atlas-ochre)]"></div>
       </div>
 
       <!-- Sticky Footer Launch Button -->
-      <div class="p-3.5 sm:p-4 border-t border-slate-200 dark:border-slate-800 bg-white/95 dark:bg-slate-900/95 flex gap-2.5 shrink-0">
-        <button type="button" onclick="closeMasterQuizModal()" class="px-4 py-3 rounded-2xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 text-xs sm:text-sm font-extrabold hover:opacity-90 transition">
+      <div class="px-5 py-3.5 border-t atlas-divider bg-[var(--atlas-bg-elevated)] flex gap-2.5 shrink-0">
+        <button type="button" onclick="closeMasterQuizModal()" class="px-5 py-3 rounded-xl atlas-btn-secondary text-xs sm:text-sm font-medium">
           Cancel
         </button>
-        <button id="masterStartBtn" type="button" onclick="startMasterQuiz()" class="flex-1 py-3 rounded-2xl bg-gradient-to-r from-amber-500 via-orange-500 to-rose-500 hover:brightness-105 text-white text-xs sm:text-sm font-black shadow-lg transition flex items-center justify-center gap-2">
-          <span>🚀</span>
+        <button id="masterStartBtn" type="button" onclick="startMasterQuiz()" class="flex-1 py-3 rounded-xl atlas-btn-primary text-xs sm:text-sm font-semibold flex items-center justify-center gap-2">
           <span id="masterStartBtnLabel">Launch Master Quiz</span>
         </button>
       </div>
@@ -1030,7 +1026,7 @@
   </div>
 
   <!-- TOAST FEEDBACK BANNER -->
-  <div id="toastBanner" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-2xl bg-slate-900/95 dark:bg-white/95 text-white dark:text-slate-900 text-xs font-extrabold shadow-xl max-w-[90vw] text-center"></div>
+  <div id="toastBanner" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-xl bg-[#182229]/95 dark:bg-[#EDEBE5]/95 text-[#F6F4EE] dark:text-[#151B22] text-xs font-medium shadow-xl max-w-[90vw] text-center"></div>
 
   <!-- MODULAR DATA FILES (Add new modules here as 1 line each!) -->
   <script src="js/modules/states.js?v=20261226d"></script>
@@ -1099,10 +1095,10 @@
   <!-- CORE ENGINE FILES -->
   <script src="js/core/state.js?v=20261227e"></script>
   <script src="js/core/mapEngine.js?v=20261229c"></script>
-  <script src="js/core/ui.js?v=20261229c"></script>
-  <script src="js/core/quizEngine.js?v=20261229d"></script>
-  <script src="js/core/masterQuiz.js?v=20261227e"></script>
-  <script src="js/core/studyExtras.js?v=20261227d"></script>
+  <script src="js/core/ui.js?v=20261229f"></script>
+  <script src="js/core/quizEngine.js?v=20261229e"></script>
+  <script src="js/core/masterQuiz.js?v=20261229e"></script>
+  <script src="js/core/studyExtras.js?v=20261229f"></script>
   <script src="js/app.js?v=20261224f"></script>
 </body>
 </html>

@@ -102,8 +102,8 @@ function renderGlobalAtlasSearch() {
   box.classList.remove("hidden");
   if (!top.length) {
     box.innerHTML = `
-      <div class="px-3 py-2 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/80 dark:border-slate-700/80 text-[11px] text-slate-500 dark:text-slate-400">
-        No atlas features matched <strong class="text-slate-700 dark:text-slate-200">"${escapeStudyHtml(input.value.trim())}"</strong> across ${activeMods.length} active modules.
+      <div class="px-3 py-3 text-xs text-[var(--atlas-ink-muted)] text-center">
+        No atlas features matched <strong class="text-[var(--atlas-ink)]">"${escapeStudyHtml(input.value.trim())}"</strong> across ${activeMods.length} modules.
       </div>`;
     return;
   }
@@ -118,31 +118,32 @@ function renderGlobalAtlasSearch() {
     const safeLabel = escapeStudyHtml(modLabel);
     const safeSnippet = escapeStudyHtml(snippet);
     return `
-      <div class="flex items-center justify-between gap-2 px-3 py-2 rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200/80 dark:border-slate-700/80 hover:border-teal-400 dark:hover:border-teal-600 transition">
+      <div class="flex items-center justify-between gap-2.5 px-3 py-2 rounded-xl hover:bg-[var(--atlas-bg-subtle)] transition">
         <div class="min-w-0 flex-1">
-          <div class="flex items-center gap-1.5 flex-wrap">
-            <span class="px-1.5 py-0.5 rounded-md bg-teal-100 dark:bg-teal-900/60 text-teal-800 dark:text-teal-200 text-[9px] font-black uppercase tracking-wide shrink-0">${escapeStudyHtml(modIcon)} ${safeLabel}</span>
-            <span class="text-xs font-extrabold text-slate-900 dark:text-white truncate">${safeName}</span>
+          <div class="flex items-center gap-1.5 min-w-0">
+            <span class="text-[11px] font-medium text-[var(--atlas-accent-ink)] shrink-0">${escapeStudyHtml(modIcon)} ${safeLabel}</span>
+            <span class="text-[var(--atlas-ink-faint)]">·</span>
+            <span class="text-[13px] font-semibold text-[var(--atlas-ink)] truncate">${safeName}</span>
           </div>
-          ${safeSnippet ? `<p class="text-[10px] text-slate-500 dark:text-slate-400 truncate mt-0.5">${safeSnippet}</p>` : ""}
+          ${safeSnippet ? `<p class="text-[11px] text-[var(--atlas-ink-muted)] truncate mt-0.5">${safeSnippet}</p>` : ""}
         </div>
-        <button type="button" data-mod-id="${safeModId}" data-item-id="${safeItemId}" onclick="jumpToGlobalSearchItem(this.dataset.modId, this.dataset.itemId)" class="shrink-0 px-2.5 py-1.5 rounded-xl bg-teal-600 hover:bg-teal-700 active:scale-95 text-white text-[10px] font-extrabold shadow-xs transition">
-          🗺️ Map
+        <button type="button" data-mod-id="${safeModId}" data-item-id="${safeItemId}" onclick="jumpToGlobalSearchItem(this.dataset.modId, this.dataset.itemId)" class="shrink-0 px-2.5 py-1 rounded-lg atlas-btn-subtle text-[11px] font-medium text-[var(--atlas-accent-ink)] transition">
+          Map →
         </button>
       </div>`;
   }).join("");
 
   const overflowNote = totalMatches > top.length
-    ? `<span class="text-[10px] font-semibold text-slate-400">Showing top ${top.length} of ${totalMatches}</span>`
-    : `<span class="text-[10px] font-semibold text-slate-400">${totalMatches} match${totalMatches === 1 ? "" : "es"}</span>`;
+    ? `<span class="text-[11px] text-[var(--atlas-ink-muted)] tabular-nums">Top ${top.length} of ${totalMatches}</span>`
+    : `<span class="text-[11px] text-[var(--atlas-ink-muted)] tabular-nums">${totalMatches} match${totalMatches === 1 ? "" : "es"}</span>`;
 
   box.innerHTML = `
-    <div class="rounded-2xl border border-teal-200/80 dark:border-teal-800/80 bg-teal-50/40 dark:bg-teal-950/20 p-2 space-y-1.5">
-      <div class="flex items-center justify-between px-1">
-        <span class="text-[10px] font-black uppercase tracking-wider text-teal-800 dark:text-teal-300">🌐 Atlas Quick Jump</span>
+    <div class="space-y-1">
+      <div class="flex items-center justify-between px-2.5 pt-1 pb-1.5 border-b atlas-divider">
+        <span class="atlas-kicker">Atlas Search</span>
         ${overflowNote}
       </div>
-      <div class="space-y-1.5 max-h-72 overflow-y-auto pr-0.5">${cards}</div>
+      <div class="divide-y atlas-divider max-h-72 overflow-y-auto">${cards}</div>
     </div>`;
 }
 
@@ -381,35 +382,36 @@ function renderDailyAtlasSpotlight(stepOffset = 0) {
   const countdown = typeof getExamCountdownBadge === "function" ? getExamCountdownBadge() : "";
   card.classList.remove("hidden");
   card.innerHTML = `
-    <div class="rounded-3xl border border-amber-200/80 dark:border-amber-800/70 bg-gradient-to-br from-amber-50/90 via-white to-teal-50/50 dark:from-amber-950/30 dark:via-slate-900 dark:to-teal-950/25 p-3.5 shadow-xs space-y-2">
-      <div class="flex items-center justify-between gap-2 flex-wrap">
+    <div class="atlas-pointer-card rounded-2xl p-4 sm:p-5 space-y-3">
+      <div class="flex items-center justify-between gap-2 flex-nowrap">
         <div class="flex items-center gap-1.5 min-w-0 flex-wrap">
-          <span class="px-2 py-0.5 rounded-full bg-amber-200/70 dark:bg-amber-900/70 text-amber-950 dark:text-amber-200 text-[9px] font-black uppercase tracking-wider shrink-0">✨ ${_dailySpotlightOffset ? "Random" : "Daily"} UPSC Pointer</span>
-          <span class="px-2 py-0.5 rounded-full bg-teal-100 dark:bg-teal-900/60 text-teal-800 dark:text-teal-200 text-[9px] font-extrabold shrink-0">${escapeStudyHtml(modIcon)} ${escapeStudyHtml(modLabel)}</span>
+          <span class="atlas-kicker text-[var(--atlas-accent-ink)] shrink-0">${_dailySpotlightOffset ? "Random Pointer" : "Daily Pointer"}</span>
+          <span class="text-[var(--atlas-ink-faint)]">·</span>
+          <span class="text-xs font-medium text-[var(--atlas-ink-muted)] truncate">${escapeStudyHtml(modIcon)} ${escapeStudyHtml(modLabel)}</span>
           ${countdown}
         </div>
-        <div class="flex items-center gap-1.5 shrink-0">
-          <button type="button" onclick="launchRandomModuleQuiz()" title="Jump into a random active module quiz" class="px-2 py-1 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-[10px] font-extrabold active:scale-95 transition shrink-0">
-            ⚡ Random
-          </button>
-          <button type="button" id="homeHubBadgeBtn" onclick="openRevisionHub()" title="Open Saved pins, Notes, Cards, Anki CSV & Print Sheet" class="px-2 py-1 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-[10px] font-extrabold active:scale-95 transition shrink-0">
-            📚 Hub${getHubItemCountLabel()}
-          </button>
-          <button type="button" onclick="renderDailyAtlasSpotlight(1)" title="Show another atlas pointer" class="px-2 py-1 rounded-xl bg-white/80 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-[10px] font-extrabold text-slate-700 dark:text-slate-200 hover:border-amber-400 active:scale-95 transition shrink-0">
-            🎲 Next
-          </button>
-        </div>
+        <button type="button" onclick="renderDailyAtlasSpotlight(1)" title="Show another atlas pointer" class="text-xs font-medium text-[var(--atlas-ink-muted)] hover:text-[var(--atlas-accent-ink)] transition shrink-0 whitespace-nowrap">
+          Next →
+        </button>
       </div>
-      <div class="flex items-start justify-between gap-3">
-        <div class="min-w-0 flex-1 space-y-1">
-          <div class="flex items-baseline gap-2 flex-wrap">
-            <h4 class="text-sm font-black text-slate-900 dark:text-white">${escapeStudyHtml(item.name)}</h4>
-            ${metaBits.length ? `<span class="text-[10px] font-semibold text-slate-500 dark:text-slate-400">${escapeStudyHtml(metaBits.join(" · "))}</span>` : ""}
-          </div>
-          <p class="text-[11px] leading-snug text-slate-700 dark:text-slate-300">${escapeStudyHtml(pointer)}</p>
+      <div class="space-y-1.5">
+        <div class="flex items-baseline gap-2 flex-wrap">
+          <h4 class="atlas-serif text-base sm:text-lg font-semibold text-[var(--atlas-ink)] leading-snug">${escapeStudyHtml(item.name)}</h4>
+          ${metaBits.length ? `<span class="text-xs text-[var(--atlas-ink-muted)]">${escapeStudyHtml(metaBits.join(" · "))}</span>` : ""}
         </div>
-        <button type="button" data-mod-id="${safeModId}" data-item-id="${safeItemId}" onclick="jumpToGlobalSearchItem(this.dataset.modId, this.dataset.itemId)" class="shrink-0 self-center px-3 py-2 rounded-2xl bg-teal-600 hover:bg-teal-700 active:scale-95 text-white text-[11px] font-extrabold shadow-xs transition">
-          🗺️ Map
+        <p class="atlas-prose max-w-[68ch]">${escapeStudyHtml(pointer)}</p>
+      </div>
+      <div class="flex items-center justify-between gap-2 flex-wrap pt-2 border-t atlas-divider">
+        <div class="flex items-center gap-1.5 flex-wrap">
+          <button type="button" data-mod-id="${safeModId}" data-item-id="${safeItemId}" onclick="jumpToGlobalSearchItem(this.dataset.modId, this.dataset.itemId)" class="px-3 py-1.5 rounded-lg atlas-btn-primary text-xs font-semibold transition">
+            Study on Map
+          </button>
+          <button type="button" id="homeHubBadgeBtn" onclick="openRevisionHub()" title="Open Saved pins, Notes, Cards, Anki CSV & Print Sheet" class="px-3 py-1.5 rounded-lg atlas-btn-subtle text-xs font-medium transition">
+            Revision Hub${getHubItemCountLabel()}
+          </button>
+        </div>
+        <button type="button" onclick="launchRandomModuleQuiz()" title="Jump into a random active module quiz" class="px-3 py-1.5 rounded-lg atlas-btn-subtle text-xs font-medium text-[var(--atlas-accent-ink)] transition">
+          Random Quiz
         </button>
       </div>
     </div>`;
@@ -440,16 +442,14 @@ function renderWeakSpotsQuickBar() {
 
   const chips = entries.slice(0, 5).map(({ mod, count }) => {
     const label = typeof getMasterShortLabel === "function" ? getMasterShortLabel(mod) : mod.title;
-    return `<button type="button" data-mod-id="${escapeStudyHtml(mod.id)}" onclick="if (typeof openModuleModal === 'function') openModuleModal(this.dataset.modId)" class="px-2.5 py-1 rounded-full bg-white dark:bg-slate-900 border border-rose-200 dark:border-rose-800/80 text-rose-800 dark:text-rose-200 text-[10px] font-extrabold hover:bg-rose-100 dark:hover:bg-rose-950/60 transition">${escapeStudyHtml(mod.icon || "📍")} ${escapeStudyHtml(label)} <span class="text-rose-600 dark:text-rose-400">(${count})</span></button>`;
+    return `<button type="button" data-mod-id="${escapeStudyHtml(mod.id)}" onclick="if (typeof openModuleModal === 'function') openModuleModal(this.dataset.modId)" class="px-2.5 py-1 rounded-full bg-[var(--atlas-bg-subtle)] hover:bg-[var(--atlas-bg-hover)] text-[var(--atlas-ink-body)] text-[11px] font-medium transition inline-flex items-center gap-1"><span class="w-1.5 h-1.5 rounded-full bg-[var(--atlas-rose)]"></span><span>${escapeStudyHtml(label)}</span><span class="text-[var(--atlas-ink-muted)] tabular-nums">${count}</span></button>`;
   }).join("");
 
   el.classList.remove("hidden");
   el.innerHTML = `
-    <div class="rounded-2xl border border-rose-200/80 dark:border-rose-900/70 bg-rose-50/70 dark:bg-rose-950/25 px-3 py-2 flex items-center justify-between gap-2 flex-wrap">
-      <div class="flex items-center gap-1.5 flex-wrap">
-        <span class="text-[10px] font-black uppercase tracking-wider text-rose-800 dark:text-rose-300">🔁 Weak Spots (${total})</span>
-        ${chips}
-      </div>
+    <div class="atlas-surface rounded-2xl px-4 py-2.5 flex items-center gap-2 flex-wrap">
+      <span class="atlas-kicker text-[var(--atlas-rose)] mr-1 tabular-nums">Review Weak (${total})</span>
+      ${chips}
     </div>`;
 }
 
@@ -607,16 +607,16 @@ function renderBookmarkedItemsBar() {
     const sItem = escapeStudyHtml(b.itemId);
     const sName = escapeStudyHtml(b.name);
     return `
-      <span class="inline-flex items-center rounded-full bg-white dark:bg-slate-900 border border-amber-300/80 dark:border-amber-700/80 overflow-hidden shadow-xs">
-        <button type="button" data-mod-id="${sMod}" data-item-id="${sItem}" onclick="jumpToGlobalSearchItem(this.dataset.modId, this.dataset.itemId)" class="px-2.5 py-1 text-[10px] font-extrabold text-slate-800 dark:text-slate-100 hover:bg-amber-50 dark:hover:bg-amber-950/40 transition">${escapeStudyHtml(icon)} ${sName}</button>
-        <button type="button" data-mod-id="${sMod}" data-item-id="${sItem}" onclick="removeAtlasBookmark(this.dataset.modId, this.dataset.itemId)" title="Remove bookmark" class="pr-2 pl-1 py-1 text-[10px] font-bold text-slate-400 hover:text-rose-600 transition">✕</button>
+      <span class="inline-flex items-center rounded-full bg-[var(--atlas-bg-subtle)] overflow-hidden transition">
+        <button type="button" data-mod-id="${sMod}" data-item-id="${sItem}" onclick="jumpToGlobalSearchItem(this.dataset.modId, this.dataset.itemId)" class="pl-2.5 pr-1.5 py-1 text-[11px] font-medium text-[var(--atlas-ink-body)] hover:bg-[var(--atlas-bg-hover)] transition"><span class="text-[var(--atlas-ochre)] mr-1">★</span>${sName}</button>
+        <button type="button" data-mod-id="${sMod}" data-item-id="${sItem}" onclick="removeAtlasBookmark(this.dataset.modId, this.dataset.itemId)" title="Remove bookmark" class="pr-2 pl-0.5 py-1 text-[10px] text-[var(--atlas-ink-faint)] hover:text-[var(--atlas-rose)] transition">✕</button>
       </span>`;
   }).join("");
 
   el.classList.remove("hidden");
   el.innerHTML = `
-    <div class="rounded-2xl border border-amber-200/80 dark:border-amber-800/70 bg-amber-50/60 dark:bg-amber-950/20 px-3 py-2 flex items-center gap-1.5 flex-wrap">
-      <span class="text-[10px] font-black uppercase tracking-wider text-amber-900 dark:text-amber-300">★ Saved (${list.length})</span>
+    <div class="atlas-surface rounded-2xl px-4 py-2.5 flex items-center gap-2 flex-wrap">
+      <span class="atlas-kicker text-[var(--atlas-ochre)] mr-1 tabular-nums">Saved (${list.length})</span>
       ${chips}
     </div>`;
 }
@@ -715,8 +715,8 @@ function getExamCountdownBadge() {
   const today = new Date();
   today.setHours(0, 0, 0, 0);
   const days = Math.ceil((target.getTime() - today.getTime()) / 86400000);
-  const label = days > 0 ? `⏳ ${days}d to Prelims` : (days === 0 ? "🔥 Prelims Today!" : `📅 Target: ${raw}`);
-  return `<button type="button" onclick="editExamCountdownDate()" title="Target date: ${escapeStudyHtml(raw)} (click to change)" class="px-2 py-0.5 rounded-full bg-indigo-100 dark:bg-indigo-900/60 text-indigo-800 dark:text-indigo-200 text-[9px] font-extrabold hover:bg-indigo-200 dark:hover:bg-indigo-900 transition shrink-0">${label}</button>`;
+  const label = days > 0 ? `${days}d to Prelims` : (days === 0 ? "Prelims Today" : `Target: ${raw}`);
+  return `<button type="button" onclick="editExamCountdownDate()" title="Target date: ${escapeStudyHtml(raw)} (click to change)" class="px-2 py-0.5 rounded-full bg-[var(--atlas-bg-subtle)] text-[var(--atlas-ink-muted)] hover:text-[var(--atlas-ink)] text-[10px] font-medium hover:bg-[var(--atlas-bg-hover)] transition shrink-0 tabular-nums">${label}</button>`;
 }
 
 function editExamCountdownDate() {
@@ -877,8 +877,8 @@ function setRevisionHubTab(tab) {
 }
 
 function updateRevisionHubTabsUI() {
-  const activeCls = "px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-teal-600 text-white";
-  const idleCls = "px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300";
+  const activeCls = "px-3 py-1 rounded-full text-xs font-medium bg-[var(--atlas-accent)] text-white";
+  const idleCls = "px-3 py-1 rounded-full text-xs font-medium bg-[var(--atlas-bg-subtle)] text-[var(--atlas-ink-body)]";
   const map = { all: "revTabAll", saved: "revTabSaved", notes: "revTabNotes", weak: "revTabWeak" };
   Object.entries(map).forEach(([k, id]) => {
     const el = document.getElementById(id);
@@ -912,7 +912,7 @@ function renderRevisionHubList() {
   const xpVal = (typeof userProgress !== "undefined" && typeof userProgress.xp === "number") ? userProgress.xp : 0;
   const streakVal = (typeof userProgress !== "undefined" && typeof userProgress.dailyStreak === "number") ? userProgress.dailyStreak : 1;
   if (subEl) {
-    subEl.textContent = `${savedCount} saved · ${noteCount} note${noteCount === 1 ? "" : "s"} · ${weakCount} weak · ${xpVal} XP · 🔥 ${streakVal}d`;
+    subEl.textContent = `${savedCount} saved · ${noteCount} note${noteCount === 1 ? "" : "s"} · ${weakCount} weak · ${xpVal} XP · ${streakVal}d streak`;
   }
 
   let rows = collectRevisionEntries(_revisionHubTab);
@@ -921,33 +921,33 @@ function renderRevisionHubList() {
   }
 
   if (!rows.length) {
-    listEl.innerHTML = `<div class="p-4 text-center rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-dashed border-slate-300 dark:border-slate-700 text-xs text-slate-500 dark:text-slate-400">Nothing here yet. Open any feature on the map to <strong>☆ Save</strong> it or add a <strong>📝 Personal Note</strong> — or use <em>Full Atlas</em> below to export all 20 modules!</div>`;
+    listEl.innerHTML = `<div class="p-5 text-center rounded-2xl bg-[var(--atlas-bg-subtle)] text-xs text-[var(--atlas-ink-muted)] leading-relaxed">Nothing here yet. Open any feature on the map to <strong>☆ Save</strong> it or add a <strong>Personal Note</strong> — or export the <em>Full Atlas</em> below.</div>`;
     return;
   }
 
   listEl.innerHTML = rows.slice(0, 80).map((r) => {
-    const badges = [
-      `<span class="px-1.5 py-0.5 rounded-md bg-teal-100 dark:bg-teal-900/60 text-teal-800 dark:text-teal-200 text-[9px] font-black">${escapeStudyHtml(r.modIcon)} ${escapeStudyHtml(r.modTitle)}</span>`,
-      r.saved ? `<span class="px-1.5 py-0.5 rounded-md bg-amber-100 dark:bg-amber-900/60 text-amber-800 dark:text-amber-200 text-[9px] font-black">★ Saved</span>` : "",
-      r.weak ? `<span class="px-1.5 py-0.5 rounded-md bg-rose-100 dark:bg-rose-900/60 text-rose-800 dark:text-rose-200 text-[9px] font-black">🔁 Weak</span>` : ""
-    ].filter(Boolean).join(" ");
+    const meta = [
+      `${escapeStudyHtml(r.modIcon)} ${escapeStudyHtml(r.modTitle)}`,
+      r.saved ? "★ Saved" : "",
+      r.weak ? "Weak Spot" : ""
+    ].filter(Boolean).join(" · ");
     const sMod = escapeStudyHtml(r.modId);
     const sItem = escapeStudyHtml(r.itemId);
     const snippet = r.fact.length > 130 ? `${r.fact.slice(0, 127)}…` : r.fact;
     return `
-      <div class="p-2.5 rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200/80 dark:border-slate-700/80 space-y-1">
+      <div class="p-3 rounded-xl bg-[var(--atlas-bg-subtle)] space-y-1.5">
         <div class="flex items-start justify-between gap-2">
           <div class="min-w-0 flex-1">
-            <div class="flex items-center gap-1 flex-wrap">${badges}</div>
-            <div class="text-xs font-extrabold text-slate-900 dark:text-white mt-0.5">${escapeStudyHtml(r.name)}${r.state ? ` <span class="font-semibold text-[10px] text-slate-500">· ${escapeStudyHtml(r.state)}</span>` : ""}</div>
+            <div class="text-[11px] font-medium text-[var(--atlas-accent-ink)]">${meta}</div>
+            <div class="text-[13px] font-semibold text-[var(--atlas-ink)] mt-0.5">${escapeStudyHtml(r.name)}${r.state ? ` <span class="font-normal text-xs text-[var(--atlas-ink-muted)]">· ${escapeStudyHtml(r.state)}</span>` : ""}</div>
           </div>
           <div class="flex items-center gap-1 shrink-0">
-            <button type="button" data-mod-id="${sMod}" data-item-id="${sItem}" onclick="closeRevisionHub(); jumpToGlobalSearchItem(this.dataset.modId, this.dataset.itemId);" class="px-2 py-1 rounded-lg bg-teal-600 text-white text-[10px] font-extrabold">🗺️ Map</button>
-            ${r.note ? `<button type="button" data-mod-id="${sMod}" data-item-id="${sItem}" onclick="deleteRevisionNote(this.dataset.modId, this.dataset.itemId)" title="Delete note" class="px-1.5 py-1 rounded-lg bg-slate-200/80 dark:bg-slate-700 text-slate-600 dark:text-slate-300 text-[10px] font-bold hover:text-rose-600">🗑</button>` : ""}
+            <button type="button" data-mod-id="${sMod}" data-item-id="${sItem}" onclick="closeRevisionHub(); jumpToGlobalSearchItem(this.dataset.modId, this.dataset.itemId);" class="px-2.5 py-1 rounded-lg atlas-btn-secondary text-[11px] font-medium">Map</button>
+            ${r.note ? `<button type="button" data-mod-id="${sMod}" data-item-id="${sItem}" onclick="deleteRevisionNote(this.dataset.modId, this.dataset.itemId)" title="Delete note" class="px-1.5 py-1 rounded-lg text-[var(--atlas-ink-muted)] hover:text-[var(--atlas-rose)] text-xs">✕</button>` : ""}
           </div>
         </div>
-        ${r.note ? `<p class="text-[11px] font-semibold text-indigo-800 dark:text-indigo-200 bg-indigo-50/80 dark:bg-indigo-950/40 px-2 py-1 rounded-lg">📝 ${escapeStudyHtml(r.note)}</p>` : ""}
-        ${snippet ? `<p class="text-[10px] text-slate-600 dark:text-slate-400 leading-snug">${escapeStudyHtml(snippet)}</p>` : ""}
+        ${r.note ? `<p class="text-xs atlas-pointer-callout">${escapeStudyHtml(r.note)}</p>` : ""}
+        ${snippet ? `<p class="text-[11.5px] text-[var(--atlas-ink-body)] leading-relaxed">${escapeStudyHtml(snippet)}</p>` : ""}
       </div>`;
   }).join("");
 }
@@ -1252,28 +1252,29 @@ function renderDailyPrelimsMcq(stepOffset = 0, overrideChosen = null) {
 
   card.classList.remove("hidden");
   card.innerHTML = `
-    <div class="rounded-3xl border border-indigo-200/80 dark:border-indigo-800/70 bg-white dark:bg-slate-900 p-3.5 shadow-xs space-y-2.5">
-      <div class="flex items-center justify-between gap-2 flex-wrap">
-        <div class="flex items-center gap-1.5 flex-wrap">
-          <span class="px-2 py-0.5 rounded-full bg-indigo-100 dark:bg-indigo-950 text-indigo-800 dark:text-indigo-200 text-[9px] font-black uppercase tracking-wider">🧠 ${_dailyMcqOffset ? "Practice" : "Daily"} Prelims MCQ</span>
-          <span class="px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 text-[9px] font-extrabold">${escapeStudyHtml(mod.icon || "📍")} ${escapeStudyHtml(modLabel)}</span>
-          ${answeredChoice ? `<span class="px-2 py-0.5 rounded-full ${isRight ? "bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300" : "bg-rose-100 text-rose-800 dark:bg-rose-950 dark:text-rose-300"} text-[9px] font-black">${isRight ? "✅ Correct" : "❌ Review"}</span>` : `<span class="text-[9px] font-bold text-slate-400">+5 XP today</span>`}
+    <div class="atlas-mcq-card rounded-2xl p-4 sm:p-5 space-y-3.5">
+      <div class="flex items-center justify-between gap-2 flex-nowrap">
+        <div class="flex items-center gap-1.5 min-w-0 flex-wrap">
+          <span class="atlas-kicker text-[var(--atlas-ink-muted)] shrink-0">${_dailyMcqOffset ? "Practice" : "Daily MCQ"}</span>
+          <span class="text-[var(--atlas-ink-faint)]">·</span>
+          <span class="text-xs font-medium text-[var(--atlas-accent-ink)] truncate">${escapeStudyHtml(mod.icon || "📍")} ${escapeStudyHtml(modLabel)}</span>
+          ${answeredChoice ? `<span class="px-2 py-0.5 rounded-full ${isRight ? "bg-[var(--atlas-accent-soft)] text-[var(--atlas-accent-ink)]" : "bg-[var(--atlas-rose-soft)] text-[var(--atlas-rose)]"} text-[10.5px] font-semibold">${isRight ? "Correct" : "Review"}</span>` : `<span class="text-[11px] text-[var(--atlas-ink-faint)]">+5 XP</span>`}
         </div>
-        <button type="button" onclick="renderDailyPrelimsMcq(1)" class="px-2 py-1 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-indigo-50 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 text-[10px] font-extrabold text-slate-700 dark:text-slate-200 transition">🔄 Another</button>
+        <button type="button" onclick="renderDailyPrelimsMcq(1)" class="text-xs font-medium text-[var(--atlas-ink-muted)] hover:text-[var(--atlas-accent-ink)] transition shrink-0 whitespace-nowrap">Another →</button>
       </div>
-      <p class="text-xs font-extrabold text-slate-900 dark:text-white leading-snug">${escapeStudyHtml(q.question)}</p>
-      <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
+      <p class="atlas-serif text-[14.5px] sm:text-[15.5px] font-medium text-[var(--atlas-ink)] leading-relaxed max-w-[68ch]">${escapeStudyHtml(q.question)}</p>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
         ${q.options.map((opt, i) => {
-          let cls = "bg-slate-50 dark:bg-slate-800/80 border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-200 hover:border-indigo-400";
+          let cls = "bg-[var(--atlas-bg-subtle)] border-transparent text-[var(--atlas-ink-body)] hover:bg-[var(--atlas-bg-hover)] hover:text-[var(--atlas-ink)]";
           if (answeredChoice) {
-            if (opt === q.answer) cls = "bg-emerald-50 dark:bg-emerald-950/60 border-emerald-500 text-emerald-900 dark:text-emerald-200";
-            else if (opt === answeredChoice) cls = "bg-rose-50 dark:bg-rose-950/60 border-rose-500 text-rose-900 dark:text-rose-200";
-            else cls = "bg-slate-50/50 dark:bg-slate-800/40 border-slate-200 dark:border-slate-800 text-slate-400";
+            if (opt === q.answer) cls = "bg-[var(--atlas-accent-soft)] border-[var(--atlas-accent)] text-[var(--atlas-ink)] font-medium";
+            else if (opt === answeredChoice) cls = "bg-[var(--atlas-rose-soft)] border-[var(--atlas-rose)] text-[var(--atlas-ink)]";
+            else cls = "bg-[var(--atlas-bg-subtle)]/50 border-transparent text-[var(--atlas-ink-faint)]";
           }
-          return `<button type="button" ${answeredChoice ? "disabled" : ""} onclick="answerDailyPrelimsMcq(${i})" class="text-left px-3 py-2 rounded-xl border text-[11px] font-bold transition ${cls}">${String.fromCharCode(65 + i)}. ${escapeStudyHtml(opt)}</button>`;
+          return `<button type="button" ${answeredChoice ? "disabled" : ""} onclick="answerDailyPrelimsMcq(${i})" class="text-left px-3.5 py-2.5 rounded-xl border text-[12.5px] leading-snug transition flex gap-2 ${cls}"><span class="text-[var(--atlas-ink-muted)] font-medium shrink-0">${String.fromCharCode(65 + i)}.</span><span>${escapeStudyHtml(opt)}</span></button>`;
         }).join("")}
       </div>
-      ${answeredChoice && q.explanation ? `<div class="p-2.5 rounded-2xl bg-indigo-50/70 dark:bg-indigo-950/30 border border-indigo-200/70 dark:border-indigo-800/60 text-[11px] leading-snug text-indigo-950 dark:text-indigo-200"><strong>Explanation:</strong> ${escapeStudyHtml(q.explanation)}</div>` : ""}
+      ${answeredChoice && q.explanation ? `<div class="atlas-pointer-callout"><strong>Explanation:</strong> ${escapeStudyHtml(q.explanation)}</div>` : ""}
     </div>`;
 }
 
