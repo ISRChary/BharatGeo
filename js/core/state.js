@@ -81,6 +81,7 @@ let cachedWorldNeighborsRaw = null;
 let mapReady = false;
 let dragMoved = false;
 let deferredInstallPrompt = null;
+let hapticsEnabled = true;
 
 // --- Full LocalStorage Preferences & Session Persistence ---
 function saveAppPrefs() {
@@ -101,6 +102,7 @@ function saveAppPrefs() {
       tribesListFilter,
       districtsListFilter,
       genericListFilter: typeof genericListFilter !== "undefined" ? genericListFilter : "all",
+      hapticsEnabled,
       lastModuleId: currentSession.moduleId,
       lastSubMode: currentSession.subMode,
       lastScope: currentSession.scope,
@@ -144,6 +146,7 @@ function loadAppPrefs() {
     if (typeof p.genericListFilter === "string" && typeof genericListFilter !== "undefined") {
       genericListFilter = p.genericListFilter;
     }
+    if (typeof p.hapticsEnabled === "boolean") hapticsEnabled = p.hapticsEnabled;
   } catch (e) { /* ignore */ }
 }
 
@@ -282,6 +285,8 @@ function loadProgress() {
     const savedScale = parseFloat(localStorage.getItem("bharatgeo_font_scale"));
     applyAppFontSize(isNaN(savedScale) ? 1 : savedScale, false);
     loadAppPrefs();
+    applyThemeChrome();
+    updateHapticsUI();
   } catch (e) { /* ignore */ }
   updateXpDisplay();
 }
@@ -320,12 +325,75 @@ function getWeakSpots(moduleId) {
     : [];
 }
 
-function toggleTheme() {
-  const isDark = document.documentElement.classList.toggle("dark");
+function applyThemeChrome() {
+  const isDark = document.documentElement.classList.contains("dark");
   const iconEl = document.getElementById("themeIcon");
   if (iconEl) iconEl.textContent = isDark ? "☀️" : "🌙";
+  const metaTheme = document.querySelector('meta[name="theme-color"]');
+  if (metaTheme) metaTheme.setAttribute("content", isDark ? "#000000" : "#F5F2EB");
+
+  const neighborsLayer = document.getElementById("neighborsLayer");
+  if (neighborsLayer) {
+    neighborsLayer.querySelectorAll("path").forEach((p) => {
+      p.setAttribute("fill", isDark ? "rgba(18, 22, 26, 0.92)" : "rgba(100, 116, 139, 0.34)");
+      p.setAttribute("stroke", isDark ? "rgba(148, 163, 184, 0.16)" : "rgba(51, 65, 85, 0.35)");
+    });
+  }
+  const gratLayer = document.getElementById("graticuleLayer");
+  if (gratLayer) {
+    gratLayer.querySelectorAll("path").forEach((p) => {
+      p.setAttribute("stroke", isDark ? "rgba(148, 163, 184, 0.09)" : "rgba(15, 23, 42, 0.14)");
+    });
+  }
+}
+
+function toggleTheme() {
+  const isDark = document.documentElement.classList.toggle("dark");
   try { localStorage.setItem("bharatgeo_theme", isDark ? "dark" : "light"); } catch (e) {}
-  if (typeof resetAllMapHighlights === "function") resetAllMapHighlights();
+  applyThemeChrome();
+  if (typeof resetAllMapHighlights === "function") resetAllMapHighlights(true);
+}
+
+function updateHapticsUI() {
+  const btn = document.getElementById("hapticsToggleBtn");
+  const lbl = document.getElementById("hapticsStateLabel");
+  if (btn) btn.setAttribute("aria-checked", hapticsEnabled ? "true" : "false");
+  if (lbl) lbl.textContent = hapticsEnabled ? "ON" : "OFF";
+}
+
+function triggerHapticTap(force = false) {
+  if (!force && !hapticsEnabled) return;
+  try {
+    if (typeof window !== "undefined" && window.BharatGeoAndroid && typeof window.BharatGeoAndroid.hapticTap === "function") {
+      window.BharatGeoAndroid.hapticTap();
+      return;
+    }
+    if (typeof navigator !== "undefined" && typeof navigator.vibrate === "function") {
+      navigator.vibrate(10);
+    }
+  } catch (e) { /* ignore unsupported */ }
+}
+
+function toggleHaptics() {
+  hapticsEnabled = !hapticsEnabled;
+  updateHapticsUI();
+  saveAppPrefs();
+  if (hapticsEnabled) triggerHapticTap(true);
+  if (typeof showToast === "function") {
+    showToast(hapticsEnabled ? "Vibration feedback turned ON" : "Vibration feedback turned OFF");
+  }
+}
+
+if (typeof document !== "undefined" && !window._bharatGeoHapticsWired) {
+  window._bharatGeoHapticsWired = true;
+  document.addEventListener("pointerdown", (e) => {
+    if (!hapticsEnabled || !e.target || typeof e.target.closest !== "function") return;
+    const hit = e.target.closest("button, [role='switch'], .atlas-module-tile, .atlas-keycap-opt, .atlas-dir-card");
+    if (hit && !hit.disabled) {
+      if (hit.id === "hapticsToggleBtn") return; // Handled cleanly inside toggleHaptics()
+      triggerHapticTap();
+    }
+  }, { passive: true });
 }
 
 const FONT_SCALE_STEPS = [0.85, 0.92, 1, 1.08, 1.16, 1.25, 1.35];

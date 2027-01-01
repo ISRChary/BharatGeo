@@ -204,49 +204,50 @@ function renderModulesGrid() {
 
     const sectionEl = document.createElement("div");
     sectionEl.className = "atlas-division-card rounded-2xl overflow-hidden transition";
+    sectionEl.setAttribute("data-div", div.id);
 
     const headerBtn = document.createElement("button");
     headerBtn.type = "button";
     headerBtn.setAttribute("aria-expanded", String(isExpanded));
     headerBtn.setAttribute("data-div-toggle", div.id);
     headerBtn.onclick = () => toggleHomeDivision(div.id);
-    headerBtn.className = "w-full px-4 py-3.5 sm:px-5 sm:py-4 flex items-center justify-between gap-3 text-left hover:bg-[var(--atlas-bg-subtle)]/60 transition";
+    headerBtn.className = "atlas-division-header w-full px-4 py-3.5 sm:px-5 sm:py-4 flex items-center justify-between gap-3 text-left";
     headerBtn.innerHTML = `
-      <div class="min-w-0 flex items-center gap-3.5">
-        <div class="w-10 h-10 rounded-xl atlas-icon-well flex items-center justify-center text-lg shrink-0">
-          ${div.icon}
-        </div>
+      <div class="min-w-0 flex items-center gap-3">
+        <span class="w-1.5 h-8 rounded-full shrink-0" style="background-color: var(--div-accent);" aria-hidden="true"></span>
         <div class="min-w-0 space-y-0.5">
           <h4 class="atlas-serif text-[15px] sm:text-base font-semibold text-[var(--atlas-ink)] leading-tight">${div.title}</h4>
-          <p class="text-xs text-[var(--atlas-ink-muted)] truncate">${div.subtitle}</p>
+          <p class="text-[11.5px] text-[var(--atlas-ink-muted)] truncate">${div.subtitle}</p>
         </div>
       </div>
-      <div class="flex items-center gap-2.5 shrink-0">
-        <span class="px-2.5 py-0.5 rounded-full bg-[var(--atlas-bg-subtle)] text-[11px] font-medium text-[var(--atlas-ink-muted)] tabular-nums">
+      <div class="flex items-center gap-2 shrink-0">
+        <span class="px-2.5 py-0.5 rounded-full bg-[var(--div-soft)] text-[11px] font-semibold tabular-nums" style="color: var(--div-accent);">
           ${readyInDiv}/${divModules.length}
         </span>
-        <span class="w-6 h-6 flex items-center justify-center text-[var(--atlas-ink-muted)] text-xs transition-transform duration-200 ${isExpanded ? "rotate-180" : ""}">
-          ▾
+        <span class="w-7 h-7 rounded-lg bg-[var(--atlas-bg-subtle)] border border-[var(--atlas-line)] flex items-center justify-center text-[var(--atlas-ink-muted)] transition-transform duration-200 ${isExpanded ? "rotate-180" : ""}" aria-hidden="true">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="m6 9 6 6 6-6"/></svg>
         </span>
       </div>
     `;
 
     const cardsGrid = document.createElement("div");
     cardsGrid.className = isExpanded
-      ? "grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2.5 p-3 sm:p-4 bg-[var(--atlas-bg-subtle)]/55 border-t atlas-divider"
+      ? "atlas-division-body grid grid-cols-2 md:grid-cols-3 gap-2.5 sm:gap-3 p-3 sm:p-4"
       : "hidden";
 
     divModules.forEach((mod) => {
       const isReady = mod.active === true;
       const itemCount = mod.count || (isGenericModule(mod) ? getGenericModuleData(mod).length : 0);
       const pct = isReady ? Math.min(100, Number(userProgress.mastered?.[mod.id] || 0)) : 0;
+      const isMastered = isReady && pct >= 100;
       const weakCount = isReady ? getWeakSpots(mod.id).length : 0;
 
       const card = document.createElement("button");
       card.type = "button";
+      card.setAttribute("data-div", div.id);
       card.onclick = () => {
         if (!isReady) {
-          showToast(`🔒 "${mod.title}" is locked — copy js/modules/_template_module.js to build it next!`);
+          showToast(`"${mod.title}" is locked — copy js/modules/_template_module.js to build it next!`);
           return;
         }
         if (mod.directDirectory === "states") openStatesListView();
@@ -259,31 +260,27 @@ function renderModulesGrid() {
       };
 
       card.className = isReady
-        ? "group text-left atlas-module-tile rounded-xl p-3.5 flex flex-col justify-between gap-3"
-        : "group text-left atlas-module-tile-locked rounded-xl p-3.5 flex flex-col justify-between gap-3";
+        ? `group text-left atlas-module-tile ${isMastered ? "atlas-module-tile-mastered" : ""} rounded-xl px-3 py-2.5 sm:px-3.5 sm:py-3 flex flex-col justify-between gap-2.5`
+        : "group text-left atlas-module-tile-locked rounded-xl px-3 py-2.5 sm:px-3.5 sm:py-3 flex flex-col justify-between gap-2.5";
+
+      const badgeHtml = isMastered
+        ? `<span class="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-md bg-[var(--atlas-emerald-soft)] text-[var(--atlas-emerald)] text-[10.5px] font-semibold tabular-nums shrink-0" title="100% Mastered"><svg class="w-2.5 h-2.5" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="m5 13 4 4L19 7"/></svg>${itemCount}</span>`
+        : `<span class="relative inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md bg-[var(--atlas-bg-subtle)] border border-[var(--atlas-line)] text-[10.5px] font-semibold text-[var(--atlas-ink-muted)] tabular-nums shrink-0">${weakCount > 0 ? `<span class="w-1.5 h-1.5 rounded-full bg-[var(--atlas-rose)]" title="${weakCount} weak spot(s)"></span>` : ""}${itemCount}</span>`;
 
       card.innerHTML = `
-        <div class="flex items-center justify-between gap-2 w-full">
-          <div class="w-9 h-9 rounded-lg atlas-icon-well ${isReady ? "" : "grayscale opacity-60"} flex items-center justify-center text-base shrink-0">
-            ${isReady ? mod.icon : "🔒"}
+        <div class="flex items-start justify-between gap-2 w-full">
+          <h5 class="text-[12.5px] sm:text-[13px] font-semibold text-[var(--atlas-ink)] leading-snug line-clamp-2 group-hover:text-[var(--atlas-accent-ink)] transition">${mod.title}</h5>
+          ${badgeHtml}
+        </div>
+        <div class="w-full space-y-1">
+          <div class="w-full h-[4px] rounded-full bg-[var(--atlas-line)] overflow-hidden">
+            <div class="h-full rounded-full transition-all duration-200" style="width: ${pct}%; background-color: ${isMastered ? "var(--atlas-emerald)" : (isReady ? "var(--div-accent)" : "transparent")};"></div>
           </div>
-          <span class="text-[11px] font-medium text-[var(--atlas-ink-muted)] tabular-nums shrink-0">
-            ${itemCount}
-          </span>
-        </div>
-        <div class="min-w-0 w-full space-y-0.5">
-          <h5 class="text-[13px] font-semibold text-[var(--atlas-ink)] leading-snug line-clamp-2 group-hover:text-[var(--atlas-accent-ink)] transition">${mod.title}</h5>
-          <p class="text-[11px] text-[var(--atlas-ink-muted)] truncate">${mod.subtitle}</p>
-        </div>
-        <div class="w-full space-y-1.5">
-          <div class="flex items-center justify-between text-[10.5px] tabular-nums">
-            <span class="${isReady ? "text-[var(--atlas-ink-muted)]" : "text-[var(--atlas-ink-faint)]"}">
+          <div class="flex items-center justify-between text-[10px] font-medium tabular-nums">
+            <span class="${isMastered ? "text-[var(--atlas-emerald)]" : (isReady ? "text-[var(--atlas-ink-muted)]" : "text-[var(--atlas-ink-faint)]")}">
               ${isReady ? `${pct}% mastered` : "Coming soon"}
             </span>
-            ${weakCount > 0 ? `<span class="text-[var(--atlas-rose)] font-medium">${weakCount} weak</span>` : ""}
-          </div>
-          <div class="w-full h-[3px] rounded-full bg-[var(--atlas-line)] overflow-hidden">
-            <div class="h-full rounded-full ${isReady ? "bg-[var(--atlas-accent)]" : "bg-transparent"}" style="width: ${pct}%"></div>
+            ${weakCount > 0 ? `<span class="text-[var(--atlas-rose)] font-semibold">${weakCount} weak</span>` : ""}
           </div>
         </div>
       `;

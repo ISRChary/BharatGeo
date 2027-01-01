@@ -34,7 +34,7 @@
       }
     };
   </script>
-  <link rel="stylesheet" href="css/styles.css?v=20261229f" />
+  <link rel="stylesheet" href="css/styles.css?v=20270101c" />
 </head>
 <body class="min-h-screen flex flex-col overflow-x-hidden">
 
@@ -110,6 +110,18 @@
             <button id="fontIncBtn" type="button" onclick="adjustAppFontSize(1)" title="Increase font size" aria-label="Increase font size" class="px-2 py-1 text-xs font-medium text-[var(--atlas-ink)] hover:bg-[var(--atlas-bg-hover)] disabled:opacity-35 disabled:pointer-events-none transition">A+</button>
           </div>
         </div>
+
+        <!-- Vibration / Haptic Feedback Toggle -->
+        <button id="hapticsToggleBtn" type="button" role="switch" aria-checked="true" onclick="toggleHaptics()" class="w-full px-2.5 py-2 rounded-xl atlas-menu-row text-xs font-medium flex items-center justify-between gap-2 mt-1" aria-label="Toggle Vibration Feedback">
+          <span class="flex items-center gap-2">
+            <svg class="w-3.5 h-3.5 text-[var(--atlas-accent-ink)] shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="7" y="4" width="10" height="16" rx="2"/><path stroke-linecap="round" d="M3 9v6M21 9v6"/></svg>
+            <span>Vibration</span>
+          </span>
+          <span class="flex items-center gap-2">
+            <span id="hapticsStateLabel" class="text-[10px] font-semibold text-[var(--atlas-ink-muted)] tabular-nums">ON</span>
+            <span class="atlas-switch" aria-hidden="true"><span class="atlas-switch-knob"></span></span>
+          </span>
+        </button>
 
         <!-- Theme Toggle -->
         <button type="button" onclick="toggleTheme()" class="w-full px-3 py-2 rounded-xl atlas-menu-row text-xs font-medium flex items-center justify-center gap-2 mt-1" aria-label="Toggle Theme">
@@ -250,7 +262,7 @@
     </div>
 
     <!-- Interactive Vector Map Stage -->
-    <div id="mapViewport" class="relative flex-1 min-h-0 bg-[#558487] dark:bg-slate-900 rounded-2xl border overflow-hidden">
+    <div id="mapViewport" class="relative flex-1 min-h-0 bg-[#558487] dark:bg-black rounded-2xl border overflow-hidden">
       <svg id="indiaSvg" viewBox="0 0 800 920" preserveAspectRatio="xMidYMid meet" class="w-full h-full touch-none">
         <defs>
           <linearGradient id="oceanBathymetryGrad" x1="0%" y1="0%" x2="0%" y2="100%">
@@ -261,9 +273,9 @@
             <stop offset="100%" stop-color="#48927e" />
           </linearGradient>
           <linearGradient id="oceanBathymetryDarkGrad" x1="0%" y1="0%" x2="0%" y2="100%">
-            <stop offset="0%" stop-color="#0f172a" />
-            <stop offset="55%" stop-color="#0c243c" />
-            <stop offset="100%" stop-color="#0a2826" />
+            <stop offset="0%" stop-color="#000000" />
+            <stop offset="60%" stop-color="#03080B" />
+            <stop offset="100%" stop-color="#020A09" />
           </linearGradient>
         </defs>
 
@@ -342,7 +354,7 @@
       </svg>
 
       <!-- Map Loading / Error Overlay -->
-      <div id="mapLoadingOverlay" class="absolute inset-0 bg-[#F6F4EE]/95 dark:bg-[#0D1116]/95 flex flex-col items-center justify-center p-4 text-center z-10">
+      <div id="mapLoadingOverlay" class="absolute inset-0 bg-[#F6F4EE]/95 dark:bg-black/95 flex flex-col items-center justify-center p-4 text-center z-10">
         <div class="w-9 h-9 border-[3px] border-[var(--atlas-accent)] border-t-transparent rounded-full animate-spin mb-3"></div>
         <p id="mapLoadingMsg" class="text-sm font-medium text-[var(--atlas-ink)]">Fetching Official India Map...</p>
         <button id="retryMapBtn" onclick="initOfficialIndiaMap(true)" class="hidden mt-3 px-4 py-2 rounded-xl atlas-btn-primary text-xs font-semibold">
@@ -947,7 +959,7 @@
         <button type="button" id="quizExitCancelBtn" onclick="cancelQuizExit()" class="flex-1 py-2.5 rounded-xl atlas-btn-primary text-xs font-semibold">
           Keep Playing
         </button>
-        <button type="button" id="quizExitConfirmBtn" onclick="confirmQuizExit()" class="flex-1 py-2.5 rounded-xl border border-[var(--atlas-rose-line)] bg-[var(--atlas-rose-soft)] text-[var(--atlas-rose)] text-xs font-semibold hover:opacity-90 transition">
+        <button type="button" id="quizExitConfirmBtn" onclick="confirmQuizExit()" class="flex-1 py-2.5 rounded-xl atlas-btn-danger text-xs font-semibold">
           Exit Quiz
         </button>
       </div>
@@ -967,7 +979,7 @@
         <button type="button" id="appExitNoBtn" onclick="cancelAppExit()" class="flex-1 py-2.5 rounded-xl atlas-btn-primary text-xs font-semibold">
           No
         </button>
-        <button type="button" id="appExitYesBtn" onclick="confirmAppExit()" class="flex-1 py-2.5 rounded-xl border border-[var(--atlas-rose-line)] bg-[var(--atlas-rose-soft)] text-[var(--atlas-rose)] text-xs font-semibold hover:opacity-90 transition">
+        <button type="button" id="appExitYesBtn" onclick="confirmAppExit()" class="flex-1 py-2.5 rounded-xl atlas-btn-danger text-xs font-semibold">
           Yes
         </button>
       </div>
@@ -1123,12 +1135,12 @@
   <script src="js/modules/registry.js?v=20261229g"></script>
 
   <!-- CORE ENGINE FILES -->
-  <script src="js/core/state.js?v=20261229g"></script>
-  <script src="js/core/mapEngine.js?v=20270101a"></script>
-  <script src="js/core/ui.js?v=20270101a"></script>
-  <script src="js/core/quizEngine.js?v=20270101a"></script>
-  <script src="js/core/masterQuiz.js?v=20270101a"></script>
-  <script src="js/core/studyExtras.js?v=20261229f"></script>
+  <script src="js/core/state.js?v=20270101b"></script>
+  <script src="js/core/mapEngine.js?v=20270101b"></script>
+  <script src="js/core/ui.js?v=20270101b"></script>
+  <script src="js/core/quizEngine.js?v=20270101b"></script>
+  <script src="js/core/masterQuiz.js?v=20270101b"></script>
+  <script src="js/core/studyExtras.js?v=20270101b"></script>
   <script src="js/app.js?v=20261224f"></script>
 </body>
 </html>

@@ -1263,15 +1263,15 @@ function renderDailyPrelimsMcq(stepOffset = 0, overrideChosen = null) {
         <button type="button" onclick="renderDailyPrelimsMcq(1)" class="text-xs font-medium text-[var(--atlas-ink-muted)] hover:text-[var(--atlas-accent-ink)] transition shrink-0 whitespace-nowrap">Another →</button>
       </div>
       <p class="atlas-serif text-[14.5px] sm:text-[15.5px] font-medium text-[var(--atlas-ink)] leading-relaxed max-w-[68ch]">${escapeStudyHtml(q.question)}</p>
-      <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
         ${q.options.map((opt, i) => {
-          let cls = "bg-[var(--atlas-bg-subtle)] border-transparent text-[var(--atlas-ink-body)] hover:bg-[var(--atlas-bg-hover)] hover:text-[var(--atlas-ink)]";
+          let cls = "atlas-keycap-opt text-[var(--atlas-ink-body)] hover:text-[var(--atlas-ink)]";
           if (answeredChoice) {
-            if (opt === q.answer) cls = "bg-[var(--atlas-accent-soft)] border-[var(--atlas-accent)] text-[var(--atlas-ink)] font-medium";
-            else if (opt === answeredChoice) cls = "bg-[var(--atlas-rose-soft)] border-[var(--atlas-rose)] text-[var(--atlas-ink)]";
-            else cls = "bg-[var(--atlas-bg-subtle)]/50 border-transparent text-[var(--atlas-ink-faint)]";
+            if (opt === q.answer) cls = "bg-[var(--atlas-accent-soft)] border-[var(--atlas-accent)] text-[var(--atlas-ink)] font-semibold shadow-none";
+            else if (opt === answeredChoice) cls = "bg-[var(--atlas-rose-soft)] border-[var(--atlas-rose)] text-[var(--atlas-ink)] shadow-none";
+            else cls = "bg-[var(--atlas-bg-subtle)] border-[var(--atlas-line)] text-[var(--atlas-ink-faint)] shadow-none opacity-65";
           }
-          return `<button type="button" ${answeredChoice ? "disabled" : ""} onclick="answerDailyPrelimsMcq(${i})" class="text-left px-3.5 py-2.5 rounded-xl border text-[12.5px] leading-snug transition flex gap-2 ${cls}"><span class="text-[var(--atlas-ink-muted)] font-medium shrink-0">${String.fromCharCode(65 + i)}.</span><span>${escapeStudyHtml(opt)}</span></button>`;
+          return `<button type="button" ${answeredChoice ? "disabled" : ""} onclick="answerDailyPrelimsMcq(${i})" class="text-left px-3.5 py-2.5 rounded-xl border text-[12.5px] leading-snug flex gap-2 ${cls}"><span class="text-[var(--atlas-ink-muted)] font-semibold shrink-0">${String.fromCharCode(65 + i)}.</span><span>${escapeStudyHtml(opt)}</span></button>`;
         }).join("")}
       </div>
       ${answeredChoice && q.explanation ? `<div class="atlas-pointer-callout"><strong>Explanation:</strong> ${escapeStudyHtml(q.explanation)}</div>` : ""}

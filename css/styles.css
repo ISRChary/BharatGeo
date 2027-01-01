@@ -1,94 +1,136 @@
 * { -webkit-tap-highlight-color: transparent; }
 
 /* =========================================================================
-   INDIAN ATLAS — EDITORIAL CARTOGRAPHIC DESIGN SYSTEM
-   Warm archival paper (light) & deep ink slate (dark), restrained teal +
-   antique ochre palette, calm typography & hairline elevation.
+   INDIAN ATLAS — TACTILE ATLAS KEYCAPS DESIGN SYSTEM
+   Light: Warm archival paper (#F5F2EB) with raised white keycap buttons.
+   Dark:  True AMOLED Pitch-Black (#000000) with crisp raised obsidian keys.
+   Zero backdrop-filter blur anywhere for locked 120/144Hz WebView smoothness.
    ========================================================================= */
 :root {
-  --atlas-bg: #F6F4EE;
+  --atlas-bg: #F5F2EB;
   --atlas-bg-elevated: #FFFFFF;
-  --atlas-bg-subtle: #EFECE5;
-  --atlas-bg-hover: #E7E3DA;
-  --atlas-bg-glass: rgba(246, 244, 238, 0.98);
-  --atlas-bg-float: rgba(255, 255, 255, 0.98);
+  --atlas-bg-panel-inner: #ECE7DC;
+  --atlas-bg-subtle: #EAE5DA;
+  --atlas-bg-hover: #E0DAD0;
+  --atlas-bg-glass: #F5F2EB;
+  --atlas-bg-float: #FFFFFF;
 
-  --atlas-ink: #1A2229;
-  --atlas-ink-body: #3E4B56;
-  --atlas-ink-muted: #687580;
-  --atlas-ink-faint: #8C969F;
+  --atlas-ink: #172026;
+  --atlas-ink-body: #36434E;
+  --atlas-ink-muted: #5F6D78;
+  --atlas-ink-faint: #84919B;
 
-  --atlas-line: rgba(26, 34, 41, 0.085);
-  --atlas-line-strong: rgba(26, 34, 41, 0.14);
+  --atlas-line: rgba(23, 32, 38, 0.11);
+  --atlas-line-strong: rgba(23, 32, 38, 0.18);
+  --atlas-lip: #CFC8BA;
+  --atlas-lip-soft: #DCD6C9;
 
   --atlas-accent: #0F6A63;
   --atlas-accent-btn: #0F6A63;
   --atlas-accent-btn-hover: #0B554F;
+  --atlas-accent-lip: #08443F;
   --atlas-accent-hover: #0B554F;
-  --atlas-accent-soft: #E0EFEC;
+  --atlas-accent-soft: #DFEFEC;
   --atlas-accent-ink: #0C5650;
-  --atlas-accent-line: rgba(15, 106, 99, 0.24);
+  --atlas-accent-line: rgba(15, 106, 99, 0.28);
 
   --atlas-ochre: #9A5B13;
-  --atlas-ochre-soft: #F7EFE2;
-  --atlas-ochre-line: rgba(154, 91, 19, 0.22);
+  --atlas-ochre-soft: #F6EDE0;
+  --atlas-ochre-line: rgba(154, 91, 19, 0.25);
 
   --atlas-rose: #B43E4B;
-  --atlas-rose-soft: #F9ECEE;
-  --atlas-rose-line: rgba(180, 62, 75, 0.22);
+  --atlas-rose-soft: #F9EBED;
+  --atlas-rose-lip: #DFB5BB;
+  --atlas-rose-line: rgba(180, 62, 75, 0.25);
+
+  --atlas-emerald: #15803D;
+  --atlas-emerald-soft: #E5F5EB;
+  --atlas-emerald-lip: #A7D7B7;
 
   --atlas-obsidian-from: #142224;
   --atlas-obsidian-to: #1B3133;
 
-  --atlas-shadow-xs: 0 1px 2px rgba(20, 28, 34, 0.04);
-  --atlas-shadow-sm: 0 2px 8px rgba(20, 28, 34, 0.05), 0 1px 2px rgba(20, 28, 34, 0.03);
-  --atlas-shadow-md: 0 10px 30px rgba(20, 28, 34, 0.09), 0 2px 6px rgba(20, 28, 34, 0.04);
-  --atlas-shadow-lg: 0 20px 48px rgba(15, 22, 28, 0.16), 0 4px 12px rgba(15, 22, 28, 0.06);
+  --atlas-shadow-xs: 0 1px 2px rgba(20, 28, 34, 0.06);
+  --atlas-shadow-sm: 0 3px 8px rgba(20, 28, 34, 0.08), 0 1px 2px rgba(20, 28, 34, 0.04);
+  --atlas-shadow-md: 0 10px 28px rgba(20, 28, 34, 0.12), 0 2px 6px rgba(20, 28, 34, 0.05);
+  --atlas-shadow-lg: 0 20px 48px rgba(15, 22, 28, 0.18), 0 4px 12px rgba(15, 22, 28, 0.08);
 
   --atlas-serif: Georgia, 'Iowan Old Style', 'Palatino Linotype', 'Book Antiqua', serif;
   --atlas-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+
+  /* Default division accent fallback */
+  --div-accent: #0F6A63;
+  --div-lip: #CFC8BA;
+  --div-soft: #DFEFEC;
 }
 
 .dark {
-  --atlas-bg: #0D1116;
-  --atlas-bg-elevated: #151B22;
-  --atlas-bg-subtle: #1D252E;
-  --atlas-bg-hover: #26303B;
-  --atlas-bg-glass: rgba(13, 17, 22, 0.98);
-  --atlas-bg-float: rgba(21, 27, 34, 0.98);
+  /* True AMOLED Pitch-Black foundation */
+  --atlas-bg: #000000;
+  --atlas-bg-elevated: #0B0B0B;
+  --atlas-bg-panel-inner: #000000;
+  --atlas-bg-subtle: #141414;
+  --atlas-bg-hover: #1E1E1E;
+  --atlas-bg-glass: #000000;
+  --atlas-bg-float: #0C0C0C;
 
-  --atlas-ink: #EDEBE5;
-  --atlas-ink-body: #B8C0C7;
-  --atlas-ink-muted: #84909B;
-  --atlas-ink-faint: #626E78;
+  --atlas-ink: #F2F0EA;
+  --atlas-ink-body: #C4C2BC;
+  --atlas-ink-muted: #8E9093;
+  --atlas-ink-faint: #616468;
 
-  --atlas-line: rgba(237, 235, 229, 0.085);
-  --atlas-line-strong: rgba(237, 235, 229, 0.15);
+  --atlas-line: #242424;
+  --atlas-line-strong: #343434;
+  --atlas-lip: #262626;
+  --atlas-lip-soft: #1B1B1B;
 
   --atlas-accent: #2AA198;
-  --atlas-accent-btn: #14766F;
-  --atlas-accent-btn-hover: #1A8A82;
-  --atlas-accent-hover: #38B6AC;
-  --atlas-accent-soft: rgba(42, 161, 152, 0.16);
-  --atlas-accent-ink: #76D6CE;
-  --atlas-accent-line: rgba(118, 214, 206, 0.25);
+  --atlas-accent-btn: #147B73;
+  --atlas-accent-btn-hover: #198E85;
+  --atlas-accent-lip: #0A4641;
+  --atlas-accent-hover: #3BB8AE;
+  --atlas-accent-soft: #0C2523;
+  --atlas-accent-ink: #6FE0D6;
+  --atlas-accent-line: #1E5450;
 
-  --atlas-ochre: #D9A04E;
-  --atlas-ochre-soft: rgba(217, 160, 78, 0.13);
-  --atlas-ochre-line: rgba(217, 160, 78, 0.24);
+  --atlas-ochre: #E3A956;
+  --atlas-ochre-soft: #22180A;
+  --atlas-ochre-line: #4B3516;
 
-  --atlas-rose: #E07D87;
-  --atlas-rose-soft: rgba(224, 125, 135, 0.12);
-  --atlas-rose-line: rgba(224, 125, 135, 0.22);
+  --atlas-rose: #F0808C;
+  --atlas-rose-soft: #261013;
+  --atlas-rose-lip: #561D24;
+  --atlas-rose-line: #5C2229;
 
-  --atlas-obsidian-from: #142124;
-  --atlas-obsidian-to: #192B2E;
+  --atlas-emerald: #4ADE80;
+  --atlas-emerald-soft: #092112;
+  --atlas-emerald-lip: #195631;
 
-  --atlas-shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.22);
-  --atlas-shadow-sm: 0 2px 10px rgba(0, 0, 0, 0.28);
-  --atlas-shadow-md: 0 12px 32px rgba(0, 0, 0, 0.38);
-  --atlas-shadow-lg: 0 24px 56px rgba(0, 0, 0, 0.52);
+  --atlas-obsidian-from: #070D0D;
+  --atlas-obsidian-to: #0D1919;
+
+  --atlas-shadow-xs: 0 1px 0 rgba(255, 255, 255, 0.04);
+  --atlas-shadow-sm: 0 3px 10px rgba(0, 0, 0, 0.72);
+  --atlas-shadow-md: 0 10px 28px rgba(0, 0, 0, 0.85);
+  --atlas-shadow-lg: 0 20px 50px rgba(0, 0, 0, 0.94);
+
+  --div-accent: #2DD4BF;
+  --div-lip: #262626;
+  --div-soft: #0C2523;
 }
+
+/* Color-coded accents per Curriculum Division */
+[data-div="div_political"] { --div-accent: #0F6A63; --div-soft: #E0EFEC; --div-lip: #9EC8C2; }
+[data-div="div_physical"]  { --div-accent: #1D4ED8; --div-soft: #E8F0FE; --div-lip: #AEBFEE; }
+[data-div="div_nature"]    { --div-accent: #15803D; --div-soft: #E6F4EB; --div-lip: #A6D4B6; }
+[data-div="div_resources"] { --div-accent: #B45309; --div-soft: #F9EFE0; --div-lip: #DFC092; }
+[data-div="div_history"]   { --div-accent: #9F1239; --div-soft: #F9E9EE; --div-lip: #DFB0BE; }
+
+.dark [data-div="div_political"] { --div-accent: #2DD4BF; --div-soft: #0A2522; --div-lip: #164C46; }
+.dark [data-div="div_physical"]  { --div-accent: #60A5FA; --div-soft: #0C1B33; --div-lip: #1B3B6B; }
+.dark [data-div="div_nature"]    { --div-accent: #4ADE80; --div-soft: #092112; --div-lip: #195631; }
+.dark [data-div="div_resources"] { --div-accent: #FBBF24; --div-soft: #221706; --div-lip: #5C3D0E; }
+.dark [data-div="div_history"]   { --div-accent: #FB7185; --div-soft: #270C14; --div-lip: #611F31; }
 
 html, body {
   overscroll-behavior: none;
@@ -101,7 +143,7 @@ html, body {
   -webkit-user-select: none;
 }
 
-/* Allow comfortable text selection when reading study facts, notes & directory prose */
+/* Allow comfortable text selection inside reading prose & inputs */
 #statesListContainer,
 #emblemsListContainer,
 #capitalsListContainer,
@@ -139,7 +181,7 @@ input {
   color: var(--atlas-ink-body);
 }
 
-/* Crisp opaque editorial header (zero backdrop readback cost during 144Hz map pan/zoom) */
+/* Crisp opaque editorial header (zero backdrop readback cost during 144Hz pan/zoom) */
 .glass-panel {
   background: var(--atlas-bg-glass);
   border-color: var(--atlas-line) !important;
@@ -167,56 +209,105 @@ input {
 .atlas-popover-opaque {
   background-color: var(--atlas-bg-elevated) !important;
   border: 1px solid var(--atlas-line-strong) !important;
-  box-shadow: var(--atlas-shadow-lg);
+  box-shadow: 0 4px 0 0 var(--atlas-lip-soft), var(--atlas-shadow-lg);
 }
 
 .atlas-obsidian-header {
   background: linear-gradient(145deg, var(--atlas-obsidian-from) 0%, var(--atlas-obsidian-to) 100%);
   color: #F4F2EC;
+  border-bottom: 1px solid var(--atlas-line);
 }
 
-/* Tactile quiet controls */
+/* =========================================================================
+   TACTILE ATLAS KEYCAP BUTTONS (Real 3D press depth via GPU transform + lip)
+   Zero layout shift on :active — pure translateY(2px) + compressed lip shadow
+   ========================================================================= */
 .atlas-btn-primary {
   background-color: var(--atlas-accent-btn);
   color: #FFFFFF;
-  border: 1px solid transparent;
-  box-shadow: var(--atlas-shadow-xs);
-  transition: background-color 0.16s ease, transform 0.14s ease, box-shadow 0.16s ease;
+  border: 1px solid rgba(255, 255, 255, 0.10);
+  box-shadow: 0 3px 0 0 var(--atlas-accent-lip), 0 4px 10px rgba(0, 0, 0, 0.16);
+  transition: transform 0.08s ease, box-shadow 0.08s ease, background-color 0.14s ease;
 }
 .atlas-btn-primary:hover {
   background-color: var(--atlas-accent-btn-hover);
-  box-shadow: var(--atlas-shadow-sm);
 }
-.atlas-btn-primary:active { transform: scale(0.985); }
+.atlas-btn-primary:active {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 0 var(--atlas-accent-lip), 0 1px 3px rgba(0, 0, 0, 0.14);
+}
 .atlas-btn-primary:disabled { opacity: 0.45; pointer-events: none; }
 
 .atlas-btn-secondary {
   background-color: var(--atlas-bg-elevated);
   color: var(--atlas-ink);
   border: 1px solid var(--atlas-line-strong);
-  box-shadow: var(--atlas-shadow-xs);
-  transition: background-color 0.16s ease, border-color 0.16s ease, transform 0.14s ease;
+  box-shadow: 0 3px 0 0 var(--atlas-lip), 0 4px 10px rgba(0, 0, 0, 0.06);
+  transition: transform 0.08s ease, box-shadow 0.08s ease, border-color 0.14s ease, background-color 0.14s ease;
+}
+.dark .atlas-btn-secondary {
+  box-shadow: 0 3px 0 0 var(--atlas-lip);
 }
 .atlas-btn-secondary:hover {
-  background-color: var(--atlas-bg-subtle);
   border-color: var(--atlas-accent-line);
 }
-.atlas-btn-secondary:active { transform: scale(0.985); }
+.atlas-btn-secondary:active {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 0 var(--atlas-lip);
+}
 
 .atlas-btn-subtle {
   background-color: var(--atlas-bg-subtle);
   color: var(--atlas-ink);
-  border: 1px solid transparent;
-  transition: background-color 0.16s ease, color 0.16s ease;
+  border: 1px solid var(--atlas-line);
+  box-shadow: 0 2px 0 0 var(--atlas-lip-soft);
+  transition: transform 0.08s ease, box-shadow 0.08s ease, background-color 0.14s ease;
 }
 .atlas-btn-subtle:hover {
   background-color: var(--atlas-bg-hover);
+}
+.atlas-btn-subtle:active {
+  transform: translateY(1.5px);
+  box-shadow: 0 0.5px 0 0 var(--atlas-lip-soft);
+}
+
+/* Tactile danger / destructive keycap */
+.atlas-btn-danger {
+  background-color: var(--atlas-rose-soft);
+  color: var(--atlas-rose);
+  border: 1px solid var(--atlas-rose-line);
+  box-shadow: 0 3px 0 0 var(--atlas-rose-lip);
+  transition: transform 0.08s ease, box-shadow 0.08s ease, opacity 0.14s ease;
+}
+.atlas-btn-danger:active {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 0 var(--atlas-rose-lip);
+}
+
+/* Tactile MCQ option keycap (used in Daily MCQ + Quiz Arena) */
+.atlas-keycap-opt {
+  background-color: var(--atlas-bg-elevated);
+  color: var(--atlas-ink);
+  border: 1px solid var(--atlas-line-strong);
+  box-shadow: 0 3px 0 0 var(--atlas-lip);
+  transition: transform 0.08s ease, box-shadow 0.08s ease, border-color 0.14s ease, background-color 0.14s ease;
+}
+.atlas-keycap-opt:hover:not(:disabled) {
+  border-color: var(--atlas-accent-line);
+  background-color: var(--atlas-bg-subtle);
+}
+.atlas-keycap-opt:active:not(:disabled) {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 0 var(--atlas-lip);
+}
+.atlas-keycap-opt:disabled {
+  cursor: default;
 }
 
 .atlas-input {
   background-color: var(--atlas-bg-subtle);
   color: var(--atlas-ink);
-  border: 1px solid transparent;
+  border: 1px solid var(--atlas-line);
   transition: background-color 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
 }
 .atlas-input::placeholder {
@@ -232,66 +323,107 @@ input {
 /* Home launch bar & reading cards */
 .atlas-pointer-card {
   background-color: var(--atlas-bg-elevated);
-  border: 1px solid var(--atlas-line);
+  border: 1px solid var(--atlas-line-strong);
   border-left: 3px solid var(--atlas-accent);
-  box-shadow: var(--atlas-shadow-xs);
+  box-shadow: 0 3px 0 0 var(--atlas-lip-soft), var(--atlas-shadow-xs);
 }
 
 .atlas-mcq-card {
   background-color: var(--atlas-bg-elevated);
-  border: 1px solid var(--atlas-line);
-  box-shadow: var(--atlas-shadow-xs);
+  border: 1px solid var(--atlas-line-strong);
+  box-shadow: 0 3px 0 0 var(--atlas-lip-soft), var(--atlas-shadow-xs);
 }
 
-/* Harmonious quiet directory cards */
+/* Tactile Directory cards & headers */
 .atlas-dir-header {
   background-color: var(--atlas-bg-elevated);
-  border: 1px solid var(--atlas-line);
-  box-shadow: var(--atlas-shadow-xs);
+  border: 1px solid var(--atlas-line-strong);
+  box-shadow: 0 3px 0 0 var(--atlas-lip-soft), var(--atlas-shadow-xs);
 }
 
 .atlas-dir-card {
   background-color: var(--atlas-bg-elevated);
-  border: 1px solid var(--atlas-line);
-  box-shadow: none;
-  transition: border-color 0.16s ease, box-shadow 0.16s ease;
+  border: 1px solid var(--atlas-line-strong);
+  box-shadow: 0 2px 0 0 var(--atlas-lip-soft);
+  transition: transform 0.08s ease, box-shadow 0.08s ease, border-color 0.14s ease;
 }
 .atlas-dir-card:hover {
-  border-color: var(--atlas-line-strong);
-  box-shadow: var(--atlas-shadow-xs);
+  border-color: var(--atlas-accent-line);
+}
+.atlas-dir-card:active {
+  transform: translateY(1px);
+  box-shadow: 0 1px 0 0 var(--atlas-lip-soft);
 }
 
-/* Editorial spotlight strip inside directories (replaces loud multi-color dark gradients) */
+/* Editorial spotlight strip inside directories */
 .atlas-spotlight-strip {
   background: linear-gradient(145deg, var(--atlas-obsidian-from) 0%, var(--atlas-obsidian-to) 100%);
   color: #F4F2EC;
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  box-shadow: var(--atlas-shadow-sm);
+  border: 1px solid var(--atlas-line-strong);
+  box-shadow: 0 3px 0 0 rgba(0, 0, 0, 0.35), var(--atlas-shadow-sm);
 }
 
-/* Calm division accordions & module tiles on Home */
+/* Tactile Division Accordions on Home */
 .atlas-division-card {
   background-color: var(--atlas-bg-elevated);
-  border: 1px solid var(--atlas-line);
-  box-shadow: var(--atlas-shadow-xs);
+  border: 1px solid var(--atlas-line-strong);
+  box-shadow: 0 3px 0 0 var(--atlas-lip), var(--atlas-shadow-xs);
+}
+.atlas-division-header {
+  transition: background-color 0.14s ease, transform 0.08s ease;
+}
+.atlas-division-header:hover {
+  background-color: var(--atlas-bg-subtle);
+}
+.atlas-division-header:active {
+  transform: translateY(1px);
+}
+.atlas-division-body {
+  background-color: var(--atlas-bg-panel-inner);
+  border-top: 1px solid var(--atlas-line);
 }
 
+/* Tactile Rectangular Module Keycaps (Logo-free, 3D button press depth) */
 .atlas-module-tile {
+  position: relative;
   background-color: var(--atlas-bg-elevated);
-  border: 1px solid var(--atlas-line);
-  box-shadow: none;
-  transition: border-color 0.16s ease, background-color 0.16s ease, transform 0.16s ease, box-shadow 0.16s ease;
+  border: 1px solid var(--atlas-line-strong);
+  border-left: 3.5px solid var(--div-accent);
+  box-shadow: 0 3.5px 0 0 var(--div-lip), 0 5px 12px rgba(0, 0, 0, 0.06);
+  min-height: 68px;
+  transition: transform 0.08s ease, box-shadow 0.08s ease, border-color 0.14s ease, background-color 0.14s ease;
+}
+.dark .atlas-module-tile {
+  background-color: #0D0D0D;
+  border-color: #2A2A2A;
+  border-left: 3.5px solid var(--div-accent);
+  box-shadow: 0 3.5px 0 0 var(--div-lip);
 }
 .atlas-module-tile:hover {
-  border-color: var(--atlas-accent-line);
-  background-color: var(--atlas-bg-elevated);
-  box-shadow: var(--atlas-shadow-sm);
-  transform: translateY(-1px);
+  border-color: var(--div-accent);
 }
+.atlas-module-tile:active {
+  transform: translateY(2.5px);
+  box-shadow: 0 1px 0 0 var(--div-lip);
+}
+
+/* 100% Mastered keycap rim + emerald checkmark glow */
+.atlas-module-tile-mastered {
+  border-color: var(--atlas-emerald) !important;
+  border-left-color: var(--atlas-emerald) !important;
+  background-color: var(--atlas-emerald-soft) !important;
+  box-shadow: 0 3.5px 0 0 var(--atlas-emerald-lip) !important;
+}
+.atlas-module-tile-mastered:active {
+  transform: translateY(2.5px);
+  box-shadow: 0 1px 0 0 var(--atlas-emerald-lip) !important;
+}
+
 .atlas-module-tile-locked {
   background-color: var(--atlas-bg-subtle);
   border: 1px dashed var(--atlas-line-strong);
-  opacity: 0.72;
+  opacity: 0.68;
+  min-height: 68px;
 }
 
 /* Desaturate loud inline emoji pills into calm editorial tags inside expanded reading views */
@@ -312,39 +444,34 @@ input {
   border-left: 3px solid var(--atlas-accent) !important;
   border-radius: 0.75rem !important;
   padding: 0.7rem 0.85rem !important;
+  font-size: 0.78rem !important;
   line-height: 1.62 !important;
-  font-size: 0.8rem !important;
 }
 .atlas-pointer-callout strong {
-  color: var(--atlas-accent-ink);
-  font-weight: 600;
+  color: var(--atlas-accent-ink) !important;
 }
 
-/* Soft tonal alert callouts inside expanded cards (no screaming neon) */
-.atlas-soft-note {
-  background-color: var(--atlas-bg-subtle) !important;
-  color: var(--atlas-ink-body) !important;
-  border: 1px solid var(--atlas-line) !important;
-  border-radius: 0.75rem !important;
-  padding: 0.55rem 0.8rem !important;
-  line-height: 1.55 !important;
-}
-
-.atlas-soft-alert {
-  background-color: var(--atlas-rose-soft) !important;
-  color: var(--atlas-ink) !important;
-  border: 1px solid var(--atlas-rose-line) !important;
-  border-left: 3px solid var(--atlas-rose) !important;
-  border-radius: 0.75rem !important;
-  padding: 0.55rem 0.8rem !important;
-  line-height: 1.55 !important;
-}
-
+/* Calm soft alert / context boxes */
 .atlas-soft-ochre {
   background-color: var(--atlas-ochre-soft) !important;
   color: var(--atlas-ink) !important;
   border: 1px solid var(--atlas-ochre-line) !important;
-  border-left: 3px solid var(--atlas-ochre) !important;
+  border-radius: 0.75rem !important;
+  padding: 0.55rem 0.8rem !important;
+  line-height: 1.55 !important;
+}
+.atlas-soft-rose {
+  background-color: var(--atlas-rose-soft) !important;
+  color: var(--atlas-ink) !important;
+  border: 1px solid var(--atlas-rose-line) !important;
+  border-radius: 0.75rem !important;
+  padding: 0.55rem 0.8rem !important;
+  line-height: 1.55 !important;
+}
+.atlas-soft-teal {
+  background-color: var(--atlas-accent-soft) !important;
+  color: var(--atlas-ink) !important;
+  border: 1px solid var(--atlas-accent-line) !important;
   border-radius: 0.75rem !important;
   padding: 0.55rem 0.8rem !important;
   line-height: 1.55 !important;
@@ -356,35 +483,49 @@ input {
   letter-spacing: 0.005em;
 }
 
-/* Calm quiet directory/study filter bars */
+/* Tactile filter pills inside study & directory bars */
 .atlas-filter-bar button {
-  transition: background-color 0.14s ease, color 0.14s ease, border-color 0.14s ease;
+  border: 1px solid var(--atlas-line);
+  box-shadow: 0 2px 0 0 var(--atlas-lip-soft);
+  transition: transform 0.08s ease, box-shadow 0.08s ease, background-color 0.14s ease, color 0.14s ease;
+}
+.atlas-filter-bar button:active {
+  transform: translateY(1.5px);
+  box-shadow: 0 0.5px 0 0 var(--atlas-lip-soft);
 }
 
-/* Quiet editorial icon badge inside module cards */
+/* Quiet editorial icon badge (kept for directory thumbnails) */
 .atlas-icon-well {
   background-color: var(--atlas-bg-subtle);
   border: 1px solid var(--atlas-line);
 }
 
-/* Crisp float pills on top of the interactive map (zero backdrop blur cost on 2.8K WebView) */
+/* Tactile floating keycap buttons on top of the interactive map */
 .atlas-map-ctrl {
   background-color: var(--atlas-bg-float);
   color: var(--atlas-ink);
   border: 1px solid var(--atlas-line-strong);
-  box-shadow: var(--atlas-shadow-sm);
-  transition: background-color 0.14s ease, border-color 0.14s ease;
+  box-shadow: 0 3px 0 0 var(--atlas-lip), var(--atlas-shadow-sm);
+  transition: transform 0.08s ease, box-shadow 0.08s ease, background-color 0.14s ease, border-color 0.14s ease;
 }
 .atlas-map-ctrl:hover {
   background-color: var(--atlas-bg-elevated);
   border-color: var(--atlas-accent-line);
 }
+.atlas-map-ctrl:active {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 0 var(--atlas-lip);
+}
 
 /* Refined map stage frame */
 #mapViewport {
   border-color: var(--atlas-line-strong) !important;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), var(--atlas-shadow-xs);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04), var(--atlas-shadow-xs);
   contain: layout paint;
+}
+.dark #mapViewport {
+  background-color: #000000 !important;
+  border-color: #242424 !important;
 }
 #indiaSvg {
   touch-action: none;
@@ -408,21 +549,67 @@ input {
   box-shadow: var(--atlas-shadow-lg);
 }
 
-/* Refined header dropdown rows */
+/* Tactile header dropdown rows */
 .atlas-menu-row {
   background-color: var(--atlas-bg-subtle);
   color: var(--atlas-ink);
-  border: 1px solid transparent;
-  transition: background-color 0.14s ease;
+  border: 1px solid var(--atlas-line);
+  box-shadow: 0 2px 0 0 var(--atlas-lip-soft);
+  transition: transform 0.08s ease, box-shadow 0.08s ease, background-color 0.14s ease;
 }
 .atlas-menu-row:hover {
   background-color: var(--atlas-bg-hover);
+}
+.atlas-menu-row:active {
+  transform: translateY(1.5px);
+  box-shadow: 0 0.5px 0 0 var(--atlas-lip-soft);
+}
+
+/* Toggle switch pill for Haptics ON/OFF inside header menu */
+.atlas-switch {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  width: 38px;
+  height: 22px;
+  border-radius: 9999px;
+  background-color: var(--atlas-line-strong);
+  border: 1px solid var(--atlas-line-strong);
+  transition: background-color 0.16s ease, border-color 0.16s ease;
+  flex-shrink: 0;
+}
+[aria-checked="true"] .atlas-switch,
+.atlas-switch[aria-checked="true"] {
+  background-color: var(--atlas-accent-btn);
+  border-color: var(--atlas-accent-lip);
+}
+.atlas-switch-knob {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 16px;
+  height: 16px;
+  border-radius: 9999px;
+  background-color: #FFFFFF;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
+  transition: transform 0.16s ease;
+}
+[aria-checked="true"] .atlas-switch-knob,
+.atlas-switch[aria-checked="true"] .atlas-switch-knob {
+  transform: translateX(16px);
 }
 
 /* Calm section dividers */
 .atlas-divider {
   border-color: var(--atlas-line) !important;
 }
+
+/* AMOLED pitch-black overrides for remaining Tailwind slate backgrounds */
+.dark .dark\:bg-slate-900 { background-color: #0B0B0B !important; }
+.dark .dark\:bg-slate-950 { background-color: #000000 !important; }
+.dark .dark\:bg-slate-800 { background-color: #141414 !important; }
+.dark .dark\:border-slate-700,
+.dark .dark\:border-slate-800 { border-color: #262626 !important; }
 
 /* =========================================================================
    MAP VECTOR INTERACTION & ANIMATIONS (Preserved untouched)
@@ -480,8 +667,8 @@ input {
 
 ::-webkit-scrollbar { width: 5px; height: 5px; }
 ::-webkit-scrollbar-track { background: transparent; }
-::-webkit-scrollbar-thumb { background: rgba(104, 117, 128, 0.3); border-radius: 9999px; }
-::-webkit-scrollbar-thumb:hover { background: rgba(104, 117, 128, 0.48); }
+::-webkit-scrollbar-thumb { background: rgba(140, 145, 150, 0.3); border-radius: 9999px; }
+::-webkit-scrollbar-thumb:hover { background: rgba(140, 145, 150, 0.48); }
 
 /* Full-screen expanded map overlay (above header z-30, below bottom sheet z-40 & modals z-50) */
 body.map-fullscreen-active {

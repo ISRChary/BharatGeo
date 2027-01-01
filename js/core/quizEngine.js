@@ -889,7 +889,7 @@ function renderFieldMcq(correctItem, field, sourcePool) {
     btn.type = "button";
     btn.textContent = opt[field];
     if (isRightOpt) btn.dataset.isCorrect = "true";
-    btn.className = "p-3 rounded-xl border border-[var(--atlas-line)] bg-[var(--atlas-bg-subtle)] text-[12.5px] font-medium text-[var(--atlas-ink)] text-left hover:bg-[var(--atlas-bg-hover)] hover:border-[var(--atlas-accent-line)] transition";
+    btn.className = "p-3 rounded-xl atlas-keycap-opt text-[12.5px] font-medium text-[var(--atlas-ink)] text-left hover:bg-[var(--atlas-bg-hover)] hover:border-[var(--atlas-accent-line)] transition";
     btn.onclick = () => {
       if (currentSession.answeredCurrent) return;
       evaluateAnswer(isRightOpt, correctItem, opt[field], btn, opt);
@@ -907,7 +907,7 @@ function renderPrelimsMcq(q) {
     btn.type = "button";
     btn.textContent = optText;
     if (isCorrect) btn.dataset.isCorrect = "true";
-    btn.className = "p-3 rounded-xl border border-[var(--atlas-line)] bg-[var(--atlas-bg-subtle)] text-[12.5px] font-medium text-[var(--atlas-ink)] text-left hover:bg-[var(--atlas-bg-hover)] hover:border-[var(--atlas-accent-line)] transition";
+    btn.className = "p-3 rounded-xl atlas-keycap-opt text-[12.5px] font-medium text-[var(--atlas-ink)] text-left hover:bg-[var(--atlas-bg-hover)] hover:border-[var(--atlas-accent-line)] transition";
     btn.onclick = () => {
       if (currentSession.answeredCurrent) return;
       const hintEl = document.getElementById("hintText");
@@ -931,7 +931,7 @@ function renderPvtgCheckMcq(tr) {
     btn.type = "button";
     btn.textContent = choice.label;
     if (isCorrect) btn.dataset.isCorrect = "true";
-    btn.className = "p-3 rounded-xl border border-[var(--atlas-line)] bg-[var(--atlas-bg-subtle)] text-[12.5px] font-medium text-[var(--atlas-ink)] text-center hover:bg-[var(--atlas-bg-hover)] hover:border-[var(--atlas-accent-line)] transition";
+    btn.className = "p-3 rounded-xl atlas-keycap-opt text-[12.5px] font-medium text-[var(--atlas-ink)] text-center hover:bg-[var(--atlas-bg-hover)] hover:border-[var(--atlas-accent-line)] transition";
     btn.onclick = () => {
       if (currentSession.answeredCurrent) return;
       const hintEl = document.getElementById("hintText");
@@ -955,7 +955,7 @@ function renderBorderIntlMcq(st) {
     btn.type = "button";
     btn.textContent = cName;
     if (isCorrect) btn.dataset.isCorrect = "true";
-    btn.className = "p-3 rounded-xl border border-[var(--atlas-line)] bg-[var(--atlas-bg-subtle)] text-[12.5px] font-medium text-[var(--atlas-ink)] text-left hover:bg-[var(--atlas-bg-hover)] hover:border-[var(--atlas-accent-line)] transition";
+    btn.className = "p-3 rounded-xl atlas-keycap-opt text-[12.5px] font-medium text-[var(--atlas-ink)] text-left hover:bg-[var(--atlas-bg-hover)] hover:border-[var(--atlas-accent-line)] transition";
     btn.onclick = () => {
       if (currentSession.answeredCurrent) return;
       evaluateAnswer(isCorrect, { id: st.id, name: `${st.name} (${st.intlBorders.join(", ")})`, cx: st.cx, cy: st.cy }, cName, btn);
@@ -978,7 +978,7 @@ function renderNeighborCountMcq(st) {
     btn.type = "button";
     btn.textContent = `${n} ${n === 1 ? "State/UT" : "States/UTs"}`;
     if (isCorrect) btn.dataset.isCorrect = "true";
-    btn.className = "p-3 rounded-xl border border-[var(--atlas-line)] bg-[var(--atlas-bg-subtle)] text-[12.5px] font-medium text-[var(--atlas-ink)] text-center hover:bg-[var(--atlas-bg-hover)] hover:border-[var(--atlas-accent-line)] transition";
+    btn.className = "p-3 rounded-xl atlas-keycap-opt text-[12.5px] font-medium text-[var(--atlas-ink)] text-center hover:bg-[var(--atlas-bg-hover)] hover:border-[var(--atlas-accent-line)] transition";
     btn.onclick = () => {
       if (currentSession.answeredCurrent) return;
       const hintEl = document.getElementById("hintText");
@@ -998,7 +998,7 @@ function renderOrderDrill(q) {
     const btn = document.createElement("button");
     btn.type = "button";
     btn.dataset.ordId = it.id;
-    btn.className = "p-3 rounded-xl border border-[var(--atlas-line)] bg-[var(--atlas-bg-subtle)] text-[12.5px] font-medium text-[var(--atlas-ink)] text-center hover:bg-[var(--atlas-bg-hover)] hover:border-[var(--atlas-accent-line)] transition flex items-center justify-center gap-1.5";
+    btn.className = "p-3 rounded-xl atlas-keycap-opt text-[12.5px] font-medium text-[var(--atlas-ink)] text-center hover:bg-[var(--atlas-bg-hover)] hover:border-[var(--atlas-accent-line)] transition flex items-center justify-center gap-1.5";
     btn.textContent = label;
     btn.onclick = () => {
       if (currentSession.answeredCurrent) return;
@@ -1014,7 +1014,7 @@ function renderOrderDrill(q) {
           b.className = "p-3 rounded-xl border-2 border-[var(--atlas-accent)] bg-[var(--atlas-accent-soft)] text-[12.5px] font-semibold text-[var(--atlas-accent-ink)] text-center transition";
           b.textContent = `${pos + 1}. ${rawLbl}`;
         } else {
-          b.className = "p-3 rounded-xl border border-[var(--atlas-line)] bg-[var(--atlas-bg-subtle)] text-[12.5px] font-medium text-[var(--atlas-ink)] text-center hover:bg-[var(--atlas-bg-hover)] transition";
+          b.className = "p-3 rounded-xl atlas-keycap-opt text-[12.5px] font-medium text-[var(--atlas-ink)] text-center hover:bg-[var(--atlas-bg-hover)] transition";
           b.textContent = rawLbl;
         }
       });
@@ -1115,7 +1115,7 @@ function renderGenericStateMcq(correctItem, sourcePool) {
     btn.type = "button";
     btn.textContent = optLabel;
     if (isCorrect) btn.dataset.isCorrect = "true";
-    btn.className = "p-3 rounded-xl border border-[var(--atlas-line)] bg-[var(--atlas-bg-subtle)] text-[12.5px] font-medium text-[var(--atlas-ink)] text-left hover:bg-[var(--atlas-bg-hover)] hover:border-[var(--atlas-accent-line)] transition";
+    btn.className = "p-3 rounded-xl atlas-keycap-opt text-[12.5px] font-medium text-[var(--atlas-ink)] text-left hover:bg-[var(--atlas-bg-hover)] hover:border-[var(--atlas-accent-line)] transition";
     btn.onclick = () => {
       if (currentSession.answeredCurrent) return;
       evaluateAnswer(isCorrect, correctItem, optLabel, btn, null);
@@ -1270,14 +1270,14 @@ function evaluateAnswer(isCorrect, target, userChoiceLabel, clickedBtn = null, t
       highlightFeatureOnMap(modId, target, "#10B981", true);
     }
     if (clickedBtn) {
-      clickedBtn.classList.remove("bg-slate-50", "dark:bg-slate-800/80", "bg-white", "dark:bg-slate-800/90", "bg-[var(--atlas-bg-subtle)]", "border-slate-200", "dark:border-slate-700", "border-[var(--atlas-line)]", "text-[var(--atlas-ink)]", "hover:border-teal-500", "hover:border-rose-500");
+      clickedBtn.classList.remove("bg-slate-50", "dark:bg-slate-800/80", "bg-white", "dark:bg-slate-800/90", "atlas-keycap-opt", "bg-[var(--atlas-bg-subtle)]", "border-slate-200", "dark:border-slate-700", "border-[var(--atlas-line)]", "text-[var(--atlas-ink)]", "hover:border-teal-500", "hover:border-rose-500");
       clickedBtn.classList.add("bg-[var(--atlas-accent)]", "text-white", "border-[var(--atlas-accent)]");
     }
   } else {
     currentSession.streak = 0;
     document.getElementById("streakDisplay").textContent = "0";
     if (clickedBtn) {
-      clickedBtn.classList.remove("bg-slate-50", "dark:bg-slate-800/80", "bg-white", "dark:bg-slate-800/90", "bg-[var(--atlas-bg-subtle)]", "border-slate-200", "dark:border-slate-700", "border-[var(--atlas-line)]", "text-[var(--atlas-ink)]", "hover:border-teal-500", "hover:border-rose-500");
+      clickedBtn.classList.remove("bg-slate-50", "dark:bg-slate-800/80", "bg-white", "dark:bg-slate-800/90", "atlas-keycap-opt", "bg-[var(--atlas-bg-subtle)]", "border-slate-200", "dark:border-slate-700", "border-[var(--atlas-line)]", "text-[var(--atlas-ink)]", "hover:border-teal-500", "hover:border-rose-500");
       clickedBtn.classList.add("bg-[var(--atlas-rose)]", "text-white", "border-[var(--atlas-rose)]");
     }
 
@@ -1318,7 +1318,7 @@ function evaluateAnswer(isCorrect, target, userChoiceLabel, clickedBtn = null, t
     mcqBox.querySelectorAll("button").forEach((b) => {
       b.disabled = true;
       if (b.dataset.isCorrect === "true") {
-        b.classList.remove("bg-slate-50", "dark:bg-slate-800/80", "bg-white", "dark:bg-slate-800/90", "bg-[var(--atlas-bg-subtle)]", "border-slate-200", "dark:border-slate-700", "border-[var(--atlas-line)]", "text-[var(--atlas-ink)]");
+        b.classList.remove("bg-slate-50", "dark:bg-slate-800/80", "bg-white", "dark:bg-slate-800/90", "atlas-keycap-opt", "bg-[var(--atlas-bg-subtle)]", "border-slate-200", "dark:border-slate-700", "border-[var(--atlas-line)]", "text-[var(--atlas-ink)]");
         b.classList.add("bg-[var(--atlas-accent)]", "text-white", "border-[var(--atlas-accent)]", "ring-2", "ring-[var(--atlas-accent-line)]");
       } else if (b !== clickedBtn) {
         b.classList.add("opacity-60");

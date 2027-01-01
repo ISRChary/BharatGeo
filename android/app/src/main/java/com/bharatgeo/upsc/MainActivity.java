@@ -1,6 +1,7 @@
 package com.bharatgeo.upsc;
 
 import android.os.Bundle;
+import android.view.HapticFeedbackConstants;
 import android.webkit.JavascriptInterface;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
@@ -13,6 +14,19 @@ public class MainActivity extends BridgeActivity {
         @JavascriptInterface
         public void exitApp() {
             runOnUiThread(() -> finish());
+        }
+
+        @JavascriptInterface
+        public void hapticTap() {
+            runOnUiThread(() -> {
+                WebView wv = getBridge() != null ? getBridge().getWebView() : null;
+                if (wv != null) {
+                    wv.performHapticFeedback(
+                        HapticFeedbackConstants.KEYBOARD_TAP,
+                        HapticFeedbackConstants.FLAG_IGNORE_GLOBAL_SETTING
+                    );
+                }
+            });
         }
     }
 

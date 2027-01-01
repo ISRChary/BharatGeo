@@ -135,7 +135,7 @@ function drawTopoGenericLayer(mod, topoData, source) {
   const layer = ensureGenericLayerElement(mod.id);
   if (!layer || !geoPathGenerator || !geoProjection || !topoData) return;
   const isDark = document.documentElement.classList.contains("dark");
-  const borderCol = isDark ? "#0F172A" : "#FFFFFF";
+  const borderCol = isDark ? "#000000" : "#FFFFFF";
   layer.innerHTML = "";
 
   const isNbss = source === "nbss";
@@ -389,7 +389,7 @@ function renderGenericModuleLayer(mod) {
             : (isPlateauPoly ? (isDarkTheme ? "0.21" : "0.14") : (isDarkTheme ? "0.30" : "0.23")));
       const baseStrokeW = item.noClip ? "1.6" : (isThematicArea ? "1.1" : (isPlateauPoly ? "1.28" : "0.95"));
       polyPath.setAttribute("fill-opacity", baseOpacity);
-      polyPath.setAttribute("stroke", isThematicArea ? (isDarkTheme ? "#0F172A" : "#FFFFFF") : polyFill);
+      polyPath.setAttribute("stroke", isThematicArea ? (isDarkTheme ? "#000000" : "#FFFFFF") : polyFill);
       polyPath.setAttribute("stroke-opacity", item.noClip ? "0.92" : (isThematicArea ? "0.85" : (isPlateauPoly ? "0.86" : "0.88")));
       polyPath.setAttribute("stroke-width", baseStrokeW);
       polyPath.setAttribute("vector-effect", "non-scaling-stroke");
@@ -587,7 +587,7 @@ function renderGenericModuleLayer(mod) {
           const haloPath = document.createElementNS("http://www.w3.org/2000/svg", "path");
           haloPath.setAttribute("d", rD);
           haloPath.setAttribute("fill", "none");
-          haloPath.setAttribute("stroke", isDarkTheme ? "#0F172A" : "#FFFFFF");
+          haloPath.setAttribute("stroke", isDarkTheme ? "#000000" : "#FFFFFF");
           haloPath.setAttribute("stroke-linecap", "round");
           haloPath.setAttribute("stroke-linejoin", "round");
           haloPath.setAttribute("data-module-id", mod.id);
@@ -954,7 +954,7 @@ async function renderGraticuleAndContextLayer() {
   const gratPath = document.createElementNS("http://www.w3.org/2000/svg", "path");
   gratPath.setAttribute("d", geoPathGenerator(graticule()));
   gratPath.setAttribute("fill", "none");
-  gratPath.setAttribute("stroke", isDark ? "rgba(148, 163, 184, 0.14)" : "rgba(15, 23, 42, 0.14)");
+  gratPath.setAttribute("stroke", isDark ? "rgba(148, 163, 184, 0.09)" : "rgba(15, 23, 42, 0.14)");
   gratPath.setAttribute("stroke-width", "0.75");
   gratLayer.appendChild(gratPath);
 
@@ -967,7 +967,7 @@ async function renderGraticuleAndContextLayer() {
   tropicPath.setAttribute("id", "tropicCancerPath");
   tropicPath.setAttribute("d", geoPathGenerator(tropicLine));
   tropicPath.setAttribute("fill", "none");
-  tropicPath.setAttribute("stroke", isDark ? "rgba(148, 163, 184, 0.28)" : "rgba(30, 58, 138, 0.28)");
+  tropicPath.setAttribute("stroke", isDark ? "rgba(148, 163, 184, 0.24)" : "rgba(30, 58, 138, 0.28)");
   tropicPath.setAttribute("stroke-width", "0.95");
   tropicPath.setAttribute("stroke-dasharray", "3 3");
   refOverlay.appendChild(tropicPath);
@@ -1070,8 +1070,8 @@ async function renderGraticuleAndContextLayer() {
         if (!d) return;
         const p = document.createElementNS("http://www.w3.org/2000/svg", "path");
         p.setAttribute("d", d);
-        p.setAttribute("fill", isDark ? "rgba(30, 41, 59, 0.55)" : "rgba(100, 116, 139, 0.34)");
-        p.setAttribute("stroke", isDark ? "rgba(148, 163, 184, 0.25)" : "rgba(51, 65, 85, 0.35)");
+        p.setAttribute("fill", isDark ? "rgba(18, 22, 26, 0.92)" : "rgba(100, 116, 139, 0.34)");
+        p.setAttribute("stroke", isDark ? "rgba(148, 163, 184, 0.16)" : "rgba(51, 65, 85, 0.35)");
         p.setAttribute("stroke-width", "0.65");
         p.setAttribute("stroke-linejoin", "round");
         neighborsLayer.appendChild(p);
@@ -1326,10 +1326,10 @@ function resetShapeStyle(pathEl, st) {
   const isDark = document.documentElement.classList.contains("dark");
   pathEl.classList.remove("animate-success-glow", "animate-target-pulse");
   const fill = st.type === "UT"
-    ? (isDark ? "#1E293B" : "#E2E4E8")
-    : (isDark ? "#1E293B" : "#E6E7EA");
+    ? (isDark ? "#12171B" : "#E2E4E8")
+    : (isDark ? "#0E1316" : "#E6E7EA");
   pathEl.setAttribute("fill", fill);
-  pathEl.setAttribute("stroke", isDark ? "#94A3B8" : "#4B5563");
+  pathEl.setAttribute("stroke", isDark ? "#52606D" : "#4B5563");
   pathEl.setAttribute("stroke-width", "0.95");
   pathEl.setAttribute("stroke-linejoin", "round");
 }
@@ -1918,7 +1918,7 @@ function renderMultiStateDistrictsLayer(loadedStates, opts = {}) {
 
         const outerDot = document.createElementNS("http://www.w3.org/2000/svg", "circle");
         outerDot.setAttribute("cx", "0"); outerDot.setAttribute("cy", "-4.5"); outerDot.setAttribute("r", "1.7");
-        outerDot.setAttribute("fill", isDark ? "#0F172A" : "#FFFFFF");
+        outerDot.setAttribute("fill", isDark ? "#000000" : "#FFFFFF");
         outerDot.setAttribute("stroke", isDark ? "#F8FAFC" : "#0F172A");
         outerDot.setAttribute("stroke-width", "0.65");
 
@@ -2621,7 +2621,7 @@ function resetAllMapHighlights(forceFull = false) {
         poly.classList.remove("animate-success-glow", "animate-target-pulse");
         poly.setAttribute("fill", defFill);
         poly.setAttribute("fill-opacity", isOfficial ? "0.76" : (noClip ? (isThematicArea ? "0.30" : "0.22") : (isThematicArea ? (isDark ? "0.48" : "0.44") : (isPlateauPoly ? (isDark ? "0.21" : "0.14") : (isDark ? "0.30" : "0.23")))));
-        poly.setAttribute("stroke", isOfficial ? (isDark ? "#0F172A" : "#FFFFFF") : (noClip ? defFill : (isThematicArea ? (isDark ? "#0F172A" : "#FFFFFF") : defFill)));
+        poly.setAttribute("stroke", isOfficial ? (isDark ? "#000000" : "#FFFFFF") : (noClip ? defFill : (isThematicArea ? (isDark ? "#000000" : "#FFFFFF") : defFill)));
         poly.setAttribute("stroke-opacity", isOfficial ? "1" : (noClip ? "0.92" : (isThematicArea ? "0.85" : (isPlateauPoly ? "0.86" : "0.88"))));
         poly.setAttribute("stroke-width", isOfficial ? "0.75" : (noClip ? "1.6" : (isThematicArea ? "1.1" : (isPlateauPoly ? "1.28" : "0.95"))));
         if (noClip && !isOfficial) poly.setAttribute("stroke-dasharray", "4 3");
