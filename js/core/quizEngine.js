@@ -1135,11 +1135,12 @@ function handleFeatureTap(layerCategory, item) {
     return;
   }
   if (currentSession.mode === "study") {
+    const fastClear = typeof clearActiveHighlightsOnly === "function" ? clearActiveHighlightsOnly : resetAllMapHighlights;
     if ((currentSession.moduleId === "emblems" && layerCategory === "states") || layerCategory === "emblems") {
       const emb = layerCategory === "emblems" ? item : getEmblemByStateId(item.id);
       const st = STATES_META.find((s) => s.id === (emb ? emb.stateId : item.id));
       if (emb) {
-        resetAllMapHighlights();
+        fastClear();
         if (st) highlightFeatureOnMap("states", st, "#F59E0B", false);
         if (layerCategory === "emblems") highlightFeatureOnMap("emblems", emb, "#F59E0B", false);
         openBottomSheet("emblems", emb);
@@ -1150,21 +1151,13 @@ function handleFeatureTap(layerCategory, item) {
       const cap = layerCategory === "capitals_quiz" ? item : getCapitalByStateId(item.id);
       const st = STATES_META.find((s) => s.id === (cap ? cap.stateId : item.id));
       if (cap) {
-        resetAllMapHighlights();
+        fastClear();
         if (st) highlightFeatureOnMap("states", st, "#F59E0B", false);
         openBottomSheet("capitals_quiz", cap);
       }
       return;
     }
-    resetAllMapHighlights();
-    if (
-      typeof activeGenericStudyFilterByModule === "object" &&
-      activeGenericStudyFilterByModule[currentSession.moduleId] &&
-      activeGenericStudyFilterByModule[currentSession.moduleId] !== "all" &&
-      typeof applyGenericStudyFilter === "function"
-    ) {
-      applyGenericStudyFilter(currentSession.moduleId, activeGenericStudyFilterByModule[currentSession.moduleId]);
-    }
+    fastClear();
     highlightFeatureOnMap(layerCategory, item, "#F59E0B", false);
     openBottomSheet(layerCategory, item);
     return;

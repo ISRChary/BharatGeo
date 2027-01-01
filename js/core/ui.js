@@ -319,14 +319,19 @@ function isQuizActiveInWorkspace() {
 }
 
 function hasOpenOverlay() {
-  const ids = ["quizExitModal", "emblemLightboxModal", "launchModal", "masterQuizModal", "apkModal", "studyBottomSheet"];
+  const ids = ["appExitModal", "quizExitModal", "headerMenuDropdown", "globalAtlasSearchResults", "emblemLightboxModal", "revisionHubModal", "launchModal", "masterQuizModal", "apkModal", "studyBottomSheet"];
   return ids.some((id) => {
     const el = document.getElementById(id);
     return !!(el && !el.classList.contains("hidden"));
   });
 }
 
+function isNativeAndroidBridge() {
+  return typeof window !== "undefined" && !!(window.BharatGeoAndroid && typeof window.BharatGeoAndroid.exitApp === "function");
+}
+
 function armBackGuard() {
+  if (isNativeAndroidBridge()) return; // Native OnBackPressedCallback handles every press reliably
   if (_navGuardActive || typeof window === "undefined" || !window.history || !window.history.pushState) return;
   try {
     window.history.pushState({ bharatgeo: true, guard: true }, "");
@@ -335,6 +340,7 @@ function armBackGuard() {
 }
 
 function syncBackGuardAfterNav() {
+  if (isNativeAndroidBridge()) return;
   const onHome = getActiveViewId() === "homeView";
   if (!onHome || hasOpenOverlay()) {
     armBackGuard();
@@ -342,6 +348,30 @@ function syncBackGuardAfterNav() {
     _navGuardActive = false;
     _suppressNextPop = true;
     try { window.history.back(); } catch (e) { _suppressNextPop = false; }
+  }
+}
+
+function openAppExitModal() {
+  const modal = document.getElementById("appExitModal");
+  if (modal) {
+    modal.classList.remove("hidden");
+    armBackGuard();
+  }
+}
+
+function cancelAppExit() {
+  const modal = document.getElementById("appExitModal");
+  if (modal) modal.classList.add("hidden");
+  syncBackGuardAfterNav();
+}
+
+function confirmAppExit() {
+  const modal = document.getElementById("appExitModal");
+  if (modal) modal.classList.add("hidden");
+  if (isNativeAndroidBridge()) {
+    try { window.BharatGeoAndroid.exitApp(); } catch (e) {}
+  } else {
+    showToast("Exit confirmed (close tab to leave web app).");
   }
 }
 
@@ -402,22 +432,46 @@ function handleHardwareBack() {
     const el = document.getElementById(id);
     return !!(el && !el.classList.contains("hidden"));
   };
-  if (isOpen("quizExitModal")) { cancelQuizExit(); return; }
-  if (isOpen("emblemLightboxModal")) { closeEmblemLightbox(); armBackGuard(); return; }
-  if (isOpen("masterQuizModal")) { if (typeof closeMasterQuizModal === "function") closeMasterQuizModal(); if (getActiveViewId() !== "homeView") armBackGuard(); return; }
-  if (isOpen("launchModal")) { closeLaunchModal(); if (getActiveViewId() !== "homeView") armBackGuard(); return; }
-  if (isOpen("apkModal")) { closeApkModal(); if (getActiveViewId() !== "homeView") armBackGuard(); return; }
-  if (isOpen("studyBottomSheet")) { closeBottomSheet(); armBackGuard(); return; }
-  if (isMapFullscreen()) { setMapFullscreen(false); armBackGuard(); return; }
-  if (isQuizActiveInWorkspace()) { openQuizExitModal(); return; }
+  if (isOpen("appExitModal")) { cancelAppExit(); return "dismiss_exit"; }
+  if (isOpen("quizExitModal")) { cancelQuizExit(); return "dismiss_quiz_exit"; }
+  if (isOpen("headerMenuDropdown")) { closeHeaderMenu(); if (getActiveViewId() !== "homeView") armBackGuard(); return "close_menu"; }
+  if (isOpen("globalAtlasSearchResults")) {
+    const sb = document.getElementById("globalAtlasSearchResults");
+    if (sb) sb.classList.add("hidden");
+    const inp = document.getElementById("homeModuleSearch");
+    if (inp && typeof inp.blur === "function") inp.blur();
+    if (getActiveViewId() !== "homeView") armBackGuard();
+    return "close_search";
+  }
+  if (isOpen("emblemLightboxModal")) { closeEmblemLightbox(); armBackGuard(); return "close_lightbox"; }
+  if (isOpen("revisionHubModal")) {
+    if (typeof closeRevisionHub === "function") closeRevisionHub();
+    else { const rh = document.getElementById("revisionHubModal"); if (rh) rh.classList.add("hidden"); }
+    if (getActiveViewId() !== "homeView") armBackGuard();
+    return "close_revision";
+  }
+  if (isOpen("masterQuizModal")) { if (typeof closeMasterQuizModal === "function") closeMasterQuizModal(); if (getActiveViewId() !== "homeView") armBackGuard(); return "close_master"; }
+  if (isOpen("launchModal")) { closeLaunchModal(); if (getActiveViewId() !== "homeView") armBackGuard(); return "close_launch"; }
+  if (isOpen("apkModal")) { closeApkModal(); if (getActiveViewId() !== "homeView") armBackGuard(); return "close_apk"; }
+  if (isOpen("studyBottomSheet")) { closeBottomSheet(); armBackGuard(); return "close_sheet"; }
+  if (isMapFullscreen()) { setMapFullscreen(false); armBackGuard(); return "exit_fullscreen"; }
+  if (isQuizActiveInWorkspace()) { openQuizExitModal(); return "confirm_quiz_exit"; }
   if (getActiveViewId() !== "homeView") {
     performBackNavigation(true);
     if (getActiveViewId() !== "homeView") armBackGuard();
+    return "step_back";
   }
+  openAppExitModal();
+  return "confirm_app_exit";
+}
+
+if (typeof window !== "undefined") {
+  window.handleAndroidBackButton = handleHardwareBack;
 }
 
 function setupBackButtonHistory() {
   if (typeof window === "undefined" || !window.history || !window.history.replaceState) return;
+  if (isNativeAndroidBridge()) return; // Avoid double-firing with AndroidX OnBackPressedCallback
   try {
     if (!window.history.state || !window.history.state.bharatgeo) {
       window.history.replaceState({ bharatgeo: true, base: true }, "");
@@ -3083,40 +3137,62 @@ function applyGenericStudyFilter(moduleId, filterKey) {
     ? null
     : (mod.studyFilters || []).find((f) => f.key === filterKey);
 
+  const modLayer = document.getElementById(`${moduleId}Layer`);
+  if (!modLayer) return;
+
+  const isCorridorOrNH = moduleId === "industrial_corridors" || moduleId === "national_highways";
+  const itemById = new Map();
+  const visibleIds = new Set();
   getGenericModuleData(mod).forEach((item) => {
-    const show = !filterObj || matchesGenericFilter(item, filterObj);
-    const isLinearCorridor = (moduleId === "industrial_corridors" || moduleId === "national_highways") && !item.isFlagshipHub;
-    const el = document.getElementById(`shape_${item.id}`);
-    if (el) {
-      el.style.display = (show && !isLinearCorridor) ? "" : "none";
-      el.style.opacity = (show && !isLinearCorridor) ? "1" : "0";
-      el.style.pointerEvents = (show && !isLinearCorridor) ? "auto" : "none";
+    itemById.set(item.id, item);
+    if (!filterObj || matchesGenericFilter(item, filterObj)) {
+      visibleIds.add(item.id);
     }
-    document.querySelectorAll(`.generic-pin-hit[data-item-id="${item.id}"]`).forEach((hc) => {
-      hc.style.display = (show && !isLinearCorridor) ? "" : "none";
-      hc.style.pointerEvents = (show && !isLinearCorridor) ? "all" : "none";
-    });
-    document.querySelectorAll(`.generic-boundary-line[data-item-id="${item.id}"]`).forEach((ln) => {
-      const hasOwnPoly = Array.isArray(item.polyCoords) && item.polyCoords.length > 0;
-      ln.style.display = show ? "" : "none";
-      ln.style.opacity = show ? (ln.getAttribute("data-default-opacity") || (hasOwnPoly ? "0.62" : "0.85")) : "0";
-      ln.style.pointerEvents = "none";
-    });
-    document.querySelectorAll(`.generic-route-halo[data-item-id="${item.id}"], .generic-route-node[data-item-id="${item.id}"]`).forEach((el2) => {
-      el2.style.display = show ? "" : "none";
-      const defOp = el2.getAttribute("data-default-opacity");
-      el2.style.opacity = show ? (defOp !== null ? defOp : "") : "0";
-      if (el2.classList.contains("river-mouth-dot")) el2.style.pointerEvents = "none";
-    });
-    document.querySelectorAll(`.generic-hit-line[data-item-id="${item.id}"]`).forEach((hl) => {
-      hl.style.display = show ? "" : "none";
-      hl.style.pointerEvents = show ? "stroke" : "none";
-    });
-    document.querySelectorAll(`.generic-region-poly[data-item-id="${item.id}"]`).forEach((poly) => {
-      poly.style.display = show ? "" : "none";
-      poly.style.opacity = show ? "1" : "0";
-      poly.style.pointerEvents = show ? "auto" : "none";
-    });
+  });
+
+  modLayer.querySelectorAll("[id^='shape_']").forEach((el) => {
+    const id = el.id.slice(6);
+    const item = itemById.get(id);
+    const show = visibleIds.has(id);
+    const isLinearCorridor = isCorridorOrNH && !(item && item.isFlagshipHub);
+    el.style.display = (show && !isLinearCorridor) ? "" : "none";
+    el.style.opacity = (show && !isLinearCorridor) ? "1" : "0";
+    el.style.pointerEvents = (show && !isLinearCorridor) ? "auto" : "none";
+  });
+  modLayer.querySelectorAll(".generic-pin-hit").forEach((hc) => {
+    const id = hc.getAttribute("data-item-id");
+    const item = itemById.get(id);
+    const show = visibleIds.has(id);
+    const isLinearCorridor = isCorridorOrNH && !(item && item.isFlagshipHub);
+    hc.style.display = (show && !isLinearCorridor) ? "" : "none";
+    hc.style.pointerEvents = (show && !isLinearCorridor) ? "all" : "none";
+  });
+  modLayer.querySelectorAll(".generic-boundary-line").forEach((ln) => {
+    const id = ln.getAttribute("data-item-id");
+    const item = itemById.get(id);
+    const show = visibleIds.has(id);
+    const hasOwnPoly = !!(item && Array.isArray(item.polyCoords) && item.polyCoords.length > 0);
+    ln.style.display = show ? "" : "none";
+    ln.style.opacity = show ? (ln.getAttribute("data-default-opacity") || (hasOwnPoly ? "0.62" : "0.85")) : "0";
+    ln.style.pointerEvents = "none";
+  });
+  modLayer.querySelectorAll(".generic-route-halo, .generic-route-node").forEach((el2) => {
+    const show = visibleIds.has(el2.getAttribute("data-item-id"));
+    el2.style.display = show ? "" : "none";
+    const defOp = el2.getAttribute("data-default-opacity");
+    el2.style.opacity = show ? (defOp !== null ? defOp : "") : "0";
+    if (el2.classList.contains("river-mouth-dot")) el2.style.pointerEvents = "none";
+  });
+  modLayer.querySelectorAll(".generic-hit-line").forEach((hl) => {
+    const show = visibleIds.has(hl.getAttribute("data-item-id"));
+    hl.style.display = show ? "" : "none";
+    hl.style.pointerEvents = show ? "stroke" : "none";
+  });
+  modLayer.querySelectorAll(".generic-region-poly").forEach((poly) => {
+    const show = visibleIds.has(poly.getAttribute("data-item-id"));
+    poly.style.display = show ? "" : "none";
+    poly.style.opacity = show ? "1" : "0";
+    poly.style.pointerEvents = show ? "auto" : "none";
   });
 }
 

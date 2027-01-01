@@ -10,8 +10,8 @@
   --atlas-bg-elevated: #FFFFFF;
   --atlas-bg-subtle: #EFECE5;
   --atlas-bg-hover: #E7E3DA;
-  --atlas-bg-glass: rgba(246, 244, 238, 0.88);
-  --atlas-bg-float: rgba(255, 255, 255, 0.94);
+  --atlas-bg-glass: rgba(246, 244, 238, 0.98);
+  --atlas-bg-float: rgba(255, 255, 255, 0.98);
 
   --atlas-ink: #1A2229;
   --atlas-ink-body: #3E4B56;
@@ -54,8 +54,8 @@
   --atlas-bg-elevated: #151B22;
   --atlas-bg-subtle: #1D252E;
   --atlas-bg-hover: #26303B;
-  --atlas-bg-glass: rgba(13, 17, 22, 0.88);
-  --atlas-bg-float: rgba(21, 27, 34, 0.94);
+  --atlas-bg-glass: rgba(13, 17, 22, 0.98);
+  --atlas-bg-float: rgba(21, 27, 34, 0.98);
 
   --atlas-ink: #EDEBE5;
   --atlas-ink-body: #B8C0C7;
@@ -139,11 +139,9 @@ input {
   color: var(--atlas-ink-body);
 }
 
-/* Refined frosted glass header */
+/* Crisp opaque editorial header (zero backdrop readback cost during 144Hz map pan/zoom) */
 .glass-panel {
   background: var(--atlas-bg-glass);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
   border-color: var(--atlas-line) !important;
 }
 
@@ -369,14 +367,12 @@ input {
   border: 1px solid var(--atlas-line);
 }
 
-/* Soft float pills on top of the interactive map */
+/* Crisp float pills on top of the interactive map (zero backdrop blur cost on 2.8K WebView) */
 .atlas-map-ctrl {
   background-color: var(--atlas-bg-float);
   color: var(--atlas-ink);
   border: 1px solid var(--atlas-line-strong);
   box-shadow: var(--atlas-shadow-sm);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
   transition: background-color 0.14s ease, border-color 0.14s ease;
 }
 .atlas-map-ctrl:hover {
@@ -388,6 +384,21 @@ input {
 #mapViewport {
   border-color: var(--atlas-line-strong) !important;
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), var(--atlas-shadow-xs);
+  contain: layout paint;
+}
+#indiaSvg {
+  touch-action: none;
+}
+#mapZoomGroup {
+  will-change: transform;
+}
+#indiaSvg.is-map-interacting path,
+#indiaSvg.is-map-interacting circle,
+#indiaSvg.is-map-interacting polygon,
+#indiaSvg.is-map-interacting .tribe-pin,
+#indiaSvg.is-map-interacting .state-shape {
+  transition: none !important;
+  pointer-events: none;
 }
 
 /* Bottom sheet subtle handle accent */
@@ -418,10 +429,12 @@ input {
    ========================================================================= */
 .state-shape {
   cursor: pointer;
-  transition: fill 0.18s ease, stroke-width 0.18s ease, filter 0.18s ease;
+  transition: fill 0.14s ease, stroke-width 0.14s ease;
 }
-.state-shape:hover {
-  filter: brightness(0.94);
+@media (hover: hover) {
+  .state-shape:hover {
+    filter: brightness(0.94);
+  }
 }
 #statesLayer.states-non-interactive,
 #statesLayer.states-non-interactive .state-shape {

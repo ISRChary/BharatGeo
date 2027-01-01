@@ -342,7 +342,7 @@
       </svg>
 
       <!-- Map Loading / Error Overlay -->
-      <div id="mapLoadingOverlay" class="absolute inset-0 bg-[#F6F4EE]/85 dark:bg-[#0D1116]/85 backdrop-blur-sm flex flex-col items-center justify-center p-4 text-center z-10">
+      <div id="mapLoadingOverlay" class="absolute inset-0 bg-[#F6F4EE]/95 dark:bg-[#0D1116]/95 flex flex-col items-center justify-center p-4 text-center z-10">
         <div class="w-9 h-9 border-[3px] border-[var(--atlas-accent)] border-t-transparent rounded-full animate-spin mb-3"></div>
         <p id="mapLoadingMsg" class="text-sm font-medium text-[var(--atlas-ink)]">Fetching Official India Map...</p>
         <button id="retryMapBtn" onclick="initOfficialIndiaMap(true)" class="hidden mt-3 px-4 py-2 rounded-xl atlas-btn-primary text-xs font-semibold">
@@ -695,7 +695,7 @@
   </section>
 
   <!-- MODAL 1: EDITORIAL MODULE LAUNCH MODAL -->
-  <div id="launchModal" class="hidden fixed inset-0 z-40 bg-black/45 backdrop-blur-[3px] flex items-end sm:items-center justify-center p-0 sm:p-4">
+  <div id="launchModal" class="hidden fixed inset-0 z-40 bg-black/50 flex items-end sm:items-center justify-center p-0 sm:p-4">
     <div class="atlas-surface-lg w-full max-w-lg rounded-t-3xl sm:rounded-3xl overflow-hidden max-h-[90vh] flex flex-col">
       <!-- Obsidian-Teal Modal Header Banner -->
       <div class="atlas-obsidian-header px-5 py-4 sm:py-5 flex items-start justify-between gap-3 shrink-0">
@@ -825,7 +825,7 @@
   </div>
 
   <!-- MODAL 3: OFFLINE & ANDROID APK GUIDE -->
-  <div id="apkModal" class="hidden fixed inset-0 z-40 bg-black/45 backdrop-blur-[3px] flex items-end sm:items-center justify-center p-0 sm:p-4">
+  <div id="apkModal" class="hidden fixed inset-0 z-40 bg-black/50 flex items-end sm:items-center justify-center p-0 sm:p-4">
     <div class="atlas-surface-lg w-full max-w-md rounded-t-3xl sm:rounded-3xl p-5 sm:p-6 space-y-4">
       <div class="flex items-start justify-between gap-3">
         <div>
@@ -875,7 +875,7 @@
   </div>
 
   <!-- MODAL 3B: REVISION HUB (NOTES, BOOKMARKS, ANKI CSV & PRINT SHEET) -->
-  <div id="revisionHubModal" class="hidden fixed inset-0 z-40 bg-black/45 backdrop-blur-[3px] flex items-end sm:items-center justify-center p-0 sm:p-4">
+  <div id="revisionHubModal" class="hidden fixed inset-0 z-40 bg-black/50 flex items-end sm:items-center justify-center p-0 sm:p-4">
     <div class="atlas-surface-lg w-full max-w-lg max-h-[88dvh] rounded-t-3xl sm:rounded-3xl p-5 flex flex-col gap-3.5">
       <div class="flex items-start justify-between gap-2">
         <div>
@@ -915,9 +915,9 @@
   </div>
 
   <!-- MODAL 4: IN-APP EMBLEM LIGHTBOX -->
-  <div id="emblemLightboxModal" class="hidden fixed inset-0 z-50 bg-black/82 backdrop-blur-sm flex items-center justify-center p-4" onclick="closeEmblemLightbox()">
+  <div id="emblemLightboxModal" class="hidden fixed inset-0 z-50 bg-black/90 flex items-center justify-center p-4" onclick="closeEmblemLightbox()">
     <div class="relative w-full max-w-md flex flex-col items-center gap-3" onclick="event.stopPropagation()">
-      <button type="button" onclick="closeEmblemLightbox()" class="self-end w-9 h-9 rounded-full bg-white/15 hover:bg-white/25 text-white text-sm font-medium flex items-center justify-center backdrop-blur-md transition" aria-label="Close Lightbox">✕</button>
+      <button type="button" onclick="closeEmblemLightbox()" class="self-end w-9 h-9 rounded-full bg-white/15 hover:bg-white/25 text-white text-sm font-medium flex items-center justify-center transition" aria-label="Close Lightbox">✕</button>
       <div class="relative w-[84vw] max-w-[440px] aspect-square bg-white rounded-3xl p-4 flex items-center justify-center shadow-2xl overflow-hidden">
         <img id="lightboxEmblemImg" src="" alt="Official State Emblem" class="w-full h-full object-contain rounded-2xl" />
         <div id="lightboxGalleryNav" class="hidden">
@@ -935,7 +935,7 @@
   </div>
 
   <!-- MODAL 5: CONFIRM QUIZ EXIT POPUP -->
-  <div id="quizExitModal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-[3px] flex items-center justify-center p-4" onclick="cancelQuizExit()">
+  <div id="quizExitModal" class="hidden fixed inset-0 z-50 bg-black/55 flex items-center justify-center p-4" onclick="cancelQuizExit()">
     <div class="atlas-surface-lg w-full max-w-sm rounded-3xl p-6 space-y-4 text-center" onclick="event.stopPropagation()">
       <div class="space-y-1.5">
         <h3 class="atlas-serif text-xl font-semibold text-[var(--atlas-ink)]">Exit Quiz?</h3>
@@ -954,8 +954,28 @@
     </div>
   </div>
 
+  <!-- MODAL 5B: CONFIRM EXIT APP POPUP (Device Back on Home) -->
+  <div id="appExitModal" class="hidden fixed inset-0 z-50 bg-black/55 flex items-center justify-center p-4" onclick="cancelAppExit()">
+    <div class="atlas-surface-lg w-full max-w-sm rounded-3xl p-6 space-y-4 text-center" onclick="event.stopPropagation()">
+      <div class="space-y-1.5">
+        <h3 class="atlas-serif text-xl font-semibold text-[var(--atlas-ink)]">Exit Indian Atlas?</h3>
+        <p class="text-xs text-[var(--atlas-ink-muted)] leading-relaxed">
+          Do you want to close the app? Your progress, notes, and streaks are saved automatically.
+        </p>
+      </div>
+      <div class="flex gap-2.5 pt-1">
+        <button type="button" id="appExitNoBtn" onclick="cancelAppExit()" class="flex-1 py-2.5 rounded-xl atlas-btn-primary text-xs font-semibold">
+          No
+        </button>
+        <button type="button" id="appExitYesBtn" onclick="confirmAppExit()" class="flex-1 py-2.5 rounded-xl border border-[var(--atlas-rose-line)] bg-[var(--atlas-rose-soft)] text-[var(--atlas-rose)] text-xs font-semibold hover:opacity-90 transition">
+          Yes
+        </button>
+      </div>
+    </div>
+  </div>
+
   <!-- MODAL 6: MASTER QUIZ ARENA LAUNCHER -->
-  <div id="masterQuizModal" class="hidden fixed inset-0 z-40 bg-black/45 backdrop-blur-[3px] flex items-end sm:items-center justify-center p-0 sm:p-4" onclick="closeMasterQuizModal()">
+  <div id="masterQuizModal" class="hidden fixed inset-0 z-40 bg-black/50 flex items-end sm:items-center justify-center p-0 sm:p-4" onclick="closeMasterQuizModal()">
     <div class="atlas-surface-lg w-full max-w-2xl rounded-t-3xl sm:rounded-3xl overflow-hidden max-h-[92dvh] flex flex-col" onclick="event.stopPropagation()">
       <!-- Obsidian-Teal Header Banner -->
       <div class="atlas-obsidian-header px-5 py-4 sm:py-5 flex items-start justify-between gap-3 shrink-0">
@@ -1104,10 +1124,10 @@
 
   <!-- CORE ENGINE FILES -->
   <script src="js/core/state.js?v=20261229g"></script>
-  <script src="js/core/mapEngine.js?v=20261229g"></script>
-  <script src="js/core/ui.js?v=20261229f"></script>
-  <script src="js/core/quizEngine.js?v=20261229g"></script>
-  <script src="js/core/masterQuiz.js?v=20261229g"></script>
+  <script src="js/core/mapEngine.js?v=20270101a"></script>
+  <script src="js/core/ui.js?v=20270101a"></script>
+  <script src="js/core/quizEngine.js?v=20270101a"></script>
+  <script src="js/core/masterQuiz.js?v=20270101a"></script>
   <script src="js/core/studyExtras.js?v=20261229f"></script>
   <script src="js/app.js?v=20261224f"></script>
 </body>

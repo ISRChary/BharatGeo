@@ -1064,22 +1064,11 @@ function revealMasterOnlyModuleFeatures(srcId, itemsToShow, hexColor = "#10B981"
         renderGenericModuleLayer(mod);
       }
       if (layerEl) {
-        getGenericModuleData(mod).forEach((it) => {
-          const show = keepIds.has(it.id);
-          const el = document.getElementById(`shape_${it.id}`);
-          if (el) el.style.display = show ? "" : "none";
-          document.querySelectorAll(`.generic-boundary-line[data-item-id="${it.id}"]`).forEach((ln) => {
-            ln.style.display = show ? "" : "none";
-          });
-          document.querySelectorAll(`.generic-hit-line[data-item-id="${it.id}"]`).forEach((hl) => {
-            hl.style.display = show ? "" : "none";
-          });
-          document.querySelectorAll(`.generic-pin-hit[data-item-id="${it.id}"]`).forEach((hc) => {
-            hc.style.display = show ? "" : "none";
-          });
-          document.querySelectorAll(`.generic-region-poly[data-item-id="${it.id}"]`).forEach((poly) => {
-            poly.style.display = show ? "" : "none";
-          });
+        layerEl.querySelectorAll("[id^='shape_']").forEach((el) => {
+          el.style.display = keepIds.has(el.id.slice(6)) ? "" : "none";
+        });
+        layerEl.querySelectorAll(".generic-boundary-line, .generic-hit-line, .generic-pin-hit, .generic-region-poly, .generic-route-halo, .generic-route-node").forEach((el) => {
+          el.style.display = keepIds.has(el.getAttribute("data-item-id")) ? "" : "none";
         });
         layerEl.classList.remove("hidden");
         itemsToShow.forEach((it) => {
